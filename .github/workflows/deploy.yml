@@ -25,11 +25,14 @@ jobs:
           python-version: "3.12"
       - name: Descargar cartografía pública
         run: python scripts/generate.py
+      - name: Crear catálogo fotográfico
+        run: python scripts/photos.py
       - name: Preparar sitio
         run: |
           mkdir -p public/data
           cp index.html public/index.html
           cp data/map.json public/data/map.json
+          cp data/photos.json public/data/photos.json
           cp README.md public/README.md
       - uses: actions/upload-pages-artifact@v3
         with:
