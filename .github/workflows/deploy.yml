@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Instalar soporte de modelos digitales
-        run: pip install rasterio
+        run: pip install rasterio pyproj
       - name: Descargar cartografía pública
         run: python scripts/generate.py
       - name: Crear catálogo fotográfico
