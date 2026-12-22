@@ -78,7 +78,7 @@ def catastro_buildings():
     to_utm=Transformer.from_crs("EPSG:4326","EPSG:25830",always_xy=True)
     a,b=to_utm.transform(W,S),to_utm.transform(E,N)
     xmin,xmax=sorted((a[0],b[0])); ymin,ymax=sorted((a[1],b[1]))
-    tile=900.0; results=[]; seen=set()
+    tile=1800.0; results=[]; seen=set()
     for x0 in [xmin+i*tile for i in range(math.ceil((xmax-xmin)/tile))]:
         for y0 in [ymin+i*tile for i in range(math.ceil((ymax-ymin)/tile))]:
             x1,y1=min(x0+tile,xmax),min(y0+tile,ymax)
@@ -215,7 +215,7 @@ def get_terrain():
                     values.append([None if (nodata is not None and abs(v-nodata)<1e-6) else round(float(v),1) for v in row])
                 if any(v is not None for row in values for v in row):
                     print(f"Relieve IGN descargado: {coverage}, malla 65x65")
-                    return {"width":65,"height":65,"values":values,"source":"IGN MDT05"}
+                    return {"width":65,"height":65,"values":values,"source":"IGN WCS Elevacion4258_1000 (resolución 1 km)"}
             except Exception as exc:
                 print("WCS MDT intento alternativo:", str(exc)[:150])
         raise ValueError("No se pudo interpretar la cobertura MDT")
@@ -254,7 +254,7 @@ ortho_ok = get_pnoa()
 terrain = get_terrain()
 payload = {
     "source":{"buildings":"Dirección General del Catastro INSPIRE + OpenStreetMap",
-              "roads":"© OpenStreetMap contributors","ortho":"PNOA IGN-CNIG","terrain":"IGN MDT05"},
+              "roads":"© OpenStreetMap contributors","ortho":"PNOA IGN-CNIG","terrain":"IGN WCS Elevacion4258_1000 (resolución 1 km)"},
     "center":[LAT0,LON0],"bounds":[W,S,E,N],
     "buildings":buildings,"roads":roads,
     "ortho":"./data/ortho.jpg" if ortho_ok else None,
