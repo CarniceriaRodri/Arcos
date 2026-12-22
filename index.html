@@ -17,13 +17,35 @@ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-per
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=35;controls.maxDistance=1600;
 scene.add(new THREE.HemisphereLight(0xe4f4ff,0x806b50,2));
 const sun=new THREE.DirectionalLight(0xffedcc,2.1);sun.position.set(-350,650,250);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.MeshStandardMaterial({color:0xb8b99a,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-1;ground.receiveShadow=true;scene.add(ground);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(16000,11000),new THREE.MeshStandardMaterial({color:0xb8b99a,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-1;ground.receiveShadow=true;scene.add(ground);
+let terrainMesh=null, orthoTexture=null;
+function applyTerrain(grid){
+ if(!grid||!grid.values||grid.values.length<2)return;
+ const rows=grid.values.length,cols=grid.values[0].length;
+ const geo=new THREE.PlaneGeometry(13300,7800,cols-1,rows-1);geo.rotateX(-Math.PI/2);
+ const p=geo.attributes.position;
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+  const v=grid.values[j][i];p.setY(j*cols+i,Number.isFinite(v)?v:0);
+ }
+ geo.computeVertexNormals();
+ terrainMesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xb4b49b,roughness:1,side:THREE.DoubleSide}));
+ terrainMesh.position.y=-20;terrainMesh.receiveShadow=true;scene.add(terrainMesh);ground.visible=false;
+}
+function applyOrtho(path){
+ if(!path)return;
+ new THREE.TextureLoader().load(path,tex=>{
+  tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  orthoTexture=tex;
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(13300,7800),new THREE.MeshBasicMaterial({map:tex}));
+  mesh.rotation.x=-Math.PI/2;mesh.position.y=-19.5;mesh.material.side=THREE.DoubleSide;scene.add(mesh);
+ });
+}
 const buildings=new THREE.Group(),roads=new THREE.Group();scene.add(buildings,roads);
 function line(points,color,width=2){const g=new THREE.BufferGeometry().setFromPoints(points.map(p=>new THREE.Vector3(p[0],.4,p[1])));roads.add(new THREE.Line(g,new THREE.LineBasicMaterial({color,transparent:true,opacity:.85})));}
 function polygonShape(coords){const s=new THREE.Shape();coords.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));s.closePath();return s;}
-function addBuilding(b){if(!b.points||b.points.length<3)return;const shape=polygonShape(b.points),h=Math.max(4,Math.min(45,b.height||8));const geo=new THREE.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false});geo.rotateX(Math.PI/2);geo.translate(0,h,0);const colors=[0xd9c4a0,0xe4d5bd,0xcbb18f,0xe8dfce,0xbfa889];const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:colors[(b.id||0)%colors.length],roughness:.92}));mesh.castShadow=true;mesh.receiveShadow=true;buildings.add(mesh);}
+function addBuilding(b){if(!b.points||b.points.length<3)return;const shape=polygonShape(b.points),h=Math.max(3.2,Math.min(60,b.height||8));const geo=new THREE.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false});geo.rotateX(Math.PI/2);geo.translate(0,h,0);const colors=[0xd9c4a0,0xe4d5bd,0xcbb18f,0xe8dfce,0xbfa889];const side=new THREE.MeshStandardMaterial({color:colors[(Number(b.id)||0)%colors.length],roughness:.94});const roof=new THREE.MeshStandardMaterial({color:0x9d7760,roughness:1});const mesh=new THREE.Mesh(geo,[side,roof]);mesh.castShadow=true;mesh.receiveShadow=true;buildings.add(mesh);}
 function terrain(){const geo=new THREE.PlaneGeometry(2200,2200,40,40);geo.rotateX(-Math.PI/2);const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,Math.sin(x*.006)*4+Math.cos(z*.005)*5+Math.sin((x+z)*.012)*2)}geo.computeVertexNormals();const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x9da987,roughness:1,side:THREE.DoubleSide}));m.position.y=-3;scene.add(m);ground.visible=false;}
-try{const res=await fetch('./data/map.json');if(!res.ok)throw Error('Todavía no hay datos generados');const data=await res.json();for(const b of data.buildings)addBuilding(b);for(const r of data.roads)line(r.points,r.kind==='primary'?0xf0dfb9:r.kind==='secondary'?0xf7ebd1:0xeee4d3,r.kind==='primary'?3:1.5);terrain();status.textContent=data.buildings.length.toLocaleString('es')+' edificios · '+data.roads.length.toLocaleString('es')+' calles';if(data.center){controls.target.set(0,0,0);camera.position.set(480,430,570)}}catch(e){status.textContent='Esperando datos · '+e.message;terrain();const label=document.createElement('div');label.style.cssText='position:absolute;inset:40% 8% auto;text-align:center;color:#233b49;background:#ffffffd9;padding:18px;border-radius:14px';label.innerHTML='<b>El mapa está en construcción</b><br>El generador descargará los edificios y calles públicos en la primera ejecución de GitHub Actions.';host.appendChild(label)}
+try{const res=await fetch('./data/map.json');if(!res.ok)throw Error('Todavía no hay datos generados');const data=await res.json();for(const b of data.buildings)addBuilding(b);for(const r of data.roads)line(r.points,r.kind==='primary'?0xf0dfb9:r.kind==='secondary'?0xf7ebd1:0xeee4d3,r.kind==='primary'?3:1.5);applyTerrain(data.terrain);applyOrtho(data.ortho);if(!data.terrain)terrain();status.textContent=data.buildings.length.toLocaleString('es')+' edificios · '+data.roads.length.toLocaleString('es')+' calles · '+(data.terrain?'relieve IGN':'relieve aproximado');if(data.center){controls.target.set(0,0,0);camera.position.set(480,430,570)}}catch(e){status.textContent='Esperando datos · '+e.message;terrain();const label=document.createElement('div');label.style.cssText='position:absolute;inset:40% 8% auto;text-align:center;color:#233b49;background:#ffffffd9;padding:18px;border-radius:14px';label.innerHTML='<b>El mapa está en construcción</b><br>El generador descargará los edificios y calles públicos en la primera ejecución de GitHub Actions.';host.appendChild(label)}
 const panel=document.querySelector('#photoPanel'), photoList=document.querySelector('#photoList'), photoCount=document.querySelector('#photoCount');
 let walking=false,walkYaw=0,walkPitch=0,moveState={forward:false,back:false,left:false,right:false};
 function setWalking(on){
