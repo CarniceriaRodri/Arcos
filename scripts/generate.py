@@ -18,93 +18,173 @@ def get(url, timeout=180):
         return response.read()
 
 def catastro_buildings():
-    """Descarga el paquete municipal INSPIRE ATOM (preferido) y usa WFS como respaldo."""
+    """Descarga edificios INSPIRE siguiendo el ATOM jerárquico (gerencia -> municipio)."""
     try:
         from pyproj import Transformer
         import io, zipfile
     except ImportError:
         print("Dependencias geográficas no instaladas; se omite Catastro.")
         return []
-    to_geo=Transformer.from_crs("EPSG:25830","EPSG:4326",always_xy=True)
-    atom="https://www.catastro.hacienda.gob.es/INSPIRE/buildings/ES.SDGC.BU.atom.xml"
-    try:
-        feed=ET.fromstring(get(atom,120)); links=[]
+
+    to_geo = Transformer.from_crs("EPSG:25830", "EPSG:4326", always_xy=True)
+    atom_root = "https://www.catastro.hacienda.gob.es/INSPIRE/buildings/ES.SDGC.BU.atom.xml"
+    municipality = "11006"
+    zip_links = []
+    visited = set()
+    queue = [atom_root]
+
+    # El feed general no contiene necesariamente entradas municipales:
+    # enlaza primero a feeds de gerencias provinciales.
+    while queue and len(visited) < 80 and not zip_links:
+        feed_url = queue.pop(0)
+        if feed_url in visited:
+            continue
+        visited.add(feed_url)
+        try:
+            feed = ET.fromstring(get(feed_url, 120))
+        except Exception as exc:
+            print("ATOM Catastro feed no disponible:", str(exc)[:140])
+            continue
+
         for entry in feed.iter():
-            if entry.tag.split("}")[-1]!="entry": continue
-            title=next((x.text or "" for x in entry if x.tag.split("}")[-1]=="title"),"")
-            href=next((x.attrib.get("href","") for x in entry if x.tag.split("}")[-1]=="link" and x.attrib.get("href")), "")
-            if "11006" in (title+" "+href) and href.lower().endswith(".zip"): links.append(href)
-        if links:
-            print("Paquete ATOM Catastro localizado:",links[0])
-            archive=zipfile.ZipFile(io.BytesIO(get(links[0],300)))
-            names=[n for n in archive.namelist() if n.lower().endswith(".building.gml")]
-            if names:
-                root=ET.fromstring(archive.read(names[0])); results=[]; seen=set()
+            if entry.tag.split("}")[-1] != "entry":
+                continue
+            title = next((x.text or "" for x in entry if x.tag.split("}")[-1] == "title"), "")
+            links = [x.attrib.get("href", "") for x in entry
+                     if x.tag.split("}")[-1] == "link" and x.attrib.get("href")]
+            for href in links:
+                full = urllib.parse.urljoin(feed_url, href)
+                if municipality in (title + " " + full) and full.lower().split("?")[0].endswith(".zip"):
+                    zip_links.append(full)
+                elif full.lower().split("?")[0].endswith(".atom.xml") and full not in visited:
+                    # Seguir feeds intermedios; limitar la búsqueda al árbol oficial.
+                    queue.append(full)
+
+    if zip_links:
+        try:
+            zip_url = zip_links[0]
+            print("Paquete ATOM Catastro localizado:", zip_url)
+            archive = zipfile.ZipFile(io.BytesIO(get(zip_url, 300)))
+            members = archive.namelist()
+            # buildingpart aporta las huellas de cada volumen constructivo;
+            # building queda como respaldo cuando no exista esa capa.
+            part_files = [n for n in members if n.lower().endswith(".buildingpart.gml")]
+            building_files = [n for n in members if n.lower().endswith(".building.gml")]
+            gml_files = part_files or building_files
+            results, seen = [], set()
+
+            for gml_name in gml_files:
+                root = ET.fromstring(archive.read(gml_name))
                 for member in root.iter():
-                    if member.tag.split("}")[-1] not in ("featureMember","member"): continue
-                    building=next((el for el in member.iter() if el.tag.split("}")[-1].lower()=="building"),None)
-                    if building is None: continue
-                    fid=next((v for k,v in building.attrib.items() if k.endswith("}id")),str(len(results)))
-                    if fid in seen: continue
-                    rings=[]
-                    for pos in building.iter():
-                        if pos.tag.split("}")[-1]!="posList" or not pos.text: continue
-                        nums=[float(v) for v in pos.text.split()]; dim=int(pos.attrib.get("srsDimension","2"))
-                        coords=list(zip(nums[::dim],nums[1::dim]))
-                        if len(coords)>=4: rings.append(coords)
-                    if not rings: continue
-                    points=[]
-                    for ux,uy in max(rings,key=len):
-                        lon,lat=to_geo.transform(ux,uy); points.append(xy(lat,lon))
-                    if len(points)>3 and math.dist(points[0],points[-1])<0.05: points.pop()
-                    if len(points)<3: continue
+                    if member.tag.split("}")[-1] not in ("featureMember", "member"):
+                        continue
+                    feature = next((el for el in member.iter()
+                                    if el.tag.split("}")[-1].lower() in ("building", "buildingpart")), None)
+                    if feature is None:
+                        continue
+                    fid = next((v for k, v in feature.attrib.items() if k.endswith("}id")),
+                               str(len(results)))
+                    if fid in seen:
+                        continue
+                    rings = []
+                    for pos in feature.iter():
+                        if pos.tag.split("}")[-1] != "posList" or not pos.text:
+                            continue
+                        nums = [float(v) for v in pos.text.split()]
+                        dim = int(pos.attrib.get("srsDimension", "2"))
+                        coords = list(zip(nums[::dim], nums[1::dim]))
+                        if len(coords) >= 4:
+                            rings.append(coords)
+                    if not rings:
+                        continue
+                    # La geometría exterior suele ser el anillo con más vértices.
+                    points = []
+                    for ux, uy in max(rings, key=len):
+                        lon, lat = to_geo.transform(ux, uy)
+                        points.append(xy(lat, lon))
+                    if len(points) > 3 and math.dist(points[0], points[-1]) < 0.05:
+                        points.pop()
+                    if len(points) < 3:
+                        continue
                     seen.add(fid)
-                    props={el.tag.split("}")[-1].lower():(el.text or "").strip() for el in building.iter() if el.text and len(el)==0}
-                    floors=None; height=None
-                    for key in ("numberoffloorsaboveground","numberoffloors","floorsaboveground"):
-                        try: floors=float(props[key]); break
-                        except (KeyError,ValueError): pass
-                    for key in ("heightaboveground","height"):
-                        try: height=float(props[key]); break
-                        except (KeyError,ValueError): pass
-                    if not height and floors: height=floors*3.1
-                    results.append({"id":fid,"points":points,"floors":floors,"height":height,"source":"Catastro INSPIRE"})
-                if results:
-                    print(f"Catastro ATOM: {len(results)} edificios del municipio")
-                    return results
-            print("ATOM municipal descargado, pero no se extrajeron polígonos; se prueba WFS.")
-    except Exception as exc:
-        print("ATOM Catastro no disponible:",str(exc)[:180])
-    to_utm=Transformer.from_crs("EPSG:4326","EPSG:25830",always_xy=True)
-    a,b=to_utm.transform(W,S),to_utm.transform(E,N)
-    xmin,xmax=sorted((a[0],b[0])); ymin,ymax=sorted((a[1],b[1]))
-    tile=1800.0; results=[]; seen=set()
-    for x0 in [xmin+i*tile for i in range(math.ceil((xmax-xmin)/tile))]:
-        for y0 in [ymin+i*tile for i in range(math.ceil((ymax-ymin)/tile))]:
-            x1,y1=min(x0+tile,xmax),min(y0+tile,ymax)
-            params={"service":"WFS","version":"2.0.0","request":"GetFeature","typenames":"BU.BUILDING",
-                    "srsname":"EPSG::25830","bbox":f"{x0},{y0},{x1},{y1},EPSG::25830"}
+                    props = {el.tag.split("}")[-1].lower(): (el.text or "").strip()
+                             for el in feature.iter() if el.text and len(el) == 0}
+                    floors = None
+                    height = None
+                    for key in ("numberoffloorsaboveground", "numberoffloors", "floorsaboveground"):
+                        try:
+                            floors = float(props[key])
+                            break
+                        except (KeyError, ValueError):
+                            pass
+                    for key in ("heightaboveground", "height"):
+                        try:
+                            height = float(props[key])
+                            break
+                        except (KeyError, ValueError):
+                            pass
+                    if not height and floors:
+                        height = floors * 3.1
+                    results.append({"id": fid, "points": points, "floors": floors,
+                                    "height": height, "source": "Catastro INSPIRE"})
+            if results:
+                print(f"Catastro ATOM: {len(results)} geometrías de edificio ({'buildingpart' if part_files else 'building'})")
+                return results
+            print("ATOM municipal descargado, pero no se extrajeron geometrías GML.")
+        except Exception as exc:
+            print("Error procesando ATOM Catastro:", str(exc)[:180])
+    else:
+        print(f"ATOM Catastro: no se encontró ZIP municipal {municipality} tras revisar {len(visited)} feeds.")
+
+    # Respaldo WFS; no se considera prueba de cobertura completa si el servicio falla.
+    to_utm = Transformer.from_crs("EPSG:4326", "EPSG:25830", always_xy=True)
+    a, b = to_utm.transform(W, S), to_utm.transform(E, N)
+    xmin, xmax = sorted((a[0], b[0]))
+    ymin, ymax = sorted((a[1], b[1]))
+    tile = 1800.0
+    results, seen = [], set()
+    for x0 in [xmin + i * tile for i in range(math.ceil((xmax - xmin) / tile))]:
+        for y0 in [ymin + i * tile for i in range(math.ceil((ymax - ymin) / tile))]:
+            x1, y1 = min(x0 + tile, xmax), min(y0 + tile, ymax)
+            params = {"service": "WFS", "version": "2.0.0", "request": "GetFeature",
+                      "typenames": "BU.BUILDING", "srsname": "EPSG::25830",
+                      "bbox": f"{x0},{y0},{x1},{y1},EPSG::25830"}
             try:
-                root=ET.fromstring(get("https://ovc.catastro.meh.es/INSPIRE/wfsBU.aspx?"+urllib.parse.urlencode(params),90))
+                url = "https://ovc.catastro.meh.es/INSPIRE/wfsBU.aspx?" + urllib.parse.urlencode(params)
+                root = ET.fromstring(get(url, 90))
                 for member in root.iter():
-                    if member.tag.split("}")[-1] not in ("featureMember","member"): continue
-                    building=next((el for el in member.iter() if el.tag.split("}")[-1].lower()=="building"),None)
-                    if building is None: continue
-                    fid=next((v for k,v in building.attrib.items() if k.endswith("}id")),str(len(results)))
-                    if fid in seen: continue
-                    pos=next((el for el in building.iter() if el.tag.split("}")[-1]=="posList" and el.text),None)
-                    if pos is None: continue
-                    nums=[float(v) for v in pos.text.split()]; dim=int(pos.attrib.get("srsDimension","2"))
-                    coords=list(zip(nums[::dim],nums[1::dim]))
-                    if len(coords)<4: continue
-                    points=[]
-                    for ux,uy in coords:
-                        lon,lat=to_geo.transform(ux,uy); points.append(xy(lat,lon))
-                    if len(points)>3 and math.dist(points[0],points[-1])<0.05: points.pop()
-                    if len(points)<3: continue
-                    seen.add(fid); results.append({"id":fid,"points":points,"floors":None,"height":None,"source":"Catastro INSPIRE"})
+                    if member.tag.split("}")[-1] not in ("featureMember", "member"):
+                        continue
+                    feature = next((el for el in member.iter()
+                                    if el.tag.split("}")[-1].lower() == "building"), None)
+                    if feature is None:
+                        continue
+                    fid = next((v for k, v in feature.attrib.items() if k.endswith("}id")),
+                               str(len(results)))
+                    if fid in seen:
+                        continue
+                    pos = next((el for el in feature.iter()
+                                if el.tag.split("}")[-1] == "posList" and el.text), None)
+                    if pos is None:
+                        continue
+                    nums = [float(v) for v in pos.text.split()]
+                    dim = int(pos.attrib.get("srsDimension", "2"))
+                    coords = list(zip(nums[::dim], nums[1::dim]))
+                    if len(coords) < 4:
+                        continue
+                    points = []
+                    for ux, uy in coords:
+                        lon, lat = to_geo.transform(ux, uy)
+                        points.append(xy(lat, lon))
+                    if len(points) > 3 and math.dist(points[0], points[-1]) < 0.05:
+                        points.pop()
+                    if len(points) >= 3:
+                        seen.add(fid)
+                        results.append({"id": fid, "points": points, "floors": None,
+                                        "height": None, "source": "Catastro INSPIRE"})
             except Exception as exc:
-                print("Catastro WFS tesela:",str(exc)[:120]); time.sleep(1)
+                print("Catastro WFS tesela:", str(exc)[:120])
+                time.sleep(1)
     print(f"Catastro INSPIRE WFS: {len(results)} edificios")
     return results
 
