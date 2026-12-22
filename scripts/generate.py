@@ -197,11 +197,18 @@ if cat_buildings:
     def center(poly):
         return (sum(p[0] for p in poly)/len(poly), sum(p[1] for p in poly)/len(poly))
     cat_centres = [center(b["points"]) for b in cat_buildings]
+    osm_centres = [(center(b["points"]),b) for b in osm_buildings]
+    for cb,(cx,cz) in zip(cat_buildings,cat_centres):
+        nearest = min(osm_centres,key=lambda item:math.hypot(cx-item[0][0],cz-item[0][1]),default=None)
+        if nearest and math.hypot(cx-nearest[0][0],cz-nearest[0][1])<=8:
+            ob=nearest[1]
+            if not cb.get("floors") and ob.get("floors"): cb["floors"]=ob["floors"]
+            if not cb.get("height") and ob.get("height"): cb["height"]=ob["height"]
     for b in osm_buildings:
-        cx, cz = center(b["points"])
-        if all(math.hypot(cx-x,cz-z)>5 for x,z in cat_centres):
+        cx,cz=center(b["points"])
+        if all(math.hypot(cx-x,cz-z)>8 for x,z in cat_centres):
             buildings.append(b)
-    print(f"OSM añade huellas no presentes en Catastro: total {len(buildings)}")
+    print(f"OSM completa alturas y huellas ausentes; total {len(buildings)}")
 for b in buildings:
     if not b.get("height"):
         b["height"] = 3.1*b["floors"] if b.get("floors") else 8
