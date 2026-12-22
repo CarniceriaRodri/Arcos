@@ -27,11 +27,26 @@ try{const res=await fetch('./data/map.json');if(!res.ok)throw Error('Todavía no
 const panel=document.querySelector('#photoPanel'), photoList=document.querySelector('#photoList'), photoCount=document.querySelector('#photoCount');
 let walking=false,walkYaw=0,walkPitch=0,moveState={forward:false,back:false,left:false,right:false};
 function setWalking(on){
- walking=on;document.body.classList.toggle('walking',on);
- if(on){panel.classList.remove('open');const dir=new THREE.Vector3();camera.getWorldDirection(dir);walkYaw=Math.atan2(dir.x,dir.z);walkPitch=0;camera.position.y=2.1;controls.target.set(camera.position.x+Math.sin(walkYaw)*10,2.1,camera.position.z+Math.cos(walkYaw)*10);controls.maxPolarAngle=Math.PI/2;controls.minPolarAngle=.08;controls.enablePan=false;document.querySelector('#walk').textContent='🚶 Paseo activo';document.querySelector('#help').textContent='Usa los controles de dirección o WASD para avanzar. Arrastra para mirar.';
- }else{controls.maxPolarAngle=Math.PI*.48;controls.minPolarAngle=0;controls.enablePan=true;document.querySelector('#walk').textContent='🚶 Recorrer calles';document.querySelector('#help').textContent='Arrastra para girar · Pellizca para acercar · En ordenador: ratón y rueda';camera.position.set(camera.position.x,Math.max(80,camera.position.y),camera.position.z);}
+ walking=on;document.body.classList.toggle('walking',on);moveState={forward:false,back:false,left:false,right:false};
+ if(on){
+  panel.classList.remove('open');
+  const dir=new THREE.Vector3();camera.getWorldDirection(dir);walkYaw=Math.atan2(dir.x,dir.z);walkPitch=0;
+  camera.position.y=2.1;controls.enabled=false;
+  document.querySelector('#walk').textContent='🚶 Paseo activo';
+  document.querySelector('#help').textContent='Mantén ▲ para avanzar. Arrastra la pantalla para mirar alrededor. WASD o flechas en ordenador.';
+ }else{
+  controls.enabled=true;controls.maxPolarAngle=Math.PI*.48;controls.minPolarAngle=0;controls.enablePan=true;
+  document.querySelector('#walk').textContent='🚶 Recorrer calles';
+  document.querySelector('#help').textContent='Arrastra para girar · Pellizca para acercar · En ordenador: ratón y rueda';
+  camera.position.y=Math.max(80,camera.position.y);
+ }
  controls.update();
 }
+let lookPointer=null,lastLookX=0,lastLookY=0;
+renderer.domElement.addEventListener('pointerdown',e=>{if(!walking)return;lookPointer=e.pointerId;lastLookX=e.clientX;lastLookY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});
+renderer.domElement.addEventListener('pointermove',e=>{if(!walking||lookPointer!==e.pointerId)return;const dx=e.clientX-lastLookX,dy=e.clientY-lastLookY;lastLookX=e.clientX;lastLookY=e.clientY;walkYaw-=dx*.004;walkPitch=Math.max(-1.15,Math.min(1.15,walkPitch-dy*.003));});
+function endLook(e){if(lookPointer===e.pointerId)lookPointer=null;}
+renderer.domElement.addEventListener('pointerup',endLook);renderer.domElement.addEventListener('pointercancel',endLook);
 document.querySelector('#walk').onclick=()=>{if(walking){panel.classList.toggle('open')}else{setWalking(true)}};
 document.querySelector('#walkExit').onclick=()=>setWalking(false);
 document.querySelectorAll('[data-move]').forEach(b=>{const key=b.dataset.move;const start=e=>{e.preventDefault();moveState[key]=true},stop=e=>{e.preventDefault();moveState[key]=false};b.addEventListener('pointerdown',start);b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);b.addEventListener('pointerleave',stop);});
@@ -61,5 +76,19 @@ let night=false;document.querySelector('#day').onclick=()=>{night=!night;scene.b
 let aerial=false;document.querySelector('#map').onclick=()=>{aerial=!aerial;camera.position.set(aerial?0:450,aerial?1100:430,aerial?1:570);controls.update();document.querySelector('#map').textContent=aerial?'Vista 3D':'Vista aérea'};
 document.querySelector('#up').onclick=()=>camera.position.multiplyScalar(.82);document.querySelector('#down').onclick=()=>camera.position.multiplyScalar(1.22);document.querySelector('#reset').onclick=()=>{camera.position.set(430,390,520);controls.target.set(0,0,0);controls.update()};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-function animate(){requestAnimationFrame(animate);if(walking){const moving=moveState.forward||moveState.back||moveState.left||moveState.right;const speed=moving?0.42:0;const forward=(moveState.forward?1:0)-(moveState.back?1:0),side=(moveState.right?1:0)-(moveState.left?1:0);const nx=camera.position.x+(-Math.sin(walkYaw)*forward+Math.cos(walkYaw)*side)*speed,nz=camera.position.z+(-Math.cos(walkYaw)*forward-Math.sin(walkYaw)*side)*speed;camera.position.set(nx,2.1,nz);controls.target.set(nx+Math.sin(walkYaw)*10,2.1+Math.sin(walkPitch)*5,nz+Math.cos(walkYaw)*10);}controls.update();renderer.render(scene,camera)}animate();
+const walkRay=new THREE.Raycaster();
+function animate(){requestAnimationFrame(animate);if(walking){
+ const forward=(moveState.forward?1:0)-(moveState.back?1:0),side=(moveState.right?1:0)-(moveState.left?1:0);
+ if(forward||side){
+  const step=new THREE.Vector3(Math.sin(walkYaw)*forward+Math.cos(walkYaw)*side,0,Math.cos(walkYaw)*forward-Math.sin(walkYaw)*side);
+  if(step.lengthSq()>1)step.normalize();step.multiplyScalar(.34);
+  walkRay.set(new THREE.Vector3(camera.position.x,3.0,camera.position.z),step.clone().normalize());walkRay.far=2.8;
+  const hit=walkRay.intersectObjects(buildings.children,false)[0];
+  if(!hit||hit.distance>2.2)camera.position.add(step);
+ }
+ camera.position.y=2.1;
+ const cp=Math.cos(walkPitch),look=new THREE.Vector3(Math.sin(walkYaw)*cp,Math.sin(walkPitch),Math.cos(walkYaw)*cp);
+ camera.lookAt(camera.position.clone().add(look));
+ }else controls.update();
+ renderer.render(scene,camera)}animate();
 </script></body></html>
