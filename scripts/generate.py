@@ -18,63 +18,61 @@ def get(url, timeout=180):
         return response.read()
 
 def catastro_buildings():
-    """Consulta WFS INSPIRE BU. Si el WFS no responde, se conserva OSM."""
-    base = "https://ovc.catastro.meh.es/INSPIRE/wfsBU.aspx"
-    attempts = [
-        {"service":"WFS","version":"2.0.0","request":"GetFeature","typeNames":"BU.Building",
-         "outputFormat":"application/json","srsName":"EPSG:4258","count":"10000",
-         "bbox":f"{W},{S},{E},{N},urn:ogc:def:crs:EPSG::4258"},
-        {"service":"WFS","version":"1.1.0","request":"GetFeature","typeName":"BU.Building",
-         "outputFormat":"application/json","srsName":"EPSG:4258","maxFeatures":"10000",
-         "bbox":f"{W},{S},{E},{N},EPSG:4258"},
-        {"service":"WFS","version":"2.0.0","request":"GetFeature","typeNames":"BU:Building",
-         "outputFormat":"application/json","srsName":"EPSG:4258","count":"10000",
-         "bbox":f"{W},{S},{E},{N},urn:ogc:def:crs:EPSG::4258"},
-    ]
-    for params in attempts:
-        try:
-            url = base + "?" + urllib.parse.urlencode(params)
-            raw = get(url, 120)
-            data = json.loads(raw.decode("utf-8-sig"))
-            features = data.get("features", [])
-            if not features:
-                continue
-            result = []
-            for feature in features:
-                geom = feature.get("geometry") or {}
-                props = feature.get("properties") or {}
-                kind = geom.get("type")
-                coords = geom.get("coordinates") or []
-                polys = coords if kind == "MultiPolygon" else [coords] if kind == "Polygon" else []
-                floors = None
-                for key, value in props.items():
-                    if "floor" in key.lower() and value not in (None, ""):
-                        try:
-                            floors = float(str(value).replace(",", "."))
-                            break
-                        except ValueError:
-                            pass
-                for poly in polys:
-                    if not poly or not poly[0]:
+    """Descarga edificios Catastro en teselas <=4 km²; el WFS entrega GML 3.2."""
+    try:
+        from pyproj import Transformer
+    except ImportError:
+        print("pyproj no instalado; se omite Catastro WFS.")
+        return []
+    transformer = Transformer.from_crs("EPSG:25830", "EPSG:4326", always_xy=True)
+    to_utm = Transformer.from_crs("EPSG:4326", "EPSG:25830", always_xy=True)
+    a, b = to_utm.transform(W,S), to_utm.transform(E,N)
+    xmin,xmax=sorted((a[0],b[0])); ymin,ymax=sorted((a[1],b[1]))
+    tile=1900.0
+    results=[]; seen=set(); tiles=0
+    for x0 in [xmin+i*tile for i in range(math.ceil((xmax-xmin)/tile))]:
+        for y0 in [ymin+i*tile for i in range(math.ceil((ymax-ymin)/tile))]:
+            x1,y1=min(x0+tile,xmax),min(y0+tile,ymax); tiles+=1
+            params={"service":"WFS","version":"2.0.0","request":"GetFeature",
+                    "typenames":"BU.BUILDING","srsname":"EPSG::25830",
+                    "bbox":f"{x0},{y0},{x1},{y1},EPSG::25830"}
+            url="https://ovc.catastro.meh.es/INSPIRE/wfsBU.aspx?"+urllib.parse.urlencode(params)
+            try:
+                root=ET.fromstring(get(url,120))
+                for member in root.iter():
+                    if member.tag.split("}")[-1] not in ("member","featureMember"):
                         continue
-                    ring = poly[0]
-                    points = [xy(p[1], p[0]) for p in ring if len(p) >= 2]
-                    if len(points) >= 3:
-                        result.append({
-                            "id": str(feature.get("id", "catastro")),
-                            "points": points[:-1] if points[0] == points[-1] else points,
-                            "floors": floors,
-                            "height": max(3.2, min(60, floors*3.1)) if floors else None,
-                            "source": "Catastro INSPIRE",
-                        })
-            if result:
-                print(f"Catastro INSPIRE: {len(result)} volúmenes de edificio")
-                return result
-        except Exception as exc:
-            print("WFS Catastro no disponible en este intento:", str(exc)[:180])
-            time.sleep(2)
-    print("Aviso: Catastro WFS no devolvió geometrías; se usará la huella OSM.")
-    return []
+                    building=next((el for el in member.iter() if el.tag.split("}")[-1].lower()=="building"),None)
+                    if building is None: continue
+                    fid=next((v for k,v in building.attrib.items() if k.endswith("}id")),str(len(results)))
+                    if fid in seen: continue
+                    pos=next((el for el in building.iter() if el.tag.split("}")[-1]=="posList"),None)
+                    if pos is None or not pos.text: continue
+                    nums=[float(v) for v in pos.text.split()]
+                    dim=int(pos.attrib.get("srsDimension","2"))
+                    coords=list(zip(nums[::dim],nums[1::dim]))
+                    if len(coords)<3: continue
+                    points=[]
+                    for ux,uy in coords:
+                        lon,lat=transformer.transform(ux,uy); points.append(xy(lat,lon))
+                    if len(points)>3 and math.dist(points[0],points[-1])<0.05: points.pop()
+                    if len(points)<3: continue
+                    seen.add(fid)
+                    props={el.tag.split("}")[-1].lower():(el.text or "").strip()
+                           for el in building.iter() if el.text and len(el)==0}
+                    floors=None; height=None
+                    for key in ("numberoffloorsaboveground","numberoffloors","floorsaboveground"):
+                        try: floors=float(props[key]); break
+                        except (KeyError,ValueError): pass
+                    for key in ("heightaboveground","height"):
+                        try: height=float(props[key]); break
+                        except (KeyError,ValueError): pass
+                    if not height and floors: height=floors*3.1
+                    results.append({"id":fid,"points":points,"floors":floors,"height":height,"source":"Catastro INSPIRE"})
+            except Exception as exc:
+                print("Catastro tesela omitida:",str(exc)[:140])
+    print(f"Catastro INSPIRE: {len(results)} edificios de {tiles} teselas")
+    return results
 
 def osm_data():
     query = f"""[out:json][timeout:180];(way["building"]({S},{W},{N},{E});way["highway"]({S},{W},{N},{E}););out body geom;"""
