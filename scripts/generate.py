@@ -249,7 +249,8 @@ def osm_data():
             break
         time.sleep(5*(attempt+1))
     if raw is None:
-        raise SystemExit("No se pudo descargar OpenStreetMap.")
+        print("OpenStreetMap no disponible: se usarán los datos guardados.")
+        return [], []
     buildings, roads = [], []
     for el in raw.get("elements", []):
         geom = el.get("geometry") or []
@@ -384,8 +385,24 @@ for b in buildings:
     if not b.get("floors"):
         b["heightEstimated"] = True
 
+# Respaldo: si una fuente falla, se conserva lo guardado en data/base.
+_saved = json.load(open(_base, encoding="utf-8")) if _base.exists() else {}
+if not roads:
+    roads = _saved.get("roads") or []
+    print(f"Calles tomadas de data/base: {len(roads)}")
+if not roads:
+    raise SystemExit("Sin calles de OpenStreetMap ni respaldo: no se publica.")
 ortho_ok = get_pnoa()
+_ortho_base = OUT / "base" / "ortho.jpg"
+if not ortho_ok and _ortho_base.exists():
+    (OUT/"ortho.jpg").write_bytes(_ortho_base.read_bytes())
+    ortho_ok = True
+    print("Ortofoto tomada de data/base")
 terrain = get_terrain()
+if not terrain and _saved.get("terrain"):
+    terrain = _saved["terrain"]
+    terrain.pop("ortho", None)
+    print("Relieve tomado de data/base")
 payload = {
     "source":{"buildings":"Dirección General del Catastro INSPIRE + OpenStreetMap",
               "roads":"© OpenStreetMap contributors","ortho":"PNOA IGN-CNIG","terrain":"IGN MDT (WCS inspire)"},
