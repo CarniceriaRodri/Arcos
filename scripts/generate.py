@@ -28,7 +28,7 @@ def catastro_buildings():
 
     to_geo = Transformer.from_crs("EPSG:25830", "EPSG:4326", always_xy=True)
     atom_root = "https://www.catastro.hacienda.gob.es/INSPIRE/Buildings/ES.SDGC.BU.atom.xml"
-    municipality = "11006"
+    municipality = "53006"  # código Catastro (oficina 53 Jerez); INE es 11006
     zip_links = []
     visited = set()
     queue = [atom_root]
@@ -83,9 +83,8 @@ def catastro_buildings():
 
     if not zip_links:
         # Ruta oficial conocida del paquete municipal (Arcos de la Frontera = 11006).
-        for office in ("53", "11"):
-            zip_links.append(f"https://www.catastro.hacienda.gob.es/INSPIRE/Buildings/{office}/"
-                             + urllib.parse.quote("11006-ARCOS DE LA FRONTERA") + "/A.ES.SDGC.BU.11006.zip")
+        zip_links.append("https://www.catastro.hacienda.gob.es/INSPIRE/Buildings/53/"
+                         + urllib.parse.quote("53006-ARCOS DE LA FRONTERA") + "/A.ES.SDGC.BU.53006.zip")
         print("ATOM sin ZIP en los feeds; se prueba la ruta oficial directa.")
     if zip_links:
         try:
