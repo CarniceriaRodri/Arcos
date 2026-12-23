@@ -320,7 +320,10 @@ def get_terrain():
                         transform = ds.transform
                 values = []
                 for row in band.tolist():
-                    values.append([None if (nodata is not None and abs(v-nodata)<1e-6) else round(float(v),1) for v in row])
+                    values.append([None if ((nodata is not None and abs(v-nodata)<1e-6) or not (-20 < v < 2500) or v != v) else round(float(v),1) for v in row])
+                _ok = [v for row in values for v in row if v is not None]
+                if _ok:
+                    print(f"MDT: {len(_ok)} de {241*241} celdas válidas, cota {min(_ok):.0f}–{max(_ok):.0f} m; nodata={nodata}; transform={transform}")
                 if any(v is not None for row in values for v in row):
                     print(f"Relieve IGN descargado: {coverage}, malla 241x241")
                     return {"width":241,"height":241,"values":values,"source":f"IGN WCS {coverage}"}
