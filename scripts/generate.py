@@ -13,6 +13,7 @@ def xy(lat, lon):
     return [(lon-LON0)*111000*math.cos(math.radians(LAT0)), -(lat-LAT0)*111000]
 
 def get(url, timeout=180):
+    url = urllib.parse.quote(url, safe=":/?&=%+,;@#")
     req = urllib.request.Request(url, headers=HEADERS)
     with urllib.request.urlopen(req, timeout=timeout) as response:
         return response.read()
