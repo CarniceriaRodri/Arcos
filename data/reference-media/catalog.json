@@ -100,7 +100,9 @@
       ],
       "rights_status": "reference_only_pending_permission",
       "location_status": "proposed_from_video_description",
-      "notes": "Primera ruta prioritaria para organizar reconocimiento por tramos. La descripción aporta marcas de tiempo; no equivale a inspección visual fotograma a fotograma."
+      "notes": "Primera ruta prioritaria para organizar reconocimiento por tramos. La descripción aporta marcas de tiempo; no equivale a inspección visual fotograma a fotograma.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
     },
     {
       "id": "yt-happy-backpack-arcos-2024",
@@ -119,7 +121,9 @@
       ],
       "rights_status": "reference_only_pending_permission",
       "location_status": "proposed_from_video_description",
-      "notes": "Segundo recorrido a contrastar para calles tranquilas y vistas panorámicas."
+      "notes": "Segundo recorrido a contrastar para calles tranquilas y vistas panorámicas.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
     },
     {
       "id": "commons-iaph-embalse-2025",
@@ -133,7 +137,9 @@
       "license": "CC BY 4.0",
       "rights_status": "license_recorded_verify_attribution",
       "location_status": "named_location",
-      "notes": "Referencia de paisaje cultural, río y embalse."
+      "notes": "Referencia de paisaje cultural, río y embalse.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
     },
     {
       "id": "commons-iaph-mirador-abades-2025",
@@ -147,7 +153,9 @@
       "license": "CC BY 4.0",
       "rights_status": "license_recorded_verify_attribution",
       "location_status": "named_location",
-      "notes": "Referencia panorámica; conservar atribución y registrar modificaciones si se reutiliza."
+      "notes": "Referencia panorámica; conservar atribución y registrar modificaciones si se reutiliza.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
     },
     {
       "id": "commons-street-geolocated-2013",
@@ -165,7 +173,9 @@
       "license": "verify_on_commons_file_page",
       "rights_status": "license_review_required",
       "location_status": "geotagged_camera_position",
-      "notes": "La coordenada es la posición de la cámara, no necesariamente la posición exacta del edificio fotografiado."
+      "notes": "La coordenada es la posición de la cámara, no necesariamente la posición exacta del edificio fotografiado.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
     },
     {
       "id": "commons-street-2016-emijrp",
@@ -183,7 +193,9 @@
       "license": "verify_on_commons_file_page",
       "rights_status": "license_review_required",
       "location_status": "geotagged_camera_position",
-      "notes": "Pertenece a una colección de fotografías de Arcos de 2016."
+      "notes": "Pertenece a una colección de fotografías de Arcos de 2016.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
     },
     {
       "id": "commons-pena-vieja-2015",
@@ -201,7 +213,9 @@
       "license": "CC0",
       "rights_status": "license_recorded",
       "location_status": "geotagged_camera_position",
-      "notes": "Panorámica de la Peña Vieja, el tajo y la cara sur del núcleo."
+      "notes": "Panorámica de la Peña Vieja, el tajo y la cara sur del núcleo.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
     },
     {
       "id": "commons-mirador-pena-nueva-2021",
@@ -219,7 +233,9 @@
       "license": "CC BY-SA 4.0",
       "rights_status": "license_recorded_verify_attribution",
       "location_status": "geotagged_camera_position",
-      "notes": "La imagen contiene anotaciones de Iglesia de San Pedro y río Guadalete."
+      "notes": "La imagen contiene anotaciones de Iglesia de San Pedro y río Guadalete.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
     },
     {
       "id": "commons-embalse-2021",
@@ -233,7 +249,9 @@
       "license": "CC BY-SA 4.0",
       "rights_status": "license_recorded_verify_attribution",
       "location_status": "named_location",
-      "notes": "Referencia para el lago, presa y salida del Guadalete."
+      "notes": "Referencia para el lago, presa y salida del Guadalete.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
     },
     {
       "id": "commons-streets-category",
@@ -246,7 +264,9 @@
       "license": "per_file_review_required",
       "rights_status": "collection_index_only",
       "location_status": "named_collection",
-      "notes": "Colección de calles. Revisar autor, coordenadas y licencia de cada fotografía antes de incorporarla."
+      "notes": "Colección de calles. Revisar autor, coordenadas y licencia de cada fotografía antes de incorporarla.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
     },
     {
       "id": "commons-houses-category",
@@ -259,7 +279,9 @@
       "license": "per_file_review_required",
       "rights_status": "collection_index_only",
       "location_status": "named_collection",
-      "notes": "Colección de viviendas y edificios. No asumir que todas las imágenes representan fachadas residenciales ordinarias."
+      "notes": "Colección de viviendas y edificios. No asumir que todas las imágenes representan fachadas residenciales ordinarias.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
     },
     {
       "id": "commons-historic-centre-category",
@@ -272,7 +294,9 @@
       "license": "per_file_review_required",
       "rights_status": "collection_index_only",
       "location_status": "named_collection",
-      "notes": "Colección con fotografías de 2022 y 2024, calles, palacios, iglesias y panorámicas."
+      "notes": "Colección con fotografías de 2022 y 2024, calles, palacios, iglesias y panorámicas.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
     },
     {
       "id": "iaph-calle-nueva-2025",
@@ -286,7 +310,9 @@
       "license": "CC BY-NC-SA 3.0",
       "rights_status": "license_recorded_noncommercial_sharealike",
       "location_status": "named_location",
-      "notes": "Referencia visual oficial de calle y conjunto histórico. La licencia limita usos comerciales; revisar antes de distribuir."
+      "notes": "Referencia visual oficial de calle y conjunto histórico. La licencia limita usos comerciales; revisar antes de distribuir.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
     },
     {
       "id": "iaph-arco-mateo-gonzalez-2025",
@@ -300,7 +326,9 @@
       "license": "CC BY-NC-SA 3.0",
       "rights_status": "license_recorded_noncommercial_sharealike",
       "location_status": "named_location",
-      "notes": "Detalle arquitectónico del arco urbano. La licencia limita usos comerciales; revisar antes de distribuir."
+      "notes": "Detalle arquitectónico del arco urbano. La licencia limita usos comerciales; revisar antes de distribuir.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
     },
     {
       "id": "iaph-mirador-pena-vieja-2025",
@@ -314,7 +342,9 @@
       "license": "all_rights_reserved_unless_otherwise_stated",
       "rights_status": "reference_only_permission_required_for_reuse",
       "location_status": "named_location",
-      "notes": "Fotografía panorámica de alta resolución; repositorio indica derechos reservados."
+      "notes": "Fotografía panorámica de alta resolución; repositorio indica derechos reservados.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
     },
     {
       "id": "arcos-turismo-gallery",
@@ -325,7 +355,44 @@
       "license": "verify_with_site_owner",
       "rights_status": "reference_only_permission_required_for_reuse",
       "location_status": "partly_named_locations",
-      "notes": "Galería con referencias a San Pedro, entrada del Castillo, Plaza Murete, Plaza del Cabildo, Jardín Andalusí, balcón sobre la Peña y fiestas locales."
+      "notes": "Galería con referencias a San Pedro, entrada del Castillo, Plaza Murete, Plaza del Cabildo, Jardín Andalusí, balcón sobre la Peña y fiestas locales.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
     }
-  ]
+  ],
+  "reference_policy": {
+    "purpose": "Visual analysis and reconstruction guidance for the Arcos 3D model",
+    "principle": "A reference image may be catalogued and analysed for factual visual observations regardless of whether its licence permits redistribution or direct reuse in the final product.",
+    "allowed_reference_uses": [
+      "Observe architectural forms, proportions, openings, rooflines, materials and street furniture",
+      "Estimate dimensions and spatial relationships, recording uncertainty",
+      "Compare visual observations with cadastral, terrain, orthophoto and OSM data",
+      "Create original procedural geometry and original materials from independently recorded observations",
+      "Record provenance, creator, source URL, capture date, licence status and confidence"
+    ],
+    "restrictions": [
+      "Do not redistribute, embed, publish, or use the original photograph as a final texture unless the licence or permission allows it",
+      "Do not assume that a reconstruction automatically removes copyright concerns if it reproduces protected expressive details",
+      "Do not bypass access controls or download content contrary to site terms",
+      "Keep reference-only assets separate from assets cleared for redistribution"
+    ],
+    "required_metadata": {
+      "rights_status": [
+        "reference_only",
+        "reuse_permitted",
+        "permission_required",
+        "licence_unknown"
+      ],
+      "observation_status": [
+        "not_inspected",
+        "visually_inspected",
+        "cross_checked"
+      ],
+      "confidence": [
+        "low",
+        "medium",
+        "high"
+      ]
+    }
+  }
 }
