@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "crs": {
+    "geographic": "EPSG:4326",
+    "metric": "EPSG:25830",
+    "local_frame": "visor-local; transformación derivada del centro de cobertura"
+  },
+  "coverage": {
+    "name": "Arcos de la Frontera y entorno",
+    "scope": "municipality_and_surroundings"
+  },
+  "anchors": [],
+  "observations": [],
+  "sources": []
+}
