@@ -48,6 +48,7 @@ def catastro_buildings():
                 import re as _re
                 for m in list(_re.finditer(r"arcos|11006", txt, _re.I))[:3]:
                     print("  RAW:", txt[max(0, m.start()-250):m.end()+350].replace("\r\n", " "))
+                print("  TITULOS:", _re.findall(r"<title>\s*([^<]+?)\s*</title>", txt))
                 print("  RAW-INICIO:", txt[1200:2600].replace("\r\n", " "))
             feed = ET.fromstring(raw_feed)
         except Exception as exc:
