@@ -1,0 +1,329 @@
+{
+  "schema_version": 1,
+  "crs": "EPSG:4326",
+  "area_name": "Arcos de la Frontera y entorno del modelo inicial",
+  "bounds_wgs84": [
+    -5.83,
+    36.738,
+    -5.79,
+    36.768
+  ],
+  "grid": {
+    "rows": 4,
+    "columns": 4,
+    "method": "equal geographic bounding-box cells"
+  },
+  "statuses": [
+    "unassessed",
+    "references_found",
+    "partially_reviewed",
+    "reviewed",
+    "needs_more_references"
+  ],
+  "tiles": [
+    {
+      "id": "arcos-r1c1",
+      "row": 1,
+      "column": 1,
+      "bounds_wgs84": [
+        -5.83,
+        36.738,
+        -5.82,
+        36.7455
+      ],
+      "status": "unassessed",
+      "coverage": {
+        "photos": 0,
+        "videos": 0,
+        "buildings_reviewed": 0,
+        "roads_reviewed": 0
+      },
+      "notes": "Sectorización inicial por cuadrícula; no representa límites administrativos ni confirma cobertura visual."
+    },
+    {
+      "id": "arcos-r1c2",
+      "row": 1,
+      "column": 2,
+      "bounds_wgs84": [
+        -5.82,
+        36.738,
+        -5.81,
+        36.7455
+      ],
+      "status": "unassessed",
+      "coverage": {
+        "photos": 0,
+        "videos": 0,
+        "buildings_reviewed": 0,
+        "roads_reviewed": 0
+      },
+      "notes": "Sectorización inicial por cuadrícula; no representa límites administrativos ni confirma cobertura visual."
+    },
+    {
+      "id": "arcos-r1c3",
+      "row": 1,
+      "column": 3,
+      "bounds_wgs84": [
+        -5.81,
+        36.738,
+        -5.8,
+        36.7455
+      ],
+      "status": "unassessed",
+      "coverage": {
+        "photos": 0,
+        "videos": 0,
+        "buildings_reviewed": 0,
+        "roads_reviewed": 0
+      },
+      "notes": "Sectorización inicial por cuadrícula; no representa límites administrativos ni confirma cobertura visual."
+    },
+    {
+      "id": "arcos-r1c4",
+      "row": 1,
+      "column": 4,
+      "bounds_wgs84": [
+        -5.8,
+        36.738,
+        -5.79,
+        36.7455
+      ],
+      "status": "unassessed",
+      "coverage": {
+        "photos": 0,
+        "videos": 0,
+        "buildings_reviewed": 0,
+        "roads_reviewed": 0
+      },
+      "notes": "Sectorización inicial por cuadrícula; no representa límites administrativos ni confirma cobertura visual."
+    },
+    {
+      "id": "arcos-r2c1",
+      "row": 2,
+      "column": 1,
+      "bounds_wgs84": [
+        -5.83,
+        36.7455,
+        -5.82,
+        36.753
+      ],
+      "status": "unassessed",
+      "coverage": {
+        "photos": 0,
+        "videos": 0,
+        "buildings_reviewed": 0,
+        "roads_reviewed": 0
+      },
+      "notes": "Sectorización inicial por cuadrícula; no representa límites administrativos ni confirma cobertura visual."
+    },
+    {
+      "id": "arcos-r2c2",
+      "row": 2,
+      "column": 2,
+      "bounds_wgs84": [
+        -5.82,
+        36.7455,
+        -5.81,
+        36.753
+      ],
+      "status": "unassessed",
+      "coverage": {
+        "photos": 0,
+        "videos": 0,
+        "buildings_reviewed": 0,
+        "roads_reviewed": 0
+      },
+      "notes": "Sectorización inicial por cuadrícula; no representa límites administrativos ni confirma cobertura visual."
+    },
+    {
+      "id": "arcos-r2c3",
+      "row": 2,
+      "column": 3,
+      "bounds_wgs84": [
+        -5.81,
+        36.7455,
+        -5.8,
+        36.753
+      ],
+      "status": "unassessed",
+      "coverage": {
+        "photos": 0,
+        "videos": 0,
+        "buildings_reviewed": 0,
+        "roads_reviewed": 0
+      },
+      "notes": "Sectorización inicial por cuadrícula; no representa límites administrativos ni confirma cobertura visual."
+    },
+    {
+      "id": "arcos-r2c4",
+      "row": 2,
+      "column": 4,
+      "bounds_wgs84": [
+        -5.8,
+        36.7455,
+        -5.79,
+        36.753
+      ],
+      "status": "unassessed",
+      "coverage": {
+        "photos": 0,
+        "videos": 0,
+        "buildings_reviewed": 0,
+        "roads_reviewed": 0
+      },
+      "notes": "Sectorización inicial por cuadrícula; no representa límites administrativos ni confirma cobertura visual."
+    },
+    {
+      "id": "arcos-r3c1",
+      "row": 3,
+      "column": 1,
+      "bounds_wgs84": [
+        -5.83,
+        36.753,
+        -5.82,
+        36.7605
+      ],
+      "status": "unassessed",
+      "coverage": {
+        "photos": 0,
+        "videos": 0,
+        "buildings_reviewed": 0,
+        "roads_reviewed": 0
+      },
+      "notes": "Sectorización inicial por cuadrícula; no representa límites administrativos ni confirma cobertura visual."
+    },
+    {
+      "id": "arcos-r3c2",
+      "row": 3,
+      "column": 2,
+      "bounds_wgs84": [
+        -5.82,
+        36.753,
+        -5.81,
+        36.7605
+      ],
+      "status": "unassessed",
+      "coverage": {
+        "photos": 0,
+        "videos": 0,
+        "buildings_reviewed": 0,
+        "roads_reviewed": 0
+      },
+      "notes": "Sectorización inicial por cuadrícula; no representa límites administrativos ni confirma cobertura visual."
+    },
+    {
+      "id": "arcos-r3c3",
+      "row": 3,
+      "column": 3,
+      "bounds_wgs84": [
+        -5.81,
+        36.753,
+        -5.8,
+        36.7605
+      ],
+      "status": "unassessed",
+      "coverage": {
+        "photos": 0,
+        "videos": 0,
+        "buildings_reviewed": 0,
+        "roads_reviewed": 0
+      },
+      "notes": "Sectorización inicial por cuadrícula; no representa límites administrativos ni confirma cobertura visual."
+    },
+    {
+      "id": "arcos-r3c4",
+      "row": 3,
+      "column": 4,
+      "bounds_wgs84": [
+        -5.8,
+        36.753,
+        -5.79,
+        36.7605
+      ],
+      "status": "unassessed",
+      "coverage": {
+        "photos": 0,
+        "videos": 0,
+        "buildings_reviewed": 0,
+        "roads_reviewed": 0
+      },
+      "notes": "Sectorización inicial por cuadrícula; no representa límites administrativos ni confirma cobertura visual."
+    },
+    {
+      "id": "arcos-r4c1",
+      "row": 4,
+      "column": 1,
+      "bounds_wgs84": [
+        -5.83,
+        36.7605,
+        -5.82,
+        36.768
+      ],
+      "status": "unassessed",
+      "coverage": {
+        "photos": 0,
+        "videos": 0,
+        "buildings_reviewed": 0,
+        "roads_reviewed": 0
+      },
+      "notes": "Sectorización inicial por cuadrícula; no representa límites administrativos ni confirma cobertura visual."
+    },
+    {
+      "id": "arcos-r4c2",
+      "row": 4,
+      "column": 2,
+      "bounds_wgs84": [
+        -5.82,
+        36.7605,
+        -5.81,
+        36.768
+      ],
+      "status": "unassessed",
+      "coverage": {
+        "photos": 0,
+        "videos": 0,
+        "buildings_reviewed": 0,
+        "roads_reviewed": 0
+      },
+      "notes": "Sectorización inicial por cuadrícula; no representa límites administrativos ni confirma cobertura visual."
+    },
+    {
+      "id": "arcos-r4c3",
+      "row": 4,
+      "column": 3,
+      "bounds_wgs84": [
+        -5.81,
+        36.7605,
+        -5.8,
+        36.768
+      ],
+      "status": "unassessed",
+      "coverage": {
+        "photos": 0,
+        "videos": 0,
+        "buildings_reviewed": 0,
+        "roads_reviewed": 0
+      },
+      "notes": "Sectorización inicial por cuadrícula; no representa límites administrativos ni confirma cobertura visual."
+    },
+    {
+      "id": "arcos-r4c4",
+      "row": 4,
+      "column": 4,
+      "bounds_wgs84": [
+        -5.8,
+        36.7605,
+        -5.79,
+        36.768
+      ],
+      "status": "unassessed",
+      "coverage": {
+        "photos": 0,
+        "videos": 0,
+        "buildings_reviewed": 0,
+        "roads_reviewed": 0
+      },
+      "notes": "Sectorización inicial por cuadrícula; no representa límites administrativos ni confirma cobertura visual."
+    }
+  ]
+}
