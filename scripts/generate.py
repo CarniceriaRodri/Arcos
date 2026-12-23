@@ -3,8 +3,8 @@
 import json, math, os, time, urllib.parse, urllib.request, xml.etree.ElementTree as ET
 from pathlib import Path
 
-S, W, N, E = 36.735, -5.835, 36.805, -5.715
-LAT0, LON0 = 36.76, -5.80
+S, W, N, E = 36.738, -5.830, 36.768, -5.790
+LAT0, LON0 = 36.753, -5.810
 HEADERS = {"User-Agent": "Arcos3D/2.0 (public geographic data viewer)", "Accept": "*/*"}
 OUT = Path("data")
 OUT.mkdir(exist_ok=True)
@@ -27,7 +27,7 @@ def catastro_buildings():
         return []
 
     to_geo = Transformer.from_crs("EPSG:25830", "EPSG:4326", always_xy=True)
-    atom_root = "https://www.catastro.hacienda.gob.es/INSPIRE/buildings/ES.SDGC.BU.atom.xml"
+    atom_root = "https://www.catastro.hacienda.gob.es/INSPIRE/Buildings/ES.SDGC.BU.atom.xml"
     municipality = "11006"
     zip_links = []
     visited = set()
@@ -56,10 +56,16 @@ def catastro_buildings():
                 full = urllib.parse.urljoin(feed_url, href)
                 if municipality in (title + " " + full) and full.lower().split("?")[0].endswith(".zip"):
                     zip_links.append(full)
-                elif full.lower().split("?")[0].endswith(".atom.xml") and full not in visited:
+                elif (full.lower().split("?")[0].endswith(".xml") and "atom" in full.lower()
+                      and "/buildings/" in full.lower() and full not in visited):
                     # Seguir feeds intermedios; limitar la búsqueda al árbol oficial.
                     queue.append(full)
 
+    if not zip_links:
+        # Ruta oficial conocida del paquete municipal (Arcos de la Frontera = 11006).
+        zip_links.append("https://www.catastro.hacienda.gob.es/INSPIRE/Buildings/11/"
+                         + urllib.parse.quote("11006-ARCOS DE LA FRONTERA") + "/A.ES.SDGC.BU.11006.zip")
+        print("ATOM sin ZIP en los feeds; se prueba la ruta oficial directa.")
     if zip_links:
         try:
             zip_url = zip_links[0]
@@ -270,7 +276,8 @@ def get_terrain():
         ids = [e.text for e in root.iter() if e.tag.split("}")[-1] == "CoverageId" and e.text]
         if not ids:
             raise ValueError("WCS no anuncia identificadores de cobertura")
-        coverage = next((x for x in ids if "05" in x or "mdt" in x.lower()), ids[0])
+        print("Coberturas WCS IGN:", ", ".join(ids[:12]))
+        coverage = next((x for x in ("Elevacion4258_5","Elevacion4258_25","Elevacion4258_200") if x in ids), ids[0])
         base_params = {"service":"WCS","version":"2.0.1","request":"GetCoverage",
                        "coverageId":coverage,"format":"image/tiff"}
         subsets = [
@@ -287,15 +294,15 @@ def get_terrain():
                 raw = get(base+"?"+query, 180)
                 with MemoryFile(raw) as mem:
                     with mem.open() as ds:
-                        band = ds.read(1, out_shape=(65,65))
+                        band = ds.read(1, out_shape=(241,241))
                         nodata = ds.nodata
                         transform = ds.transform
                 values = []
                 for row in band.tolist():
                     values.append([None if (nodata is not None and abs(v-nodata)<1e-6) else round(float(v),1) for v in row])
                 if any(v is not None for row in values for v in row):
-                    print(f"Relieve IGN descargado: {coverage}, malla 65x65")
-                    return {"width":65,"height":65,"values":values,"source":"IGN WCS Elevacion4258_1000 (resolución 1 km)"}
+                    print(f"Relieve IGN descargado: {coverage}, malla 241x241")
+                    return {"width":241,"height":241,"values":values,"source":f"IGN WCS {coverage}"}
             except Exception as exc:
                 print("WCS MDT intento alternativo:", str(exc)[:150])
         raise ValueError("No se pudo interpretar la cobertura MDT")
@@ -334,7 +341,7 @@ ortho_ok = get_pnoa()
 terrain = get_terrain()
 payload = {
     "source":{"buildings":"Dirección General del Catastro INSPIRE + OpenStreetMap",
-              "roads":"© OpenStreetMap contributors","ortho":"PNOA IGN-CNIG","terrain":"IGN WCS Elevacion4258_1000 (resolución 1 km)"},
+              "roads":"© OpenStreetMap contributors","ortho":"PNOA IGN-CNIG","terrain":"IGN MDT (WCS inspire)"},
     "center":[LAT0,LON0],"bounds":[W,S,E,N],
     "buildings":buildings,"roads":roads,
     "ortho":"./data/ortho.jpg" if ortho_ok else None,
