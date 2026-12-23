@@ -34,8 +34,15 @@ function applyTerrain(grid){
  geo.computeVertexNormals();
  terrainMesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0x9bab7a}));
  terrainMesh.position.y=0;terrainMesh.receiveShadow=true;scene.add(terrainMesh);ground.position.y=-4;
+ addCliffs(geo);
  if(grid.ortho){new THREE.TextureLoader().load(grid.ortho,tex=>{tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();terrainMesh.material.map=tex;terrainMesh.material.color.set(0xffffff);terrainMesh.material.needsUpdate=true;});}
 }
+function addCliffs(geo){const p=geo.toNonIndexed().attributes.position,pos=[],uv=[],a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3();
+ for(let i=0;i<p.count;i+=3){a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+1);c.fromBufferAttribute(p,i+2);n.subVectors(c,b).cross(a.clone().sub(b)).normalize();if(Math.abs(n.y)>.78)continue;
+  for(const v of[a,b,c]){pos.push(v.x,v.y+.25,v.z);uv.push((v.x+v.z)/45,v.y/24)}}
+ const tex=makeTex(256,128,x=>{paint(x,'#c9a466',0,0,256,128);for(let j=0;j<24;j++)paint(x,j%3?'rgba(120,85,45,.22)':'rgba(240,215,160,.35)',0,(j*43)%128,256,2+j%4);for(let i=0;i<500;i++)paint(x,i%2?'rgba(90,65,35,.25)':'rgba(255,232,180,.25)',(i*89)%256,(i*47+i*i%41)%128,2,3+i%9)});
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+ scene.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:tex,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})))}
 function applyOrtho(path){
  if(!path)return;
  new THREE.TextureLoader().load(path,tex=>{
@@ -54,7 +61,7 @@ function line(points,color,width=2){const c=new THREE.Color(color),hw=width/2;co
   base+=(n+1)*2}
  if(!pos.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(pos.filter((v,i)=>i%3!==1).map(v=>v/2.4),2));g.setIndex(idx);roadParts.push(g);}
 function flushRoads(){if(!roadParts.length)return;const m=mergeGeometries(roadParts.map(g=>g.toNonIndexed()),false);m.computeVertexNormals();roads.add(new THREE.Mesh(m,new THREE.MeshLambertMaterial({map:paveTex,vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})));}
-const WALLS=[0xf4efe4,0xece4d2,0xf7f3ea,0xe3d7bd,0xefe6d6,0xd8c9a8].map(c=>new THREE.Color(c)),ROOFS=[0xb5593d,0xa4503a,0xc2694a,0x9a4a35].map(c=>new THREE.Color(c));
+const WALLS=[0xfbf9f4,0xf7f3ea,0xffffff,0xf1ebdd,0xfaf6ee,0xe9dfca].map(c=>new THREE.Color(c)),ROOFS=[0xb5423a,0xa4503a,0xb86a4a,0x9a4a35].map(c=>new THREE.Color(c));
 /* Aspecto genérico generado por código: no son las fachadas reales */
 function makeTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t}
 function paint(x,color,l,t,w,h){x.fillStyle=color;x.fillRect(l,t,w,h)}
@@ -72,7 +79,10 @@ const tileTex=makeTex(64,64,x=>{paint(x,'#fff',0,0,64,64);for(let i=0;i<8;i++){p
 const paveTex=makeTex(128,128,x=>{paint(x,'#8f887c',0,0,128,128);for(let j=0;j<8;j++)for(let i=0;i<9;i++){const g=170+((i*37+j*53)%60);paint(x,`rgb(${g},${g-6},${g-18})`,i*16-(j%2)*8+1,j*16+1,14,14)}});
 const layer=map=>({pos:[],uv:[],col:[],ranges:[],mat:new THREE.MeshLambertMaterial({vertexColors:true,map,flatShading:true})});
 let layers,chunkN=0;const byId=new Map();
-const newLayers=()=>({ground:layer(groundTex),upper:layer(upperTex),plain:layer(null),tile:layer(tileTex)});
+const stoneTex=makeTex(256,128,x=>{paint(x,'#fff',0,0,256,128);for(let j=0;j<8;j++){paint(x,'rgba(90,70,45,.35)',0,j*16,256,2);for(let i=0;i<8;i++){paint(x,'rgba(90,70,45,.35)',i*32+(j%2)*16,j*16,2,16);paint(x,`rgba(110,85,50,${((i*5+j*3)%7)/30})`,i*32+(j%2)*16,j*16,32,16)}}});
+/* recinto del castillo e iglesia junto a la Plaza del Cabildo: [x0,x1,z0,z1] aproximados */
+const MONUMENTS=[[301,351,499,541],[210,283,504,567]],STONE=new THREE.Color(0xc8aa76);
+const newLayers=()=>({stone:layer(stoneTex),ground:layer(groundTex),upper:layer(upperTex),plain:layer(null),tile:layer(tileTex)});
 function flush(){if(!layers)return;for(const L of Object.values(layers)){if(!L.pos.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(L.pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(L.uv,2));g.setAttribute('color',new THREE.Uint8BufferAttribute(L.col,3,true));const m=new THREE.Mesh(g,L.mat);m.userData.ranges=L.ranges;m.receiveShadow=true;buildings.add(m)}layers=null;chunkN=0}
 let orthoPix=null;
 async function loadOrtho(path){if(!path)return;try{const img=new Image();img.src=path;await img.decode();const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');x.drawImage(img,0,0);orthoPix={d:x.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height}}catch(e){console.warn('Ortofoto para tejados',e)}}
@@ -82,8 +92,9 @@ function addBuilding(b){if(!b.points||b.points.length<3)return;const P=b.points,
  layers=layers||newLayers();const paintW=WALLS[seed%WALLS.length],socle=new THREE.Color(0xb9ab8c),mine=new Set();
  const vert=(L,x,y,z,u,v,c)=>{L.pos.push(x,y,z);L.uv.push(u,v);L.col.push(c.r*255,c.g*255,c.b*255);mine.add(L)};
  const quad=(L,w,y0,y1,u0,u1,v0,v1,c)=>{const ax=w.a[0],az=w.a[1],bx=ax+w.ux*w.len,bz=az+w.uz*w.len;vert(L,ax,y0,az,u0,v0,c);vert(L,bx,y0,bz,u1,v0,c);vert(L,bx,y1,bz,u1,v1,c);vert(L,ax,y0,az,u0,v0,c);vert(L,bx,y1,bz,u1,v1,c);vert(L,ax,y1,az,u0,v1,c)};
- const floors=Math.max(1,Math.floor(h/2.8)),fh=h/floors;
- for(let i=0;i<n;i++){const w=wall(b,i);if(!w.len)continue;const deep=gy-low>.8,foot=deep?gy:low;if(deep)quad(layers.plain,w,low,gy,0,1,0,1,socle);
+ const floors=Math.max(1,Math.floor(h/2.8)),fh=h/floors,stone=MONUMENTS.some(([x0,x1,z0,z1])=>cx>x0&&cx<x1&&cz>z0&&cz<z1);
+ for(let i=0;i<n;i++){const w=wall(b,i);if(!w.len)continue;
+  if(stone){quad(layers.stone,w,low,top,0,w.len/6,0,(top-low)/3,STONE);continue}const deep=gy-low>.8,foot=deep?gy:low;if(deep)quad(layers.plain,w,low,gy,0,1,0,1,socle);
   if(w.len<2.2){quad(layers.plain,w,foot,top,0,1,0,1,paintW);continue}
   const bays=Math.max(1,Math.round(w.len/2.8)),off=(seed+i*3)%4,u0=off/4,u1=(off+bays)/4,first=gy+Math.min(fh,top-gy);
   quad(layers.ground,w,foot,first,u0,u1,(foot-gy)/fh,1,paintW);
