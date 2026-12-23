@@ -1,0 +1,29 @@
+name: Validar Arcos 3D
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/fotogrametria-4k]
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validar sintaxis Python
+        run: python -m py_compile scripts/generate.py scripts/import_photogrammetry.py scripts/photos.py
+      - name: Validar HTML y JavaScript básico
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          assert "mapCenterLat" in html
+          assert "mapCenterLon" in html
+          assert "photogrammetry.json" in html
+          assert "p.lon+5.810" not in html
+          print("Comprobaciones estáticas correctas")
+          PY

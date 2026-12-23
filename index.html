@@ -20,7 +20,7 @@ scene.add(new THREE.HemisphereLight(0xdcecff,0x8a7a5a,1.5));
 {const c=document.createElement('canvas');c.width=2;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#4f86c6');g.addColorStop(.55,'#a9cbe6');g.addColorStop(1,'#e8e2d0');x.fillStyle=g;x.fillRect(0,0,2,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;scene.background=t;scene.fog=new THREE.Fog(0xcfd9d8,1400,4200);}
 const sun=new THREE.DirectionalLight(0xffedcc,2.1);sun.position.set(-350,650,250);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(16000,11000),new THREE.MeshStandardMaterial({color:0xb8b99a,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-4;ground.receiveShadow=true;scene.add(ground);
-let terrainMesh=null, orthoTexture=null, terrainGrid=null, terrainMin=0, TW=3558, TD=3330;
+let terrainMesh=null, orthoTexture=null, terrainGrid=null, terrainMin=0, TW=3558, TD=3330, mapCenterLat=36.753, mapCenterLon=-5.810;
 function heightAt(x,z){if(!terrainGrid)return 0;const V=terrainGrid.values,rows=V.length,cols=V[0].length;const fx=Math.max(0,Math.min(cols-1.001,(x+TW/2)/TW*(cols-1))),fz=Math.max(0,Math.min(rows-1.001,(z+TD/2)/TD*(rows-1)));const i=Math.floor(fx),j=Math.floor(fz),a=fx-i,c=fz-j;const g=(jj,ii)=>{const v=V[jj][ii];return Number.isFinite(v)?v-terrainMin:0};return (g(j,i)*(1-a)+g(j,i+1)*a)*(1-c)+(g(j+1,i)*(1-a)+g(j+1,i+1)*a)*c;}
 function applyTerrain(grid){
  if(!grid||!grid.values||grid.values.length<2)return;
@@ -64,7 +64,7 @@ function addBuilding(b){if(!b.points||b.points.length<3)return;let g;try{g=new T
  const gy=heightAt(cx,cz),roof=ROOFS[((Number(b.id)||0)*7+b.points.length)%ROOFS.length],pos=g.attributes.position;for(let k=0;k<n.count;k++){const up=Math.abs(n.getY(k))>.5,c=up?roof:w,t=up?1:.72+.28*Math.min(1,Math.max(0,(pos.getY(k)-gy)/h));col[k*3]=c.r*t;col[k*3+1]=c.g*t;col[k*3+2]=c.b*t}
  g.setAttribute('color',new THREE.BufferAttribute(col,3));chunk.push(g.index?g.toNonIndexed():g);if(g.index)g.dispose();if(++chunkN>=1500)flush();}
 function terrain(){const geo=new THREE.PlaneGeometry(2200,2200,40,40);geo.rotateX(-Math.PI/2);const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,Math.sin(x*.006)*4+Math.cos(z*.005)*5+Math.sin((x+z)*.012)*2)}geo.computeVertexNormals();const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x9da987,roughness:1,side:THREE.DoubleSide}));m.position.y=-3;scene.add(m);ground.visible=false;}
-try{const res=await fetch('./data/map.json');if(!res.ok)throw Error('Todavía no hay datos generados');const data=await res.json();if(data.bounds){const [w,s0,e,n]=data.bounds,k=111000*Math.cos(data.center[0]*Math.PI/180);TW=(e-w)*k;TD=(n-s0)*111000}if(data.terrain)data.terrain.ortho=data.ortho;applyTerrain(data.terrain);for(const b of data.buildings)addBuilding(b);flush();for(const r of data.roads)line(r.points,r.kind==='primary'?0xcfc6b0:r.kind==='secondary'?0xd9d1be:0xe2dccb,r.kind==='primary'?8:r.kind==='secondary'?6:4);flushRoads();if(!data.terrain)terrain();status.textContent=data.buildings.length.toLocaleString('es')+' edificios · '+data.roads.length.toLocaleString('es')+' calles · '+(data.terrain?'relieve IGN':'relieve aproximado');if(data.center){controls.target.set(0,0,0);camera.position.set(480,430,570)}}catch(e){status.textContent='Esperando datos · '+e.message;terrain();const label=document.createElement('div');label.style.cssText='position:absolute;inset:40% 8% auto;text-align:center;color:#233b49;background:#ffffffd9;padding:18px;border-radius:14px';label.innerHTML='<b>El mapa está en construcción</b><br>El generador descargará los edificios y calles públicos en la primera ejecución de GitHub Actions.';host.appendChild(label)}
+try{const res=await fetch('./data/map.json');if(!res.ok)throw Error('Todavía no hay datos generados');const data=await res.json();if(data.center){mapCenterLat=data.center[0];mapCenterLon=data.center[1]}if(data.bounds){const [w,s0,e,n]=data.bounds,k=111000*Math.cos(data.center[0]*Math.PI/180);TW=(e-w)*k;TD=(n-s0)*111000}if(data.terrain)data.terrain.ortho=data.ortho;applyTerrain(data.terrain);for(const b of data.buildings)addBuilding(b);flush();for(const r of data.roads)line(r.points,r.kind==='primary'?0xcfc6b0:r.kind==='secondary'?0xd9d1be:0xe2dccb,r.kind==='primary'?8:r.kind==='secondary'?6:4);flushRoads();if(!data.terrain)terrain();status.textContent=data.buildings.length.toLocaleString('es')+' edificios · '+data.roads.length.toLocaleString('es')+' calles · '+(data.terrain?'relieve IGN':'relieve aproximado');if(data.center){controls.target.set(0,0,0);camera.position.set(480,430,570)}}catch(e){status.textContent='Esperando datos · '+e.message;terrain();const label=document.createElement('div');label.style.cssText='position:absolute;inset:40% 8% auto;text-align:center;color:#233b49;background:#ffffffd9;padding:18px;border-radius:14px';label.innerHTML='<b>El mapa está en construcción</b><br>El generador descargará los edificios y calles públicos en la primera ejecución de GitHub Actions.';host.appendChild(label)}
 const panel=document.querySelector('#photoPanel'), photoList=document.querySelector('#photoList'), photoCount=document.querySelector('#photoCount');
 let walking=false,walkYaw=0,walkPitch=0,moveState={forward:false,back:false,left:false,right:false};
 function setWalking(on){
@@ -107,11 +107,34 @@ fetch('./data/photos.json').then(r=>{if(!r.ok)throw Error('Catálogo aún no pub
    const info=document.createElement('div');info.textContent=p.title+' · '+(p.author||'Autor no indicado')+' · '+(p.license||'Licencia no indicada');viewer.append(close,big,info);
    if(p.page){const link=document.createElement('a');link.href=p.page;link.target='_blank';link.rel='noopener';link.textContent='Ficha original y licencia';link.style.color='#bce5ff';viewer.append(link)}
    if(p.lat!==null&&p.lon!==null){const street=document.createElement('a');street.href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+p.lat+','+p.lon;street.target='_blank';street.rel='noopener';street.textContent='Abrir Street View en este punto';street.style.color='#bce5ff';viewer.append(street);
-    const x=(p.lon+5.810)*111000*Math.cos(36.753*Math.PI/180),z=-(p.lat-36.753)*111000,gy=heightAt(x,z);controls.target.set(x,gy+5,z);camera.position.set(x+38,gy+18,z+38);controls.update();}
+    const x=(p.lon-mapCenterLon)*111000*Math.cos(mapCenterLat*Math.PI/180),z=-(p.lat-mapCenterLat)*111000,gy=heightAt(x,z);controls.target.set(x,gy+5,z);camera.position.set(x+38,gy+18,z+38);controls.update();}
    document.body.append(viewer);
   }; photoList.append(card);
  }
 }).catch(e=>photoCount.textContent='Las fotografías se cargarán al completar la publicación. '+e.message);
+
+// Fotogramas importados desde Videosroldayan: referencias geolocalizadas, no texturas métricas.
+fetch('./data/photogrammetry.json').then(r=>{if(!r.ok)throw Error('Sin fotogramas importados');return r.json()}).then(data=>{
+ const frames=data.frames||[];
+ const count=document.createElement('p');count.textContent=frames.length+' fotogramas 4K importados · '+(data.skipped||0)+' omitidos';photoCount.append(count);
+ for(const p of frames){
+  const card=document.createElement('button');card.className='photo';
+  const img=document.createElement('img');img.loading='lazy';img.src=p.image;img.alt='Fotograma '+p.id;
+  const caption=document.createElement('span');caption.textContent=p.id+(p.blurred?' · revisar desenfoque':'');
+  card.append(img,caption);
+  card.onclick=()=>{
+   const x=(p.lon-mapCenterLon)*111000*Math.cos(mapCenterLat*Math.PI/180),z=-(p.lat-mapCenterLat)*111000,gy=heightAt(x,z);
+   controls.target.set(x,gy+5,z);camera.position.set(x+38,gy+18,z+38);controls.update();
+   const viewer=document.createElement('div');viewer.style.cssText='position:absolute;inset:10% 5%;z-index:9;background:#101820f5;border-radius:14px;padding:12px;color:white;display:flex;flex-direction:column;gap:8px';
+   const close=document.createElement('button');close.textContent='Cerrar';close.onclick=()=>viewer.remove();
+   const big=document.createElement('img');big.src=p.image;big.style.cssText='width:100%;height:72%;object-fit:contain;min-height:0';
+   const info=document.createElement('div');info.textContent='GPS '+p.lat.toFixed(6)+', '+p.lon.toFixed(6)+' · Alt. '+(p.altitude_m??'—')+' m · Rumbo '+(p.yaw_deg??'—')+'° · '+(p.blurred?'Revisar desenfoque':'Nitidez no marcada');
+   viewer.append(close,big,info);document.body.append(viewer);
+  };
+  photoList.append(card);
+ }
+}).catch(()=>{});
+
 let night=false;document.querySelector('#day').onclick=()=>{night=!night;scene.background=new THREE.Color(night?0x101b35:0x9fc4d5);scene.fog.color.copy(scene.background);sun.intensity=night?.22:2.1;scene.children.find(x=>x.isHemisphereLight).intensity=night?.35:2;ground.material.color.set(night?0x303b37:0xb8b99a);document.querySelector('#day').textContent=night?'☾ Noche':'☀ Día'};
 let aerial=false;document.querySelector('#map').onclick=()=>{aerial=!aerial;camera.position.set(aerial?0:450,aerial?1100:430,aerial?1:570);controls.update();document.querySelector('#map').textContent=aerial?'Vista 3D':'Vista aérea'};
 document.querySelector('#up').onclick=()=>camera.position.multiplyScalar(.82);document.querySelector('#down').onclick=()=>camera.position.multiplyScalar(1.22);document.querySelector('#reset').onclick=()=>{camera.position.set(430,390,520);controls.target.set(0,0,0);controls.update()};
