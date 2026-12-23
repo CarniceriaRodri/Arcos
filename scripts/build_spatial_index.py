@@ -131,7 +131,7 @@ def main():
     index = build_index(model, previous)
     validate(index)
     INDEX_PATH.parent.mkdir(parents=True, exist_ok=True)
-    INDEX_PATH.write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\\n", encoding="utf-8")
+    INDEX_PATH.write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"SRE-Arcos generado: {len(index['anchors'])} anclajes; "
           f"{len(index['observations'])} observaciones preservadas")
 
