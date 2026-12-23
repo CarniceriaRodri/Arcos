@@ -41,7 +41,9 @@ def catastro_buildings():
             continue
         visited.add(feed_url)
         try:
-            feed = ET.fromstring(get(feed_url, 120))
+            raw_feed = get(feed_url, 120)
+            print("Feed", feed_url, len(raw_feed), "bytes:", raw_feed[:200])
+            feed = ET.fromstring(raw_feed)
         except Exception as exc:
             print("ATOM Catastro feed no disponible:", str(exc)[:140])
             continue
@@ -54,6 +56,7 @@ def catastro_buildings():
                      if x.tag.split("}")[-1] == "link" and x.attrib.get("href")]
             for href in links:
                 full = urllib.parse.urljoin(feed_url, href)
+                if len(visited) <= 2: print('  enlace:', title[:40], full[:150])
                 if municipality in (title + " " + full) and full.lower().split("?")[0].endswith(".zip"):
                     zip_links.append(full)
                 elif (full.lower().split("?")[0].endswith(".xml") and "atom" in full.lower()
@@ -70,7 +73,11 @@ def catastro_buildings():
         try:
             zip_url = zip_links[0]
             print("Paquete ATOM Catastro localizado:", zip_url)
-            archive = zipfile.ZipFile(io.BytesIO(get(zip_url, 300)))
+            blob = get(zip_url, 300)
+            if blob[:2] != b"PK":
+                print("Respuesta no ZIP (", len(blob), "bytes):", blob[:300])
+                raise ValueError("el servidor no devolvió un ZIP")
+            archive = zipfile.ZipFile(io.BytesIO(blob))
             members = archive.namelist()
             # buildingpart aporta las huellas de cada volumen constructivo;
             # building queda como respaldo cuando no exista esa capa.
