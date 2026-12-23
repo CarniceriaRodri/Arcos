@@ -90,18 +90,23 @@ def catastro_buildings():
     if zip_links:
         try:
             zip_url = zip_links[0]
+            blob = b""
             for cand in zip_links:
-                try:
-                    head = get(cand, 300)
-                except Exception as exc:
-                    print("ZIP no disponible:", cand, str(exc)[:100])
-                    continue
+                for attempt in range(4):
+                    try:
+                        t0 = time.time()
+                        head = get(cand, 600)
+                        print(f"ZIP descargado en {time.time()-t0:.0f} s: {len(head)//1024} KB")
+                        break
+                    except Exception as exc:
+                        head = b""
+                        print(f"ZIP intento {attempt+1} fallido:", str(exc)[:100])
+                        time.sleep(8*(attempt+1))
                 if head[:2] == b"PK":
-                    zip_url = cand
+                    zip_url, blob = cand, head
                     break
                 print("No es ZIP:", cand)
             print("Paquete ATOM Catastro localizado:", zip_url)
-            blob = get(zip_url, 300)
             if blob[:2] != b"PK":
                 print("Respuesta no ZIP (", len(blob), "bytes):", blob[:300])
                 raise ValueError("el servidor no devolvió un ZIP")
