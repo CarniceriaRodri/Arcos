@@ -5,7 +5,14 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/"data"/"photogrammetry"
 IMAGE_DIR=OUT/"frames"
-BOUNDS=(-5.830,36.738,-5.790,36.768)
+def current_bounds():
+    """Usa los límites de la última cartografía municipal generada."""
+    try:
+        model=json.loads((ROOT/"data"/"map.json").read_text(encoding="utf-8"))
+        west,south,east,north=model["bounds"]
+        return (west,south,east,north)
+    except (OSError,ValueError,KeyError,TypeError):
+        return None
 def finite_number(v):
     return isinstance(v,(int,float)) and math.isfinite(v)
 def main(source):
@@ -14,7 +21,7 @@ def main(source):
     if package.get("schema_version")!=1 or not isinstance(package.get("frames"),list):
         raise ValueError("Se esperaba schema_version=1 y una lista frames")
     IMAGE_DIR.mkdir(parents=True,exist_ok=True)
-    records=[]; skipped=0
+    records=[]; skipped=0\n    bounds=current_bounds()
     for i,frame in enumerate(package["frames"]):
         lat,lon=frame.get("lat"),frame.get("lon")
         if not(finite_number(lat) and finite_number(lon)) or not(BOUNDS[1]<=lat<=BOUNDS[3] and BOUNDS[0]<=lon<=BOUNDS[2]):
@@ -34,8 +41,8 @@ def main(source):
           "pitch_deg":frame.get("gimbal_pitch_deg"),"roll_deg":frame.get("gimbal_roll_deg"),
           "sharpness_score":frame.get("sharpness_score"),"blurred":bool(frame.get("blurred",False)),
           "source_video":package.get("source_video",""),"camera":package.get("camera",{}),
-          "category":"Fotogrametría 4K"})
-    output={"schema_version":1,"source":"Videosroldayan","count":len(records),"skipped":skipped,"frames":records}
+          "category":"Fotogrametría 4K","inside_coverage":inside})
+    output={"schema_version":1,"source":"Videosroldayan","count":len(records),"skipped":skipped,"coverage_bounds":list(bounds) if bounds else None,"frames":records}
     (ROOT/"data"/"photogrammetry.json").write_text(json.dumps(output,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
     print(f"Importados {len(records)} fotogramas; omitidos {skipped}.")
     return 0
