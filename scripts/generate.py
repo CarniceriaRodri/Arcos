@@ -18,6 +18,41 @@ def get(url, timeout=180):
     with urllib.request.urlopen(req, timeout=timeout) as response:
         return response.read()
 
+def municipality_bounds():
+    """Obtiene el límite administrativo municipal desde OSM y añade un margen rural."""
+    query = '[out:json][timeout:90];relation["boundary"="administrative"]["name"="Arcos de la Frontera"];out geom;'
+    endpoints = [
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter",
+        "https://overpass.private.coffee/api/interpreter",
+    ]
+    for endpoint in endpoints:
+        try:
+            req = urllib.request.Request(endpoint, data=urllib.parse.urlencode({"data": query}).encode(),
+                headers={**HEADERS, "Content-Type": "application/x-www-form-urlencoded"}, method="POST")
+            with urllib.request.urlopen(req, timeout=110) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            relations = [e for e in payload.get("elements", []) if e.get("type") == "relation"]
+            relation = next((e for e in relations if e.get("tags", {}).get("admin_level") in ("6", "7", "8")), None)
+            points = []
+            if relation:
+                for member in relation.get("members", []):
+                    points.extend(member.get("geometry", []))
+            if len(points) >= 4:
+                south = min(p["lat"] for p in points)
+                north = max(p["lat"] for p in points)
+                west = min(p["lon"] for p in points)
+                east = max(p["lon"] for p in points)
+                # Margen aproximado de 1,3 km para incluir accesos y campo colindante.
+                lat_pad = 0.012
+                lon_pad = 0.015
+                return (south-lat_pad, west-lon_pad, north+lat_pad, east+lon_pad)
+        except Exception as exc:
+            print("Límite municipal OSM:", str(exc)[:140])
+            time.sleep(2)
+    print("AVISO: no se pudo obtener el límite municipal; se conserva el área de respaldo.")
+    return (36.738, -5.830, 36.768, -5.790)
+
 def catastro_buildings():
     """Descarga edificios INSPIRE siguiendo el ATOM jerárquico (gerencia -> municipio)."""
     try:
@@ -223,6 +258,11 @@ def catastro_buildings():
     print(f"Catastro INSPIRE WFS: {len(results)} edificios")
     return results
 
+# Cobertura: municipio completo de Arcos más un margen de entorno rural.
+S, W, N, E = municipality_bounds()
+LAT0, LON0 = (S+N)/2, (W+E)/2
+print(f"Cobertura geográfica: S={S:.6f}, W={W:.6f}, N={N:.6f}, E={E:.6f} (municipio + entorno)")
+
 def osm_data():
     query = f"""[out:json][timeout:180];(way["building"]({S},{W},{N},{E});way["highway"]({S},{W},{N},{E}););out body geom;"""
     endpoints = [
@@ -389,7 +429,7 @@ terrain = get_terrain()
 payload = {
     "source":{"buildings":"Dirección General del Catastro INSPIRE + OpenStreetMap",
               "roads":"© OpenStreetMap contributors","ortho":"PNOA IGN-CNIG","terrain":"IGN MDT (WCS inspire)"},
-    "center":[LAT0,LON0],"bounds":[W,S,E,N],
+    "center":[LAT0,LON0],"bounds":[W,S,E,N],\n    "coverage":{"name":"Arcos de la Frontera y entorno rural","method":"Límite administrativo OSM + margen aproximado de 1,3 km","municipality_boundary":"OpenStreetMap"},
     "buildings":buildings,"roads":roads,
     "ortho":"./data/ortho.jpg" if ortho_ok else None,
     "terrain":terrain,
