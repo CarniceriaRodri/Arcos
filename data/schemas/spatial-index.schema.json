@@ -43,7 +43,8 @@
       "additionalProperties": false,
       "required": [
         "name",
-        "scope"
+        "scope",
+        "bounds_wgs84"
       ],
       "properties": {
         "name": {
@@ -62,7 +63,8 @@
           "maxItems": 4,
           "items": {
             "type": "number"
-          }
+          },
+          "description": "[oeste,sur,este,norte] en EPSG:4326; orden heredado de data/base/map.json"
         }
       }
     },
