@@ -1,0 +1,50 @@
+name: Validar cobertura geográfica completa
+on:
+  push:
+    branches: [feature/fotogrametria-4k]
+  workflow_dispatch:
+    inputs:
+      min_buildings:
+        description: Número mínimo de edificios esperados
+        required: false
+        default: "5000"
+permissions:
+  contents: read
+jobs:
+  build-map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias geográficas
+        run: pip install pyproj rasterio
+      - name: Generar cartografía de Arcos y entorno
+        env:
+          MIN_BUILDINGS: ${{ github.event.inputs.min_buildings || '5000' }}
+        run: python scripts/generate.py
+      - name: Validar cobertura y fuentes
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          m=json.loads(Path("data/map.json").read_text(encoding="utf-8"))
+          w,s,e,n=m["bounds"]
+          assert e-w > 0.10 and n-s > 0.10, f"Extensión demasiado pequeña: {m['bounds']}"
+          assert m.get("coverage",{}).get("name") == "Arcos de la Frontera y entorno rural"
+          assert len(m.get("buildings",[])) >= 5000, f"Solo {len(m.get('buildings',[]))} edificios"
+          assert len(m.get("roads",[])) > 0, "No se descargaron carreteras/caminos"
+          print("Cobertura:", m["bounds"])
+          print("Edificios:", len(m["buildings"]), "Vías:", len(m["roads"]))
+          print("Ortofoto:", bool(m.get("ortho")), "MDT:", bool(m.get("terrain")))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arcos-municipal-map
+          path: |
+            data/map.json
+            data/ortho.jpg
+          if-no-files-found: warn
+          retention-days: 7
