@@ -32,4 +32,4 @@ Una referencia puede estudiarse visualmente sin que ello autorice a publicarla, 
 - No fijar una ubicación dudosa como confirmada.
 - Separar medidas oficiales, observadas y estimadas.
 - Registrar incertidumbre y conservar el dato original para poder revertir cambios.
-- No interpretar los contadores iniciales a cero como ausencia real de fotografías; significan que aún no se ha hecho el recuento verificado.
+- Los contadores iniciales a cero indican que aún no se ha hecho el recuento verificado, no que no existan fotografías.

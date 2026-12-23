@@ -2,12 +2,9 @@
 """Validación ligera del catálogo visual y la cuadrícula de cobertura."""
 import json
 from pathlib import Path
-
 ROOT = Path(__file__).resolve().parents[1]
-
 def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
-
 def main():
     catalog = load(ROOT / "data/reference-media/catalog.json")
     coverage = load(ROOT / "data/coverage-grid.json")
@@ -33,6 +30,5 @@ def main():
         if len(b) != 4 or not (b[0] < b[2] and b[1] < b[3]):
             raise SystemExit(f"Cobertura: límites incorrectos en {tile.get('id')}")
     print(f"Catálogo válido: {len(items)} recursos; cobertura válida: {len(tiles)} sectores")
-
 if __name__ == "__main__":
     main()
