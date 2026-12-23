@@ -429,7 +429,8 @@ terrain = get_terrain()
 payload = {
     "source":{"buildings":"Dirección General del Catastro INSPIRE + OpenStreetMap",
               "roads":"© OpenStreetMap contributors","ortho":"PNOA IGN-CNIG","terrain":"IGN MDT (WCS inspire)"},
-    "center":[LAT0,LON0],"bounds":[W,S,E,N],\n    "coverage":{"name":"Arcos de la Frontera y entorno rural","method":"Límite administrativo OSM + margen aproximado de 1,3 km","municipality_boundary":"OpenStreetMap"},
+    "center":[LAT0,LON0],"bounds":[W,S,E,N],
+    "coverage":{"name":"Arcos de la Frontera y entorno rural","method":"Límite administrativo OSM + margen aproximado de 1,3 km","municipality_boundary":"OpenStreetMap"},
     "buildings":buildings,"roads":roads,
     "ortho":"./data/ortho.jpg" if ortho_ok else None,
     "terrain":terrain,
