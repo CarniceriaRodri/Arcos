@@ -72,8 +72,12 @@ def catastro_buildings():
         try:
             zip_url = zip_links[0]
             blob = b""
-            for cand in zip_links:
-                for attempt in range(4):
+            _cache = OUT / "cache" / "catastro.zip"
+            if _cache.exists() and _cache.read_bytes()[:2] == b"PK":
+                blob = _cache.read_bytes()
+                print(f"ZIP de Catastro tomado de la caché ({len(blob)//1024} KB)")
+            for cand in ([] if blob else zip_links):
+                for attempt in range(6):
                     try:
                         t0 = time.time()
                         head = get(cand, 600)
@@ -82,10 +86,14 @@ def catastro_buildings():
                     except Exception as exc:
                         head = b""
                         print(f"ZIP intento {attempt+1} fallido:", str(exc)[:100])
-                        time.sleep(8*(attempt+1))
+                        time.sleep(15*(attempt+1))
                 if head[:2] == b"PK":
                     zip_url, blob = cand, head
+                    _cache.parent.mkdir(parents=True, exist_ok=True)
+                    _cache.write_bytes(blob)
                     break
+                print("Respuesta no ZIP:", head[:200])
+                time.sleep(20)
                 print("No es ZIP:", cand)
             print("Paquete ATOM Catastro localizado:", zip_url)
             if blob[:2] != b"PK":
@@ -384,3 +392,7 @@ payload = {
 with open(OUT/"map.json","w",encoding="utf-8") as f:
     json.dump(payload,f,ensure_ascii=False,separators=(",",":"))
 print(f"Modelo: {len(buildings)} edificios, {len(roads)} tramos de calle; ortofoto={'sí' if ortho_ok else 'no'}; MDT={'sí' if terrain else 'no'}")
+
+_min = int(os.environ.get("MIN_BUILDINGS", "0"))
+if len(buildings) < _min:
+    raise SystemExit(f"Solo {len(buildings)} edificios (mínimo {_min}): no se publica una versión degradada.")
