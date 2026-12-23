@@ -4,9 +4,9 @@
 Organizar la búsqueda y el análisis de fotografías y vídeos de todo el ámbito del modelo: casco histórico, núcleo urbano, barrios, urbanizaciones, carreteras, caminos, diseminados, cortijos, fincas, embalse y paisaje.
 
 ## Unidad de trabajo
-El ámbito inicial se divide en 16 sectores geográficos (cuadrícula 4 × 4) en `data/coverage-grid.json`. Es una partición operativa del rectángulo cartográfico del modelo, no una división administrativa ni una afirmación de que cada sector esté cubierto.
+El ámbito inicial se divide en 16 sectores geográficos (cuadrícula 4 × 4) en `data/coverage-grid.json`. **Esta primera cuadrícula cubre solo la extensión urbana actualmente disponible en `data/base/map.json`; no es el término municipal completo.** Para la cobertura municipal completa se integrará el recinto oficial del municipio 11006 publicado por el IECA/IGN. El recinto oficial será la máscara de cobertura y después se subdividirá en sectores adaptados a la geografía, no en una simple cuadrícula que incluya grandes zonas exteriores.
 
-## Flujo por sector
+## Límite municipal pendiente de integración\nLa fuente oficial identificada es el conjunto de delimitaciones territoriales del Instituto de Estadística y Cartografía de Andalucía: https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/index.php/delimitaciones-territoriales. Publica recintos municipales, líneas límite y servicios WFS/WMS. El polígono de Arcos (código 11006) debe descargarse, comprobar su CRS y validarse antes de generar la cobertura completa.\n\n## Flujo por sector
 1. Localizar fotografías, colecciones y vídeos públicos con contexto geográfico.
 2. Registrar URL, autor, fecha, resolución declarada/verificada, licencia conocida y estado de acceso.
 3. Distinguir ubicación confirmada, propuesta y desconocida. La geolocalización del fotógrafo no demuestra por sí sola la ubicación del objeto fotografiado.
