@@ -80,7 +80,7 @@ def catastro_buildings():
                 for attempt in range(6):
                     try:
                         t0 = time.time()
-                        head = get(cand, 600)
+                        head = get(cand, 150)
                         print(f"ZIP descargado en {time.time()-t0:.0f} s: {len(head)//1024} KB")
                         break
                     except Exception as exc:
