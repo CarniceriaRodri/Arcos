@@ -50,8 +50,7 @@ def municipality_bounds():
         except Exception as exc:
             print("Límite municipal OSM:", str(exc)[:140])
             time.sleep(2)
-    print("AVISO: no se pudo obtener el límite municipal; se conserva el área de respaldo.")
-    return (36.738, -5.830, 36.768, -5.790)
+    raise SystemExit("No se pudo obtener el límite municipal de Arcos desde OSM. Se cancela la generación para evitar publicar una cobertura incompleta del casco antiguo.")
 
 def catastro_buildings():
     """Descarga edificios INSPIRE siguiendo el ATOM jerárquico (gerencia -> municipio)."""
