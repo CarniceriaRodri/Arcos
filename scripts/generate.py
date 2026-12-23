@@ -43,22 +43,6 @@ def catastro_buildings():
         visited.add(feed_url)
         try:
             raw_feed = get(feed_url, 120)
-            print("Feed", feed_url, len(raw_feed), "bytes:", raw_feed[:200])
-            if feed_url.endswith("ES.SDGC.BU.atom.xml"):
-                import re as _r2
-                t2 = raw_feed.decode("utf-8", "replace")
-                print("  RAIZ-TITULOS:", _r2.findall(r"<title>\s*([^<]+?)\s*</title>", t2))
-                print("  RAIZ-HREFS-11:", [h for h in _r2.findall(r'href="([^"]+)"', t2) if "/11" in h or "jerez" in h.lower()])
-            if "atom_53" in feed_url.lower():
-                import re as _r3
-                print("  TITULOS53:", _r3.findall(r"<title>\s*([^<]+?)\s*</title>", raw_feed.decode("latin-1")))
-            if "atom_11" in feed_url.lower() and False:
-                txt = raw_feed.decode("latin-1")
-                import re as _re
-                for m in list(_re.finditer(r"arcos|11006", txt, _re.I))[:3]:
-                    print("  RAW:", txt[max(0, m.start()-250):m.end()+350].replace("\r\n", " "))
-                print("  TITULOS:", _re.findall(r"<title>\s*([^<]+?)\s*</title>", txt))
-                print("  RAW-INICIO:", txt[1200:2600].replace("\r\n", " "))
             feed = ET.fromstring(raw_feed)
         except Exception as exc:
             print("ATOM Catastro feed no disponible:", str(exc)[:140])
@@ -70,11 +54,8 @@ def catastro_buildings():
             title = next((x.text or "" for x in entry if x.tag.split("}")[-1] == "title"), "")
             links = [x.attrib.get("href", "") for x in entry
                      if x.tag.split("}")[-1] == "link" and x.attrib.get("href")]
-            if "atom_11" in feed_url.lower() and ("arcos" in title.lower() or "11006" in title or any("11006" in h for h in links)):
-                print("  ARCOS:", repr(title), links)
             for href in links:
                 full = urllib.parse.urljoin(feed_url, href)
-                if len(visited) <= 2: print('  enlace:', title[:40], full[:150])
                 if municipality in (title + " " + full) and full.lower().split("?")[0].endswith(".zip"):
                     zip_links.append(full)
                 elif (full.lower().split("?")[0].endswith(".xml") and "atom" in full.lower()
