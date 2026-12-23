@@ -43,6 +43,11 @@ def catastro_buildings():
         try:
             raw_feed = get(feed_url, 120)
             print("Feed", feed_url, len(raw_feed), "bytes:", raw_feed[:200])
+            if feed_url.endswith("ES.SDGC.BU.atom.xml"):
+                import re as _r2
+                t2 = raw_feed.decode("utf-8", "replace")
+                print("  RAIZ-TITULOS:", _r2.findall(r"<title>\s*([^<]+?)\s*</title>", t2))
+                print("  RAIZ-HREFS-11:", [h for h in _r2.findall(r'href="([^"]+)"', t2) if "/11" in h or "jerez" in h.lower()])
             if "atom_11" in feed_url.lower():
                 txt = raw_feed.decode("latin-1")
                 import re as _re
