@@ -112,6 +112,29 @@ fetch('./data/photos.json').then(r=>{if(!r.ok)throw Error('Catálogo aún no pub
   }; photoList.append(card);
  }
 }).catch(e=>photoCount.textContent='Las fotografías se cargarán al completar la publicación. '+e.message);
+
+// Fotogramas importados desde Videosroldayan: referencias geolocalizadas, no texturas métricas.
+fetch('./data/photogrammetry.json').then(r=>{if(!r.ok)throw Error('Sin fotogramas importados');return r.json()}).then(data=>{
+ const frames=data.frames||[];
+ const count=document.createElement('p');count.textContent=frames.length+' fotogramas 4K importados · '+(data.skipped||0)+' omitidos';photoCount.append(count);
+ for(const p of frames){
+  const card=document.createElement('button');card.className='photo';
+  const img=document.createElement('img');img.loading='lazy';img.src=p.image;img.alt='Fotograma '+p.id;
+  const caption=document.createElement('span');caption.textContent=p.id+(p.blurred?' · revisar desenfoque':'');
+  card.append(img,caption);
+  card.onclick=()=>{
+   const x=(p.lon+5.810)*111000*Math.cos(36.753*Math.PI/180),z=-(p.lat-36.753)*111000,gy=heightAt(x,z);
+   controls.target.set(x,gy+5,z);camera.position.set(x+38,gy+18,z+38);controls.update();
+   const viewer=document.createElement('div');viewer.style.cssText='position:absolute;inset:10% 5%;z-index:9;background:#101820f5;border-radius:14px;padding:12px;color:white;display:flex;flex-direction:column;gap:8px';
+   const close=document.createElement('button');close.textContent='Cerrar';close.onclick=()=>viewer.remove();
+   const big=document.createElement('img');big.src=p.image;big.style.cssText='width:100%;height:72%;object-fit:contain;min-height:0';
+   const info=document.createElement('div');info.textContent='GPS '+p.lat.toFixed(6)+', '+p.lon.toFixed(6)+' · Alt. '+(p.altitude_m??'—')+' m · Rumbo '+(p.yaw_deg??'—')+'° · '+(p.blurred?'Revisar desenfoque':'Nitidez no marcada');
+   viewer.append(close,big,info);document.body.append(viewer);
+  };
+  photoList.append(card);
+ }
+}).catch(()=>{});
+
 let night=false;document.querySelector('#day').onclick=()=>{night=!night;scene.background=new THREE.Color(night?0x101b35:0x9fc4d5);scene.fog.color.copy(scene.background);sun.intensity=night?.22:2.1;scene.children.find(x=>x.isHemisphereLight).intensity=night?.35:2;ground.material.color.set(night?0x303b37:0xb8b99a);document.querySelector('#day').textContent=night?'☾ Noche':'☀ Día'};
 let aerial=false;document.querySelector('#map').onclick=()=>{aerial=!aerial;camera.position.set(aerial?0:450,aerial?1100:430,aerial?1:570);controls.update();document.querySelector('#map').textContent=aerial?'Vista 3D':'Vista aérea'};
 document.querySelector('#up').onclick=()=>camera.position.multiplyScalar(.82);document.querySelector('#down').onclick=()=>camera.position.multiplyScalar(1.22);document.querySelector('#reset').onclick=()=>{camera.position.set(430,390,520);controls.target.set(0,0,0);controls.update()};
