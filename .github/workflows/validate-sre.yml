@@ -1,0 +1,23 @@
+name: Validar SRE-Arcos
+on:
+  push:
+    branches: [feature/sre-arcos-core]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validar sintaxis
+        run: python -m py_compile scripts/build_spatial_index.py
+      - name: Validar contrato del índice
+        run: python scripts/build_spatial_index.py --check
+      - name: Validar catálogo visual y cobertura
+        run: python scripts/validate_visual_catalog.py

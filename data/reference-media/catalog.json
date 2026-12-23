@@ -1,0 +1,398 @@
+{
+  "schema_version": 1,
+  "project": "Arcos 3D",
+  "policy": {
+    "purpose": "Reconocimiento visual y espacial; las fuentes no se convierten automáticamente en texturas del modelo.",
+    "priority": [
+      "4K con recorrido y ubicaciones identificables",
+      "4K aéreo",
+      "HD con ubicación",
+      "fotografías geolocalizadas",
+      "redes sociales con ubicación verificable"
+    ],
+    "rights": "Registrar licencia y autoría por recurso. YouTube, Facebook e Instagram públicos no implican permiso para descargar, extraer fotogramas ni reutilizar imágenes. El uso como referencia no autoriza redistribución.",
+    "confidence": "La ubicación inferida de una descripción o título queda como propuesta hasta contrastarla con cartografía y evidencias visuales."
+  },
+  "items": [
+    {
+      "id": "yt-joyoftraveler-arcos-2025",
+      "type": "video",
+      "title": "Arcos de la Frontera | Is This the Most Stunning White Village in Spain?",
+      "url": "https://www.youtube.com/watch?v=6xauPRw1Ol8",
+      "creator": "JoyOfTraveler",
+      "published": "2025-06-01",
+      "recorded": "2025-05-02",
+      "resolution": "4K UHD (as stated in description)",
+      "coverage": "historic_centre",
+      "locations": [
+        {
+          "name": "Calle Corredera",
+          "timestamp": "01:55"
+        },
+        {
+          "name": "Cuesta de Belén",
+          "timestamp": "04:53"
+        },
+        {
+          "name": "Calle Dean Espinosa",
+          "timestamp": "06:41"
+        },
+        {
+          "name": "Basílica de Santa María de la Asunción",
+          "timestamp": "09:14"
+        },
+        {
+          "name": "Plaza del Cabildo",
+          "timestamp": "12:10"
+        },
+        {
+          "name": "Las Monjas",
+          "timestamp": "13:00"
+        },
+        {
+          "name": "Calle Marqués de Torresoto",
+          "timestamp": "14:18"
+        },
+        {
+          "name": "Plaza Boticas",
+          "timestamp": "15:31"
+        },
+        {
+          "name": "Calle Núñez del Prado",
+          "timestamp": "17:30"
+        },
+        {
+          "name": "Palacio del Mayorazgo",
+          "timestamp": "18:15"
+        },
+        {
+          "name": "Calle San Pedro",
+          "timestamp": "18:51"
+        },
+        {
+          "name": "Mirador de Abades",
+          "timestamp": "20:26"
+        },
+        {
+          "name": "Calle San Juan",
+          "timestamp": "22:05"
+        },
+        {
+          "name": "Iglesia de San Agustín",
+          "timestamp": "22:55"
+        },
+        {
+          "name": "Mirador Peña Vieja",
+          "timestamp": "24:09"
+        },
+        {
+          "name": "Calle Nueva",
+          "timestamp": "25:48"
+        },
+        {
+          "name": "Calle Debajo del Corral",
+          "timestamp": "31:37"
+        },
+        {
+          "name": "Calle Muñoz Vázquez",
+          "timestamp": "32:54"
+        }
+      ],
+      "rights_status": "reference_only_pending_permission",
+      "location_status": "proposed_from_video_description",
+      "notes": "Primera ruta prioritaria para organizar reconocimiento por tramos. La descripción aporta marcas de tiempo; no equivale a inspección visual fotograma a fotograma.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
+    },
+    {
+      "id": "yt-happy-backpack-arcos-2024",
+      "type": "video",
+      "title": "Exploring Spain: ARCOS De La Frontera In 4K",
+      "url": "https://www.youtube.com/watch?v=riYONopJX-8",
+      "creator": "The Happy Backpack",
+      "published": "2024-02-23",
+      "resolution": "4K (as stated in title)",
+      "coverage": "historic_centre_and_panorama",
+      "locations": [
+        "Castillo Ducal",
+        "Basílica de Santa María de la Asunción",
+        "calles históricas",
+        "vistas del entorno rural"
+      ],
+      "rights_status": "reference_only_pending_permission",
+      "location_status": "proposed_from_video_description",
+      "notes": "Segundo recorrido a contrastar para calles tranquilas y vistas panorámicas.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
+    },
+    {
+      "id": "commons-iaph-embalse-2025",
+      "type": "photograph",
+      "title": "Arcos de la Frontera/río Guadalete/embalse de Arcos",
+      "url": "https://commons.wikimedia.org/wiki/File:IAPH-Paisaje_cultural_de_Arcos_de_la_Frontera-20250408_120252.jpg",
+      "creator": "Jesús Antonio Cuevas García / Instituto Andaluz del Patrimonio Histórico",
+      "captured": "2025-04-08",
+      "resolution": "4000x1848",
+      "coverage": "embalse_guadalete",
+      "license": "CC BY 4.0",
+      "rights_status": "license_recorded_verify_attribution",
+      "location_status": "named_location",
+      "notes": "Referencia de paisaje cultural, río y embalse.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
+    },
+    {
+      "id": "commons-iaph-mirador-abades-2025",
+      "type": "photograph",
+      "title": "Vista de Arcos de la Frontera/río Guadalete desde el Mirador de Abades",
+      "url": "https://commons.wikimedia.org/wiki/File:IAPH-Paisaje_cultural_de_Arcos_de_la_Frontera-20250408_125231.jpg",
+      "creator": "Jesús Antonio Cuevas García / Instituto Andaluz del Patrimonio Histórico",
+      "captured": "2025-04-08",
+      "resolution": "4000x1848",
+      "coverage": "mirador_abades_guadalete",
+      "license": "CC BY 4.0",
+      "rights_status": "license_recorded_verify_attribution",
+      "location_status": "named_location",
+      "notes": "Referencia panorámica; conservar atribución y registrar modificaciones si se reutiliza.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
+    },
+    {
+      "id": "commons-street-geolocated-2013",
+      "type": "photograph",
+      "title": "Arcos de la Frontera Straßenszene",
+      "url": "https://commons.wikimedia.org/wiki/File:Arcos_de_la_Frontera_Stra%C3%9Fenszene.jpg",
+      "creator": "Hajotthu",
+      "captured": "2013-03-05",
+      "resolution": "3239x4319",
+      "coordinates_wgs84": [
+        36.749689,
+        -5.809294
+      ],
+      "coverage": "historic_street",
+      "license": "verify_on_commons_file_page",
+      "rights_status": "license_review_required",
+      "location_status": "geotagged_camera_position",
+      "notes": "La coordenada es la posición de la cámara, no necesariamente la posición exacta del edificio fotografiado.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
+    },
+    {
+      "id": "commons-street-2016-emijrp",
+      "type": "photograph",
+      "title": "Callejeando por Arcos",
+      "url": "https://commons.wikimedia.org/wiki/File:Callejeando_por_Arcos_(31555363225).jpg",
+      "creator": "Emilio J. Rodríguez Posada",
+      "captured": "2016-12-10",
+      "resolution": "4608x3072",
+      "coordinates_wgs84": [
+        36.74793,
+        -5.80666
+      ],
+      "coverage": "historic_streets",
+      "license": "verify_on_commons_file_page",
+      "rights_status": "license_review_required",
+      "location_status": "geotagged_camera_position",
+      "notes": "Pertenece a una colección de fotografías de Arcos de 2016.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
+    },
+    {
+      "id": "commons-pena-vieja-2015",
+      "type": "photograph",
+      "title": "La Peña Vieja de Arcos de la Frontera",
+      "url": "https://commons.wikimedia.org/wiki/File:La_Pe%C3%B1a_Vieja_de_Arcos_de_la_Frontera.JPG",
+      "creator": "Quim Gil",
+      "captured": "2015-03-31",
+      "resolution": "6400x2160",
+      "coordinates_wgs84": [
+        36.74998,
+        -5.80074
+      ],
+      "coverage": "pena_vieja_guadalete",
+      "license": "CC0",
+      "rights_status": "license_recorded",
+      "location_status": "geotagged_camera_position",
+      "notes": "Panorámica de la Peña Vieja, el tajo y la cara sur del núcleo.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
+    },
+    {
+      "id": "commons-mirador-pena-nueva-2021",
+      "type": "photograph",
+      "title": "Mirador de la Peña Nueva, Arcos de la Frontera",
+      "url": "https://commons.wikimedia.org/wiki/File:Mirador_de_la_Pe%C3%B1a_Nueva,_Arcos_de_la_Frontera.jpg",
+      "creator": "Jl FilpoC",
+      "captured": "2021-12-18",
+      "resolution": "4480x2520",
+      "coordinates_wgs84": [
+        36.74765,
+        -5.8063
+      ],
+      "coverage": "pena_nueva_guadalete",
+      "license": "CC BY-SA 4.0",
+      "rights_status": "license_recorded_verify_attribution",
+      "location_status": "geotagged_camera_position",
+      "notes": "La imagen contiene anotaciones de Iglesia de San Pedro y río Guadalete.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
+    },
+    {
+      "id": "commons-embalse-2021",
+      "type": "photograph",
+      "title": "Lago y presa de Arcos de la Frontera",
+      "url": "https://commons.wikimedia.org/wiki/File:Senderos-Arcos_de_la_Frontera-IMG_20211206_140159.jpg",
+      "creator": "El Pantera",
+      "captured": "2021-12-06",
+      "resolution": "4000x3000",
+      "coverage": "embalse_guadalete",
+      "license": "CC BY-SA 4.0",
+      "rights_status": "license_recorded_verify_attribution",
+      "location_status": "named_location",
+      "notes": "Referencia para el lago, presa y salida del Guadalete.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
+    },
+    {
+      "id": "commons-streets-category",
+      "type": "photo_collection",
+      "title": "Wikimedia Commons — Streets in Arcos de la Frontera",
+      "url": "https://commons.wikimedia.org/wiki/Category:Streets_in_Arcos_de_la_Frontera",
+      "coverage": "historic_streets",
+      "item_count": 84,
+      "resolution": "various; includes multi-megapixel originals",
+      "license": "per_file_review_required",
+      "rights_status": "collection_index_only",
+      "location_status": "named_collection",
+      "notes": "Colección de calles. Revisar autor, coordenadas y licencia de cada fotografía antes de incorporarla.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
+    },
+    {
+      "id": "commons-houses-category",
+      "type": "photo_collection",
+      "title": "Wikimedia Commons — Houses in Arcos de la Frontera",
+      "url": "https://commons.wikimedia.org/wiki/Category:Houses_in_Arcos_de_la_Frontera",
+      "coverage": "historic_buildings",
+      "item_count": 8,
+      "resolution": "various; includes 5472x3648, 4000x6000 and 3000x4000 originals",
+      "license": "per_file_review_required",
+      "rights_status": "collection_index_only",
+      "location_status": "named_collection",
+      "notes": "Colección de viviendas y edificios. No asumir que todas las imágenes representan fachadas residenciales ordinarias.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
+    },
+    {
+      "id": "commons-historic-centre-category",
+      "type": "photo_collection",
+      "title": "Wikimedia Commons — Conjunto histórico de Arcos de la Frontera",
+      "url": "https://commons.wikimedia.org/wiki/Category:Conjunto_hist%C3%B3rico_de_Arcos_de_la_Frontera",
+      "coverage": "historic_centre",
+      "item_count": 21,
+      "resolution": "various; includes 6000x4000 originals",
+      "license": "per_file_review_required",
+      "rights_status": "collection_index_only",
+      "location_status": "named_collection",
+      "notes": "Colección con fotografías de 2022 y 2024, calles, palacios, iglesias y panorámicas.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
+    },
+    {
+      "id": "iaph-calle-nueva-2025",
+      "type": "photograph",
+      "title": "Vista de la calle Nueva",
+      "url": "https://repositorio.iaph.es/handle/11532/381934",
+      "creator": "Jesús Antonio Cuevas García",
+      "captured": "2025-04-08",
+      "resolution": "4000x1848",
+      "coverage": "calle_nueva",
+      "license": "CC BY-NC-SA 3.0",
+      "rights_status": "license_recorded_noncommercial_sharealike",
+      "location_status": "named_location",
+      "notes": "Referencia visual oficial de calle y conjunto histórico. La licencia limita usos comerciales; revisar antes de distribuir.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
+    },
+    {
+      "id": "iaph-arco-mateo-gonzalez-2025",
+      "type": "photograph",
+      "title": "Arco de la calle Mateo González",
+      "url": "https://repositorio.iaph.es/handle/11532/381925",
+      "creator": "Jesús Antonio Cuevas García",
+      "captured": "2025-04-08",
+      "resolution": "4000x1848",
+      "coverage": "calle_mateo_gonzalez",
+      "license": "CC BY-NC-SA 3.0",
+      "rights_status": "license_recorded_noncommercial_sharealike",
+      "location_status": "named_location",
+      "notes": "Detalle arquitectónico del arco urbano. La licencia limita usos comerciales; revisar antes de distribuir.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
+    },
+    {
+      "id": "iaph-mirador-pena-vieja-2025",
+      "type": "photograph",
+      "title": "Vista de Arcos desde el Mirador de la calle Peña Vieja",
+      "url": "https://repositorio.iaph.es/handle/11532/381920",
+      "creator": "Jesús Antonio Cuevas García",
+      "captured": "2025-04-08",
+      "resolution": "4000x1848",
+      "coverage": "pena_vieja_and_rural_landscape",
+      "license": "all_rights_reserved_unless_otherwise_stated",
+      "rights_status": "reference_only_permission_required_for_reuse",
+      "location_status": "named_location",
+      "notes": "Fotografía panorámica de alta resolución; repositorio indica derechos reservados.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
+    },
+    {
+      "id": "arcos-turismo-gallery",
+      "type": "photo_collection",
+      "title": "Arcos Turismo — Arcos en imágenes",
+      "url": "https://turismoarcos.wixsite.com/arcosturismo/arcos-en-imagenes",
+      "coverage": "historic_centre_and_local_events",
+      "license": "verify_with_site_owner",
+      "rights_status": "reference_only_permission_required_for_reuse",
+      "location_status": "partly_named_locations",
+      "notes": "Galería con referencias a San Pedro, entrada del Castillo, Plaza Murete, Plaza del Cabildo, Jardín Andalusí, balcón sobre la Peña y fiestas locales.",
+      "reference_use": "visual_analysis_reference",
+      "final_asset_use": "not_cleared_by_reference_status"
+    }
+  ],
+  "reference_policy": {
+    "purpose": "Visual analysis and reconstruction guidance for the Arcos 3D model",
+    "principle": "A reference image may be catalogued and analysed for factual visual observations regardless of whether its licence permits redistribution or direct reuse in the final product.",
+    "allowed_reference_uses": [
+      "Observe architectural forms, proportions, openings, rooflines, materials and street furniture",
+      "Estimate dimensions and spatial relationships, recording uncertainty",
+      "Compare visual observations with cadastral, terrain, orthophoto and OSM data",
+      "Create original procedural geometry and original materials from independently recorded observations",
+      "Record provenance, creator, source URL, capture date, licence status and confidence"
+    ],
+    "restrictions": [
+      "Do not redistribute, embed, publish, or use the original photograph as a final texture unless the licence or permission allows it",
+      "Do not assume that a reconstruction automatically removes copyright concerns if it reproduces protected expressive details",
+      "Do not bypass access controls or download content contrary to site terms",
+      "Keep reference-only assets separate from assets cleared for redistribution"
+    ],
+    "required_metadata": {
+      "rights_status": [
+        "reference_only",
+        "reuse_permitted",
+        "permission_required",
+        "licence_unknown"
+      ],
+      "observation_status": [
+        "not_inspected",
+        "visually_inspected",
+        "cross_checked"
+      ],
+      "confidence": [
+        "low",
+        "medium",
+        "high"
+      ]
+    }
+  }
+}
