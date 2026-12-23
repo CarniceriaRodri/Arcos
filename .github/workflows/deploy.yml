@@ -43,6 +43,7 @@ jobs:
           cp index.html public/index.html
           cp data/map.json public/data/map.json
           cp data/photos.json public/data/photos.json
+          cp data/facades.json public/data/facades.json
           if [ -f data/ortho.jpg ]; then cp data/ortho.jpg public/data/ortho.jpg; fi
           cp README.md public/README.md
       - uses: actions/upload-pages-artifact@v3
