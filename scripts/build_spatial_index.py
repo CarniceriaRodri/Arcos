@@ -69,7 +69,7 @@ def build_index(model, previous=None):
             "label": "Edificio " + raw_id,
             "description": "Anclaje derivado del centroide de la huella; no equivale a una fachada identificada.",
             "status": "proposed",
-            "confidence": 0.85 if source == "catastro-inspire" else 0.65,
+            "confidence": 0.5,
             "position": {"lat": round(lat, 7), "lon": round(lon, 7)},
             "geometry_ref": "building:" + raw_id,
             "related_anchor_ids": [],
