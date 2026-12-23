@@ -107,7 +107,7 @@ fetch('./data/photos.json').then(r=>{if(!r.ok)throw Error('Catálogo aún no pub
    const info=document.createElement('div');info.textContent=p.title+' · '+(p.author||'Autor no indicado')+' · '+(p.license||'Licencia no indicada');viewer.append(close,big,info);
    if(p.page){const link=document.createElement('a');link.href=p.page;link.target='_blank';link.rel='noopener';link.textContent='Ficha original y licencia';link.style.color='#bce5ff';viewer.append(link)}
    if(p.lat!==null&&p.lon!==null){const street=document.createElement('a');street.href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+p.lat+','+p.lon;street.target='_blank';street.rel='noopener';street.textContent='Abrir Street View en este punto';street.style.color='#bce5ff';viewer.append(street);
-    const x=(p.lon+5.80)*111000*Math.cos(36.76*Math.PI/180),z=-(p.lat-36.76)*111000;controls.target.set(x,5,z);camera.position.set(x+38,18,z+38);controls.update();}
+    const x=(p.lon+5.810)*111000*Math.cos(36.753*Math.PI/180),z=-(p.lat-36.753)*111000,gy=heightAt(x,z);controls.target.set(x,gy+5,z);camera.position.set(x+38,gy+18,z+38);controls.update();}
    document.body.append(viewer);
   }; photoList.append(card);
  }
@@ -122,13 +122,13 @@ function animate(){requestAnimationFrame(animate);if(walking){
  if(forward||side){
   const step=new THREE.Vector3(Math.sin(walkYaw)*forward+Math.cos(walkYaw)*side,0,Math.cos(walkYaw)*forward-Math.sin(walkYaw)*side);
   if(step.lengthSq()>1)step.normalize();step.multiplyScalar(.34);
-  walkRay.set(new THREE.Vector3(camera.position.x,3.0,camera.position.z),step.clone().normalize());walkRay.far=2.8;
+  walkRay.set(new THREE.Vector3(camera.position.x,camera.position.y+.9,camera.position.z),step.clone().normalize());walkRay.far=2.8;
   const hit=walkRay.intersectObjects(buildings.children,false)[0];
   if(!hit||hit.distance>2.2)camera.position.add(step);
  }
- camera.position.y=2.1;
+ camera.position.y=heightAt(camera.position.x,camera.position.z)+2.1;
  const cp=Math.cos(walkPitch),look=new THREE.Vector3(Math.sin(walkYaw)*cp,Math.sin(walkPitch),Math.cos(walkYaw)*cp);
  camera.lookAt(camera.position.clone().add(look));
- }else controls.update();
+ }else{controls.update();const gh=heightAt(camera.position.x,camera.position.z)+4;if(camera.position.y<gh)camera.position.y=gh;const th=heightAt(controls.target.x,controls.target.z);if(controls.target.y<th)controls.target.y=th;}
  renderer.render(scene,camera)}animate();
 </script></body></html>
