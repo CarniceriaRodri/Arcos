@@ -54,6 +54,8 @@ def catastro_buildings():
             title = next((x.text or "" for x in entry if x.tag.split("}")[-1] == "title"), "")
             links = [x.attrib.get("href", "") for x in entry
                      if x.tag.split("}")[-1] == "link" and x.attrib.get("href")]
+            if "atom_11" in feed_url.lower() and ("arcos" in title.lower() or "11006" in title or any("11006" in h for h in links)):
+                print("  ARCOS:", repr(title), links)
             for href in links:
                 full = urllib.parse.urljoin(feed_url, href)
                 if len(visited) <= 2: print('  enlace:', title[:40], full[:150])
