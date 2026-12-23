@@ -48,7 +48,10 @@ def catastro_buildings():
                 t2 = raw_feed.decode("utf-8", "replace")
                 print("  RAIZ-TITULOS:", _r2.findall(r"<title>\s*([^<]+?)\s*</title>", t2))
                 print("  RAIZ-HREFS-11:", [h for h in _r2.findall(r'href="([^"]+)"', t2) if "/11" in h or "jerez" in h.lower()])
-            if "atom_11" in feed_url.lower():
+            if "atom_53" in feed_url.lower():
+                import re as _r3
+                print("  TITULOS53:", _r3.findall(r"<title>\s*([^<]+?)\s*</title>", raw_feed.decode("latin-1")))
+            if "atom_11" in feed_url.lower() and False:
                 txt = raw_feed.decode("latin-1")
                 import re as _re
                 for m in list(_re.finditer(r"arcos|11006", txt, _re.I))[:3]:
@@ -80,12 +83,23 @@ def catastro_buildings():
 
     if not zip_links:
         # Ruta oficial conocida del paquete municipal (Arcos de la Frontera = 11006).
-        zip_links.append("https://www.catastro.hacienda.gob.es/INSPIRE/Buildings/11/"
-                         + urllib.parse.quote("11006-ARCOS DE LA FRONTERA") + "/A.ES.SDGC.BU.11006.zip")
+        for office in ("53", "11"):
+            zip_links.append(f"https://www.catastro.hacienda.gob.es/INSPIRE/Buildings/{office}/"
+                             + urllib.parse.quote("11006-ARCOS DE LA FRONTERA") + "/A.ES.SDGC.BU.11006.zip")
         print("ATOM sin ZIP en los feeds; se prueba la ruta oficial directa.")
     if zip_links:
         try:
             zip_url = zip_links[0]
+            for cand in zip_links:
+                try:
+                    head = get(cand, 300)
+                except Exception as exc:
+                    print("ZIP no disponible:", cand, str(exc)[:100])
+                    continue
+                if head[:2] == b"PK":
+                    zip_url = cand
+                    break
+                print("No es ZIP:", cand)
             print("Paquete ATOM Catastro localizado:", zip_url)
             blob = get(zip_url, 300)
             if blob[:2] != b"PK":
