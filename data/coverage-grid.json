@@ -325,5 +325,19 @@
       },
       "notes": "Sectorización inicial por cuadrícula; no representa límites administrativos ni confirma cobertura visual."
     }
-  ]
+  ],
+  "scope_status": "urban_model_extent_only",
+  "scope_note": "Esta cuadrícula cubre únicamente los límites del mapa urbano actual (data/base/map.json). No representa el término municipal completo de 527,93 km².",
+  "municipal_boundary_source": {
+    "provider": "Instituto de Estadística y Cartografía de Andalucía",
+    "dataset": "Recintos municipales inscritos y líneas límite municipales",
+    "municipality_code": "11006",
+    "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/index.php/delimitaciones-territoriales",
+    "services": {
+      "wfs": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/wfs/lineaslimite?",
+      "wms": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/wms/lineaslimite?"
+    },
+    "status": "identified_not_yet_integrated",
+    "notes": "Usar el recinto municipal oficial como límite para ampliar el modelo; verificar CRS y geometría descargada antes de recalcular sectores."
+  }
 }
