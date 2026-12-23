@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#172c3b"><title>Arcos de la Frontera · 3D</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#a9c5d0;font-family:system-ui,Arial}#scene{position:absolute;inset:0}#hud{position:absolute;top:env(safe-area-inset-top,10px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;color:#fff;text-shadow:0 2px 8px #000}h1{font-size:18px;margin:8px 0 2px}small{font-size:11px}button{pointer-events:auto;border:1px solid #ffffff55;background:#172c3bdc;color:white;border-radius:12px;padding:10px 13px;font-size:14px}#tools{position:absolute;right:12px;top:75px;display:grid;gap:8px}#bottom{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;gap:8px;color:white;text-shadow:0 1px 5px #000;pointer-events:none}#bottom>*{pointer-events:auto}#help{max-width:65%;font-size:11px;background:#172c3bbd;padding:9px 11px;border-radius:10px}#status{font-size:11px;background:#172c3bdc;padding:8px;border-radius:9px}.pill{display:flex;gap:6px}
-#photoPanel{position:absolute;left:12px;top:76px;bottom:78px;width:min(340px,78vw);background:#102635ed;color:white;border:1px solid #ffffff44;border-radius:14px;z-index:5;display:none;overflow:auto;padding:12px;backdrop-filter:blur(8px)}#photoPanel.open{display:block}#photoPanel header{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-12px;background:#102635;padding:6px 0 10px;z-index:2}#photoList{display:grid;grid-template-columns:1fr 1fr;gap:8px}.photo{border:0;padding:0;background:#ffffff16;text-align:left;overflow:hidden;border-radius:9px;color:white}.photo img{width:100%;height:100px;object-fit:cover;display:block}.photo span{display:block;padding:6px;font-size:10px}#walk{position:absolute;right:12px;top:125px;z-index:4}#walkPad{position:absolute;left:50%;bottom:82px;transform:translateX(-50%);display:none;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,48px);gap:6px;z-index:4}#walkPad button{padding:8px;font-size:20px;background:#102635dd}body.walking #walkPad{display:grid}body.walking #help{max-width:90%}#walkExit{display:none;position:absolute;left:12px;top:75px;z-index:5}body.walking #walkExit{display:block}</style></head><body><div id="scene"></div>
+#photoPanel{position:absolute;left:12px;top:76px;bottom:78px;width:min(340px,78vw);background:#102635ed;color:white;border:1px solid #ffffff44;border-radius:14px;z-index:5;display:none;overflow:auto;padding:12px;backdrop-filter:blur(8px)}#photoPanel.open{display:block}#photoPanel header{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-12px;background:#102635;padding:6px 0 10px;z-index:2}#photoList{display:grid;grid-template-columns:1fr 1fr;gap:8px}.photo{border:0;padding:0;background:#ffffff16;text-align:left;overflow:hidden;border-radius:9px;color:white}.photo img{width:100%;height:100px;object-fit:cover;display:block}.photo span{display:block;padding:6px;font-size:10px}#walk{position:absolute;right:12px;top:232px;z-index:4}body.walking #walk,body.walking #tools,body.walking #map{display:none}#walkPad{position:absolute;left:50%;bottom:82px;transform:translateX(-50%);display:none;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,48px);gap:6px;z-index:4}#walkPad button{padding:8px;font-size:20px;background:#102635dd}body.walking #walkPad{display:grid}body.walking #help{max-width:90%}#walkExit{display:none;position:absolute;left:12px;top:75px;z-index:5}body.walking #walkExit{display:block}</style></head><body><div id="scene"></div>
 <div id="hud"><div><h1>ARCOS DE LA FRONTERA · 3D</h1><small>Explora el pueblo • Datos geográficos abiertos</small></div><div class="pill"><button id="day">☀ Día</button><button id="map">Vista aérea</button></div></div>
 <button id="walk">🚶 Recorrer calles</button><button id="walkExit">Salir del paseo</button><div id="walkPad"><span></span><button data-move="forward">▲</button><span></span><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div><div id="photoPanel"><header><b>Arcos · recorrido fotográfico</b><button id="closePhotos">✕</button></header><p id="photoCount">Cargando fotografías públicas…</p><div id="photoList"></div></div><div id="tools"><button id="up">＋</button><button id="down">－</button><button id="reset">⌖ Centrar</button></div>
 <div id="bottom"><div id="help">Arrastra para girar · Pellizca para acercar · En ordenador: ratón y rueda</div><div id="status">Preparando mapa…</div></div>
@@ -67,33 +67,68 @@ function addBuilding(b){if(!b.points||b.points.length<3)return;const h=Math.max(
 function terrain(){const geo=new THREE.PlaneGeometry(2200,2200,40,40);geo.rotateX(-Math.PI/2);const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,Math.sin(x*.006)*4+Math.cos(z*.005)*5+Math.sin((x+z)*.012)*2)}geo.computeVertexNormals();const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x9da987,roughness:1,side:THREE.DoubleSide}));m.position.y=-3;scene.add(m);ground.visible=false;}
 try{const res=await fetch('./data/map.json');if(!res.ok)throw Error('Todavía no hay datos generados');const data=await res.json();roadData=data.roads;if(data.bounds){const [w,s0,e,n]=data.bounds,k=111000*Math.cos(data.center[0]*Math.PI/180);TW=(e-w)*k;TD=(n-s0)*111000}if(data.terrain)data.terrain.ortho=data.ortho;applyTerrain(data.terrain);for(const b of data.buildings)addBuilding(b);flush();for(const r of data.roads)line(r.points,r.kind==='primary'?0xcfc6b0:r.kind==='secondary'?0xd9d1be:0xe2dccb,r.kind==='primary'?8:r.kind==='secondary'?6:4);flushRoads();if(!data.terrain)terrain();status.textContent=data.buildings.length.toLocaleString('es')+' edificios · '+data.roads.length.toLocaleString('es')+' calles · '+(data.terrain?'relieve IGN':'relieve aproximado');if(data.center){const gy=heightAt(0,0);controls.target.set(0,gy,0);camera.position.set(480,gy+430,570)}}catch(e){status.textContent='Esperando datos · '+e.message;terrain();const label=document.createElement('div');label.style.cssText='position:absolute;inset:40% 8% auto;text-align:center;color:#233b49;background:#ffffffd9;padding:18px;border-radius:14px';label.innerHTML='<b>El mapa está en construcción</b><br>El generador descargará los edificios y calles públicos en la primera ejecución de GitHub Actions.';host.appendChild(label)}
 const panel=document.querySelector('#photoPanel'), photoList=document.querySelector('#photoList'), photoCount=document.querySelector('#photoCount');
-let walking=false,walkYaw=0,walkPitch=0,moveState={forward:false,back:false,left:false,right:false};
-function setWalking(on){
- walking=on;document.body.classList.toggle('walking',on);moveState={forward:false,back:false,left:false,right:false};
- if(on){
-  panel.classList.remove('open');
-  walkPitch=0;let best=null,bd=Infinity;for(const r of roadData){if(/motorway|trunk/.test(r.kind))continue;for(let i=0;i<r.points.length-1;i++){const p=r.points[i],d=Math.hypot(p[0]-controls.target.x,p[1]-controls.target.z);if(d<bd){bd=d;best=[p,r.points[i+1]]}}}
-  const [a,b]=best||[[0,0],[0,1]];walkYaw=Math.atan2(b[0]-a[0],b[1]-a[1]);camera.position.set(a[0],heightAt(a[0],a[1])+2.1,a[1]);controls.enabled=false;
-  document.querySelector('#walk').textContent='🚶 Paseo activo';
-  document.querySelector('#help').textContent='Mantén ▲ para avanzar. Arrastra la pantalla para mirar alrededor. WASD o flechas en ordenador.';
- }else{
-  controls.enabled=true;controls.maxPolarAngle=Math.PI*.48;controls.minPolarAngle=0;controls.enablePan=true;
-  document.querySelector('#walk').textContent='🚶 Recorrer calles';
-  document.querySelector('#help').textContent='Arrastra para girar · Pellizca para acercar · En ordenador: ratón y rueda';
-  camera.position.y=Math.max(80,camera.position.y);
- }
- controls.update();
+let walking=false,walkYaw=0,walkPitch=0;
+const EYE=1.8;let nodes=null,cur=0,path=[],saved=null,lastT=0,down=null;
+const arrows=new THREE.Group();scene.add(arrows);
+const arrowShape=new THREE.Shape();[[0,.9],[.8,-.2],[.4,-.2],[0,.3],[-.4,-.2],[-.8,-.2]].forEach((p,i)=>i?arrowShape.lineTo(p[0],p[1]):arrowShape.moveTo(p[0],p[1]));
+const arrowGeo=new THREE.ShapeGeometry(arrowShape);arrowGeo.rotateX(Math.PI/2);
+const arrowMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,side:THREE.DoubleSide,depthTest:false});
+function buildGraph(){
+ nodes=[];const ids=new Map();
+ const node=(x,z,name)=>{const k=x.toFixed(1)+','+z.toFixed(1);let i=ids.get(k);if(i===undefined){i=nodes.length;ids.set(k,i);nodes.push({x,z,name,n:[]})}else if(!nodes[i].name)nodes[i].name=name;return i};
+ for(const r of roadData){if(/motorway|trunk/.test(r.kind))continue;
+  for(let s=0;s<r.points.length-1;s++){const [x0,z0]=r.points[s],[x1,z1]=r.points[s+1],n=Math.max(1,Math.ceil(Math.hypot(x1-x0,z1-z0)/7));
+   let prev=node(x0,z0,r.name);
+   for(let m=1;m<=n;m++){const i=m===n?node(x1,z1,r.name):node(x0+(x1-x0)*m/n,z0+(z1-z0)*m/n,r.name);if(i!==prev&&!nodes[prev].n.includes(i)){nodes[prev].n.push(i);nodes[i].n.push(prev)}prev=i}}}
 }
-let lookPointer=null,lastLookX=0,lastLookY=0;
-renderer.domElement.addEventListener('pointerdown',e=>{if(!walking)return;lookPointer=e.pointerId;lastLookX=e.clientX;lastLookY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});
-renderer.domElement.addEventListener('pointermove',e=>{if(!walking||lookPointer!==e.pointerId)return;const dx=e.clientX-lastLookX,dy=e.clientY-lastLookY;lastLookX=e.clientX;lastLookY=e.clientY;walkYaw-=dx*.004;walkPitch=Math.max(-1.15,Math.min(1.15,walkPitch-dy*.003));});
-function endLook(e){if(lookPointer===e.pointerId)lookPointer=null;}
-renderer.domElement.addEventListener('pointerup',endLook);renderer.domElement.addEventListener('pointercancel',endLook);
-document.querySelector('#walk').onclick=()=>{if(walking){panel.classList.toggle('open')}else{setWalking(true)}};
+const dist=(a,b)=>Math.hypot(nodes[a].x-nodes[b].x,nodes[a].z-nodes[b].z);
+function nearest(x,z){let best=-1,bd=Infinity;for(let i=0;i<nodes.length;i++){const d=Math.hypot(nodes[i].x-x,nodes[i].z-z);if(d<bd&&nodes[i].n.length){bd=d;best=i}}return{i:best,d:bd}}
+function route(from,to,max){const d=new Map([[from,0]]),prev=new Map(),open=[from];
+ while(open.length){let k=0;for(let j=1;j<open.length;j++)if(d.get(open[j])<d.get(open[k]))k=j;const u=open.splice(k,1)[0];
+  if(u===to){const out=[];for(let v=to;v!==from;v=prev.get(v))out.unshift(v);return out}
+  for(const v of nodes[u].n){const nd=d.get(u)+dist(u,v);if(nd<=max&&(!d.has(v)||nd<d.get(v))){d.set(v,nd);prev.set(v,u);open.push(v)}}}
+ return[]}
+/* avanza hasta "meters" por la calle, en el sentido más parecido al rumbo dado */
+function ahead(yaw,meters){const out=[];let u=cur,prev=-1,dx=Math.sin(yaw),dz=Math.cos(yaw),total=0;
+ while(total<meters){let best=-1,bs=.25;for(const v of nodes[u].n){if(v===prev)continue;const l=dist(u,v)||1,sc=((nodes[v].x-nodes[u].x)*dx+(nodes[v].z-nodes[u].z)*dz)/l;if(sc>bs){bs=sc;best=v}}
+  if(best<0)break;const l=dist(u,best);dx=(nodes[best].x-nodes[u].x)/l;dz=(nodes[best].z-nodes[u].z)/l;total+=l;out.push(best);prev=u;u=best}
+ return out}
+function showArrows(){arrows.clear();if(!walking||path.length)return;const a=nodes[cur];
+ for(const v of a.n){const yaw=Math.atan2(nodes[v].x-a.x,nodes[v].z-a.z),x=a.x+Math.sin(yaw)*4.5,z=a.z+Math.cos(yaw)*4.5,m=new THREE.Mesh(arrowGeo,arrowMat);
+  m.position.set(x,heightAt(x,z)+.5,z);m.rotation.y=yaw;m.renderOrder=10;m.userData.yaw=yaw;arrows.add(m)}}
+function streetName(){document.querySelector('#help').textContent=(nodes[cur].name||'Calle sin nombre')+' · Toca la calle para avanzar, arrastra para mirar'}
+function go(list){if(!list.length)return;path=list;arrows.clear()}
+function setWalking(on){
+ if(on===walking)return;
+ if(on){
+  if(!roadData.length)return;if(!nodes)buildGraph();const start=nearest(controls.target.x,controls.target.z);if(start.i<0)return;
+  saved={pos:camera.position.clone(),target:controls.target.clone()};
+  walking=true;cur=start.i;path=[];walkPitch=0;const a=nodes[cur],b=nodes[a.n[0]];walkYaw=Math.atan2(b.x-a.x,b.z-a.z);
+  panel.classList.remove('open');controls.enabled=false;camera.fov=70;camera.position.set(a.x,heightAt(a.x,a.z)+EYE,a.z);streetName();
+ }else{
+  walking=false;path=[];arrows.clear();controls.enabled=true;camera.fov=48;camera.position.copy(saved.pos);controls.target.copy(saved.target);
+  document.querySelector('#help').textContent='Arrastra para girar · Pellizca para acercar · En ordenador: ratón y rueda';controls.update();
+ }
+ camera.updateProjectionMatrix();document.body.classList.toggle('walking',on);showArrows();
+}
+function act(k){if(!walking)return;
+ if(k==='left')walkYaw+=Math.PI/4;else if(k==='right')walkYaw-=Math.PI/4;
+ else if(!path.length){const l=ahead(k==='back'?walkYaw+Math.PI:walkYaw,14);go(l)}}
+const ray=new THREE.Raycaster();
+function tap(e){if(path.length)return;const r=renderer.domElement.getBoundingClientRect();
+ ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);
+ const hit=ray.intersectObjects(arrows.children,false)[0];if(hit){go(ahead(hit.object.userData.yaw,14));return}
+ const o=ray.ray.origin,d=ray.ray.direction;let p=null;for(let t=2;t<200;t+=1.5){const q=o.clone().addScaledVector(d,t);if(q.y<=heightAt(q.x,q.z)){p=q;break}}
+ const yaw=Math.atan2(d.x,d.z);if(!p){go(ahead(yaw,28));return}
+ const n=nearest(p.x,p.z),l=n.d<20&&n.i!==cur?route(cur,n.i,250):[];go(l.length?l:ahead(yaw,14))}
+renderer.domElement.addEventListener('pointerdown',e=>{if(!walking)return;if(down){down.moved=99;return}down={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0};renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!walking||!down||down.id!==e.pointerId)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down.x=e.clientX;down.y=e.clientY;down.moved+=Math.abs(dx)+Math.abs(dy);walkYaw+=dx*.004;walkPitch=Math.max(-1.15,Math.min(1.15,walkPitch+dy*.003))});
+renderer.domElement.addEventListener('pointerup',e=>{if(!down||down.id!==e.pointerId)return;const t=down.moved<10;down=null;if(walking&&t)tap(e)});
+renderer.domElement.addEventListener('pointercancel',()=>{down=null});
+document.querySelector('#walk').onclick=()=>setWalking(true);
 document.querySelector('#walkExit').onclick=()=>setWalking(false);
-document.querySelectorAll('[data-move]').forEach(b=>{const key=b.dataset.move;const start=e=>{e.preventDefault();moveState[key]=true},stop=e=>{e.preventDefault();moveState[key]=false};b.addEventListener('pointerdown',start);b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);b.addEventListener('pointerleave',stop);});
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='w'||k==='arrowup')moveState.forward=true;if(k==='s'||k==='arrowdown')moveState.back=true;if(k==='a'||k==='arrowleft')moveState.left=true;if(k==='d'||k==='arrowright')moveState.right=true;if(k==='escape'&&walking)setWalking(false)});
-addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='w'||k==='arrowup')moveState.forward=false;if(k==='s'||k==='arrowdown')moveState.back=false;if(k==='a'||k==='arrowleft')moveState.left=false;if(k==='d'||k==='arrowright')moveState.right=false});
+document.querySelectorAll('[data-move]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.move)));
+addEventListener('keydown',e=>{const k={w:'forward',arrowup:'forward',s:'back',arrowdown:'back',a:'left',arrowleft:'left',d:'right',arrowright:'right'}[e.key.toLowerCase()];if(k)act(k);if(e.key==='Escape')setWalking(false)});
 
 document.querySelector('#closePhotos').onclick=()=>panel.classList.remove('open');
 fetch('./data/photos.json').then(r=>{if(!r.ok)throw Error('Catálogo aún no publicado');return r.json()}).then(data=>{
@@ -118,17 +153,12 @@ let night=false;document.querySelector('#day').onclick=()=>{night=!night;scene.b
 let aerial=false;document.querySelector('#map').onclick=()=>{aerial=!aerial;view(aerial?0:450,aerial?1100:430,aerial?1:570);document.querySelector('#map').textContent=aerial?'Vista 3D':'Vista aérea'};
 const zoom=k=>{camera.position.sub(controls.target).multiplyScalar(k).add(controls.target);controls.update()};const view=(x,y,z)=>{const gy=heightAt(0,0);controls.target.set(0,gy,0);camera.position.set(x,gy+y,z);controls.update()};document.querySelector('#up').onclick=()=>zoom(.82);document.querySelector('#down').onclick=()=>zoom(1.22);document.querySelector('#reset').onclick=()=>view(430,390,520);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-const walkRay=new THREE.Raycaster();
-function animate(){requestAnimationFrame(animate);if(walking){
- const forward=(moveState.forward?1:0)-(moveState.back?1:0),side=(moveState.right?1:0)-(moveState.left?1:0);
- if(forward||side){
-  const step=new THREE.Vector3(Math.sin(walkYaw)*forward-Math.cos(walkYaw)*side,0,Math.cos(walkYaw)*forward+Math.sin(walkYaw)*side);
-  if(step.lengthSq()>1)step.normalize();step.multiplyScalar(.34);
-  walkRay.set(new THREE.Vector3(camera.position.x,camera.position.y+.9,camera.position.z),step.clone().normalize());walkRay.far=2.8;
-  const hit=walkRay.intersectObjects(buildings.children,false)[0];
-  if(!hit||hit.distance>2.2)camera.position.add(step);
- }
- camera.position.y=heightAt(camera.position.x,camera.position.z)+2.1;
+function animate(t=0){requestAnimationFrame(animate);const dt=Math.min(.05,(t-lastT)/1000);lastT=t;if(walking){
+ let step=18*dt;
+ while(path.length&&step>0){const a=nodes[path[0]],dx=a.x-camera.position.x,dz=a.z-camera.position.z,l=Math.hypot(dx,dz);
+  if(l<=step){camera.position.x=a.x;camera.position.z=a.z;step-=l;cur=path.shift();if(!path.length){showArrows();streetName()}}
+  else{camera.position.x+=dx/l*step;camera.position.z+=dz/l*step;step=0}}
+ camera.position.y=heightAt(camera.position.x,camera.position.z)+EYE;
  const cp=Math.cos(walkPitch),look=new THREE.Vector3(Math.sin(walkYaw)*cp,Math.sin(walkPitch),Math.cos(walkYaw)*cp);
  camera.lookAt(camera.position.clone().add(look));
  }else{controls.update();const gh=heightAt(camera.position.x,camera.position.z)+4;if(camera.position.y<gh)camera.position.y=gh;const th=heightAt(controls.target.x,controls.target.z);if(controls.target.y<th)controls.target.y=th;}
