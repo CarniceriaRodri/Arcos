@@ -370,6 +370,16 @@ if cat_buildings:
         if all(math.hypot(cx-x,cz-z)>8 for x,z in cat_centres):
             buildings.append(b)
     print(f"OSM completa alturas y huellas ausentes; total {len(buildings)}")
+# Solo el área de trabajo: el paquete de Catastro cubre todo el municipio.
+_x0, _z1 = xy(S, W)
+_x1, _z0 = xy(N, E)
+def _inside(b):
+    cx = sum(p[0] for p in b["points"]) / len(b["points"])
+    cz = sum(p[1] for p in b["points"]) / len(b["points"])
+    return _x0 <= cx <= _x1 and _z0 <= cz <= _z1
+total_antes = len(buildings)
+buildings = [b for b in buildings if _inside(b)]
+print(f"Recorte al área de trabajo: {len(buildings)} de {total_antes} edificios")
 for b in buildings:
     if not b.get("height"):
         b["height"] = 3.1*b["floors"] if b.get("floors") else 8
