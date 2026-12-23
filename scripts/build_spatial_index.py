@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MAP_PATH = ROOT / "data" / "map.json"
+MAP_PATH = ROOT / "data" / "base" / "map.json"
 INDEX_PATH = ROOT / "data" / "spatial-index.json"
 
 
@@ -77,7 +77,7 @@ def build_index(model, previous=None):
             "tags": {
                 "generated": True,
                 "building_source": building.get("source", "unknown"),
-                "height_m": float(building["height"]) if building.get("height") is not None else 0
+                **({"height_m": float(building["height"])} if building.get("height") is not None else {})
             }
         })
 
