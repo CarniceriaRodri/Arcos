@@ -1,0 +1,36 @@
+name: Recuperar datos de la versión anterior
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Ejecución con los datos buenos"
+        default: "51263435739"
+permissions:
+  contents: write
+  actions: read
+jobs:
+  recuperar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: previo
+      - name: Extraer y guardar como base
+        run: |
+          cd previo && tar xf artifact.tar && cd ..
+          mkdir -p data/base
+          cp previo/data/map.json data/base/map.json
+          cp previo/data/ortho.jpg data/base/ortho.jpg || true
+          python3 -c "import json;d=json.load(open('data/base/map.json'));print('edificios',len(d['buildings']),'calles',len(d['roads']))"
+          ls -la data/base
+      - name: Guardar en el repositorio
+        run: |
+          git config user.name "claude-recuperar"
+          git config user.email "noreply@anthropic.com"
+          git add data/base
+          git commit -m "Datos base recuperados de la versión anterior (14.7k edificios)" || exit 0
+          git push

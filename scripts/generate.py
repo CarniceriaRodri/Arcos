@@ -371,6 +371,11 @@ def _inside(b):
     return _x0 <= cx <= _x1 and _z0 <= cz <= _z1
 total_antes = len(buildings)
 buildings = [b for b in buildings if _inside(b)]
+_base = OUT / "base" / "map.json"
+if len(buildings) < 5000 and _base.exists():
+    _prev = json.load(open(_base, encoding="utf-8"))
+    buildings = _prev["buildings"]
+    print(f"Catastro no disponible: se usan los {len(buildings)} edificios guardados en data/base (versión anterior).")
 print(f"Recorte al área de trabajo: {len(buildings)} de {total_antes} edificios")
 for b in buildings:
     if not b.get("height"):
