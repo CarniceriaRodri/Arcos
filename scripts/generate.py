@@ -43,6 +43,12 @@ def catastro_buildings():
         try:
             raw_feed = get(feed_url, 120)
             print("Feed", feed_url, len(raw_feed), "bytes:", raw_feed[:200])
+            if "atom_11" in feed_url.lower():
+                txt = raw_feed.decode("latin-1")
+                import re as _re
+                for m in list(_re.finditer(r"arcos|11006", txt, _re.I))[:3]:
+                    print("  RAW:", txt[max(0, m.start()-250):m.end()+350].replace("\r\n", " "))
+                print("  RAW-INICIO:", txt[1200:2600].replace("\r\n", " "))
             feed = ET.fromstring(raw_feed)
         except Exception as exc:
             print("ATOM Catastro feed no disponible:", str(exc)[:140])
