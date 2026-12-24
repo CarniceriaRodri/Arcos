@@ -197,7 +197,7 @@ addEventListener('keydown',e=>{const k={w:'forward',arrowup:'forward',s:'back',a
 document.querySelector('#photos').onclick=()=>panel.classList.toggle('open');
 document.querySelector('#closePhotos').onclick=()=>panel.classList.remove('open');
 fetch('./data/photos.json').then(r=>{if(!r.ok)throw Error('Catálogo aún no publicado');return r.json()}).then(data=>{
- const photos=data.photos||[]; photoCount.textContent=photos.length+' fotografías indexadas · Wikimedia Commons';
+ const photos=data.photos||[]; photoCount.textContent=photos.length+' fotografías del archivo del proyecto';
  for(const p of photos){
   const card=document.createElement('button');card.className='photo';
   const img=document.createElement('img');img.loading='lazy';img.src=p.image;img.alt=p.title;
