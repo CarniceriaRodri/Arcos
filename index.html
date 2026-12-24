@@ -4,7 +4,7 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#a9c5d0;font-family:system-ui,Arial}#scene{position:absolute;inset:0}#hud{position:absolute;top:env(safe-area-inset-top,10px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;color:#fff;text-shadow:0 2px 8px #000}h1{font-size:18px;margin:8px 0 2px}small{font-size:11px}button{pointer-events:auto;border:1px solid #ffffff55;background:#172c3bdc;color:white;border-radius:12px;padding:10px 13px;font-size:14px}#tools{position:absolute;right:12px;top:75px;display:grid;gap:8px}#bottom{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;gap:8px;color:white;text-shadow:0 1px 5px #000;pointer-events:none}#bottom>*{pointer-events:auto}#help{max-width:65%;font-size:11px;background:#172c3bbd;padding:9px 11px;border-radius:10px}#status{font-size:11px;background:#172c3bdc;padding:8px;border-radius:9px}.pill{display:flex;gap:6px}
 #photoPanel{position:absolute;left:12px;top:76px;bottom:78px;width:min(340px,78vw);background:#102635ed;color:white;border:1px solid #ffffff44;border-radius:14px;z-index:5;display:none;overflow:auto;padding:12px;backdrop-filter:blur(8px)}#photoPanel.open{display:block}#photoPanel header{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-12px;background:#102635;padding:6px 0 10px;z-index:2}#photoList{display:grid;grid-template-columns:1fr 1fr;gap:8px}.photo{border:0;padding:0;background:#ffffff16;text-align:left;overflow:hidden;border-radius:9px;color:white}.photo img{width:100%;height:100px;object-fit:cover;display:block}.photo span{display:block;padding:6px;font-size:10px}#walk{position:absolute;right:12px;top:290px;z-index:4}body.walking #walk,body.walking #tools,body.walking #map{display:none}#walkPad{position:absolute;left:50%;bottom:82px;transform:translateX(-50%);display:none;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,48px);gap:6px;z-index:4}#walkPad button{padding:8px;font-size:20px;background:#102635dd}body.walking #walkPad{display:grid}body.walking #help{max-width:90%}#walkExit{display:none;position:absolute;left:12px;top:75px;z-index:5}body.walking #walkExit{display:block}</style></head><body><div id="scene"></div>
 <div id="hud"><div><h1>ARCOS DE LA FRONTERA · 3D</h1><small>Explora el pueblo • Datos geográficos abiertos</small></div><div class="pill"><button id="day">☀ Día</button><button id="map">Vista aérea</button></div></div>
-<button id="walk">🚶 Recorrer calles</button><button id="walkExit">Salir del paseo</button><div id="walkPad"><span></span><button data-move="forward">▲</button><span></span><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div><div id="photoPanel"><header><b>Arcos · recorrido fotográfico</b><button id="closePhotos">✕</button></header><p id="photoCount">Cargando fotografías públicas…</p><div id="photoList"></div></div><div id="tools"><button id="up">＋</button><button id="down">－</button><button id="reset">⌖ Centrar</button><button id="photos">📷 Fotos</button></div>
+<button id="walk">🚶 Recorrer calles</button><button id="walkExit">Salir del paseo</button><div id="walkPad"><span></span><button data-move="forward">▲</button><span></span><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div><div id="photoPanel"><header><b>Arcos · recorrido fotográfico</b><button id="closePhotos">✕</button></header><p id="photoCount">Cargando fotografías públicas…</p><div id="photoList"></div></div><div id="tools"><button id="up">＋</button><button id="down">－</button><button id="reset">⌖ Centrar</button><button id="towerView">🏛 Torre</button><button id="photos">📷 Fotos</button></div>
 <div id="bottom"><div id="help">Arrastra para girar · Pellizca para acercar · En ordenador: ratón y rueda</div><div id="status">Preparando mapa…</div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -134,45 +134,110 @@ function addFacade(f){const b=byId.get(f.id);if(!b||!(f.cara>=0&&f.cara<b.points
   if(o.tipo==='balcon'){const vuelo=.6,ab=an+.5;box(x,y-.14,ab,.12,vuelo,vuelo/2,'#cfc6b4');box(x,y+.95,ab,.05,.05,vuelo,'#1d1d1d');for(let k=0;k<=Math.round(ab/.14);k++)box(x-ab/2+k*ab/Math.round(ab/.14),y,.025,.95,.025,vuelo,'#1d1d1d')}
   if(o.reja){for(let k=0;k<=6;k++)box(x-an/2+k*an/6,y,.025,al,.025,.27,'#1d1d1d');for(const q of[0,.5,1])box(x,y+al*q,an,.025,.025,.27,'#1d1d1d')}}
 }
-/* Volumen monumental de prueba: torre campanario de Santa María, modelada como geometría propia */
+/* Campanario de Santa María: reconstrucción geométrica de prueba a partir de las fotos 62217_99 y 62217_45.
+   El anclaje usa la huella pequeña del cuerpo de torre; no el polígono completo de la iglesia. */
+let historicTowerFocus=null;
 function addHistoricDetails(buildingsData){
- const b=buildingsData.find(x=>x.id==="ES.SDGC.BU.9408706TF4790N_part1");
- if(!b)return;
- const cx=b.points.reduce((a,p)=>a+p[0],0)/b.points.length;
- const cz=b.points.reduce((a,p)=>a+p[1],0)/b.points.length;
- const gy=heightAt(cx,cz),stone=new THREE.MeshStandardMaterial({color:0xc9b99b,roughness:.92}),trim=new THREE.MeshStandardMaterial({color:0xe0d1b3,roughness:.9}),dark=new THREE.MeshStandardMaterial({color:0x282b2b,roughness:1}),roof=new THREE.MeshStandardMaterial({color:0x776b5a,roughness:1});
+ const b=buildingsData.find(x=>x.id==="ES.SDGC.BU.9408706TF4790N_part12");
+ if(!b||!b.points||b.points.length<3)return;
+ const xs=b.points.map(p=>p[0]),zs=b.points.map(p=>p[1]);
+ const cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
+ const gy=heightAt(cx,cz),w=7.2,d=7.2;
+ const stone=new THREE.MeshStandardMaterial({color:0x9a8b76,roughness:.96});
+ const stoneLight=new THREE.MeshStandardMaterial({color:0xb6a58a,roughness:.92});
+ const stoneDark=new THREE.MeshStandardMaterial({color:0x756858,roughness:1});
+ const trim=new THREE.MeshStandardMaterial({color:0xc2b194,roughness:.9});
+ const dark=new THREE.MeshStandardMaterial({color:0x171b1c,roughness:1});
+ const iron=new THREE.MeshStandardMaterial({color:0x252728,roughness:.82,metalness:.18});
  const group=new THREE.Group();group.position.set(cx,gy,cz);
- const block=(x,y,z,w,h,d,mat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y+h/2,z);group.add(m);return m};
- // Cuerpo vertical y cámara de campanas.
- block(0,0,0,5.8,12,5.8,stone);
- block(0,11.8,0,6.25,.45,6.25,trim);
- block(0,12.25,0,5.35,4.7,5.35,stone);
- // Huecos oscuros y jambas en las cuatro caras de la cámara.
+ const box=(x,y,z,ww,hh,dd,mat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(ww,hh,dd),mat);m.position.set(x,y+hh/2,z);m.castShadow=true;m.receiveShadow=true;group.add(m);return m};
+ const cylinder=(x,y,z,r,h,mat,seg=16)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),mat);m.position.set(x,y+h/2,z);m.castShadow=true;group.add(m);return m};
+ // Basamento y fuste: proporción alta y sobria de la torre real.
+ box(0,0,0,w,20.2,d,stone);
+ // Despiece de sillería y bandas horizontales que rompen la superficie lisa.
+ for(let y=1.1;y<19.8;y+=1.35){
+  box(0,y, d/2+.035,w,.055,.07,stoneDark);box(0,y,-d/2-.035,w,.055,.07,stoneDark);
+  box(d/2+.035,y,0,.07,.055,d,stoneDark);box(-d/2-.035,y,0,.07,.055,d,stoneDark);
+ }
  for(const side of [0,1,2,3]){
-  const a=side*Math.PI/2;
-  for(const off of [-1.25,1.25]){
-   const m=new THREE.Mesh(new THREE.BoxGeometry(1.05,2.7,.12),dark);
-   m.position.set(Math.sin(a)*2.71+Math.cos(a)*off,14.05,Math.cos(a)*2.71-Math.sin(a)*off);
-   m.rotation.y=a;group.add(m);
-   const jamb=new THREE.Mesh(new THREE.BoxGeometry(1.32,3.05,.18),trim);
-   jamb.position.set(Math.sin(a)*2.77+Math.cos(a)*off,14.05,Math.cos(a)*2.77-Math.sin(a)*off);
-   jamb.rotation.y=a;group.add(jamb);
-   // El vano oscuro queda delante del marco para simular profundidad.
-   const pane=new THREE.Mesh(new THREE.BoxGeometry(.92,2.55,.2),dark);
-   pane.position.set(Math.sin(a)*2.88+Math.cos(a)*off,14.05,Math.cos(a)*2.88-Math.sin(a)*off);
-   pane.rotation.y=a;group.add(pane);
+  const a=side*Math.PI/2,nx=Math.sin(a),nz=Math.cos(a),tx=Math.cos(a),tz=-Math.sin(a),face=d/2+.08;
+  // Pilastras verticales, basas y capiteles.
+  for(const off of [-2.85,2.85]){
+   const px=nx*face+tx*off,pz=nz*face+tz*off;
+   const p=box(px,1.0,pz,.34,18.3,.28,stoneLight);p.rotation.y=a;
+   box(px,1.0,pz,.58,.38,.42,trim).rotation.y=a;
+   box(px,18.95,pz,.62,.48,.46,trim).rotation.y=a;
+ }
+ }
+ // Friso y cornisa potente bajo el cuerpo de campanas.
+ box(0,19.95,0,7.85,.42,7.85,trim);
+ box(0,20.38,0,7.35,.24,7.35,stoneDark);
+ box(0,20.62,0,7.15,.42,7.15,stoneLight);
+ // Cámara de campanas, ligeramente retranqueada.
+ box(0,21.04,0,6.65,7.15,6.65,stone);
+ // Arcos de medio punto: marco pétreo y hueco oscuro profundo en las cuatro caras.
+ const archShape=(ww,hh)=>{const r=ww/2,top=hh-r,s=new THREE.Shape();s.moveTo(-r,0);s.lineTo(r,0);s.lineTo(r,top);s.absarc(0,top,r,0,Math.PI,false);s.lineTo(-r,0);s.closePath();return s};
+ for(const side of [0,1,2,3]){
+  const a=side*Math.PI/2,nx=Math.sin(a),nz=Math.cos(a),tx=Math.cos(a),tz=-Math.sin(a),face=3.38;
+  for(const off of [-1.72,1.72]){
+   const x=nx*face+tx*off,z=nz*face+tz*off;
+   const frame=new THREE.Mesh(new THREE.ShapeGeometry(archShape(1.82,4.35)),trim);
+   frame.position.set(x,22.0,z);frame.rotation.y=a;frame.castShadow=true;group.add(frame);
+   const opening=new THREE.Mesh(new THREE.ShapeGeometry(archShape(1.42,3.98)),dark);
+   opening.position.set(x,22.08,z+nx*.035);opening.rotation.y=a;group.add(opening);
+   // Imposta y dintel, jambas y clave, sin tapar el hueco.
+   box(x-.83,21.95,z+nx*.10,.16,3.05,.20,stoneLight).rotation.y=a;
+   box(x+.83,21.95,z+nx*.10,.16,3.05,.20,stoneLight).rotation.y=a;
+   // Barandilla de seguridad muy discreta en el interior del vano.
+   box(x,22.0,z+nx*.22,1.28,.07,.08,iron);
+   for(let k=0;k<7;k++)box(x-.58+k*.193,22.0,z+nx*.22,.035,1.15,.035,iron);
+  }
+  // Pilastra central y laterales del campanario.
+  for(const off of [-2.95,0,2.95]){
+   const px=nx*face+tx*off,pz=nz*face+tz*off;
+   box(px,21.15,pz,.28,6.8,.34,stoneLight).rotation.y=a;
+   box(px-.02,21.15,pz,.48,.24,.46,trim).rotation.y=a;
+   box(px-.02,27.7,pz,.52,.34,.48,trim).rotation.y=a;
   }
  }
- block(0,16.9,0,6.4,.4,6.4,trim);
- // Remate superior escalonado, sobrio y sin ornamentación inventada excesiva.
- block(0,17.3,0,5.5,.65,5.5,stone);
- block(0,17.95,0,4.8,.55,4.8,roof);
- for(let k=0;k<4;k++){
-  const a=k*Math.PI/2;
-  const m=block(Math.sin(a)*2.72,17.25,Math.cos(a)*2.72,.42,1.0,.42,trim);
-  m.rotation.y=a;
+ // Cornisa superior escalonada y coronación pétrea.
+ box(0,28.15,0,7.55,.38,7.55,trim);
+ box(0,28.53,0,7.9,.26,7.9,stoneDark);
+ box(0,28.79,0,7.25,.42,7.25,stoneLight);
+ box(0,29.21,0,6.55,.32,6.55,stone);
+ // Reloj circular con aro, esfera clara y marcas en las cuatro caras.
+ for(const side of [0,1,2,3]){
+  const a=side*Math.PI/2,nx=Math.sin(a),nz=Math.cos(a),face=3.68;
+  const disc=new THREE.Mesh(new THREE.CylinderGeometry(.72,.72,.10,48),trim);
+  disc.rotation.x=Math.PI/2;disc.position.set(nx*face,14.4,nz*face);disc.rotation.z=0;disc.rotation.y=a;group.add(disc);
+  const dial=new THREE.Mesh(new THREE.CircleGeometry(.59,48),stoneLight);
+  dial.position.set(nx*(face+.07),14.4,nz*(face+.07));dial.rotation.y=a;group.add(dial);
+  for(let k=0;k<12;k++){
+   const t=k*Math.PI/6,px=nx*(face+.09)+Math.sin(t)*.47*Math.cos(a),pz=nz*(face+.09)-Math.sin(t)*.47*Math.sin(a);
+   const mark=box(px,14.4+Math.cos(t)*.47-.035,pz,.045,.07,.035,stoneDark);mark.rotation.y=a;
+  }
+  const hand1=box(nx*(face+.11),14.4,nz*(face+.11),.045,.48,.04,iron);hand1.rotation.y=a;
+  const hand2=box(nx*(face+.12)+Math.cos(a)*.12,14.4+.12,nz*(face+.12)-Math.sin(a)*.12,.04,.32,.04,iron);hand2.rotation.y=a;
+ }
+ // Portada inferior simplificada: hueco profundo, jambas, columnas y entablamento.
+ box(0,.35,d/2+.12,2.25,4.4,.22,stoneDark);
+ box(0,.45,d/2+.25,1.75,3.85,.08,dark);
+ for(const x of [-1.25,1.25]){
+  cylinder(x,.35,d/2+.30,.19,4.15,trim,16);
+  cylinder(x,.35,d/2+.30,.30,.32,stoneLight,16);
+  cylinder(x,4.15,d/2+.30,.31,.32,trim,16);
+ }
+ box(0,4.5,d/2+.28,3.35,.42,.55,trim);
+ box(0,4.92,d/2+.28,2.8,.20,.42,stoneLight);
+ // Relieves geométricos de piedra en el eje central de la portada.
+ box(0,5.25,d/2+.31,.52,.8,.16,stoneDark);
+ box(0,6.05,d/2+.31,1.25,.18,.18,trim);
+ // Detalles de esquina y pequeñas ménsulas bajo el cuerpo de campanas.
+ for(const x of [-3.35,3.35])for(const z of [-3.35,3.35]){
+  box(x,19.35,z,.48,.62,.48,trim);
  }
  scene.add(group);
+ historicTowerFocus=new THREE.Vector3(cx,gy+14.2,cz);
 }
 /* Arbolado urbano ligero: ubicaciones aproximadas en espacios libres junto a calles.
    Se evita colocar árboles dentro de huellas de edificios; distribución determinista y dispersa. */
@@ -325,7 +390,7 @@ fetch('./data/photos.json').then(r=>{if(!r.ok)throw Error('Catálogo aún no pub
 }).catch(e=>photoCount.textContent='Las fotografías se cargarán al completar la publicación. '+e.message);
 let night=false;document.querySelector('#day').onclick=()=>{night=!night;scene.background=new THREE.Color(night?0x101b35:0x9fc4d5);scene.fog.color.copy(scene.background);sun.intensity=night?.22:2.1;scene.children.find(x=>x.isHemisphereLight).intensity=night?.35:2;ground.material.color.set(night?0x303b37:0xb8b99a);document.querySelector('#day').textContent=night?'☾ Noche':'☀ Día'};
 let aerial=false;document.querySelector('#map').onclick=()=>{aerial=!aerial;view(aerial?0:450,aerial?1100:430,aerial?1:570);document.querySelector('#map').textContent=aerial?'Vista 3D':'Vista aérea'};
-const zoom=k=>{camera.position.sub(controls.target).multiplyScalar(k).add(controls.target);controls.update()};const view=(x,y,z)=>{const gy=heightAt(0,0);controls.target.set(0,gy,0);camera.position.set(x,gy+y,z);controls.update()};document.querySelector('#up').onclick=()=>zoom(.82);document.querySelector('#down').onclick=()=>zoom(1.22);document.querySelector('#reset').onclick=()=>view(430,390,520);
+const zoom=k=>{camera.position.sub(controls.target).multiplyScalar(k).add(controls.target);controls.update()};const view=(x,y,z)=>{const gy=heightAt(0,0);controls.target.set(0,gy,0);camera.position.set(x,gy+y,z);controls.update()};document.querySelector('#up').onclick=()=>zoom(.82);document.querySelector('#down').onclick=()=>zoom(1.22);document.querySelector('#reset').onclick=()=>view(430,390,520);document.querySelector('#towerView').onclick=()=>{if(historicTowerFocus){controls.target.copy(historicTowerFocus);camera.position.set(historicTowerFocus.x+31,historicTowerFocus.y+17,historicTowerFocus.z+37);controls.update()}};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 function animate(t=0){requestAnimationFrame(animate);const dt=Math.min(.05,(t-lastT)/1000);lastT=t;if(walking){
  let step=18*dt;
