@@ -117,6 +117,18 @@ function addBuilding(b){if(!b.points||b.points.length<3)return;const P=b.points,
  const real=roofColor(cx,cz),roof=real||ROOFS[seed%ROOFS.length],L=!real||real.r>real.b*1.3?layers.tile:layers.plain;
  for(const t of THREE.ShapeUtils.triangulateShape(P.map(p=>new THREE.Vector2(p[0],p[1])),[])){let [a,c,d]=t.map(k=>P[k]);if((c[1]-a[1])*(d[0]-a[0])-(c[0]-a[0])*(d[1]-a[1])<0)[c,d]=[d,c];for(const p of[a,c,d])vert(L,p[0],top,p[1],p[0]/2,p[1]/2,roof)}
  for(const l of mine)l.ranges.push([l.pos.length/3,b]);byId.set(b.id,b);if(++chunkN>=1500)flush()}
+/* Alturas estimadas a ojo sobre las fotos aportadas (no medidas): los datos de origen dan 3,2 m a la iglesia y al castillo. */
+const HEIGHTS={'ES.SDGC.BU.9508701TF4790N_part1':18,'ES.SDGC.BU.9408706TF4790N_part1':11};
+function fixMonuments(list){const church=list.some(b=>b.id==='ES.SDGC.BU.9508701TF4790N_part1');
+ /* la huella duplicada de la iglesia (8 m) se omite para que no se solape */
+ return list.filter(b=>!(church&&String(b.id).endsWith('978820882'))).map(b=>HEIGHTS[b.id]?{...b,height:HEIGHTS[b.id]}:b)}
+/* Almenas en el perímetro del castillo */
+function addBattlements(list){const b=list.find(x=>x.id==='ES.SDGC.BU.9408706TF4790N_part1');if(!b)return;
+ let cx=0,cz=0;for(const p of b.points){cx+=p[0];cz+=p[1]}cx/=b.points.length;cz/=b.points.length;
+ const top=heightAt(cx,cz)+b.height+.2,spots=[];
+ for(let i=0;i<b.points.length;i++){const w=wall(b,i),n=Math.floor(w.len/2.2);for(let k=0;k<n;k++){const t=(k+.5)*w.len/n;spots.push([w.a[0]+w.ux*t-w.nx*.4,w.a[1]+w.uz*t-w.nz*.4,Math.atan2(w.nx,w.nz)])}}
+ const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(1.2,1.3,.7),new THREE.MeshLambertMaterial({color:0xb8996a}),spots.length),o=new THREE.Object3D();
+ spots.forEach(([x,z,a],i)=>{o.position.set(x,top+.65,z);o.rotation.y=a;o.updateMatrix();mesh.setMatrixAt(i,o.matrix)});scene.add(mesh)}
 /* Fachadas reproducidas a partir de fotografías: geometría propia, sin usar la imagen */
 function wall(b,i){const P=b.points,n=P.length;let area=0;for(let k=0;k<n;k++){const [x0,z0]=P[k],[x1,z1]=P[(k+1)%n];area+=x0*z1-x1*z0}
  let a=P[i],c=P[(i+1)%n];if(area>0)[a,c]=[c,a];const dx=c[0]-a[0],dz=c[1]-a[1],len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len;return{a,ux,uz,len,nx:-uz,nz:ux}}
@@ -138,7 +150,7 @@ function addFacade(f){const b=byId.get(f.id);if(!b||!(f.cara>=0&&f.cara<b.points
    El anclaje usa la huella pequeña del cuerpo de torre; no el polígono completo de la iglesia. */
 let historicTowerFocus=null;
 function addHistoricDetails(buildingsData){
- const b=buildingsData.find(x=>x.id==="ES.SDGC.BU.9408706TF4790N_part12");
+ const b=buildingsData.find(x=>x.id==="ES.SDGC.BU.9508701TF4790N_part5");
  if(!b||!b.points||b.points.length<3)return;
  const xs=b.points.map(p=>p[0]),zs=b.points.map(p=>p[1]);
  const cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
@@ -295,7 +307,7 @@ function addStreetTrees(buildingData, roadsData){
  const group=new THREE.Group();group.add(trunks,crowns);scene.add(group);
 }
 function terrain(){const geo=new THREE.PlaneGeometry(2200,2200,40,40);geo.rotateX(-Math.PI/2);const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,Math.sin(x*.006)*4+Math.cos(z*.005)*5+Math.sin((x+z)*.012)*2)}geo.computeVertexNormals();const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x9da987,roughness:1,side:THREE.DoubleSide}));m.position.y=-3;scene.add(m);ground.visible=false;}
-try{let res=await fetch('./data/map.json');let usingBase=false;if(!res.ok){res=await fetch('./data/base/map.json');usingBase=true}if(!res.ok)throw Error('No se encuentra el mapa generado ni el mapa base');const data=await res.json();if(usingBase)data.ortho='./data/base/ortho.jpg';roadData=data.roads;if(data.bounds){const [w,s0,e,n]=data.bounds,k=111000*Math.cos(data.center[0]*Math.PI/180);TW=(e-w)*k;TD=(n-s0)*111000}if(data.terrain)data.terrain.ortho=data.ortho;applyTerrain(data.terrain);await loadOrtho(data.ortho);for(const b of data.buildings)addBuilding(b);flush();fetch('./data/facades.json').then(r=>r.ok?r.json():[]).then(l=>{l.forEach(addFacade);addHistoricDetails(data.buildings)}).catch(e=>console.warn('Fachadas',e));for(const r of data.roads)line(r.points,r.kind==='primary'?0xcfc6b0:r.kind==='secondary'?0xd9d1be:0xe2dccb,r.kind==='primary'?8:r.kind==='secondary'?6:4);flushRoads();addStreetTrees(data.buildings,data.roads);if(!data.terrain)terrain();status.textContent=data.buildings.length.toLocaleString('es')+' edificios · '+data.roads.length.toLocaleString('es')+' calles · '+(data.terrain?'relieve IGN':'relieve aproximado');if(data.center){const gy=heightAt(0,0);controls.target.set(0,gy,0);camera.position.set(480,gy+430,570)}}catch(e){status.textContent='Esperando datos · '+e.message;terrain();const label=document.createElement('div');label.style.cssText='position:absolute;inset:40% 8% auto;text-align:center;color:#233b49;background:#ffffffd9;padding:18px;border-radius:14px';label.innerHTML='<b>El mapa está en construcción</b><br>El generador descargará los edificios y calles públicos en la primera ejecución de GitHub Actions.';host.appendChild(label)}
+try{let res=await fetch('./data/map.json');let usingBase=false;if(!res.ok){res=await fetch('./data/base/map.json');usingBase=true}if(!res.ok)throw Error('No se encuentra el mapa generado ni el mapa base');const data=await res.json();if(usingBase)data.ortho='./data/base/ortho.jpg';roadData=data.roads;if(data.bounds){const [w,s0,e,n]=data.bounds,k=111000*Math.cos(data.center[0]*Math.PI/180);TW=(e-w)*k;TD=(n-s0)*111000}if(data.terrain)data.terrain.ortho=data.ortho;applyTerrain(data.terrain);await loadOrtho(data.ortho);data.buildings=fixMonuments(data.buildings);for(const b of data.buildings)addBuilding(b);flush();addBattlements(data.buildings);fetch('./data/facades.json').then(r=>r.ok?r.json():[]).then(l=>{l.forEach(addFacade);addHistoricDetails(data.buildings)}).catch(e=>console.warn('Fachadas',e));for(const r of data.roads)line(r.points,r.kind==='primary'?0xcfc6b0:r.kind==='secondary'?0xd9d1be:0xe2dccb,r.kind==='primary'?8:r.kind==='secondary'?6:4);flushRoads();addStreetTrees(data.buildings,data.roads);if(!data.terrain)terrain();status.textContent=data.buildings.length.toLocaleString('es')+' edificios · '+data.roads.length.toLocaleString('es')+' calles · '+(data.terrain?'relieve IGN':'relieve aproximado');if(data.center){const gy=heightAt(0,0);controls.target.set(0,gy,0);camera.position.set(480,gy+430,570)}}catch(e){status.textContent='Esperando datos · '+e.message;terrain();const label=document.createElement('div');label.style.cssText='position:absolute;inset:40% 8% auto;text-align:center;color:#233b49;background:#ffffffd9;padding:18px;border-radius:14px';label.innerHTML='<b>El mapa está en construcción</b><br>El generador descargará los edificios y calles públicos en la primera ejecución de GitHub Actions.';host.appendChild(label)}
 const panel=document.querySelector('#photoPanel'), photoList=document.querySelector('#photoList'), photoCount=document.querySelector('#photoCount');
 let walking=false,walkYaw=0,walkPitch=0;
 const EYE=1.8;let nodes=null,cur=0,path=[],saved=null,lastT=0,down=null;
