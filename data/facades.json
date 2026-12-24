@@ -1,1 +1,749 @@
-[]
+[
+  {
+    "id": "ES.SDGC.BU.9408706TF4790N_part1",
+    "cara": 24,
+    "zocalo": {
+      "alto": 0.65,
+      "color": "#8e806d"
+    },
+    "cornisa": "#b7a487",
+    "huecos": [
+      {
+        "tipo": "ventana",
+        "x": 0.1,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.3,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 4,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.5,
+        "ancho": 2.2,
+        "alto": 2.8,
+        "y": 0.25,
+        "marco": "#d9c7a6",
+        "color": "#493323"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.7,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 4,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.9,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.9408706TF4790N_part1",
+    "cara": 47,
+    "zocalo": {
+      "alto": 0.65,
+      "color": "#8e806d"
+    },
+    "cornisa": "#b7a487",
+    "huecos": [
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 4,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.9408706TF4790N_part1",
+    "cara": 48,
+    "zocalo": {
+      "alto": 0.65,
+      "color": "#8e806d"
+    },
+    "cornisa": "#b7a487",
+    "huecos": [
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 4,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.9408706TF4790N_part1",
+    "cara": 56,
+    "zocalo": {
+      "alto": 0.65,
+      "color": "#8e806d"
+    },
+    "cornisa": "#b7a487",
+    "huecos": [
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 4,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.9408706TF4790N_part1",
+    "cara": 65,
+    "zocalo": {
+      "alto": 0.65,
+      "color": "#8e806d"
+    },
+    "cornisa": "#b7a487",
+    "huecos": [
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 4,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.9408706TF4790N_part1",
+    "cara": 90,
+    "zocalo": {
+      "alto": 0.65,
+      "color": "#8e806d"
+    },
+    "cornisa": "#b7a487",
+    "huecos": [
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 4,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.9508701TF4790N_part1",
+    "cara": 69,
+    "zocalo": {
+      "alto": 0.65,
+      "color": "#8e806d"
+    },
+    "cornisa": "#b7a487",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.5,
+        "ancho": 2.2,
+        "alto": 2.8,
+        "y": 0.25,
+        "marco": "#d9c7a6",
+        "color": "#493323"
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.9508701TF4790N_part1",
+    "cara": 71,
+    "zocalo": {
+      "alto": 0.65,
+      "color": "#8e806d"
+    },
+    "cornisa": "#b7a487",
+    "huecos": [
+      {
+        "tipo": "ventana",
+        "x": 0.16666666666666666,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 4,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.8333333333333334,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.9508701TF4790N_part1",
+    "cara": 102,
+    "zocalo": {
+      "alto": 0.65,
+      "color": "#8e806d"
+    },
+    "cornisa": "#b7a487",
+    "huecos": [
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 4,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.9508701TF4790N_part1",
+    "cara": 104,
+    "zocalo": {
+      "alto": 0.65,
+      "color": "#8e806d"
+    },
+    "cornisa": "#b7a487",
+    "huecos": [
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "978820882",
+    "cara": 0,
+    "zocalo": {
+      "alto": 0.65,
+      "color": "#8e806d"
+    },
+    "cornisa": "#b7a487",
+    "huecos": [
+      {
+        "tipo": "ventana",
+        "x": 0.1,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.3,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 4,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.5,
+        "ancho": 2.2,
+        "alto": 2.8,
+        "y": 0.25,
+        "marco": "#d9c7a6",
+        "color": "#493323"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.7,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 4,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.9,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "978820882",
+    "cara": 8,
+    "zocalo": {
+      "alto": 0.65,
+      "color": "#8e806d"
+    },
+    "cornisa": "#b7a487",
+    "huecos": [
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 4,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "978820882",
+    "cara": 14,
+    "zocalo": {
+      "alto": 0.65,
+      "color": "#8e806d"
+    },
+    "cornisa": "#b7a487",
+    "huecos": [
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 4,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "978820882",
+    "cara": 15,
+    "zocalo": {
+      "alto": 0.65,
+      "color": "#8e806d"
+    },
+    "cornisa": "#b7a487",
+    "huecos": [
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 4,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "1206993094",
+    "cara": 4,
+    "zocalo": {
+      "alto": 0.65,
+      "color": "#8e806d"
+    },
+    "cornisa": "#b7a487",
+    "huecos": [
+      {
+        "tipo": "ventana",
+        "x": 0.16666666666666666,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.5,
+        "ancho": 2.2,
+        "alto": 2.8,
+        "y": 0.25,
+        "marco": "#d9c7a6",
+        "color": "#493323"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.8333333333333334,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "1206993094",
+    "cara": 9,
+    "zocalo": {
+      "alto": 0.65,
+      "color": "#8e806d"
+    },
+    "cornisa": "#b7a487",
+    "huecos": [
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 4,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "1206993094",
+    "cara": 19,
+    "zocalo": {
+      "alto": 0.65,
+      "color": "#8e806d"
+    },
+    "cornisa": "#b7a487",
+    "huecos": [
+      {
+        "tipo": "ventana",
+        "x": 0.1,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.3,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 4,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.7,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 4,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.9,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "1206993094",
+    "cara": 24,
+    "zocalo": {
+      "alto": 0.65,
+      "color": "#8e806d"
+    },
+    "cornisa": "#b7a487",
+    "huecos": [
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 4,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.9508201TF4790N_part2",
+    "cara": 6,
+    "zocalo": {
+      "alto": 0.65,
+      "color": "#8e806d"
+    },
+    "cornisa": "#b7a487",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.5,
+        "ancho": 2.2,
+        "alto": 2.8,
+        "y": 0.25,
+        "marco": "#d9c7a6",
+        "color": "#493323"
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.9508201TF4790N_part2",
+    "cara": 20,
+    "zocalo": {
+      "alto": 0.65,
+      "color": "#8e806d"
+    },
+    "cornisa": "#b7a487",
+    "huecos": [
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.9508201TF4790N_part2",
+    "cara": 22,
+    "zocalo": {
+      "alto": 0.65,
+      "color": "#8e806d"
+    },
+    "cornisa": "#b7a487",
+    "huecos": [
+      {
+        "tipo": "ventana",
+        "x": 0.16666666666666666,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 4,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.8333333333333334,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.9508201TF4790N_part2",
+    "cara": 26,
+    "zocalo": {
+      "alto": 0.65,
+      "color": "#8e806d"
+    },
+    "cornisa": "#b7a487",
+    "huecos": [
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.35,
+        "alto": 1.9,
+        "y": 1.9,
+        "marco": "#e4d7bf",
+        "color": "#29333a",
+        "reja": true
+      }
+    ]
+  }
+]
