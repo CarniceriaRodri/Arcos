@@ -44,6 +44,8 @@ jobs:
           cp data/map.json public/data/map.json
           cp data/photos.json public/data/photos.json
           cp data/facades.json public/data/facades.json
+          cp data/fachadas_foto.json public/data/fachadas_foto.json
+          cp -r data/texturas public/data/texturas
           if [ -f data/ortho.jpg ]; then cp data/ortho.jpg public/data/ortho.jpg; fi
           cp README.md public/README.md
       - uses: actions/upload-pages-artifact@v3
