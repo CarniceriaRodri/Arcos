@@ -76,7 +76,21 @@ const upperTex=makeTex(512,128,x=>{paint(x,'#fff',0,0,512,128);grain(x,512,128,7
  windowAt(x,42,38,44,56,false);windowAt(x,128+46,44,36,44,true);windowAt(x,384+42,38,44,56,false);
  windowAt(x,256+40,28,48,82,false);paint(x,'#b7ac97',256+22,108,84,8);paint(x,'#1c1c1c',256+24,76,80,3);for(let i=0;i<=10;i++)paint(x,'#1c1c1c',256+24+i*7.8,76,2,32)});
 const tileTex=makeTex(64,64,x=>{paint(x,'#fff',0,0,64,64);for(let i=0;i<8;i++){paint(x,'rgba(0,0,0,.28)',i*8,0,2,64);paint(x,'rgba(255,255,255,.5)',i*8+4,0,2,64);for(let j=0;j<4;j++)paint(x,'rgba(0,0,0,.18)',i*8,j*16+(i%2)*8,8,2)}});
-const paveTex=makeTex(128,128,x=>{paint(x,'#8f887c',0,0,128,128);for(let j=0;j<8;j++)for(let i=0;i<9;i++){const g=170+((i*37+j*53)%60);paint(x,`rgb(${g},${g-6},${g-18})`,i*16-(j%2)*8+1,j*16+1,14,14)}});
+const paveTex=makeTex(256,256,x=>{
+ paint(x,'#817d75',0,0,256,256);
+ for(let j=0;j<8;j++)for(let i=0;i<8;i++){
+  const q=(i*17+j*29+i*j*7)%37,g=142+q;
+  const px=i*32+(j%2)*16,py=j*32;
+  paint(x,'rgba(38,34,29,.42)',px,py,31,31);
+  paint(x,`rgb(${g+18},${g+12},${g+3})`,px+1,py+1,29,29);
+  paint(x,'rgba(255,244,218,.17)',px+2,py+2,26,2);
+  paint(x,'rgba(35,31,27,.16)',px+2,py+26,26,2);
+ }
+ for(let i=0;i<1800;i++){
+  const v=i%3?'rgba(42,38,33,.10)':'rgba(255,245,225,.10)';
+  paint(x,v,(i*73)%256,(i*47+i*i%31)%256,1+(i%3),1+(i%2));
+ }
+});
 const layer=map=>({pos:[],uv:[],col:[],ranges:[],mat:new THREE.MeshLambertMaterial({vertexColors:true,map,flatShading:true})});
 let layers,chunkN=0;const byId=new Map();
 const stoneTex=makeTex(256,128,x=>{paint(x,'#fff',0,0,256,128);for(let j=0;j<8;j++){paint(x,'rgba(90,70,45,.35)',0,j*16,256,2);for(let i=0;i<8;i++){paint(x,'rgba(90,70,45,.35)',i*32+(j%2)*16,j*16,2,16);paint(x,`rgba(110,85,50,${((i*5+j*3)%7)/30})`,i*32+(j%2)*16,j*16,32,16)}}});
@@ -160,8 +174,63 @@ function addHistoricDetails(buildingsData){
  }
  scene.add(group);
 }
+/* Arbolado urbano ligero: ubicaciones aproximadas en espacios libres junto a calles.
+   Se evita colocar árboles dentro de huellas de edificios; distribución determinista y dispersa. */
+function addStreetTrees(buildingData, roadsData){
+ const cell=30,index=new Map(),key=(x,z)=>Math.floor(x/cell)+','+Math.floor(z/cell);
+ for(const b of buildingData){
+  if(!b.points||b.points.length<3)continue;
+  const cx=b.points.reduce((a,p)=>a+p[0],0)/b.points.length,cz=b.points.reduce((a,p)=>a+p[1],0)/b.points.length,k=key(cx,cz);
+  if(!index.has(k))index.set(k,[]);index.get(k).push(b);
+ }
+ const inside=(x,z,P)=>{let hit=false;for(let i=0,j=P.length-1;i<P.length;j=i++){
+  const a=P[i],b=P[j];if(((a[1]>z)!==(b[1]>z))&&(x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0]))hit=!hit;
+ }return hit};
+ const candidates=[],used=new Set();let serial=0;
+ for(const r of roadsData){
+  if(!r.points||r.points.length<2||/motorway|trunk/.test(r.kind))continue;
+  for(let i=0;i<r.points.length-1;i++){
+   const a=r.points[i],b=r.points[i+1],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+   if(len<18)continue;
+   const steps=Math.max(1,Math.floor(len/85));
+   for(let q=0;q<steps;q++){
+    serial++;if(serial%3!==0)continue;
+    const t=(q+.5)/steps,side=(serial%2?1:-1),off=7+(serial%5)*1.1;
+    const x=a[0]+dx*t-side*dz/len*off,z=a[1]+dz*t+side*dx/len*off,k=key(x,z);
+    if(used.has(k))continue;
+    let blocked=false;
+    for(let gx=-1;gx<=1&&!blocked;gx++)for(let gz=-1;gz<=1&&!blocked;gz++){
+     for(const ob of index.get(key(x+gx*cell,z+gz*cell))||[]){
+      if(inside(x,z,ob.points)){blocked=true;break}
+      const cx=ob.points.reduce((v,p)=>v+p[0],0)/ob.points.length,cz=ob.points.reduce((v,p)=>v+p[1],0)/ob.points.length;
+      if(Math.hypot(cx-x,cz-z)<5.5){blocked=true;break}
+     }
+    }
+    if(!blocked){used.add(k);candidates.push([x,z,serial]);}
+    if(candidates.length>=190)break;
+   }
+   if(candidates.length>=190)break;
+  }
+  if(candidates.length>=190)break;
+ }
+ if(!candidates.length)return;
+ const trunkMat=new THREE.MeshStandardMaterial({color:0x69503a,roughness:1});
+ const leafMat=new THREE.MeshStandardMaterial({color:0x54734a,roughness:1});
+ const trunkGeo=new THREE.CylinderGeometry(.16,.25,2.4,6);
+ const crownGeo=new THREE.ConeGeometry(2.15,5.2,7);
+ const trunks=new THREE.InstancedMesh(trunkGeo,trunkMat,candidates.length);
+ const crowns=new THREE.InstancedMesh(crownGeo,leafMat,candidates.length);
+ const dummy=new THREE.Object3D();
+ candidates.forEach(([x,z,n],i)=>{
+  const y=heightAt(x,z),scale=.78+(n%7)*.055;
+  dummy.position.set(x,y+1.2*scale,z);dummy.scale.setScalar(scale);dummy.rotation.y=(n%9)*.37;dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
+  dummy.position.set(x,y+4.15*scale,z);dummy.scale.set(scale,scale,scale);dummy.updateMatrix();crowns.setMatrixAt(i,dummy.matrix);
+ });
+ trunks.castShadow=true;crowns.castShadow=true;trunks.receiveShadow=true;crowns.receiveShadow=true;
+ const group=new THREE.Group();group.add(trunks,crowns);scene.add(group);
+}
 function terrain(){const geo=new THREE.PlaneGeometry(2200,2200,40,40);geo.rotateX(-Math.PI/2);const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,Math.sin(x*.006)*4+Math.cos(z*.005)*5+Math.sin((x+z)*.012)*2)}geo.computeVertexNormals();const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x9da987,roughness:1,side:THREE.DoubleSide}));m.position.y=-3;scene.add(m);ground.visible=false;}
-try{let res=await fetch('./data/map.json');let usingBase=false;if(!res.ok){res=await fetch('./data/base/map.json');usingBase=true}if(!res.ok)throw Error('No se encuentra el mapa generado ni el mapa base');const data=await res.json();if(usingBase)data.ortho='./data/base/ortho.jpg';roadData=data.roads;if(data.bounds){const [w,s0,e,n]=data.bounds,k=111000*Math.cos(data.center[0]*Math.PI/180);TW=(e-w)*k;TD=(n-s0)*111000}if(data.terrain)data.terrain.ortho=data.ortho;applyTerrain(data.terrain);await loadOrtho(data.ortho);for(const b of data.buildings)addBuilding(b);flush();fetch('./data/facades.json').then(r=>r.ok?r.json():[]).then(l=>{l.forEach(addFacade);addHistoricDetails(data.buildings)}).catch(e=>console.warn('Fachadas',e));for(const r of data.roads)line(r.points,r.kind==='primary'?0xcfc6b0:r.kind==='secondary'?0xd9d1be:0xe2dccb,r.kind==='primary'?8:r.kind==='secondary'?6:4);flushRoads();if(!data.terrain)terrain();status.textContent=data.buildings.length.toLocaleString('es')+' edificios · '+data.roads.length.toLocaleString('es')+' calles · '+(data.terrain?'relieve IGN':'relieve aproximado');if(data.center){const gy=heightAt(0,0);controls.target.set(0,gy,0);camera.position.set(480,gy+430,570)}}catch(e){status.textContent='Esperando datos · '+e.message;terrain();const label=document.createElement('div');label.style.cssText='position:absolute;inset:40% 8% auto;text-align:center;color:#233b49;background:#ffffffd9;padding:18px;border-radius:14px';label.innerHTML='<b>El mapa está en construcción</b><br>El generador descargará los edificios y calles públicos en la primera ejecución de GitHub Actions.';host.appendChild(label)}
+try{let res=await fetch('./data/map.json');let usingBase=false;if(!res.ok){res=await fetch('./data/base/map.json');usingBase=true}if(!res.ok)throw Error('No se encuentra el mapa generado ni el mapa base');const data=await res.json();if(usingBase)data.ortho='./data/base/ortho.jpg';roadData=data.roads;if(data.bounds){const [w,s0,e,n]=data.bounds,k=111000*Math.cos(data.center[0]*Math.PI/180);TW=(e-w)*k;TD=(n-s0)*111000}if(data.terrain)data.terrain.ortho=data.ortho;applyTerrain(data.terrain);await loadOrtho(data.ortho);for(const b of data.buildings)addBuilding(b);flush();fetch('./data/facades.json').then(r=>r.ok?r.json():[]).then(l=>{l.forEach(addFacade);addHistoricDetails(data.buildings)}).catch(e=>console.warn('Fachadas',e));for(const r of data.roads)line(r.points,r.kind==='primary'?0xcfc6b0:r.kind==='secondary'?0xd9d1be:0xe2dccb,r.kind==='primary'?8:r.kind==='secondary'?6:4);flushRoads();addStreetTrees(data.buildings,data.roads);if(!data.terrain)terrain();status.textContent=data.buildings.length.toLocaleString('es')+' edificios · '+data.roads.length.toLocaleString('es')+' calles · '+(data.terrain?'relieve IGN':'relieve aproximado');if(data.center){const gy=heightAt(0,0);controls.target.set(0,gy,0);camera.position.set(480,gy+430,570)}}catch(e){status.textContent='Esperando datos · '+e.message;terrain();const label=document.createElement('div');label.style.cssText='position:absolute;inset:40% 8% auto;text-align:center;color:#233b49;background:#ffffffd9;padding:18px;border-radius:14px';label.innerHTML='<b>El mapa está en construcción</b><br>El generador descargará los edificios y calles públicos en la primera ejecución de GitHub Actions.';host.appendChild(label)}
 const panel=document.querySelector('#photoPanel'), photoList=document.querySelector('#photoList'), photoCount=document.querySelector('#photoCount');
 let walking=false,walkYaw=0,walkPitch=0;
 const EYE=1.8;let nodes=null,cur=0,path=[],saved=null,lastT=0,down=null;
