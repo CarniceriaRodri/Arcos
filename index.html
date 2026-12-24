@@ -120,8 +120,48 @@ function addFacade(f){const b=byId.get(f.id);if(!b||!(f.cara>=0&&f.cara<b.points
   if(o.tipo==='balcon'){const vuelo=.6,ab=an+.5;box(x,y-.14,ab,.12,vuelo,vuelo/2,'#cfc6b4');box(x,y+.95,ab,.05,.05,vuelo,'#1d1d1d');for(let k=0;k<=Math.round(ab/.14);k++)box(x-ab/2+k*ab/Math.round(ab/.14),y,.025,.95,.025,vuelo,'#1d1d1d')}
   if(o.reja){for(let k=0;k<=6;k++)box(x-an/2+k*an/6,y,.025,al,.025,.27,'#1d1d1d');for(const q of[0,.5,1])box(x,y+al*q,an,.025,.025,.27,'#1d1d1d')}}
 }
+/* Volumen monumental de prueba: torre campanario de Santa María, modelada como geometría propia */
+function addHistoricDetails(buildingsData){
+ const b=buildingsData.find(x=>x.id==="ES.SDGC.BU.9408706TF4790N_part1");
+ if(!b)return;
+ const cx=b.points.reduce((a,p)=>a+p[0],0)/b.points.length;
+ const cz=b.points.reduce((a,p)=>a+p[1],0)/b.points.length;
+ const gy=heightAt(cx,cz),stone=new THREE.MeshStandardMaterial({color:0xc9b99b,roughness:.92}),trim=new THREE.MeshStandardMaterial({color:0xe0d1b3,roughness:.9}),dark=new THREE.MeshStandardMaterial({color:0x282b2b,roughness:1}),roof=new THREE.MeshStandardMaterial({color:0x776b5a,roughness:1});
+ const group=new THREE.Group();group.position.set(cx,gy,cz);
+ const block=(x,y,z,w,h,d,mat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y+h/2,z);group.add(m);return m};
+ // Cuerpo vertical y cámara de campanas.
+ block(0,0,0,5.8,12,5.8,stone);
+ block(0,11.8,0,6.25,.45,6.25,trim);
+ block(0,12.25,0,5.35,4.7,5.35,stone);
+ // Huecos oscuros y jambas en las cuatro caras de la cámara.
+ for(const side of [0,1,2,3]){
+  const a=side*Math.PI/2;
+  for(const off of [-1.25,1.25]){
+   const m=new THREE.Mesh(new THREE.BoxGeometry(1.05,2.7,.12),dark);
+   m.position.set(Math.sin(a)*2.71+Math.cos(a)*off,14.05,Math.cos(a)*2.71-Math.sin(a)*off);
+   m.rotation.y=a;group.add(m);
+   const jamb=new THREE.Mesh(new THREE.BoxGeometry(1.32,3.05,.18),trim);
+   jamb.position.set(Math.sin(a)*2.77+Math.cos(a)*off,14.05,Math.cos(a)*2.77-Math.sin(a)*off);
+   jamb.rotation.y=a;group.add(jamb);
+   // El vano oscuro queda delante del marco para simular profundidad.
+   const pane=new THREE.Mesh(new THREE.BoxGeometry(.92,2.55,.2),dark);
+   pane.position.set(Math.sin(a)*2.88+Math.cos(a)*off,14.05,Math.cos(a)*2.88-Math.sin(a)*off);
+   pane.rotation.y=a;group.add(pane);
+  }
+ }
+ block(0,16.9,0,6.4,.4,6.4,trim);
+ // Remate superior escalonado, sobrio y sin ornamentación inventada excesiva.
+ block(0,17.3,0,5.5,.65,5.5,stone);
+ block(0,17.95,0,4.8,.55,4.8,roof);
+ for(let k=0;k<4;k++){
+  const a=k*Math.PI/2;
+  const m=block(Math.sin(a)*2.72,17.25,Math.cos(a)*2.72,.42,1.0,.42,trim);
+  m.rotation.y=a;
+ }
+ scene.add(group);
+}
 function terrain(){const geo=new THREE.PlaneGeometry(2200,2200,40,40);geo.rotateX(-Math.PI/2);const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,Math.sin(x*.006)*4+Math.cos(z*.005)*5+Math.sin((x+z)*.012)*2)}geo.computeVertexNormals();const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x9da987,roughness:1,side:THREE.DoubleSide}));m.position.y=-3;scene.add(m);ground.visible=false;}
-try{const res=await fetch('./data/map.json');if(!res.ok)throw Error('Todavía no hay datos generados');const data=await res.json();roadData=data.roads;if(data.bounds){const [w,s0,e,n]=data.bounds,k=111000*Math.cos(data.center[0]*Math.PI/180);TW=(e-w)*k;TD=(n-s0)*111000}if(data.terrain)data.terrain.ortho=data.ortho;applyTerrain(data.terrain);await loadOrtho(data.ortho);for(const b of data.buildings)addBuilding(b);flush();fetch('./data/facades.json').then(r=>r.ok?r.json():[]).then(l=>l.forEach(addFacade)).catch(e=>console.warn('Fachadas',e));for(const r of data.roads)line(r.points,r.kind==='primary'?0xcfc6b0:r.kind==='secondary'?0xd9d1be:0xe2dccb,r.kind==='primary'?8:r.kind==='secondary'?6:4);flushRoads();if(!data.terrain)terrain();status.textContent=data.buildings.length.toLocaleString('es')+' edificios · '+data.roads.length.toLocaleString('es')+' calles · '+(data.terrain?'relieve IGN':'relieve aproximado');if(data.center){const gy=heightAt(0,0);controls.target.set(0,gy,0);camera.position.set(480,gy+430,570)}}catch(e){status.textContent='Esperando datos · '+e.message;terrain();const label=document.createElement('div');label.style.cssText='position:absolute;inset:40% 8% auto;text-align:center;color:#233b49;background:#ffffffd9;padding:18px;border-radius:14px';label.innerHTML='<b>El mapa está en construcción</b><br>El generador descargará los edificios y calles públicos en la primera ejecución de GitHub Actions.';host.appendChild(label)}
+try{const res=await fetch('./data/map.json');if(!res.ok)throw Error('Todavía no hay datos generados');const data=await res.json();roadData=data.roads;if(data.bounds){const [w,s0,e,n]=data.bounds,k=111000*Math.cos(data.center[0]*Math.PI/180);TW=(e-w)*k;TD=(n-s0)*111000}if(data.terrain)data.terrain.ortho=data.ortho;applyTerrain(data.terrain);await loadOrtho(data.ortho);for(const b of data.buildings)addBuilding(b);flush();fetch('./data/facades.json').then(r=>r.ok?r.json():[]).then(l=>{l.forEach(addFacade);addHistoricDetails(data.buildings)}).catch(e=>console.warn('Fachadas',e));for(const r of data.roads)line(r.points,r.kind==='primary'?0xcfc6b0:r.kind==='secondary'?0xd9d1be:0xe2dccb,r.kind==='primary'?8:r.kind==='secondary'?6:4);flushRoads();if(!data.terrain)terrain();status.textContent=data.buildings.length.toLocaleString('es')+' edificios · '+data.roads.length.toLocaleString('es')+' calles · '+(data.terrain?'relieve IGN':'relieve aproximado');if(data.center){const gy=heightAt(0,0);controls.target.set(0,gy,0);camera.position.set(480,gy+430,570)}}catch(e){status.textContent='Esperando datos · '+e.message;terrain();const label=document.createElement('div');label.style.cssText='position:absolute;inset:40% 8% auto;text-align:center;color:#233b49;background:#ffffffd9;padding:18px;border-radius:14px';label.innerHTML='<b>El mapa está en construcción</b><br>El generador descargará los edificios y calles públicos en la primera ejecución de GitHub Actions.';host.appendChild(label)}
 const panel=document.querySelector('#photoPanel'), photoList=document.querySelector('#photoList'), photoCount=document.querySelector('#photoCount');
 let walking=false,walkYaw=0,walkPitch=0;
 const EYE=1.8;let nodes=null,cur=0,path=[],saved=null,lastT=0,down=null;
