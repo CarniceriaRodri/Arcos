@@ -43,6 +43,11 @@ jobs:
           pip install "laspy[lazrs]" numpy
           gh release download Lidar -R "$GITHUB_REPOSITORY" -p '*.LAZ' -D /tmp/laz
           python scripts/lidar.py data/map.json /tmp/laz/*.LAZ
+      - name: Colores reales de tejados y árboles
+        continue-on-error: true
+        run: |
+          pip install pillow
+          python scripts/colores.py data/map.json
       - name: Crear catálogo fotográfico
         run: python scripts/photos.py
       - name: Preparar sitio

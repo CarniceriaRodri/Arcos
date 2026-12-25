@@ -277,7 +277,7 @@ def get_pnoa():
     url = "https://www.ign.es/wms-inspire/pnoa-ma?" + urllib.parse.urlencode({
         "SERVICE":"WMS","VERSION":"1.1.1","REQUEST":"GetMap",
         "LAYERS":"OI.OrthoimageCoverage","STYLES":"","SRS":"EPSG:4326",
-        "BBOX":f"{W},{S},{E},{N}","WIDTH":"2048","HEIGHT":"1195",
+        "BBOX":f"{W},{S},{E},{N}","WIDTH":"4096","HEIGHT":"2390",
         "FORMAT":"image/jpeg"
     })
     try:

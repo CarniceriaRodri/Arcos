@@ -38,11 +38,13 @@ export function casasCabildo(buildings,heightAt,omitir){
   const g=muros.reduce((m,w)=>w.len>m.len?w:m),U=P.map(p=>p[0]*g.ux+p[1]*g.uz),V=P.map(p=>-p[0]*g.uz+p[1]*g.ux);
   const u0=Math.min(...U),u1=Math.max(...U),v0=Math.min(...V),v1=Math.max(...V),W=u1-u0,D=v1-v0;
   const inclinado=!plaza&&Math.abs(area/2)/(W*D)>.84&&Math.min(W,D)<13&&(b.lidar&&b.tejado?b.tejado==='inclinado':r(3)<.42);
-  const alero=inclinado?top:top+.85;
+  const nave=!plaza&&lejos&&Math.abs(area/2)>650&&h<13;
+  const alero=inclinado?top:top+(nave?.25:.85);
   for(const w of muros){
    const A=[w.a[0],w.a[1]],B=[w.d[0],w.d[1]];
    quad(blanco,[A[0],low,A[1]],[B[0],low,B[1]],[B[0],alero,B[1]],[A[0],alero,A[1]]);
    if(!inclinado&&!lejos)caja(w,w.len/2,alero-.06,w.len,.12,.3,0,'#ddd5c4');
+   if(nave){if(w===g&&w.len>6)caja(w,w.len/2,heightAt(w.a[0]+w.ux*w.len/2,w.a[1]+w.uz*w.len/2),3.6,3.6,.06,.05,'#5d6468');continue}
    if(w.len<2.4)continue;
    const vanos=Math.max(1,Math.floor(w.len/(plaza?2.9:3.1))),paso=w.len/vanos,pisos=Math.max(1,Math.round(h/3.2)),fh=h/pisos;
    let visto=false;
@@ -72,14 +74,14 @@ export function casasCabildo(buildings,heightAt,omitir){
   }
   const at=(u,v,y)=>[u*g.ux-v*g.uz,y,u*g.uz+v*g.ux];
   if(inclinado){
-   const teja=['#9c6a48','#8d6b4f','#a5583c','#87705a'][seed%4],teja2=['#855739','#765941','#8b4830','#715c4a'][seed%4];
+   const teja=b.roof||['#9c6a48','#8d6b4f','#a5583c','#87705a'][seed%4],teja2='#'+[1,3,5].map(i=>Math.round(parseInt(teja.slice(i,i+2),16)*.82).toString(16).padStart(2,'0')).join('');
    const largo=W>=D,m=Math.min(W,D)/2,alto=m*.5,um=(u0+u1)/2,vm=(v0+v1)/2;
    const E=[at(u0-.2,v0-.2,top),at(u1+.2,v0-.2,top),at(u1+.2,v1+.2,top),at(u0-.2,v1+.2,top)];
    const R1=largo?at(u0+m,vm,top+alto):at(um,v0+m,top+alto),R2=largo?at(u1-m,vm,top+alto):at(um,v1-m,top+alto);
    if(largo){quad(teja,E[0],E[1],R2,R1);quad(teja,E[2],E[3],R1,R2);tri(teja2,E[1],E[2],R2);tri(teja2,E[3],E[0],R1)}
    else{quad(teja,E[1],E[2],R2,R1);quad(teja,E[3],E[0],R1,R2);tri(teja2,E[0],E[1],R1);tri(teja2,E[2],E[3],R2)}
   }else{
-   const suelo=['#b0493a','#b86a50','#a8483c','#c4bcae','#b9775a'][(seed>>>4)%5];
+   const suelo=b.roof||['#b0493a','#b86a50','#a8483c','#c4bcae','#b9775a'][(seed>>>4)%5];
    /* triangulación por recorte de orejas */
    const Q=P.slice();if(area<0)Q.reverse();
    const cr=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
@@ -89,7 +91,7 @@ export function casasCabildo(buildings,heightAt,omitir){
     if(!cortado)Q.splice(0,1)}
    /* castillete de escalera y chimeneas */
    const w={a:[cx,cz],ux:g.ux,uz:g.uz,nx:g.nx,nz:g.nz};
-   if(Math.abs(area/2)>45&&dentro(cx,cz,P)){if(r(2)<.65){caja(w,0,top,2.4,2.1,2.2,0,blanco);caja(w,0,top+2.1,2.7,.14,2.5,0,suelo);caja(w,0,top,.8,1.6,.05,1.12,'#3f5f78')}
+   if(!nave&&Math.abs(area/2)>45&&dentro(cx,cz,P)){if(r(2)<.65){caja(w,0,top,2.4,2.1,2.2,0,blanco);caja(w,0,top+2.1,2.7,.14,2.5,0,suelo);caja(w,0,top,.8,1.6,.05,1.12,'#3f5f78')}
     if(!lejos&&r(8)<.5){const aw={a:[cx-g.ux*2,cz-g.uz*2],ux:g.ux,uz:g.uz,nx:g.nx,nz:g.nz};if(dentro(aw.a[0],aw.a[1],P)){caja(aw,0,top,.05,2.3,.05,0,'#55585c');for(let q=0;q<4;q++)caja(aw,0,top+1.5+q*.24,.8-q*.12,.03,.03,0,'#55585c')}}
     const ch=dentro(cx+g.ux*2.6,cz+g.uz*2.6,P);if(ch){caja(w,2.6,top,.55,1.5,.55,0,blanco);caja(w,2.6,top+1.5,.75,.15,.75,0,'#a5583c')}}
   }

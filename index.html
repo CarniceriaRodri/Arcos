@@ -204,9 +204,9 @@ function addLidarTrees(list){
  const tronco=new THREE.InstancedMesh(new THREE.CylinderGeometry(.14,.22,1,5),new THREE.MeshLambertMaterial({color:0x6b4c33}),list.length);
  const copa=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshLambertMaterial({color:0xffffff}),list.length);
  const o=new THREE.Object3D(),col=new THREE.Color(),verdes=[0x4f7a3a,0x3f6530,0x5b8743,0x68803f];
- list.forEach(([x,z,h],i)=>{const y=heightAt(x,z),r=Math.min(3.2,Math.max(1.2,h*.33));
+ list.forEach(([x,z,h,tono],i)=>{const y=heightAt(x,z),r=Math.min(3.2,Math.max(1.2,h*.33));
   o.position.set(x,y+h*.25,z);o.scale.set(1,h*.5,1);o.rotation.set(0,0,0);o.updateMatrix();tronco.setMatrixAt(i,o.matrix);
-  o.position.set(x,y+h-r,z);o.scale.set(r,r,r);o.rotation.set(0,i,0);o.updateMatrix();copa.setMatrixAt(i,o.matrix);copa.setColorAt(i,col.set(verdes[i%4]))});
+  o.position.set(x,y+h-r,z);o.scale.set(r,r,r);o.rotation.set(0,i,0);o.updateMatrix();copa.setMatrixAt(i,o.matrix);copa.setColorAt(i,col.set(tono||verdes[i%4]))});
  copa.castShadow=true;scene.add(tronco,copa);
 }
 function addStreetTrees(buildingData, roadsData){
