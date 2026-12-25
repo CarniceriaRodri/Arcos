@@ -29,7 +29,7 @@ export function casasCabildo(buildings,heightAt,omitir){
   const lejos=Math.hypot(cx-C[0],cz-C[1])>RADIO;sector=Math.floor(cx/700)+','+Math.floor(cz/700);tocadas=new Set();
   const seed=[...String(b.id)].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7),r=k=>((seed>>>k)%97)/97;
   const plaza=P.some((p,i)=>{const q=P[(i+1)%n];return LADOS.some(l=>distSeg((p[0]+q[0])/2,(p[1]+q[1])/2,l)<4)});
-  let h=Math.max(3.4,Math.min(31,b.height||6));if(plaza)h=Math.max(h,10);
+  let h=Math.max(3.4,Math.min(31,b.height||6));if(plaza&&!b.lidar)h=Math.max(h,10);
   const gy=heightAt(cx,cz),top=gy+h,low=Math.min(gy,...P.map(p=>heightAt(p[0],p[1])))-.4;
   const blanco=['#f6f3ea','#efebe0','#faf8f2','#e9e3d4'][seed%4];
   let area=0;for(let i=0;i<n;i++){const [x0,z0]=P[i],[x1,z1]=P[(i+1)%n];area+=x0*z1-x1*z0}
@@ -37,7 +37,7 @@ export function casasCabildo(buildings,heightAt,omitir){
   /* tejado a cuatro aguas solo si la planta es casi rectangular */
   const g=muros.reduce((m,w)=>w.len>m.len?w:m),U=P.map(p=>p[0]*g.ux+p[1]*g.uz),V=P.map(p=>-p[0]*g.uz+p[1]*g.ux);
   const u0=Math.min(...U),u1=Math.max(...U),v0=Math.min(...V),v1=Math.max(...V),W=u1-u0,D=v1-v0;
-  const inclinado=!plaza&&Math.abs(area/2)/(W*D)>.84&&Math.min(W,D)<13&&r(3)<.42;
+  const inclinado=!plaza&&Math.abs(area/2)/(W*D)>.84&&Math.min(W,D)<13&&(b.lidar&&b.tejado?b.tejado==='inclinado':r(3)<.42);
   const alero=inclinado?top:top+.85;
   for(const w of muros){
    const A=[w.a[0],w.a[1]],B=[w.d[0],w.d[1]];
