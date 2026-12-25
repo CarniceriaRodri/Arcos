@@ -45,25 +45,26 @@ with laspy.open(LAZ) as reader:
 if not chunks:
     raise RuntimeError("No hay puntos en el recorte; revisar coordenadas de referencia.")
 pts=np.concatenate(chunks)
-# Nube visual ligera: muestreo determinista si supera 450.000 puntos.
+# Conservamos todos los puntos del recorte para calcular la superficie.
+all_crop=pts
+# Nube visual ligera: muestreo determinista solo para exportar PLY.
 rng=np.random.default_rng(20261225)
-if len(pts)>450_000:
-    pts=pts[rng.choice(len(pts),450_000,replace=False)]
-# Colores por altura relativa, para inspección visual; no representan clasificación.
-z=pts[:,2]; norm=np.clip((z-np.percentile(z,2))/(np.percentile(z,98)-np.percentile(z,2)+1e-6),0,1)
+cloud_pts=all_crop if len(all_crop)<=450_000 else all_crop[rng.choice(len(all_crop),450_000,replace=False)]
+z=cloud_pts[:,2]
+norm=np.clip((z-np.percentile(z,2))/(np.percentile(z,98)-np.percentile(z,2)+1e-6),0,1)
 rgba=(plt.get_cmap("terrain")(norm)*255).astype(np.uint8)
-cloud=trimesh.points.PointCloud(pts, colors=rgba)
-cloud.export(OUT/"buleria_lidar_points.ply")
+trimesh.points.PointCloud(cloud_pts, colors=rgba).export(OUT/"buleria_lidar_points.ply")
 
-# Superficie exploratoria: mínimo Z observado en cada celda de 1 m.
-# No se denomina DTM porque aún no hay clasificación de suelo.
+# Superficie exploratoria con celdas de 2 m. Se usan todos los retornos.
+# No se denomina DTM porque aún no hay clasificación del terreno.
+CELL=2.0
 xmin,xmax=CX-RADIUS,CX+RADIUS
 ymin,ymax=CY-RADIUS,CY+RADIUS
 nx=ny=int(2*RADIUS/CELL)+1
-ix=np.clip(((pts[:,0]-xmin)/CELL).astype(int),0,nx-1)
-iy=np.clip(((pts[:,1]-ymin)/CELL).astype(int),0,ny-1)
+ix=np.clip(((all_crop[:,0]-xmin)/CELL).astype(int),0,nx-1)
+iy=np.clip(((all_crop[:,1]-ymin)/CELL).astype(int),0,ny-1)
 grid=np.full((ny,nx),np.nan,dtype=np.float32)
-np.minimum.at(grid,(iy,ix),pts[:,2])
+np.minimum.at(grid,(iy,ix),all_crop[:,2])
 valid=np.isfinite(grid)
 if valid.sum()<100:
     raise RuntimeError("Cobertura insuficiente para construir la superficie preliminar.")
@@ -93,7 +94,8 @@ report={
  "crs":"EPSG:25830",
  "referenceUtm":{"easting":CX,"northing":CY},
  "crop":{"radiusMeters":RADIUS,"cellSizeMeters":CELL,"bounds":[xmin,ymin,xmax,ymax]},
- "sampledPointCount":int(len(pts)),
+ "croppedPointCount":int(len(all_crop)),
+ "exportedPointCount":int(len(cloud_pts)),
  "heightRangeMeters":[float(z.min()),float(z.max())],
  "surfaceValidCells":int(valid.sum()),
  "surfaceGridCells":int(nx*ny),
