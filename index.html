@@ -156,7 +156,9 @@ function addFacade(f){const b=byId.get(f.id);if(!b||!(f.cara>=0&&f.cara<b.points
 /* Santa María: torre y fachada modeladas en santamaria.js (geometría propia, sin fotos) */
 let historicTowerFocus=null;
 function addHistoricDetails(){
- const X0=301.6,ZF=541.6,K=.0588,gy=heightAt(321.6,542),mats={},group=new THREE.Group();
+ const X0=301.6,ZF=541.6,K=.0588,mats={},group=new THREE.Group();
+ /* Orientación según la huella del Catastro: girada 25° respecto al eje x. (AX,AZ) es el pie de la torre en la fachada */
+ const GIRO=25*Math.PI/180,AX=320.4,AZ=533.9,PU=X0+343*K,gy=heightAt(AX,AZ);
  const mat=c=>mats[c]||(mats[c]=new THREE.MeshLambertMaterial({color:c}));
  const X=u=>X0+u*K,Y=v=>gy+(518-v)*K;
  const add=(geo,c,x,y,z)=>{const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;group.add(m);return m};
@@ -179,8 +181,11 @@ function addHistoricDetails(){
     const o=off*K,d=fondo+extra-.08;
     add(arcoGeo(w*K,h*K,.1),c,cx+Math.sin(a)*d+Math.cos(a)*o,Y(base),cz+Math.cos(a)*d-Math.sin(a)*o).rotation.y=a;
    }
- scene.add(group);
- historicTowerFocus=new THREE.Vector3(cx,gy+15,ZF);
+ /* zócalo por si el terreno baja a un lado */
+ P.box(16,518,645,569,0,3,'#8f7047');
+ group.position.set(-PU,0,-ZF);const giro=new THREE.Group();giro.add(group);giro.position.set(AX,0,AZ);giro.rotation.y=-GIRO;
+ scene.add(giro);
+ historicTowerFocus=new THREE.Vector3(AX,gy+15,AZ);
 }
 /* Arbolado urbano ligero: ubicaciones aproximadas en espacios libres junto a calles.
    Se evita colocar árboles dentro de huellas de edificios; distribución determinista y dispersa. */
@@ -333,7 +338,7 @@ fetch('./data/photos.json').then(r=>{if(!r.ok)throw Error('Catálogo aún no pub
 }).catch(e=>photoCount.textContent='Las fotografías se cargarán al completar la publicación. '+e.message);
 let night=false;document.querySelector('#day').onclick=()=>{night=!night;scene.background=new THREE.Color(night?0x101b35:0x9fc4d5);scene.fog.color.copy(scene.background);sun.intensity=night?.22:2.1;scene.children.find(x=>x.isHemisphereLight).intensity=night?.35:2;ground.material.color.set(night?0x303b37:0xb8b99a);document.querySelector('#day').textContent=night?'☾ Noche':'☀ Día'};
 let aerial=false;document.querySelector('#map').onclick=()=>{aerial=!aerial;view(aerial?0:450,aerial?1100:430,aerial?1:570);document.querySelector('#map').textContent=aerial?'Vista 3D':'Vista aérea'};
-const zoom=k=>{camera.position.sub(controls.target).multiplyScalar(k).add(controls.target);controls.update()};const view=(x,y,z)=>{const gy=heightAt(0,0);controls.target.set(0,gy,0);camera.position.set(x,gy+y,z);controls.update()};document.querySelector('#up').onclick=()=>zoom(.82);document.querySelector('#down').onclick=()=>zoom(1.22);document.querySelector('#reset').onclick=()=>view(430,390,520);document.querySelector('#towerView').onclick=()=>{if(historicTowerFocus){controls.target.copy(historicTowerFocus);camera.position.set(historicTowerFocus.x+31,historicTowerFocus.y+17,historicTowerFocus.z+37);controls.update()}};
+const zoom=k=>{camera.position.sub(controls.target).multiplyScalar(k).add(controls.target);controls.update()};const view=(x,y,z)=>{const gy=heightAt(0,0);controls.target.set(0,gy,0);camera.position.set(x,gy+y,z);controls.update()};document.querySelector('#up').onclick=()=>zoom(.82);document.querySelector('#down').onclick=()=>zoom(1.22);document.querySelector('#reset').onclick=()=>view(430,390,520);document.querySelector('#towerView').onclick=()=>{if(historicTowerFocus){controls.target.copy(historicTowerFocus);camera.position.set(historicTowerFocus.x-21,historicTowerFocus.y+17,historicTowerFocus.z+44);controls.update()}};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 function animate(t=0){requestAnimationFrame(animate);const dt=Math.min(.05,(t-lastT)/1000);lastT=t;if(walking){
  let step=18*dt;
