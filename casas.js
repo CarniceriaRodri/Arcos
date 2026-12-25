@@ -1,14 +1,19 @@
-/* Casas del entorno de la Plaza del Cabildo: azoteas, tejados, ventanas, rejas y balcones.
+/* Casas de todo el pueblo (detalle completo junto a la Plaza del Cabildo, ligero en el resto): azoteas, tejados, ventanas, rejas y balcones.
    Diseño inspirado en las fotos del proyecto (sin usarlas como textura). Las formas son aproximadas.
-   Devuelve triángulos agrupados por color: {color:[x,y,z,...]} */
+   Devuelve triángulos agrupados por color y sector de 700 m: {'#color|sector':[x,y,z,...]} */
 export function casasCabildo(buildings,heightAt,omitir){
  const C=[320,565],RADIO=170,out={};
- const tri=(c,...p)=>{(out[c]||(out[c]=[])).push(...p.flat())};
+ let sector='',tocadas=new Set();
+ const tri=(c,...p)=>{const k=c+'|'+sector,o=out[k]||(out[k]=[]);tocadas.add(k);for(const v of p)o.push(v[0],v[1],v[2])};
  const quad=(c,a,b,d,e)=>{tri(c,a,b,d);tri(c,a,d,e)};
  const dentro=(x,z,P)=>{let h=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if(((a[1]>z)!==(b[1]>z))&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])h=!h}return h};
  const centro=P=>[P.reduce((a,p)=>a+p[0],0)/P.length,P.reduce((a,p)=>a+p[1],0)/P.length];
- const lista=buildings.filter(b=>b.points&&b.points.length>2).map(b=>({b,c:centro(b.points)})).filter(e=>Math.hypot(e.c[0]-C[0],e.c[1]-C[1])<RADIO+40);
- const ocupado=(x,z,yo)=>lista.some(e=>e.b!==yo&&Math.abs(e.c[0]-x)<60&&Math.abs(e.c[1]-z)<60&&dentro(x,z,e.b.points));
+ const lista=buildings.filter(b=>b.points&&b.points.length>2).map(b=>({b,c:centro(b.points)}));
+ /* rejilla de 40 m para saber rápido si un muro da a otra casa */
+ const rejilla=new Map();
+ for(const e of lista){const X=e.b.points.map(p=>p[0]),Z=e.b.points.map(p=>p[1]);
+  for(let i=Math.floor(Math.min(...X)/40);i<=Math.floor(Math.max(...X)/40);i++)for(let j=Math.floor(Math.min(...Z)/40);j<=Math.floor(Math.max(...Z)/40);j++){const k=i+','+j;if(!rejilla.has(k))rejilla.set(k,[]);rejilla.get(k).push(e)}}
+ const ocupado=(x,z,yo)=>(rejilla.get(Math.floor(x/40)+','+Math.floor(z/40))||[]).some(e=>e.b!==yo&&dentro(x,z,e.b.points));
  /* lados de la plaza: edificios de al menos 10 m */
  const LADOS=[[[275.5,560.4],[296.4,530.1]],[[338.6,550],[324.3,565.9]]];
  const distSeg=(x,z,[a,b])=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz)};
@@ -20,10 +25,11 @@ export function casasCabildo(buildings,heightAt,omitir){
   if(fondo>.3)quad(c,p(-s,-f,0),p(s,-f,0),p(s,f,0),p(-s,f,0))};
  for(const {b,c} of lista){
   const P=b.points,n=P.length,[cx,cz]=c;
-  if(Math.hypot(cx-C[0],cz-C[1])>RADIO||omitir(b,cx,cz))continue;
+  if(omitir(b,cx,cz))continue;
+  const lejos=Math.hypot(cx-C[0],cz-C[1])>RADIO;sector=Math.floor(cx/700)+','+Math.floor(cz/700);tocadas=new Set();
   const seed=[...String(b.id)].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7),r=k=>((seed>>>k)%97)/97;
   const plaza=P.some((p,i)=>{const q=P[(i+1)%n];return LADOS.some(l=>distSeg((p[0]+q[0])/2,(p[1]+q[1])/2,l)<4)});
-  let h=Math.max(3.4,Math.min(16,b.height||6));if(plaza)h=Math.max(h,10);
+  let h=Math.max(3.4,Math.min(31,b.height||6));if(plaza)h=Math.max(h,10);
   const gy=heightAt(cx,cz),top=gy+h,low=Math.min(gy,...P.map(p=>heightAt(p[0],p[1])))-.4;
   const blanco=['#f6f3ea','#efebe0','#faf8f2','#e9e3d4'][seed%4];
   let area=0;for(let i=0;i<n;i++){const [x0,z0]=P[i],[x1,z1]=P[(i+1)%n];area+=x0*z1-x1*z0}
@@ -36,7 +42,7 @@ export function casasCabildo(buildings,heightAt,omitir){
   for(const w of muros){
    const A=[w.a[0],w.a[1]],B=[w.d[0],w.d[1]];
    quad(blanco,[A[0],low,A[1]],[B[0],low,B[1]],[B[0],alero,B[1]],[A[0],alero,A[1]]);
-   if(!inclinado)caja(w,w.len/2,alero-.06,w.len,.12,.3,0,'#ddd5c4');
+   if(!inclinado&&!lejos)caja(w,w.len/2,alero-.06,w.len,.12,.3,0,'#ddd5c4');
    if(w.len<2.4)continue;
    const vanos=Math.max(1,Math.floor(w.len/(plaza?2.9:3.1))),paso=w.len/vanos,pisos=Math.max(1,Math.round(h/3.2)),fh=h/pisos;
    let visto=false;
@@ -47,6 +53,10 @@ export function casasCabildo(buildings,heightAt,omitir){
      const y=base+f*fh;if(y+2.4>top)break;
      const puerta=f===0&&k===(seed+w.len|0)%vanos,an=Math.min(puerta?1.3:1.05,paso*.6),al=puerta?2.3:(plaza?1.7:1.35),yb=puerta?y:y+(f?.8:1);
      const balcon=!puerta&&f===1&&(plaza?k%2===0:r(k+5)<.25);
+     if(lejos){ /* versión ligera: huecos planos */
+      const plano=(an2,y0,al2,s,c)=>{const q=(d,y1)=>[w.a[0]+w.ux*(x+d)+w.nx*s,y1,w.a[1]+w.uz*(x+d)+w.nz*s];quad(c,q(-an2/2,y0),q(an2/2,y0),q(an2/2,y0+al2),q(-an2/2,y0+al2))};
+      plano(an,yb,al,.05,puerta?'#5a3522':'#2c3236');if(balcon){plano(an+.7,yb,.95,.3,'#2a2a2a');caja(w,x,yb-.14,an+.7,.12,.34,.17,'#cfc6b4')}
+      continue}
      caja(w,x,yb-(puerta?0:.1),an+.24,al+(puerta?.14:.24),.06,.02,plaza?'#d8cfba':'#e2dccb');
      caja(w,x,yb,an,al,.06,.05,puerta?'#5a3522':(plaza?'#5b2a20':'#2c3236'));
      caja(w,x,yb,.05,al,.04,.09,puerta?'#2e1b10':'#d9d2c2');
@@ -54,7 +64,7 @@ export function casasCabildo(buildings,heightAt,omitir){
      if(balcon){caja(w,x,yb-.16,an+.7,.13,.6,.3,'#cfc6b4');caja(w,x,yb+.95,an+.7,.05,.05,.58,'#1d1d1d');for(let q=0;q<=8;q++)caja(w,x-(an+.7)/2+q*(an+.7)/8,yb,.03,.95,.03,.58,'#1d1d1d')}
     }
    }
-   if(visto){caja(w,w.len/2,low,w.len,.9+gy-low,.06,.02,'#bfb4a0');if(plaza)caja(w,w.len/2,top-.1,w.len,.22,.45,.1,'#e6dfcd')}
+   if(visto&&!lejos){caja(w,w.len/2,low,w.len,.9+gy-low,.06,.02,'#bfb4a0');if(plaza)caja(w,w.len/2,top-.1,w.len,.22,.45,.1,'#e6dfcd')}
   }
   const at=(u,v,y)=>[u*g.ux-v*g.uz,y,u*g.uz+v*g.ux];
   if(inclinado){
@@ -79,10 +89,11 @@ export function casasCabildo(buildings,heightAt,omitir){
     const ch=dentro(cx+g.ux*2.6,cz+g.uz*2.6,P);if(ch){caja(w,2.6,top,.55,1.5,.55,0,blanco);caja(w,2.6,top+1.5,.75,.15,.75,0,'#a5583c')}}
   }
   /* para tocar una fachada y acercarse a ella */
-  for(const k in out){const v=out[k].length/3;if(v!==(visto_[k]||0)){(rangos[k]||(rangos[k]=[])).push([v,b]);visto_[k]=v}}
+  for(const k of tocadas){const v=out[k].length/3;if(v!==(visto_[k]||0)){(rangos[k]||(rangos[k]=[])).push([v,b]);visto_[k]=v}}
   hechos.add(b.id);
  }
  /* naranjos en los bordes de la plaza */
+ sector='plaza';
  for(const [a,d] of [[[281,564],[299,534]],[[333,554],[311,579]]])for(let k=0;k<=5;k++){
   const x=a[0]+(d[0]-a[0])*k/5,z=a[1]+(d[1]-a[1])*k/5,y=heightAt(x,z),w={a:[x,z],ux:1,uz:0,nx:0,nz:1};
   caja(w,0,y,.3,1.8,.3,0,'#6b4c33');
