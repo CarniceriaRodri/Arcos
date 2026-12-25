@@ -745,5 +745,5976 @@
         "reja": true
       }
     ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011401TF4781S_part5",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011401TF4781S_part6",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011401TF4781S_part7",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011401TF4781S_part8",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011401TF4781S_part9",
+    "cara": 1,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011401TF4781S_part10",
+    "cara": 4,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011401TF4781S_part11",
+    "cara": 13,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.115,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.36,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.615,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.86,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011401TF4781S_part15",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011401TF4781S_part19",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011401TF4781S_part20",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011401TF4781S_part25",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011401TF4781S_part26",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011401TF4781S_part27",
+    "cara": 5,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.115,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.36,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.615,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.86,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011401TF4781S_part28",
+    "cara": 6,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.115,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.36,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.615,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.86,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011401TF4781S_part29",
+    "cara": 6,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011401TF4781S_part30",
+    "cara": 7,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011401TF4781S_part31",
+    "cara": 9,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.115,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.36,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.615,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.86,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011401TF4781S_part34",
+    "cara": 8,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part2",
+    "cara": 5,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part3",
+    "cara": 8,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part4",
+    "cara": 1,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part6",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part7",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.115,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.36,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.615,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.86,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part8",
+    "cara": 4,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part10",
+    "cara": 0,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part11",
+    "cara": 0,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part20",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part28",
+    "cara": 0,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part29",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part31",
+    "cara": 9,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part32",
+    "cara": 7,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part33",
+    "cara": 6,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part34",
+    "cara": 6,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part35",
+    "cara": 5,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part36",
+    "cara": 7,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part37",
+    "cara": 6,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part38",
+    "cara": 6,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part39",
+    "cara": 7,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part40",
+    "cara": 3,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part41",
+    "cara": 1,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part42",
+    "cara": 1,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part43",
+    "cara": 1,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part44",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part45",
+    "cara": 1,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part46",
+    "cara": 1,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part47",
+    "cara": 1,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part48",
+    "cara": 8,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011501TF4781S_part49",
+    "cara": 1,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011503TF4781S_part2",
+    "cara": 1,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011503TF4781S_part3",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011503TF4781S_part4",
+    "cara": 0,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.115,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.36,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.615,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.86,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011503TF4781S_part5",
+    "cara": 1,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.115,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.36,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.615,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.86,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8011503TF4781S_part6",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8013701TF4781S_part1",
+    "cara": 1,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8013701TF4781S_part2",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.0575,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.18,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.125,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.125,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.3075,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.43,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.375,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.375,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.5575,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.6799999999999999,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.625,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.625,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.8075,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.9299999999999999,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.875,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.875,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8013701TF4781S_part3",
+    "cara": 0,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8013701TF4781S_part4",
+    "cara": 1,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8013801TF4781S_part1",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.0575,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.18,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.3075,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.43,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.5575,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.6799999999999999,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.8075,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.9299999999999999,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8013801TF4781S_part2",
+    "cara": 1,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8013801TF4781S_part5",
+    "cara": 24,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.0575,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.18,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.125,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.3075,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.43,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.375,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.5575,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.6799999999999999,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.625,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.8075,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.9299999999999999,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.875,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8013801TF4781S_part6",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8013801TF4781S_part7",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8013801TF4781S_part9",
+    "cara": 3,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.115,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.36,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.615,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.86,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8016325TF4781N_part1",
+    "cara": 9,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.115,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.36,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.615,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.86,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8110701TF4781S_part1",
+    "cara": 3,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.0575,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.18,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.3075,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.43,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.5575,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.6799999999999999,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.8075,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.9299999999999999,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8110701TF4781S_part2",
+    "cara": 0,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.0575,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.18,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.3075,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.43,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.5575,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.6799999999999999,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.8075,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.9299999999999999,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111401TF4781S_part2",
+    "cara": 1,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111401TF4781S_part3",
+    "cara": 1,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.07666666666666666,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.24,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.41,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5733333333333333,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.7433333333333333,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.9066666666666666,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111401TF4781S_part4",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111401TF4781S_part5",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111401TF4781S_part6",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111401TF4781S_part8",
+    "cara": 9,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.07666666666666666,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.24,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.16666666666666666,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.41,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5733333333333333,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.7433333333333333,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.9066666666666666,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.8333333333333333,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111401TF4781S_part9",
+    "cara": 15,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111401TF4781S_part10",
+    "cara": 5,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.115,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.36,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.615,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.86,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111402TF4781S_part1",
+    "cara": 3,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.0575,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.18,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.125,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.125,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.3075,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.43,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.375,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.375,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.5575,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.6799999999999999,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.625,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.625,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.8075,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.9299999999999999,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.875,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.875,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111402TF4781S_part2",
+    "cara": 5,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111404TF4781S_part1",
+    "cara": 0,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.115,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.36,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.615,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.86,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111404TF4781S_part3",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111404TF4781S_part4",
+    "cara": 8,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.115,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.36,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.615,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.86,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111404TF4781S_part5",
+    "cara": 0,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111404TF4781S_part6",
+    "cara": 5,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.115,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.36,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.615,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.86,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111501TF4781S_part1",
+    "cara": 1,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.115,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.36,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.615,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.86,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111501TF4781S_part2",
+    "cara": 3,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.0575,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.18,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.125,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.125,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.3075,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.43,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.375,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.375,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.5575,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.6799999999999999,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.625,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.625,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.8075,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.9299999999999999,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.875,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.875,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111501TF4781S_part3",
+    "cara": 0,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.0575,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.18,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.125,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.3075,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.43,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.375,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.5575,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.6799999999999999,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.625,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.8075,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.9299999999999999,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.875,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111501TF4781S_part4",
+    "cara": 1,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111501TF4781S_part5",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111501TF4781S_part6",
+    "cara": 1,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111501TF4781S_part7",
+    "cara": 1,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.115,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.36,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.615,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.86,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111501TF4781S_part8",
+    "cara": 0,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111501TF4781S_part9",
+    "cara": 3,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.115,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.36,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.615,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.86,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111504TF4781S_part1",
+    "cara": 3,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111504TF4781S_part2",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.115,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.36,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.615,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.86,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111505TF4781S_part1",
+    "cara": 1,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.115,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.36,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.615,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.86,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111505TF4781S_part2",
+    "cara": 3,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8111505TF4781S_part3",
+    "cara": 4,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8113801TF4781S_part1",
+    "cara": 8,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8113801TF4781S_part2",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.0575,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.18,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.3075,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.43,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.5575,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.6799999999999999,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.8075,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.9299999999999999,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8113801TF4781S_part3",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 9.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8113801TF4781S_part4",
+    "cara": 3,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.0575,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.18,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.3075,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.43,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.5575,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.6799999999999999,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.8075,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.9299999999999999,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8113801TF4781S_part5",
+    "cara": 5,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 9.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8113801TF4781S_part6",
+    "cara": 4,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8213201TF4781S_part2",
+    "cara": 3,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.115,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.36,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.615,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.86,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8213201TF4781S_part3",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8213201TF4781S_part4",
+    "cara": 3,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8216320TF4781N_part1",
+    "cara": 7,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.07666666666666666,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.24,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.41,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.5733333333333333,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.7433333333333333,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.9066666666666666,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8216321TF4781N_part2",
+    "cara": 0,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.115,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.36,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.25,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "puerta",
+        "x": 0.615,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.86,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 3.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.75,
+        "ancho": 1.2,
+        "alto": 1.45,
+        "y": 6.45,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
+  },
+  {
+    "id": "ES.SDGC.BU.8216363TF4781N_part1",
+    "cara": 2,
+    "color": "#f7f5ef",
+    "zocalo": {
+      "alto": 0.68,
+      "color": "#e8e5dc"
+    },
+    "cornisa": "#eeeae1",
+    "huecos": [
+      {
+        "tipo": "puerta",
+        "x": 0.23,
+        "ancho": 0.95,
+        "alto": 2.15,
+        "y": 0.08,
+        "marco": "#f2eee5",
+        "color": "#49372b"
+      },
+      {
+        "tipo": "ventana",
+        "x": 0.72,
+        "ancho": 1.15,
+        "alto": 1.45,
+        "y": 1.25,
+        "marco": "#f5f1e8",
+        "color": "#29363d",
+        "reja": true
+      }
+    ]
   }
 ]
