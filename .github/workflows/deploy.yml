@@ -37,10 +37,12 @@ jobs:
         run: python scripts/generate.py
       - name: Alturas y tejados reales con LiDAR
         continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           pip install "laspy[lazrs]" numpy
-          curl -sSfL -o /tmp/arcos.laz https://github.com/CarniceriaRodri/Arcos/releases/download/Lidar/PNOA_2024_AND_248-4072_H30_NPC02.LAZ
-          python scripts/lidar.py data/map.json /tmp/arcos.laz
+          gh release download Lidar -R "$GITHUB_REPOSITORY" -p '*.LAZ' -D /tmp/laz
+          python scripts/lidar.py data/map.json /tmp/laz/*.LAZ
       - name: Crear catálogo fotográfico
         run: python scripts/photos.py
       - name: Preparar sitio

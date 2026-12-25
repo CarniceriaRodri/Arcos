@@ -60,11 +60,17 @@ def procesar(buildings, anillos, x, y, z, c):
         medidos += 1
     return medidos, inclinados
 
-def main(ruta_mapa, ruta_laz):
+def main(ruta_mapa, rutas_laz):
     import laspy
     from pyproj import Transformer
     mapa = json.load(open(ruta_mapa, encoding="utf-8"))
-    nube = laspy.read(ruta_laz)
+    partes = [[], [], [], []]
+    for ruta in rutas_laz:                     # una tesela de 2x2 km por fichero
+        nube = laspy.read(ruta)
+        for lista, dato in zip(partes, (nube.x, nube.y, nube.z, nube.classification)):
+            lista.append(np.array(dato))
+        del nube
+    x, y, z, c = (np.concatenate(p) for p in partes)
     a_utm = Transformer.from_crs("EPSG:4326", "EPSG:25830", always_xy=True)
     k = 111000 * math.cos(math.radians(LAT0))
     anillos = []
@@ -72,17 +78,14 @@ def main(ruta_mapa, ruta_laz):
         lon = [LON0 + p[0] / k for p in b["points"]]
         lat = [LAT0 - p[1] / 111000 for p in b["points"]]
         anillos.append(np.column_stack(a_utm.transform(lon, lat)))
-    medidos, inclinados = procesar(mapa["buildings"], anillos, np.asarray(nube.x), np.asarray(nube.y),
-                                   np.asarray(nube.z), np.asarray(nube.classification))
+    medidos, inclinados = procesar(mapa["buildings"], anillos, x, y, z, c)
     if medidos < 500:
         raise SystemExit(f"LiDAR: solo {medidos} edificios medidos; se deja el mapa como estaba")
     mapa["source"]["lidar"] = "PNOA-LiDAR 2024 © IGN / CNIG (CC BY 4.0)"
     json.dump(mapa, open(ruta_mapa, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     alturas = [b["height"] for b in mapa["buildings"] if b.get("lidar")]
-    clases, n = np.unique(np.asarray(nube.classification), return_counts=True)
     print(f"::notice title=LiDAR::{medidos} edificios medidos, {inclinados} con tejado inclinado, "
-          f"altura mediana {np.median(alturas):.1f} m, {len(nube.points)} puntos, clases "
-          + " ".join(f"{a}:{b}" for a, b in zip(clases, n)))
+          f"altura mediana {np.median(alturas):.1f} m, {len(x)} puntos de {len(rutas_laz)} ficheros")
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2:])
