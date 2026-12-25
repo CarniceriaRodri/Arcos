@@ -1,0 +1,95 @@
+/* Casas del entorno de la Plaza del Cabildo: azoteas, tejados, ventanas, rejas y balcones.
+   Diseño inspirado en las fotos del proyecto (sin usarlas como textura). Las formas son aproximadas.
+   Devuelve triángulos agrupados por color: {color:[x,y,z,...]} */
+export function casasCabildo(buildings,heightAt,omitir){
+ const C=[320,565],RADIO=170,out={};
+ const tri=(c,...p)=>{(out[c]||(out[c]=[])).push(...p.flat())};
+ const quad=(c,a,b,d,e)=>{tri(c,a,b,d);tri(c,a,d,e)};
+ const dentro=(x,z,P)=>{let h=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if(((a[1]>z)!==(b[1]>z))&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])h=!h}return h};
+ const centro=P=>[P.reduce((a,p)=>a+p[0],0)/P.length,P.reduce((a,p)=>a+p[1],0)/P.length];
+ const lista=buildings.filter(b=>b.points&&b.points.length>2).map(b=>({b,c:centro(b.points)})).filter(e=>Math.hypot(e.c[0]-C[0],e.c[1]-C[1])<RADIO+40);
+ const ocupado=(x,z,yo)=>lista.some(e=>e.b!==yo&&Math.abs(e.c[0]-x)<60&&Math.abs(e.c[1]-z)<60&&dentro(x,z,e.b.points));
+ /* lados de la plaza: edificios de al menos 10 m */
+ const LADOS=[[[275.5,560.4],[296.4,530.1]],[[338.6,550],[324.3,565.9]]];
+ const distSeg=(x,z,[a,b])=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz)};
+ const hechos=new Set(),rangos={},visto_={};
+ /* caja orientada según un muro: x a lo largo, y altura, sale hacia fuera */
+ const caja=(w,x,y,an,al,fondo,sale,c)=>{const p=(s,f,h)=>[w.a[0]+w.ux*(x+s)+w.nx*(sale+f),y+h,w.a[1]+w.uz*(x+s)+w.nz*(sale+f)],s=an/2,f=fondo/2;
+  quad(c,p(-s,f,0),p(s,f,0),p(s,f,al),p(-s,f,al));quad(c,p(-s,-f,al),p(s,-f,al),p(s,f,al),p(-s,f,al));
+  quad(c,p(-s,-f,0),p(-s,f,0),p(-s,f,al),p(-s,-f,al));quad(c,p(s,f,0),p(s,-f,0),p(s,-f,al),p(s,f,al));
+  if(fondo>.3)quad(c,p(-s,-f,0),p(s,-f,0),p(s,f,0),p(-s,f,0))};
+ for(const {b,c} of lista){
+  const P=b.points,n=P.length,[cx,cz]=c;
+  if(Math.hypot(cx-C[0],cz-C[1])>RADIO||omitir(b,cx,cz))continue;
+  const seed=[...String(b.id)].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7),r=k=>((seed>>>k)%97)/97;
+  const plaza=P.some((p,i)=>{const q=P[(i+1)%n];return LADOS.some(l=>distSeg((p[0]+q[0])/2,(p[1]+q[1])/2,l)<4)});
+  let h=Math.max(3.4,Math.min(16,b.height||6));if(plaza)h=Math.max(h,10);
+  const gy=heightAt(cx,cz),top=gy+h,low=Math.min(gy,...P.map(p=>heightAt(p[0],p[1])))-.4;
+  const blanco=['#f6f3ea','#efebe0','#faf8f2','#e9e3d4'][seed%4];
+  let area=0;for(let i=0;i<n;i++){const [x0,z0]=P[i],[x1,z1]=P[(i+1)%n];area+=x0*z1-x1*z0}
+  const muros=P.map((p,i)=>{let a=p,d=P[(i+1)%n];if(area>0)[a,d]=[d,a];const dx=d[0]-a[0],dz=d[1]-a[1],len=Math.hypot(dx,dz)||1,ux=dx/len,uz=dz/len;return{a,d,len,ux,uz,nx:-uz,nz:ux}});
+  /* tejado a cuatro aguas solo si la planta es casi rectangular */
+  const g=muros.reduce((m,w)=>w.len>m.len?w:m),U=P.map(p=>p[0]*g.ux+p[1]*g.uz),V=P.map(p=>-p[0]*g.uz+p[1]*g.ux);
+  const u0=Math.min(...U),u1=Math.max(...U),v0=Math.min(...V),v1=Math.max(...V),W=u1-u0,D=v1-v0;
+  const inclinado=!plaza&&Math.abs(area/2)/(W*D)>.84&&Math.min(W,D)<13&&r(3)<.42;
+  const alero=inclinado?top:top+.85;
+  for(const w of muros){
+   const A=[w.a[0],w.a[1]],B=[w.d[0],w.d[1]];
+   quad(blanco,[A[0],low,A[1]],[B[0],low,B[1]],[B[0],alero,B[1]],[A[0],alero,A[1]]);
+   if(!inclinado)caja(w,w.len/2,alero-.06,w.len,.12,.3,0,'#ddd5c4');
+   if(w.len<2.4)continue;
+   const vanos=Math.max(1,Math.floor(w.len/(plaza?2.9:3.1))),paso=w.len/vanos,pisos=Math.max(1,Math.round(h/3.2)),fh=h/pisos;
+   let visto=false;
+   for(let k=0;k<vanos;k++){const x=(k+.5)*paso,px=w.a[0]+w.ux*x,pz=w.a[1]+w.uz*x;
+    if(ocupado(px+w.nx*.7,pz+w.nz*.7,b))continue;visto=true;
+    const base=Math.max(heightAt(px+w.nx*.5,pz+w.nz*.5),low);
+    for(let f=0;f<pisos;f++){
+     const y=base+f*fh;if(y+2.4>top)break;
+     const puerta=f===0&&k===(seed+w.len|0)%vanos,an=Math.min(puerta?1.3:1.05,paso*.6),al=puerta?2.3:(plaza?1.7:1.35),yb=puerta?y:y+(f?.8:1);
+     const balcon=!puerta&&f===1&&(plaza?k%2===0:r(k+5)<.25);
+     caja(w,x,yb-(puerta?0:.1),an+.24,al+(puerta?.14:.24),.06,.02,plaza?'#d8cfba':'#e2dccb');
+     caja(w,x,yb,an,al,.06,.05,puerta?'#5a3522':(plaza?'#5b2a20':'#2c3236'));
+     caja(w,x,yb,.05,al,.04,.09,puerta?'#2e1b10':'#d9d2c2');
+     if(!puerta&&f===0){for(let q=0;q<=4;q++)caja(w,x-an/2+q*an/4,yb-.05,.035,al+.1,.04,.22,'#222222');for(const t of[0,al])caja(w,x,yb+t,an+.08,.04,.22,.13,'#222222')}
+     if(balcon){caja(w,x,yb-.16,an+.7,.13,.6,.3,'#cfc6b4');caja(w,x,yb+.95,an+.7,.05,.05,.58,'#1d1d1d');for(let q=0;q<=8;q++)caja(w,x-(an+.7)/2+q*(an+.7)/8,yb,.03,.95,.03,.58,'#1d1d1d')}
+    }
+   }
+   if(visto){caja(w,w.len/2,low,w.len,.9+gy-low,.06,.02,'#bfb4a0');if(plaza)caja(w,w.len/2,top-.1,w.len,.22,.45,.1,'#e6dfcd')}
+  }
+  const at=(u,v,y)=>[u*g.ux-v*g.uz,y,u*g.uz+v*g.ux];
+  if(inclinado){
+   const teja=['#9c6a48','#8d6b4f','#a5583c','#87705a'][seed%4],teja2=['#855739','#765941','#8b4830','#715c4a'][seed%4];
+   const largo=W>=D,m=Math.min(W,D)/2,alto=m*.5,um=(u0+u1)/2,vm=(v0+v1)/2;
+   const E=[at(u0-.2,v0-.2,top),at(u1+.2,v0-.2,top),at(u1+.2,v1+.2,top),at(u0-.2,v1+.2,top)];
+   const R1=largo?at(u0+m,vm,top+alto):at(um,v0+m,top+alto),R2=largo?at(u1-m,vm,top+alto):at(um,v1-m,top+alto);
+   if(largo){quad(teja,E[0],E[1],R2,R1);quad(teja,E[2],E[3],R1,R2);tri(teja2,E[1],E[2],R2);tri(teja2,E[3],E[0],R1)}
+   else{quad(teja,E[1],E[2],R2,R1);quad(teja,E[3],E[0],R1,R2);tri(teja2,E[0],E[1],R1);tri(teja2,E[2],E[3],R2)}
+  }else{
+   const suelo=['#b0493a','#b86a50','#a8483c','#c4bcae','#b9775a'][(seed>>>4)%5];
+   /* triangulación por recorte de orejas */
+   const Q=P.slice();if(area<0)Q.reverse();
+   const cr=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+   let guard=600;while(Q.length>2&&guard--){let cortado=false;for(let i=0;i<Q.length;i++){const a=Q[(i+Q.length-1)%Q.length],p=Q[i],d=Q[(i+1)%Q.length];
+     if(cr(a,p,d)<=0)continue;if(Q.some(q=>q!==a&&q!==p&&q!==d&&cr(a,p,q)>=0&&cr(p,d,q)>=0&&cr(d,a,q)>=0))continue;
+     tri(suelo,[a[0],top,a[1]],[d[0],top,d[1]],[p[0],top,p[1]]);Q.splice(i,1);cortado=true;break}
+    if(!cortado)Q.splice(0,1)}
+   /* castillete de escalera y chimeneas */
+   const w={a:[cx,cz],ux:g.ux,uz:g.uz,nx:g.nx,nz:g.nz};
+   if(Math.abs(area/2)>45&&dentro(cx,cz,P)){if(r(2)<.65){caja(w,0,top,2.4,2.1,2.2,0,blanco);caja(w,0,top+2.1,2.7,.14,2.5,0,suelo);caja(w,0,top,.8,1.6,.05,1.12,'#3f5f78')}
+    const ch=dentro(cx+g.ux*2.6,cz+g.uz*2.6,P);if(ch){caja(w,2.6,top,.55,1.5,.55,0,blanco);caja(w,2.6,top+1.5,.75,.15,.75,0,'#a5583c')}}
+  }
+  /* para tocar una fachada y acercarse a ella */
+  for(const k in out){const v=out[k].length/3;if(v!==(visto_[k]||0)){(rangos[k]||(rangos[k]=[])).push([v,b]);visto_[k]=v}}
+  hechos.add(b.id);
+ }
+ /* naranjos en los bordes de la plaza */
+ for(const [a,d] of [[[281,564],[299,534]],[[333,554],[311,579]]])for(let k=0;k<=5;k++){
+  const x=a[0]+(d[0]-a[0])*k/5,z=a[1]+(d[1]-a[1])*k/5,y=heightAt(x,z),w={a:[x,z],ux:1,uz:0,nx:0,nz:1};
+  caja(w,0,y,.3,1.8,.3,0,'#6b4c33');
+  const anillo=(rad,h)=>Array.from({length:8},(_,i)=>[x+Math.cos(i*Math.PI/4)*rad,y+h,z+Math.sin(i*Math.PI/4)*rad]);
+  const N=[anillo(.7,1.5),anillo(1.45,2.5),anillo(.8,3.5)];
+  for(let j=0;j<2;j++)for(let i=0;i<8;i++)quad(j?'#4f7a3a':'#3f6530',N[j][i],N[j][(i+1)%8],N[j+1][(i+1)%8],N[j+1][i]);
+  for(let i=0;i<8;i++){tri('#5b8743',N[2][i],N[2][(i+1)%8],[x,y+3.9,z]);if(i%2)caja({a:[N[1][i][0],N[1][i][2]],ux:1,uz:0,nx:0,nz:1},0,y+2.4,.22,.22,.22,0,'#e8871e')}
+ }
+ return {capas:out,hechos,rangos};
+}
