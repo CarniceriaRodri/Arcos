@@ -60,11 +60,15 @@ export function casasCabildo(buildings,heightAt,omitir){
      caja(w,x,yb-(puerta?0:.1),an+.24,al+(puerta?.14:.24),.06,.02,plaza?'#d8cfba':'#e2dccb');
      caja(w,x,yb,an,al,.06,.05,puerta?'#5a3522':(plaza?'#5b2a20':'#2c3236'));
      caja(w,x,yb,.05,al,.04,.09,puerta?'#2e1b10':'#d9d2c2');
+     if(puerta&&(plaza||r(k+9)<.3)){const p='#c2a274';for(const s of[-1,1])caja(w,x+s*(an/2+.17),y,.2,al+.15,.14,.07,p);caja(w,x,y+al+.12,an+.64,.24,.2,.1,p)}
+     if(puerta&&r(k+2)<.55){const fx=x+an/2+.55;caja(w,fx,y+2.55,.05,.05,.4,.2,'#1c1c1c');caja(w,fx,y+2.22,.22,.32,.22,.4,'#e8c877');caja(w,fx,y+2.54,.32,.07,.32,.4,'#1c1c1c')}
+     if(!puerta&&!plaza&&r(k+f+7)<.4){const flor=['#c8262b','#d9467a','#c8262b','#e8e2da'][(seed+k+f)%4],yy=balcon?y:yb-.1,sale=balcon?.48:.2;
+      for(const s of[-.3,.3]){caja(w,x+s*an,yy,.2,.2,.2,sale,'#a65532');caja(w,x+s*an,yy+.2,.3,.13,.26,sale,'#4c7a37');caja(w,x+s*an,yy+.33,.18,.1,.18,sale,flor)}}
      if(!puerta&&f===0){for(let q=0;q<=4;q++)caja(w,x-an/2+q*an/4,yb-.05,.035,al+.1,.04,.22,'#222222');for(const t of[0,al])caja(w,x,yb+t,an+.08,.04,.22,.13,'#222222')}
      if(balcon){caja(w,x,yb-.16,an+.7,.13,.6,.3,'#cfc6b4');caja(w,x,yb+.95,an+.7,.05,.05,.58,'#1d1d1d');for(let q=0;q<=8;q++)caja(w,x-(an+.7)/2+q*(an+.7)/8,yb,.03,.95,.03,.58,'#1d1d1d')}
     }
    }
-   if(visto&&!lejos){caja(w,w.len/2,low,w.len,.9+gy-low,.06,.02,'#bfb4a0');if(plaza)caja(w,w.len/2,top-.1,w.len,.22,.45,.1,'#e6dfcd')}
+   if(visto&&!lejos){caja(w,w.len/2,low,w.len,.9+gy-low,.06,.02,['#bfb4a0','#bfb4a0','#c9a35f','#9d958a'][(seed>>>6)%4]);if(plaza)caja(w,w.len/2,top-.1,w.len,.22,.45,.1,'#e6dfcd')}
   }
   const at=(u,v,y)=>[u*g.ux-v*g.uz,y,u*g.uz+v*g.ux];
   if(inclinado){
@@ -86,6 +90,7 @@ export function casasCabildo(buildings,heightAt,omitir){
    /* castillete de escalera y chimeneas */
    const w={a:[cx,cz],ux:g.ux,uz:g.uz,nx:g.nx,nz:g.nz};
    if(Math.abs(area/2)>45&&dentro(cx,cz,P)){if(r(2)<.65){caja(w,0,top,2.4,2.1,2.2,0,blanco);caja(w,0,top+2.1,2.7,.14,2.5,0,suelo);caja(w,0,top,.8,1.6,.05,1.12,'#3f5f78')}
+    if(!lejos&&r(8)<.5){const aw={a:[cx-g.ux*2,cz-g.uz*2],ux:g.ux,uz:g.uz,nx:g.nx,nz:g.nz};if(dentro(aw.a[0],aw.a[1],P)){caja(aw,0,top,.05,2.3,.05,0,'#55585c');for(let q=0;q<4;q++)caja(aw,0,top+1.5+q*.24,.8-q*.12,.03,.03,0,'#55585c')}}
     const ch=dentro(cx+g.ux*2.6,cz+g.uz*2.6,P);if(ch){caja(w,2.6,top,.55,1.5,.55,0,blanco);caja(w,2.6,top+1.5,.75,.15,.75,0,'#a5583c')}}
   }
   /* para tocar una fachada y acercarse a ella */
