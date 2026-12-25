@@ -133,7 +133,12 @@ def main(ruta_mapa, rutas_laz):
     def a_local(px, py):
         lon, lat = a_geo.transform(px, py)
         return (np.asarray(lon) - LON0) * k, -(np.asarray(lat) - LAT0) * 111000
-    lista = arboles(x, y, z, c)
+    # solo árboles dentro del área del mapa (las teselas LiDAR se salen de ella)
+    ow, os_, oe, on = mapa["bounds"]
+    def dentro(t):
+        lon, lat = a_geo.transform(t[0], t[1])
+        return ow < lon < oe and os_ < lat < on
+    lista = [t for t in arboles(x, y, z, c, maximo=10**9) if dentro(t)][:9000]
     if lista:
         ax, ay, ah = map(np.array, zip(*lista))
         lx, lz = a_local(ax, ay)
