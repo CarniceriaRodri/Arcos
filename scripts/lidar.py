@@ -45,6 +45,8 @@ def procesar(buildings, anillos, x, y, z, c):
         suelo_clas = (pc == 2) & ~dentro
         suelo = np.median(pz[suelo_clas]) if suelo_clas.sum() >= 10 else np.percentile(pz, 5)
         techo = pz[dentro]
+        if (pc[dentro] == 6).sum() >= 8:           # solo puntos clasificados como edificio
+            techo = pz[dentro & (pc == 6)]
         alto = float(np.percentile(techo, 75) - suelo)
         if not 2.5 <= alto <= 45:
             continue
@@ -59,6 +61,52 @@ def procesar(buildings, anillos, x, y, z, c):
             inclinados += edificio["tejado"] == "inclinado"
         medidos += 1
     return medidos, inclinados
+
+def relieve(terreno, este, norte, x, y, z, c):
+    """Sustituye en la malla del terreno las cotas cubiertas por puntos de suelo (clase 2).
+    este/norte: coordenadas en la nube de cada nodo de la malla."""
+    s = c == 2
+    gx, gy, gz = x[s], y[s], z[s]
+    R = 6.0
+    ci, cj = (gx // R).astype(np.int64), (gy // R).astype(np.int64)
+    clave = ci * 10_000_000 + cj
+    orden = np.argsort(clave, kind="stable")
+    clave, gz = clave[orden], gz[orden]
+    cambiados = 0
+    for f, fila in enumerate(terreno["values"]):
+        for k in range(len(fila)):
+            i, j = int(este[f][k] // R), int(norte[f][k] // R)
+            a, b = np.searchsorted(clave, (i * 10_000_000 + j, i * 10_000_000 + j + 1))
+            if b - a >= 5:
+                fila[k] = round(float(np.median(gz[a:b])), 1)
+                cambiados += 1
+    return cambiados
+
+def arboles(x, y, z, c, maximo=9000):
+    """Un árbol por celda de 6 m con suficiente vegetación alta (clase 5). Devuelve [x, y, alto]."""
+    R = 6.0
+    def agrupar(m):
+        clave = (x[m] // R).astype(np.int64) * 10_000_000 + (y[m] // R).astype(np.int64)
+        orden = np.argsort(clave, kind="stable")
+        u, ini, n = np.unique(clave[orden], return_index=True, return_counts=True)
+        return np.flatnonzero(m)[orden], {int(k): (i, i + t) for k, i, t in zip(u, ini, n)}
+    iv, veg = agrupar(c == 5)
+    ig, suelo = agrupar(c == 2)
+    salida = []
+    for k, (a, b) in veg.items():
+        if b - a < 25:
+            continue
+        cerca = [suelo[k + di * 10_000_000 + dj] for di in (-1, 0, 1) for dj in (-1, 0, 1)
+                 if k + di * 10_000_000 + dj in suelo]
+        if not cerca:
+            continue
+        base = np.median(np.concatenate([z[ig[i:j]] for i, j in cerca]))
+        p = iv[a:b]
+        alto = float(np.percentile(z[p], 90) - base)
+        if 2.5 <= alto <= 20:
+            salida.append((b - a, float(x[p].mean()), float(y[p].mean()), alto))
+    salida.sort(reverse=True)
+    return [[px, py, h] for _, px, py, h in salida[:maximo]]
 
 def main(ruta_mapa, rutas_laz):
     import laspy
@@ -81,6 +129,25 @@ def main(ruta_mapa, rutas_laz):
     medidos, inclinados = procesar(mapa["buildings"], anillos, x, y, z, c)
     if medidos < 500:
         raise SystemExit(f"LiDAR: solo {medidos} edificios medidos; se deja el mapa como estaba")
+    a_geo = Transformer.from_crs("EPSG:25830", "EPSG:4326", always_xy=True)
+    def a_local(px, py):
+        lon, lat = a_geo.transform(px, py)
+        return (np.asarray(lon) - LON0) * k, -(np.asarray(lat) - LAT0) * 111000
+    lista = arboles(x, y, z, c)
+    if lista:
+        ax, ay, ah = map(np.array, zip(*lista))
+        lx, lz = a_local(ax, ay)
+        mapa["trees"] = [[round(float(u), 1), round(float(v), 1), round(float(h), 1)]
+                         for u, v, h in zip(lx, lz, ah)]
+    terreno = mapa.get("terrain")
+    nodos = 0
+    if terreno and terreno.get("values"):
+        w, s, e, n = mapa["bounds"]
+        filas, cols = len(terreno["values"]), len(terreno["values"][0])
+        lon, lat = np.meshgrid(np.linspace(w, e, cols), np.linspace(n, s, filas))
+        este, norte = a_utm.transform(lon, lat)
+        nodos = relieve(terreno, este, norte, x, y, z, c)
+    print(f"::notice title=LiDAR relieve::{nodos} cotas de terreno actualizadas, {len(lista)} árboles")
     mapa["source"]["lidar"] = "PNOA-LiDAR 2024 © IGN / CNIG (CC BY 4.0)"
     json.dump(mapa, open(ruta_mapa, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     alturas = [b["height"] for b in mapa["buildings"] if b.get("lidar")]
