@@ -110,3 +110,5 @@ report={
 print(json.dumps(report,ensure_ascii=False,indent=2))
 
 # Pipeline de vista preliminar Arcos 3D.
+
+# Reejecución tras corregir el cálculo de superficie.
