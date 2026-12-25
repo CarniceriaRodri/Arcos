@@ -15,8 +15,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Instalar lector LAZ
-        run: pip install "laspy[lazrs]"
+      - name: Instalar lector LAZ y dependencias CRS
+        run: pip install "laspy[lazrs]" pyproj
       - name: Descargar e inspeccionar las teselas de la release Lidar
         run: python scripts/inspect_lidar.py
       - name: Publicar informe de inspección
