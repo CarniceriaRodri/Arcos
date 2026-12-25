@@ -11,6 +11,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {mergeGeometries} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js';
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import {santaMaria} from './santamaria.js';
 const host=document.querySelector('#scene'),status=document.querySelector('#status');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc4d5);scene.fog=new THREE.Fog(0x9fc4d5,900,2600);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,6000);camera.position.set(430,390,520);
@@ -152,110 +153,34 @@ function addFacade(f){const b=byId.get(f.id);if(!b||!(f.cara>=0&&f.cara<b.points
   if(o.tipo==='balcon'){const vuelo=.6,ab=an+.5;box(x,y-.14,ab,.12,vuelo,vuelo/2,'#cfc6b4');box(x,y+.95,ab,.05,.05,vuelo,'#1d1d1d');for(let k=0;k<=Math.round(ab/.14);k++)box(x-ab/2+k*ab/Math.round(ab/.14),y,.025,.95,.025,vuelo,'#1d1d1d')}
   if(o.reja){for(let k=0;k<=6;k++)box(x-an/2+k*an/6,y,.025,al,.025,.27,'#1d1d1d');for(const q of[0,.5,1])box(x,y+al*q,an,.025,.025,.27,'#1d1d1d')}}
 }
-/* Campanario de Santa María: reconstrucción geométrica de prueba a partir de las fotos 62217_99 y 62217_45.
-   El anclaje usa la huella pequeña del cuerpo de torre; no el polígono completo de la iglesia. */
+/* Santa María: torre y fachada modeladas en santamaria.js (geometría propia, sin fotos) */
 let historicTowerFocus=null;
-function addHistoricDetails(buildingsData){
- const b=buildingsData.find(x=>x.id==="ES.SDGC.BU.9508701TF4790N_part5");
- if(!b||!b.points||b.points.length<3)return;
- const xs=b.points.map(p=>p[0]),zs=b.points.map(p=>p[1]);
- const cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
- const gy=heightAt(cx,cz),w=7.2,d=7.2;
- const stone=new THREE.MeshStandardMaterial({color:0x9a8b76,roughness:.96});
- const stoneLight=new THREE.MeshStandardMaterial({color:0xb6a58a,roughness:.92});
- const stoneDark=new THREE.MeshStandardMaterial({color:0x756858,roughness:1});
- const trim=new THREE.MeshStandardMaterial({color:0xc2b194,roughness:.9});
- const dark=new THREE.MeshStandardMaterial({color:0x171b1c,roughness:1});
- const iron=new THREE.MeshStandardMaterial({color:0x252728,roughness:.82,metalness:.18});
- const group=new THREE.Group();group.position.set(cx,gy,537.5);
- const box=(x,y,z,ww,hh,dd,mat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(ww,hh,dd),mat);m.position.set(x,y+hh/2,z);m.castShadow=true;m.receiveShadow=true;group.add(m);return m};
- const cylinder=(x,y,z,r,h,mat,seg=16)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),mat);m.position.set(x,y+h/2,z);m.castShadow=true;group.add(m);return m};
- // Basamento y fuste: proporción alta y sobria de la torre real.
- box(0,0,0,w,20.2,d,stone);
- // Despiece de sillería y bandas horizontales que rompen la superficie lisa.
- for(let y=1.1;y<19.8;y+=1.35){
-  box(0,y, d/2+.035,w,.055,.07,stoneDark);box(0,y,-d/2-.035,w,.055,.07,stoneDark);
-  box(d/2+.035,y,0,.07,.055,d,stoneDark);box(-d/2-.035,y,0,.07,.055,d,stoneDark);
- }
- for(const side of [0,1,2,3]){
-  const a=side*Math.PI/2,nx=Math.sin(a),nz=Math.cos(a),tx=Math.cos(a),tz=-Math.sin(a),face=d/2+.08;
-  // Pilastras verticales, basas y capiteles.
-  for(const off of [-2.85,2.85]){
-   const px=nx*face+tx*off,pz=nz*face+tz*off;
-   const p=box(px,1.0,pz,.34,18.3,.28,stoneLight);p.rotation.y=a;
-   box(px,1.0,pz,.58,.38,.42,trim).rotation.y=a;
-   box(px,18.95,pz,.62,.48,.46,trim).rotation.y=a;
- }
- }
- // Friso y cornisa potente bajo el cuerpo de campanas.
- box(0,19.95,0,7.85,.42,7.85,trim);
- box(0,20.38,0,7.35,.24,7.35,stoneDark);
- box(0,20.62,0,7.15,.42,7.15,stoneLight);
- // Cámara de campanas, ligeramente retranqueada.
- box(0,21.04,0,6.65,7.15,6.65,stone);
- // Arcos de medio punto: marco pétreo y hueco oscuro profundo en las cuatro caras.
- const archShape=(ww,hh)=>{const r=ww/2,top=hh-r,s=new THREE.Shape();s.moveTo(-r,0);s.lineTo(r,0);s.lineTo(r,top);s.absarc(0,top,r,0,Math.PI,false);s.lineTo(-r,0);s.closePath();return s};
- for(const side of [0,1,2,3]){
-  const a=side*Math.PI/2,nx=Math.sin(a),nz=Math.cos(a),tx=Math.cos(a),tz=-Math.sin(a),face=3.38;
-  for(const off of [-1.72,1.72]){
-   const x=nx*face+tx*off,z=nz*face+tz*off;
-   const frame=new THREE.Mesh(new THREE.ShapeGeometry(archShape(1.82,4.35)),trim);
-   frame.position.set(x,22.0,z);frame.rotation.y=a;frame.castShadow=true;group.add(frame);
-   const opening=new THREE.Mesh(new THREE.ShapeGeometry(archShape(1.42,3.98)),dark);
-   opening.position.set(x,22.08,z+nx*.035);opening.rotation.y=a;group.add(opening);
-   // Imposta y dintel, jambas y clave, sin tapar el hueco.
-   box(x-.83,21.95,z+nx*.10,.16,3.05,.20,stoneLight).rotation.y=a;
-   box(x+.83,21.95,z+nx*.10,.16,3.05,.20,stoneLight).rotation.y=a;
-   // Barandilla de seguridad muy discreta en el interior del vano.
-   box(x,22.0,z+nx*.22,1.28,.07,.08,iron);
-   for(let k=0;k<7;k++)box(x-.58+k*.193,22.0,z+nx*.22,.035,1.15,.035,iron);
-  }
-  // Pilastra central y laterales del campanario.
-  for(const off of [-2.95,0,2.95]){
-   const px=nx*face+tx*off,pz=nz*face+tz*off;
-   box(px,21.15,pz,.28,6.8,.34,stoneLight).rotation.y=a;
-   box(px-.02,21.15,pz,.48,.24,.46,trim).rotation.y=a;
-   box(px-.02,27.7,pz,.52,.34,.48,trim).rotation.y=a;
-  }
- }
- // Cornisa superior escalonada y coronación pétrea.
- box(0,28.15,0,7.55,.38,7.55,trim);
- box(0,28.53,0,7.9,.26,7.9,stoneDark);
- box(0,28.79,0,7.25,.42,7.25,stoneLight);
- box(0,29.21,0,6.55,.32,6.55,stone);
- // Reloj circular con aro, esfera clara y marcas en las cuatro caras.
- for(const side of [0,1,2,3]){
-  const a=side*Math.PI/2,nx=Math.sin(a),nz=Math.cos(a),face=3.68;
-  const disc=new THREE.Mesh(new THREE.CylinderGeometry(.72,.72,.10,48),trim);
-  disc.rotation.x=Math.PI/2;disc.position.set(nx*face,14.4,nz*face);disc.rotation.z=0;disc.rotation.y=a;group.add(disc);
-  const dial=new THREE.Mesh(new THREE.CircleGeometry(.59,48),stoneLight);
-  dial.position.set(nx*(face+.07),14.4,nz*(face+.07));dial.rotation.y=a;group.add(dial);
-  for(let k=0;k<12;k++){
-   const t=k*Math.PI/6,px=nx*(face+.09)+Math.sin(t)*.47*Math.cos(a),pz=nz*(face+.09)-Math.sin(t)*.47*Math.sin(a);
-   const mark=box(px,14.4+Math.cos(t)*.47-.035,pz,.045,.07,.035,stoneDark);mark.rotation.y=a;
-  }
-  const hand1=box(nx*(face+.11),14.4,nz*(face+.11),.045,.48,.04,iron);hand1.rotation.y=a;
-  const hand2=box(nx*(face+.12)+Math.cos(a)*.12,14.4+.12,nz*(face+.12)-Math.sin(a)*.12,.04,.32,.04,iron);hand2.rotation.y=a;
- }
- // Portada inferior simplificada: hueco profundo, jambas, columnas y entablamento.
- box(0,.35,d/2+.12,2.25,4.4,.22,stoneDark);
- box(0,.45,d/2+.25,1.75,3.85,.08,dark);
- for(const x of [-1.25,1.25]){
-  cylinder(x,.35,d/2+.30,.19,4.15,trim,16);
-  cylinder(x,.35,d/2+.30,.30,.32,stoneLight,16);
-  cylinder(x,4.15,d/2+.30,.31,.32,trim,16);
- }
- box(0,4.5,d/2+.28,3.35,.42,.55,trim);
- box(0,4.92,d/2+.28,2.8,.20,.42,stoneLight);
- // Relieves geométricos de piedra en el eje central de la portada.
- box(0,5.25,d/2+.31,.52,.8,.16,stoneDark);
- box(0,6.05,d/2+.31,1.25,.18,.18,trim);
- // Detalles de esquina y pequeñas ménsulas bajo el cuerpo de campanas.
- for(const x of [-3.35,3.35])for(const z of [-3.35,3.35]){
-  box(x,19.35,z,.48,.62,.48,trim);
- }
+function addHistoricDetails(){
+ const X0=301.6,ZF=541.6,K=.0588,gy=heightAt(321.6,542),mats={},group=new THREE.Group();
+ const mat=c=>mats[c]||(mats[c]=new THREE.MeshLambertMaterial({color:c}));
+ const X=u=>X0+u*K,Y=v=>gy+(518-v)*K;
+ const add=(geo,c,x,y,z)=>{const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;group.add(m);return m};
+ const arcoGeo=(an,al,f)=>{const r=an/2,h=Math.max(0,al-r),s=new THREE.Shape();s.moveTo(-r,0);s.lineTo(r,0);s.lineTo(r,h);s.absarc(0,h,r,0,Math.PI,false);s.lineTo(-r,0);return new THREE.ExtrudeGeometry(s,{depth:f,bevelEnabled:false})};
+ const P={
+  box:(u0,v0,u1,v1,d,f,c)=>add(new THREE.BoxGeometry((u1-u0)*K,(v1-v0)*K,f),c,X((u0+u1)/2),Y((v0+v1)/2),ZF+d-f/2),
+  arco:(u,base,an,al,d,c)=>add(arcoGeo(an*K,al*K,.12),c,X(u),Y(base),ZF+d-.1),
+  disco:(u,v,r,d,c)=>{add(new THREE.CylinderGeometry(r*K,r*K,.12,32),c,X(u),Y(v),ZF+d-.06).rotation.x=Math.PI/2},
+  bola:(u,v,r,d,c)=>add(new THREE.SphereGeometry(r*K,12,8),c,X(u),Y(v),ZF+d),
+  cono:(u,v,r,h,d,c)=>add(new THREE.ConeGeometry(r*K,h*K,8),c,X(u),Y(v-h/2),ZF+d),
+  fronton:(u,v,an,al,d,c)=>{const s=new THREE.Shape();s.moveTo(-an*K/2,0);s.lineTo(an*K/2,0);s.lineTo(0,al*K);add(new THREE.ExtrudeGeometry(s,{depth:.3,bevelEnabled:false}),c,X(u),Y(v),ZF+d-.3)},
+  cupula:(u,v,r,d,c)=>add(new THREE.SphereGeometry(r*K,20,10,0,Math.PI*2,0,Math.PI/2),c,X(u),Y(v),ZF+d)
+ };
+ santaMaria(P);
+ /* Vanos de campanas en los dos laterales y la cara trasera */
+ const cx=X(333.5),cz=ZF+.6-3.9,medio=137*K/2;
+ for(const [a,fondo] of [[Math.PI/2,medio],[-Math.PI/2,medio],[Math.PI,3.9]])
+  for(const [off,an,al,base] of [[-32,17,58,107],[0,26,80,108],[32,17,58,107]])
+   for(const [extra,w,h,c] of [[0,an+6,al+4,'#a2927b'],[.06,an,al,'#1d1a17']]){
+    const o=off*K,d=fondo+extra-.08;
+    add(arcoGeo(w*K,h*K,.1),c,cx+Math.sin(a)*d+Math.cos(a)*o,Y(base),cz+Math.cos(a)*d-Math.sin(a)*o).rotation.y=a;
+   }
  scene.add(group);
- historicTowerFocus=new THREE.Vector3(cx,gy+14.2,cz);
+ historicTowerFocus=new THREE.Vector3(cx,gy+15,ZF);
 }
 /* Arbolado urbano ligero: ubicaciones aproximadas en espacios libres junto a calles.
    Se evita colocar árboles dentro de huellas de edificios; distribución determinista y dispersa. */

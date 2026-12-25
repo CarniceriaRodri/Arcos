@@ -1,17 +1,5 @@
 [
  {
-  "img": "texturas/santa_maria.png",
-  "a": [
-   301.6,
-   541.8
-  ],
-  "b": [
-   340.8,
-   541.8
-  ],
-  "alto": 30.4
- },
- {
   "img": "texturas/plaza_oeste.jpg",
   "a": [
    275.5,
