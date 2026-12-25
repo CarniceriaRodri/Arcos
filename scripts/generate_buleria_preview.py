@@ -29,8 +29,9 @@ if not LAZ.exists():
 
 # Punto de referencia publicado para Calle Bulería, transformado a EPSG:25830.
 CX,CY=248051.366,4071026.614
-RADIUS=300.0
-CELL=1.0
+XMIN_TILE,YMIN_TILE=248000.0,4071000.0
+XMAX_TILE,YMAX_TILE=249000.0,4072000.0
+CELL=4.0
 chunks=[]
 with laspy.open(LAZ) as reader:
     header=reader.header
@@ -39,7 +40,7 @@ with laspy.open(LAZ) as reader:
         raise RuntimeError(f"CRS inesperado: {crs}")
     for chunk in reader.chunk_iterator(500_000):
         x=np.asarray(chunk.x); y=np.asarray(chunk.y); z=np.asarray(chunk.z)
-        keep=(x>=CX-RADIUS)&(x<=CX+RADIUS)&(y>=CY-RADIUS)&(y<=CY+RADIUS)
+        keep=(x>=XMIN_TILE)&(x<=XMAX_TILE)&(y>=YMIN_TILE)&(y<=YMAX_TILE)
         if np.any(keep):
             chunks.append(np.column_stack((x[keep],y[keep],z[keep])).astype(np.float32))
 if not chunks:
@@ -55,19 +56,18 @@ norm=np.clip((z-np.percentile(z,2))/(np.percentile(z,98)-np.percentile(z,2)+1e-6
 rgba=(plt.get_cmap("terrain")(norm)*255).astype(np.uint8)
 trimesh.points.PointCloud(cloud_pts, colors=rgba).export(OUT/"buleria_lidar_points.ply")
 
-# Superficie exploratoria con celdas de 2 m. Se usan todos los retornos.
+# Superficie exploratoria de la tesela completa con celdas de 4 m.
 # No se denomina DTM porque aún no hay clasificación del terreno.
-CELL=2.0
-xmin,xmax=CX-RADIUS,CX+RADIUS
-ymin,ymax=CY-RADIUS,CY+RADIUS
-nx=ny=int(2*RADIUS/CELL)+1
+xmin,xmax=XMIN_TILE,XMAX_TILE
+ymin,ymax=YMIN_TILE,YMAX_TILE
+nx=ny=int((XMAX_TILE-XMIN_TILE)/CELL)+1
 ix=np.clip(((all_crop[:,0]-xmin)/CELL).astype(int),0,nx-1)
 iy=np.clip(((all_crop[:,1]-ymin)/CELL).astype(int),0,ny-1)
 grid=np.full((ny,nx),np.nan,dtype=np.float32)
 np.minimum.at(grid,(iy,ix),all_crop[:,2])
 valid=np.isfinite(grid)
 if valid.sum()<100:
-    raise RuntimeError("Cobertura insuficiente para construir la superficie preliminar.")
+    raise RuntimeError(f"Cobertura insuficiente: {int(valid.sum())} celdas con datos de {nx*ny}. Revisar coordenadas y contenido LAZ.")
 yy,xx=np.mgrid[0:ny,0:nx]
 interp=NearestNDInterpolator(np.column_stack((xx[valid],yy[valid])),grid[valid])
 filled=interp(xx,yy).astype(np.float32)
@@ -93,7 +93,7 @@ report={
  "sourceTile":"PNOA_2024_AND_248-4072_H30_NPC02.LAZ",
  "crs":"EPSG:25830",
  "referenceUtm":{"easting":CX,"northing":CY},
- "crop":{"radiusMeters":RADIUS,"cellSizeMeters":CELL,"bounds":[xmin,ymin,xmax,ymax]},
+ "crop":{"mode":"full-tile","cellSizeMeters":CELL,"bounds":[xmin,ymin,xmax,ymax]},
  "croppedPointCount":int(len(all_crop)),
  "exportedPointCount":int(len(cloud_pts)),
  "heightRangeMeters":[float(z.min()),float(z.max())],
@@ -101,7 +101,7 @@ report={
  "surfaceGridCells":int(nx*ny),
  "outputs":["buleria_lidar_points.ply","buleria_surface_preview.glb","buleria_surface_preview.png"],
  "limitations":[
-  "Recorte centrado en un punto de referencia publicado; no acredita cobertura de toda la urbanización ni del semicírculo.",
+  "Se genera la tesela completa 248-4072; la referencia de Calle Bulería cae dentro de ella, pero no se ha delimitado todavía el semicírculo completo.",
   "La superficie usa el punto de menor cota por celda, sin clasificación suelo/edificios; no es un DTM certificado.",
   "El PLY es una muestra visual limitada a 450.000 puntos; los LAZ originales permanecen intactos."
  ]
