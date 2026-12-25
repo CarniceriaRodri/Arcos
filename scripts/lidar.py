@@ -82,19 +82,19 @@ def relieve(terreno, este, norte, x, y, z, c):
                 cambiados += 1
     return cambiados
 
-def arboles(x, y, z, c, maximo=9000):
-    """Un árbol por celda de 6 m con suficiente vegetación alta (clase 5). Devuelve [x, y, alto]."""
-    R = 6.0
+def arboles(x, y, z, c, maximo=80000):
+    """Un árbol por celda de 5 m con vegetación media o alta (clases 4 y 5). Devuelve [x, y, alto]."""
+    R = 5.0
     def agrupar(m):
         clave = (x[m] // R).astype(np.int64) * 10_000_000 + (y[m] // R).astype(np.int64)
         orden = np.argsort(clave, kind="stable")
         u, ini, n = np.unique(clave[orden], return_index=True, return_counts=True)
         return np.flatnonzero(m)[orden], {int(k): (i, i + t) for k, i, t in zip(u, ini, n)}
-    iv, veg = agrupar(c == 5)
+    iv, veg = agrupar((c == 4) | (c == 5))
     ig, suelo = agrupar(c == 2)
     salida = []
     for k, (a, b) in veg.items():
-        if b - a < 25:
+        if b - a < 12:
             continue
         cerca = [suelo[k + di * 10_000_000 + dj] for di in (-1, 0, 1) for dj in (-1, 0, 1)
                  if k + di * 10_000_000 + dj in suelo]
@@ -103,7 +103,7 @@ def arboles(x, y, z, c, maximo=9000):
         base = np.median(np.concatenate([z[ig[i:j]] for i, j in cerca]))
         p = iv[a:b]
         alto = float(np.percentile(z[p], 90) - base)
-        if 2.5 <= alto <= 20:
+        if 1.8 <= alto <= 30:
             salida.append((b - a, float(x[p].mean()), float(y[p].mean()), alto))
     salida.sort(reverse=True)
     return [[px, py, h] for _, px, py, h in salida[:maximo]]
@@ -138,7 +138,7 @@ def main(ruta_mapa, rutas_laz):
     def dentro(t):
         lon, lat = a_geo.transform(t[0], t[1])
         return ow < lon < oe and os_ < lat < on
-    lista = [t for t in arboles(x, y, z, c, maximo=10**9) if dentro(t)][:9000]
+    lista = [t for t in arboles(x, y, z, c, maximo=10**9) if dentro(t)][:80000]
     if lista:
         ax, ay, ah = map(np.array, zip(*lista))
         lx, lz = a_local(ax, ay)

@@ -208,13 +208,15 @@ function addHistoricDetails(){
    Se evita colocar árboles dentro de huellas de edificios; distribución determinista y dispersa. */
 /* Árboles en su posición y altura reales (LiDAR) */
 function addLidarTrees(list){
- const tronco=new THREE.InstancedMesh(new THREE.CylinderGeometry(.14,.22,1,5),new THREE.MeshLambertMaterial({color:0x6b4c33}),list.length);
- const copa=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshLambertMaterial({color:0xffffff}),list.length);
+ /* por sectores de 400 m para que solo se dibujen los que están en pantalla */
+ const sectores=new Map();for(const t of list){const k=Math.floor(t[0]/400)+','+Math.floor(t[1]/400);(sectores.get(k)||sectores.set(k,[]).get(k)).push(t)}
+ const gt=new THREE.CylinderGeometry(.14,.22,1,4,1,true),gc=new THREE.IcosahedronGeometry(1,0),mt=new THREE.MeshLambertMaterial({color:0x6b4c33}),mc=new THREE.MeshLambertMaterial({color:0xffffff});
  const o=new THREE.Object3D(),col=new THREE.Color(),verdes=[0x4f7a3a,0x3f6530,0x5b8743,0x68803f];
- list.forEach(([x,z,h,tono],i)=>{const y=heightAt(x,z),r=Math.min(3.2,Math.max(1.2,h*.33));
-  o.position.set(x,y+h*.25,z);o.scale.set(1,h*.5,1);o.rotation.set(0,0,0);o.updateMatrix();tronco.setMatrixAt(i,o.matrix);
-  o.position.set(x,y+h-r,z);o.scale.set(r,r,r);o.rotation.set(0,i,0);o.updateMatrix();copa.setMatrixAt(i,o.matrix);copa.setColorAt(i,col.set(tono||verdes[i%4]))});
- copa.castShadow=true;scene.add(tronco,copa);
+ for(const trozo of sectores.values()){const tronco=new THREE.InstancedMesh(gt,mt,trozo.length),copa=new THREE.InstancedMesh(gc,mc,trozo.length);
+  trozo.forEach(([x,z,h,tono],i)=>{const y=heightAt(x,z),r=Math.min(3.2,Math.max(.9,h*.33));
+   o.position.set(x,y+h*.25,z);o.scale.set(1,h*.5,1);o.rotation.set(0,0,0);o.updateMatrix();tronco.setMatrixAt(i,o.matrix);
+   o.position.set(x,y+Math.max(r*.9,h-r),z);o.scale.set(r,r,r);o.rotation.set(0,i,0);o.updateMatrix();copa.setMatrixAt(i,o.matrix);copa.setColorAt(i,col.set(tono||verdes[i%4]))});
+  tronco.computeBoundingSphere();copa.computeBoundingSphere();copa.castShadow=list.length<20000;scene.add(tronco,copa)}
 }
 function addStreetTrees(buildingData, roadsData){
  const cell=30,index=new Map(),key=(x,z)=>Math.floor(x/cell)+','+Math.floor(z/cell);
