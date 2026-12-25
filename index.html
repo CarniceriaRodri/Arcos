@@ -13,6 +13,7 @@ import {mergeGeometries} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/exampl
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 import {santaMaria} from './santamaria.js';
 import {casasCabildo} from './casas.js';
+import {bloqueBuleria,BULERIA} from './buleria.js';
 const host=document.querySelector('#scene'),status=document.querySelector('#status');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc4d5);scene.fog=new THREE.Fog(0x9fc4d5,900,2600);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,6000);camera.position.set(430,390,520);
@@ -124,14 +125,20 @@ const HEIGHTS={'ES.SDGC.BU.9508701TF4790N_part1':18,'ES.SDGC.BU.9408706TF4790N_p
 function fixMonuments(list){const church=list.some(b=>b.id==='ES.SDGC.BU.9508701TF4790N_part1');
  /* la huella duplicada de la iglesia (8 m) se omite para que no se solape */
  return list.filter(b=>!(church&&String(b.id).endsWith('978820882'))).map(b=>HEIGHTS[b.id]?{...b,height:HEIGHTS[b.id]}:b)}
+/* Bloque de Calle Bulería (buleria.js): sustituye a la versión genérica y a sus huecos de facades.json */
+function addBuleria(list){const r=bloqueBuleria(list,heightAt);if(!r)return;
+ for(const [color,pos] of Object.entries(r.capas)){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+  const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color,side:THREE.DoubleSide}));m.castShadow=true;m.receiveShadow=true;m.userData.ranges=[[pos.length/3,r.b]];buildings.add(m)}
+ for(const b of list)if(String(b.id).startsWith(BULERIA)){casasHechas.add(b.id);byId.set(b.id,b)}}
 /* Casas de todo el pueblo (casas.js) */
 let casasHechas=new Set();
 function addCasas(list,conFoto){
- const omitir=(b,x,z)=>conFoto.has(b.id)||MONUMENTS.some(([x0,x1,z0,z1])=>x>x0&&x<x1&&z>z0&&z<z1)||String(b.id).includes('9508701TF4790N');
+ const omitir=(b,x,z)=>String(b.id).startsWith(BULERIA)||conFoto.has(b.id)||MONUMENTS.some(([x0,x1,z0,z1])=>x>x0&&x<x1&&z>z0&&z<z1)||String(b.id).includes('9508701TF4790N');
  const {capas,hechos,rangos}=casasCabildo(list,heightAt,omitir);casasHechas=hechos;
  for(const [clave,pos] of Object.entries(capas)){const color=clave.split('|')[0];const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
   const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color,side:THREE.DoubleSide}));m.castShadow=true;m.receiveShadow=true;m.userData.ranges=rangos[clave]||[];buildings.add(m)}
  for(const b of list)if(hechos.has(b.id))byId.set(b.id,b);
+ addBuleria(list);
 }
 /* Almenas en el perímetro del castillo */
 function addBattlements(list){const b=list.find(x=>x.id==='ES.SDGC.BU.9408706TF4790N_part1');if(!b)return;
@@ -149,7 +156,7 @@ function addPhotoWalls(){fetch('./data/fachadas_foto.json').then(r=>r.ok?r.json(
 /* Fachadas reproducidas a partir de fotografías: geometría propia, sin usar la imagen */
 function wall(b,i){const P=b.points,n=P.length;let area=0;for(let k=0;k<n;k++){const [x0,z0]=P[k],[x1,z1]=P[(k+1)%n];area+=x0*z1-x1*z0}
  let a=P[i],c=P[(i+1)%n];if(area>0)[a,c]=[c,a];const dx=c[0]-a[0],dz=c[1]-a[1],len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len;return{a,ux,uz,len,nx:-uz,nz:ux}}
-function addFacade(f){const b=byId.get(f.id);if(!b||!(f.cara>=0&&f.cara<b.points.length))return;const w=wall(b,f.cara);let cx=0,cz=0;for(const p of b.points){cx+=p[0];cz+=p[1]}cx/=b.points.length;cz/=b.points.length;
+function addFacade(f){const b=byId.get(f.id);if(!b||String(f.id).startsWith(BULERIA)||!(f.cara>=0&&f.cara<b.points.length))return;const w=wall(b,f.cara);let cx=0,cz=0;for(const p of b.points){cx+=p[0];cz+=p[1]}cx/=b.points.length;cz/=b.points.length;
  const h=Math.max(3.2,Math.min(60,b.height||8)),top=heightAt(cx,cz)+h+.2,base=heightAt(w.a[0]+w.ux*w.len/2,w.a[1]+w.uz*w.len/2),H=top-base,mats={};
  const mat=c=>mats[c]||(mats[c]=new THREE.MeshLambertMaterial({color:c}));
  /* x: centro en metros desde la izquierda; y: borde inferior sobre la calle */
