@@ -272,6 +272,33 @@ def osm_data():
                           "points":pts})
     return buildings, roads
 
+def osm_pois():
+    """Comercios, hostelería y servicios de OpenStreetMap (solo los que tienen nombre)."""
+    q = (f"[out:json][timeout:120];(nwr[shop]({S},{W},{N},{E});"
+         f'nwr[amenity~"^(restaurant|bar|cafe|fast_food|pharmacy|bank|fuel|marketplace|post_office|townhall|police|school|clinic|hospital)$"]({S},{W},{N},{E});'
+         f'nwr[tourism~"^(hotel|guest_house|hostel|museum|information|viewpoint)$"]({S},{W},{N},{E}););out center tags;')
+    for endpoint in ("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
+                     "https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter"):
+        try:
+            req = urllib.request.Request(endpoint, data=urllib.parse.urlencode({"data": q}).encode(),
+                headers={**HEADERS, "Content-Type": "application/x-www-form-urlencoded"}, method="POST")
+            with urllib.request.urlopen(req, timeout=150) as response:
+                raw = json.loads(response.read().decode("utf-8"))
+            out = []
+            for el in raw.get("elements", []):
+                tags, c = el.get("tags", {}), el.get("center") or el
+                if not tags.get("name") or "lat" not in c:
+                    continue
+                x, z = xy(c["lat"], c["lon"])
+                out.append({"x": round(x, 1), "z": round(z, 1), "name": tags["name"],
+                            "kind": tags.get("shop") or tags.get("amenity") or tags.get("tourism")})
+            print(f"Comercios y servicios OSM: {len(out)}")
+            return out
+        except Exception as exc:
+            print("Overpass (comercios):", str(exc)[:160])
+            time.sleep(10)
+    return []
+
 def get_pnoa():
     """Descarga una ortofoto PNOA ligera para cubrir el área de trabajo."""
     url = "https://www.ign.es/wms-inspire/pnoa-ma?" + urllib.parse.urlencode({
@@ -407,7 +434,7 @@ payload = {
     "source":{"buildings":"Dirección General del Catastro INSPIRE + OpenStreetMap",
               "roads":"© OpenStreetMap contributors","ortho":"PNOA IGN-CNIG","terrain":"IGN MDT (WCS inspire)"},
     "center":[LAT0,LON0],"bounds":[W,S,E,N],
-    "buildings":buildings,"roads":roads,
+    "buildings":buildings,"roads":roads,"pois":osm_pois(),
     "ortho":"./data/ortho.jpg" if ortho_ok else None,
     "terrain":terrain,
 }
