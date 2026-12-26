@@ -1,0 +1,25 @@
+name: Traer librerías
+on:
+  push:
+    branches: [referencias]
+    paths: [.github/workflows/librerias.yml]
+permissions:
+  contents: write
+jobs:
+  lib:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: npm
+        run: |
+          mkdir /tmp/n && cd /tmp/n && npm init -y >/dev/null
+          npm install --ignore-scripts jolt-physics@1 recast-navigation@0.43 meshoptimizer@0
+          D=$GITHUB_WORKSPACE/lib && mkdir -p $D
+          cp node_modules/jolt-physics/dist/jolt-physics.wasm-compat.js $D/
+          cp node_modules/jolt-physics/LICENSE $D/LICENSE-jolt 2>/dev/null || true
+          for p in core generators wasm; do mkdir -p $D/recast-$p; cp -r node_modules/@recast-navigation/$p/dist/. $D/recast-$p/; rm -rf $D/recast-$p/*.map $D/recast-$p/*.ts; done
+          cp node_modules/meshoptimizer/meshopt_*.js $D/
+          npm ls --depth=1 > $D/VERSIONES.txt || true
+      - run: |
+          git config user.name github-actions && git config user.email actions@github.com
+          git add lib && git commit -m "Librerías Jolt, Recast y meshoptimizer" && git push origin HEAD:referencias
