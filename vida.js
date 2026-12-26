@@ -1,6 +1,7 @@
 /* Gente, perros, gatos, motos y bicicletas por las calles cercanas al muñeco.
    Cada figura se "cocina" en pocas piezas y se dibuja instanciada, para que el móvil vaya ligero. */
 import {persona} from './persona.js';
+const CAIDA=3.2;
 export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anchos={},parques=[]}){
  const material=new THREE.MeshLambertMaterial({vertexColors:true});
  /* une las mallas de un grupo (sin las de "fuera") en una sola geometría con color por vértice, respecto a "origen" */
@@ -90,14 +91,16 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
  const o=new THREE.Object3D(),R=new THREE.Matrix4(),T=new THREE.Matrix4(),P=new THREE.Matrix4(),cero=new THREE.Matrix4().makeScale(0,0,0);
  const pintar=q=>{const g=q.g;if(q.fuera||!q.v){g.mallas.forEach(m=>m.setMatrixAt(q.i,cero));return}
   const come=q.mimo&&q.mimo!=='caricia',salta=q.mimo==='caricia'?Math.abs(Math.sin(q.t*7))*.07:0;
-  const cae=q.golpe>0?Math.sin(q.golpe*9)*q.golpe*.6:0;o.position.set(q.x,heightAt(q.x,q.z)+.42+salta,q.z);o.rotation.set(come?.22+Math.sin(q.t*9)*.06:cae,q.yaw,cae*.5,'YXZ');o.scale.setScalar(q.esc);o.updateMatrix();
+  const cae=q.golpe>0?Math.sin(q.golpe*9)*q.golpe*.6:0;/* 0 = de pie, 1 = tumbado: cae deprisa (acelerando) y se levanta más despacio */
+  let tumbado=0;if(q.caida>0){const t=CAIDA-q.caida;tumbado=t<.45?(t/.45)**2:q.caida<1?(q.caida)**1.5:1}
+  o.position.set(q.x,heightAt(q.x,q.z)+.42+salta+tumbado*.16,q.z);o.rotation.set(come?.22+Math.sin(q.t*9)*.06:cae,q.yaw,cae*.5+tumbado*1.5*(q.lado_caida||1),'YXZ');o.scale.setScalar(q.esc);o.updateMatrix();
   g.piezas.forEach((p,k)=>{if(!p.eje){g.mallas[k].setMatrixAt(q.i,o.matrix);return}
    P.copy(o.matrix).multiply(T.makeTranslation(p.eje.x,p.eje.y,p.eje.z)).multiply(R.makeRotationX(Math.sin(q.fase+p.fase)*p.amp*(q.quieto?0:1)));g.mallas[k].setMatrixAt(q.i,P)})};
  return{
   moto,bici,
   ocultar(){grupos.forEach(g=>g.mallas.forEach(m=>m.visible=false));centro=null},
   cuadro(dt,x,z){if(!centro||Math.hypot(x-centro.x,z-centro.z)>15){const primera=!centro;buscar(x,z);if(primera){agentes.forEach(q=>{q.fuera=false;if(!q.junto)colocar(q,x,z)});grupos.forEach(g=>g.mallas.forEach(m=>m.visible=true))}}
-   for(const q of agentes){if(q.junto){const l=q.junto;if(!l.v){q.v=null}else{q.v=l.v;q.yaw=l.yaw;const px=l.x+Math.cos(l.yaw)*q.sep,pz=l.z-Math.sin(l.yaw)*q.sep,ok=!libre||libre(l.x,l.z,px,pz);q.x=ok?px:l.x-Math.sin(l.yaw)*q.sep;q.z=ok?pz:l.z-Math.cos(l.yaw)*q.sep;q.quieto=l.quieto}}
+   for(const q of agentes){if(q.junto&&!(q.caida>0)){const l=q.junto;if(!l.v){q.v=null}else{q.v=l.v;q.yaw=l.yaw;const px=l.x+Math.cos(l.yaw)*q.sep,pz=l.z-Math.sin(l.yaw)*q.sep,ok=!libre||libre(l.x,l.z,px,pz);q.x=ok?px:l.x-Math.sin(l.yaw)*q.sep;q.z=ok?pz:l.z-Math.cos(l.yaw)*q.sep;q.quieto=l.quieto}}
      else{if(!q.v||Math.hypot(q.x-x,q.z-z)>75){q.fuera=false;colocar(q,x,z);if(!q.v){pintar(q);continue}q.d+=0;if(!q.zona)avanzar(q,0);if(!q.v){pintar(q);continue}}
       /* se paran si se van a chocar con el muñeco */
       const dx=x-q.x,dz=z-q.z;
@@ -110,13 +113,15 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
       /* si está mucho rato bloqueado, se da la vuelta */
       q.espera=q.quieto?(q.espera||0)+dt:0;if(q.espera>3){q.dir=-q.dir;q.espera=0;q.quieto=false}
       if(!q.quieto){if(q.zona)pasear(q,dt);else{const s0=q.s,d0=q.d;if(!avanzar(q,dt)&&q.v){q.s=s0;q.d=d0;if(!q.rodado)q.dir=-q.dir;q.quieto=true}}}}
+    /* en el suelo: un empujón al principio, quieto y después se levanta */
+    if(q.caida>0){q.caida-=dt;q.quieto=true;if(q.caida>CAIDA-.35){const nx=q.x+q.ex*dt*2.2,nz=q.z+q.ez*dt*2.2;if(!libre||libre(q.x,q.z,nx,nz)){q.x=nx;q.z=nz}}pintar(q);continue}
     /* tambaleo después de un golpe */
     if(q.golpe>0){q.golpe-=dt;const nx=q.x+q.ex*dt*2,nz=q.z+q.ez*dt*2;if(!libre||libre(q.x,q.z,nx,nz)){q.x=nx;q.z=nz}}
     q.fase+=q.quieto?0:dt*q.vel*(q.g.clase==='animal'?9:4.5)/Math.max(.6,q.esc);pintar(q)}
    grupos.forEach(g=>g.mallas.forEach(m=>m.instanceMatrix.needsUpdate=true))},
-  ocupa(x,z,r){return agentes.some(a=>a.v&&!a.fuera&&Math.hypot(a.x-x,a.z-z)<a.radio+r)},
- /* golpe: quien esté ahí se aparta tambaleándose; devuelve qué era */
- empujar(x,z,ux,uz){for(const a of agentes){if(!a.v||a.fuera||a.golpe>0||Math.hypot(a.x-x,a.z-z)>a.radio+.35)continue;a.golpe=.6;a.ex=ux;a.ez=uz;return a.nombre||(a.rodado?'vehiculo':'persona')}return null},
+  ocupa(x,z,r){return agentes.some(a=>a.v&&!a.fuera&&!(a.caida>0)&&Math.hypot(a.x-x,a.z-z)<a.radio+r)},
+ /* golpe: personas, motos y bicis caen al suelo y se levantan; los animales se apartan. Devuelve qué era. */
+ empujar(x,z,ux,uz){for(const a of agentes){if(!a.v||a.fuera||a.golpe>0||a.caida>0||Math.hypot(a.x-x,a.z-z)>a.radio+.35)continue;a.ex=ux;a.ez=uz;if(a.nombre)a.golpe=.6;else{a.caida=CAIDA;a.lado_caida=((ux*Math.cos(a.yaw)-uz*Math.sin(a.yaw))<0?1:-1)}return a.nombre||(a.rodado?'vehiculo':'persona')}return null},
  /* perro o gato al alcance */
   mascota(x,z,r){let m=null,d=r;for(const q of agentes){if(!q.nombre||!q.v)continue;const e=Math.hypot(q.x-x,q.z-z);if(e<d){d=e;m=q}}return m},
   mimar(q,tipo,dura){q.mimo=tipo;q.t=0;q.dura=dura},

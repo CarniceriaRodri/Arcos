@@ -2,7 +2,7 @@
 import {modelo} from './coche.js';
 const CLASES={coche:{max:[9,16],atras:-3,radio:.85,lejos:7.5,alto:3,ojo:[.38,1.28,.05]},moto:{max:[9,16],atras:-2,radio:.45,lejos:5,alto:2.4,ojo:[0,1.62,.02]},bici:{max:[4.5,7],atras:-1.5,radio:.4,lejos:4.5,alto:2.3,ojo:[0,1.66,.05]}};
 const NOMBRE={coche:'🚗 Subir al coche',moto:'🏍 Coger la moto',bici:'🚲 Coger la bici'};
-export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,calle,libreCoche,libreMoto,yo,tipo,alSubir,alBajar,activoPaseo,alGolpe}){
+export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,calle,libreCoche,libreMoto,yo,tipo,alSubir,alBajar,activoPaseo,alGolpe,actor,alPuerta}){
  const boton=document.createElement('button');boton.id='montar';const vista=document.createElement('button');vista.id='vista';vista.textContent='👁 Dentro';document.body.append(boton,vista);
  const aparcados=[];let m=null,dentro=false,vel=0,ultimo='';
  const mate=(c,brillo=20)=>new THREE.MeshPhongMaterial({color:c,shininess:brillo});
@@ -25,29 +25,56 @@ export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,call
   const q=coches&&coches.cercano(x,z,d);if(q){veh=coches;mejor={clase:q.clase,usar:()=>{q.tomar();const v=crear({clase:q.clase,color:q.color});escena.add(v.g);colocar(v,q.x,q.z,q.yaw);return v}}}
   return mejor};
  const vistas=()=>{if(!m)return;const d=dentro;vista.textContent=d?'🎥 Fuera':'👁 Dentro';if(m.clase==='coche'){m.fuera.visible=!d;m.cab.visible=d}else{m.con.visible=!d;m.sin.visible=d}camara.fov=d?72:65;camara.updateProjectionMatrix()};
- const api={get velocidad(){return m?vel:0},get activo(){return !!m},get clase(){return m&&m.clase},
+ let anim=null;
+ const suave=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)};
+ /* posición en el mundo de un punto lateral (x) y longitudinal (z) del vehículo */
+ const junto=(v,x,z)=>[v.x+Math.cos(v.yaw)*x+Math.sin(v.yaw)*z,v.z-Math.sin(v.yaw)*x+Math.cos(v.yaw)*z];
+ const ladoLibre=v=>{const d=v.clase==='coche'?1.45:.75;for(const k of[1,-1]){const[x,z]=junto(v,d*k,0);if(!libreMoto||libreMoto(v.x,v.z,x,z))return k}return 1};
+ /* puerta que se abre: hoja y ventanilla, con la bisagra delante */
+ const puerta=(v,k)=>{const p=new THREE.Group(),hoja=new THREE.Mesh(new THREE.BoxGeometry(.07,.62,1.05),mate(v.color,40)),cristal=new THREE.Mesh(new THREE.BoxGeometry(.04,.36,.8),mate('#1d2a35',60));hoja.position.set(0,.67,-.52);cristal.position.set(-.04*k,1.15,-.55);p.add(hoja,cristal);p.position.set(.91*k,0,.5);v.g.add(p);return p};
+ const empezar=(tipo,v,desde)=>{const k=tipo==='subir'&&desde?((desde[0]-v.x)*Math.cos(v.yaw)-(desde[1]-v.z)*Math.sin(v.yaw)<0?-1:1):ladoLibre(v);
+  anim={tipo,v,k,t:0,dur:v.clase==='coche'?2:1.4,desde,puerta:v.clase==='coche'?puerta(v,k):null};if(v.con){v.con.visible=false;v.sin.visible=true}};
+ const soltar=v=>{m=null;vel=0;dentro=false;document.body.classList.remove('montado');camara.fov=65;camara.updateProjectionMatrix();
+  if(v.clase==='coche'){v.fuera.visible=true;v.cab.visible=false}else{v.con.visible=false;v.sin.visible=true}
+  aparcados.push(v);const k=ladoLibre(v),[x,z]=junto(v,v.clase==='coche'?1.45:.75,0),[x2,z2]=junto(v,(v.clase==='coche'?1.45:.75)*k,0);if(!libreMoto||libreMoto(v.x,v.z,x2,z2)){yo.x=x2;yo.z=z2}alBajar(v.yaw)};
+ /* un fotograma de la animación: el muñeco va a la puerta, entra (o sale) y se cierra */
+ const animarSubida=dt=>{const a=anim,v=a.v,coche=v.clase==='coche',p=actor(),u=p.userData.partes;a.t+=dt;
+  const T=Math.min(1,a.t/a.dur),f=a.tipo==='subir'?T:1-T,lejos=coche?1.45:.75,[px,pz]=junto(v,lejos*a.k,-.1),[sx,sz]=junto(v,(coche?.45:.05)*a.k,-.1);
+  /* f: 0 = fuera y de pie, 1 = sentado dentro */
+  const anda=a.desde?suave(f/.35):1,entra=suave((f-.45)/.4);let x=px,z=pz,yaw=v.yaw-a.k*Math.PI/2*(1-entra),velocidad=0;
+  if(a.desde&&f<.35){x=a.desde[0]+(px-a.desde[0])*anda;z=a.desde[1]+(pz-a.desde[1])*anda;yaw=Math.atan2(px-a.desde[0],pz-a.desde[1]);velocidad=2}
+  else{x=px+(sx-px)*entra;z=pz+(sz-pz)*entra}
+  p.visible=f<.87;p.position.set(x,heightAt(x,z)+.42,z);p.rotation.y=yaw;p.userData.animar(dt,velocidad,null);u.cuerpo.position.y=0;u.cuerpo.rotation.x=0;
+  if(entra>0){if(coche){u.piernas.forEach(e=>e.rotation.x=-1.4*entra);u.rodillas.forEach(e=>e.rotation.x=1.45*entra);u.cuerpo.position.y=-.36*entra;u.cuerpo.rotation.x=.35*Math.sin(Math.PI*entra)}
+   else{/* pasa la pierna por encima y se sienta */u.piernas[a.k>0?1:0].rotation.z=(a.k>0?1:-1)*1.3*Math.sin(Math.PI*entra);u.piernas.forEach(e=>e.rotation.x=-1.1*entra);u.rodillas.forEach(e=>e.rotation.x=1.2*entra);u.brazos.forEach(e=>e.rotation.x=-1.1*entra);u.cuerpo.position.y=.12*Math.sin(Math.PI*entra)-.05*entra;u.cuerpo.rotation.x=.3*entra}}
+  if(a.puerta){const abre=f<.3?0:f<.45?suave((f-.3)/.15):f<.87?1:1-suave((f-.87)/.13);a.puerta.rotation.y=-a.k*1.15*abre}
+  if(T>=1){anim=null;if(a.puerta){v.g.remove(a.puerta);alPuerta&&alPuerta()}u.cuerpo.position.y=0;u.cuerpo.rotation.x=0;u.piernas.forEach(e=>e.rotation.z=0);p.visible=false;
+   if(a.tipo==='subir'){if(v.con){v.con.visible=true;v.sin.visible=false}vistas()}else soltar(v)}};
+ const api={get animando(){return !!anim},get velocidad(){return m?vel:0},get activo(){return !!m},get clase(){return m&&m.clase},
   /* vehículos que se han dejado aparcados */
   ocupa(x,z,r){return aparcados.some(v=>Math.hypot(v.x-x,v.z-z)<CLASES[v.clase].radio+r)},
-  subir(){const h=hallar();if(!h)return false;veh=coches;m=h.usar();vel=0;yo.x=m.x;yo.z=m.z;if(m.con){m.con.visible=true;m.sin.visible=false}vistas();document.body.classList.add('montado');alSubir(m.yaw);return true},
-  bajar(){if(!m)return;const v=m;m=null;vel=0;dentro=false;document.body.classList.remove('montado');camara.fov=65;camara.updateProjectionMatrix();
-   if(v.clase==='coche'){v.fuera.visible=true;v.cab.visible=false}else{v.con.visible=false;v.sin.visible=true}
-   aparcados.push(v);const l=Math.cos(v.yaw),s=-Math.sin(v.yaw),paso=v.clase==='coche'?1.5:.8;
-   for(const k of[1,-1]){const x=v.x+l*paso*k,z=v.z+s*paso*k;if(!libreMoto||libreMoto(v.x,v.z,x,z)){yo.x=x;yo.z=z;break}}alBajar(v.yaw)},
+  subir(){if(anim)return false;const h=hallar();if(!h)return false;veh=coches;const desde=[yo.x,yo.z];m=h.usar();vel=0;yo.x=m.x;yo.z=m.z;dentro=false;document.body.classList.add('montado');alSubir(m.yaw);if(actor)empezar('subir',m,desde);else vistas();return true},
+  /* ya=true: sin animación (al salir del paseo) */
+  bajar(ya){if(!m)return;if(anim){if(!ya)return;anim.puerta&&m.g.remove(anim.puerta);anim=null}vel=0;
+   if(ya||!actor)return soltar(m);dentro=false;vistas();empezar('bajar',m)},
   /* marcha: -1 atrás, 0 freno, 1 adelante, 2 rápido; giro: -1..1. Devuelve el rumbo nuevo. */
-  mover(dt,marcha,giro,yaw){const C=CLASES[m.clase],meta=marcha>0?C.max[Math.min(2,marcha)-1]*(marcha>2?1.3:1):marcha<0?C.atras:0,frena=Math.abs(meta)<Math.abs(vel)||meta*vel<0;
+  mover(dt,marcha,giro,yaw){if(anim){animarSubida(dt);if(m)colocar(m,m.x,m.z,m.yaw);return m?m.yaw:yaw}
+   const C=CLASES[m.clase],meta=marcha>0?C.max[Math.min(2,marcha)-1]*(marcha>2?1.3:1):marcha<0?C.atras:0,frena=Math.abs(meta)<Math.abs(vel)||meta*vel<0;
    vel+=Math.max(-(frena?11:4.5)*dt,Math.min((frena?11:4.5)*dt,meta-vel));
    yaw-=giro*1.9*dt*Math.max(-1,Math.min(1,vel/3));
    const libre=m.clase==='coche'?libreCoche:libreMoto,paso=vel*dt;
    if(paso){let ido=false;for(const g of[0,.25,-.25,.55,-.55]){const a=yaw+g,vx=Math.sin(a),vz=Math.cos(a),x=yo.x+vx*paso,z=yo.z+vz*paso,s=Math.sign(vel);
       const largo=m.clase==='coche'?2.2:1,medio=m.clase==='coche'?.75:.3;
       if(calle&&calle.choca(yo.x,yo.z,vx*s,vz*s,largo,medio))continue;
-      const px=yo.x+vx*s*largo,pz=yo.z+vz*s*largo;if((coches&&coches.ocupa(px,pz,medio))||api.ocupa(px,pz,medio))continue;if(libre&&!libre(yo.x,yo.z,x,z))continue;yo.x=x;yo.z=z;if(g)yaw+=g*Math.min(1,dt*4);ido=true;break}
+      const px=yo.x+vx*s*largo,pz=yo.z+vz*s*largo;/* si va con algo de velocidad y da a alguien, lo tira */
+      if(coches&&coches.ocupa(px,pz,medio)){if(!g&&Math.abs(vel)>1.5){const q=coches.empujar(px,pz,vx*s,vz*s);if(q&&alGolpe){alGolpe(Math.abs(vel),q);vel*=.4;ido=true;break}}continue}
+      if(api.ocupa(px,pz,medio))continue;if(libre&&!libre(yo.x,yo.z,x,z))continue;yo.x=x;yo.z=z;if(g)yaw+=g*Math.min(1,dt*4);ido=true;break}
     if(!ido){/* choque: rebota según la velocidad */if(Math.abs(vel)>1.5&&alGolpe)alGolpe(Math.abs(vel));vel*=-.25}}
    colocar(m,yo.x,yo.z,yaw);if(m.cab)m.cab.userData.volante.rotation.z=giro*1.6;return yaw},
   camara(yaw,pitch,mira){const C=CLASES[m.clase],y0=m.g.position.y,a=yaw+mira;
    if(dentro){const[ox,oy,oz]=C.ojo,sx=Math.sin(yaw),sz=Math.cos(yaw),cx=yo.x+sz*ox+sx*oz,cz=yo.z-sx*ox+sz*oz;camara.position.set(cx,y0+oy,cz);camara.lookAt(cx+Math.sin(a)*10,y0+oy-.9+pitch*8,cz+Math.cos(a)*10);return}
    const sx=Math.sin(a),sz=Math.cos(a),cx=yo.x-sx*C.lejos,cz=yo.z-sz*C.lejos;camara.position.set(cx,Math.max(heightAt(cx,cz)+.8,y0+C.alto-pitch*5),cz);camara.lookAt(yo.x+sx*2,y0+1.2+pitch*4.5,yo.z+sz*2)},
   /* muestra u oculta el botón según haya algo cerca */
-  cuadro(){const t=!activoPaseo()?'':m?'⏏ Bajar':(h=>h?NOMBRE[h.clase]:'')(hallar());if(t!==ultimo){ultimo=t;boton.textContent=t;boton.style.display=t?'block':'none'}}};
- boton.onclick=()=>m?api.bajar():api.subir();vista.onclick=()=>{dentro=!dentro;vistas()};
+  cuadro(){const t=!activoPaseo()||anim?'':m?'⏏ Bajar':(h=>h?NOMBRE[h.clase]:'')(hallar());if(t!==ultimo){ultimo=t;boton.textContent=t;boton.style.display=t?'block':'none'}}};
+ boton.onclick=()=>m?api.bajar():api.subir();vista.onclick=()=>{if(anim)return;dentro=!dentro;vistas()};
  return api}

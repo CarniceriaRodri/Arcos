@@ -31,6 +31,7 @@ import {mimos} from './mimos.js';
 import {usarUnion} from './persona.js';
 import {compactar} from './compactar.js';
 import {sonido} from './sonido.js';
+import {detalles} from './detalles.js';
 const audio=sonido();addEventListener('pointerdown',()=>audio.iniciar(),{capture:true});
 usarUnion(mergeGeometries);
 import {bloqueBuleria,BULERIA} from './buleria.js';
@@ -372,14 +373,19 @@ function ahead(yaw,meters){const out=[];let u=cur,prev=-1,dx=Math.sin(yaw),dz=Ma
  while(total<meters){let best=-1,bs=.25;for(const v of nodes[u].n){if(v===prev)continue;const l=dist(u,v)||1,sc=((nodes[v].x-nodes[u].x)*dx+(nodes[v].z-nodes[u].z)*dz)/l;if(sc>bs){bs=sc;best=v}}
   if(best<0)break;const l=dist(u,best);dx=(nodes[best].x-nodes[u].x)/l;dz=(nodes[best].z-nodes[u].z)/l;total+=l;out.push(best);prev=u;u=best}
  return out}
-function showArrows(){arrows.clear();if(!walking||path.length||(monte&&monte.activo))return;const a=nodes[cur];
+function showArrows(){arrows.clear();return;/* sin flechas en la calle */const a=nodes[cur];
  for(const v of a.n){const yaw=Math.atan2(nodes[v].x-a.x,nodes[v].z-a.z),x=a.x+Math.sin(yaw)*4.5,z=a.z+Math.cos(yaw)*4.5,m=new THREE.Mesh(arrowGeo,arrowMat);
   m.position.set(x,heightAt(x,z)+.5,z);m.rotation.y=yaw;m.renderOrder=10;m.userData.yaw=yaw;arrows.add(m)}}
-let chosen='';function streetName(){document.querySelector('#help').textContent=chosen||(nodes[cur].name||'Calle sin nombre')+' · Desliza abajo: ▲ andar, ▼ parar, ◀▶ girar'}
+let chosen='';function streetName(){document.querySelector('#help').textContent=chosen||'Desliza abajo: ▲ andar, ▼ parar, ◀▶ girar'}
+/* abajo, a la derecha: la calle por la que se va pasando */
+let rotuloT=0,rotuloAntes=null;
+function calleActual(dt){if(!walking){if(rotuloAntes!==null){status.textContent=rotuloAntes;rotuloAntes=null}return}rotuloT-=dt;if(rotuloT>0)return;rotuloT=.3;if(rotuloAntes===null)rotuloAntes=status.textContent;
+ const{x,z}=muñeco.yo;let nombre='',mejor=12;for(const r of roadData){if(!r.name)continue;const P=r.points;for(let s=0;s<P.length-1;s++){const[a,b]=P[s],[c,d]=P[s+1],dx=c-a,dz=d-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1))),e=Math.hypot(x-a-dx*t,z-b-dz*t);if(e<mejor){mejor=e;nombre=r.name}}}
+ const texto='📍 '+(nombre||'Calle sin nombre');if(status.textContent!==texto)status.textContent=texto}
 function go(list){if(!list.length)return;if(typeof list[0]==='number')chosen='';path=list;arrows.clear()}
 function setWalking(on,punto){
  if(on===walking)return;
- if(!on&&monte)monte.bajar();if(!on&&gente)gente.ocultar();mira=0;walkPitch=0;
+ if(!on&&monte)monte.bajar(true);if(!on&&gente)gente.ocultar();mira=0;walkPitch=0;
  camera.far=on?1200:6000;scene.fog.near=on?300:1400;scene.fog.far=on?1150:4200;
  marcha=0;giro=0;if(mantenido){clearTimeout(mantenido.t);mantenido=null}
  if(on){
@@ -387,8 +393,8 @@ function setWalking(on,punto){
   saved={pos:camera.position.clone(),target:controls.target.clone()};
   walking=true;chosen='';cur=start.i;path=[];walkPitch=0;const a=nodes[cur],b=nodes[a.n[0]];walkYaw=Math.atan2(b.x-a.x,b.z-a.z);
   panel.classList.remove('open');controls.enabled=false;camera.fov=65;muñeco.empezar(a.x,a.z,walkYaw);if(!libreDe&&listaEdificios.length)libreDe=paredes(listaEdificios,nivel);
-  if(!gente&&libreDe){gente=vida(THREE,mergeGeometries,{escena:scene,vias:roadData,heightAt,libre:libreDe,coche:(x,z,r)=>!!moverCoches&&moverCoches.ocupa(x,z,r),anchos:VIAS,parques});if(moverCoches)moverCoches.pito=()=>audio.pito();
-   monte=montar(THREE,mergeGeometries,{escena:scene,camara:camera,heightAt,coches:gente,calle:moverCoches,libreCoche:paredes(listaEdificios,nivel,.85),libreMoto:libreDe,yo:muñeco.yo,tipo:()=>muñeco.tipo,activoPaseo:()=>walking,alGolpe:v=>{audio.golpe(v);temblor=Math.min(.5,v*.05)},
+  if(!gente&&libreDe){gente=vida(THREE,mergeGeometries,{escena:scene,vias:roadData,heightAt,libre:libreDe,coche:(x,z,r)=>!!moverCoches&&moverCoches.ocupa(x,z,r),anchos:VIAS,parques});if(moverCoches)moverCoches.pito=()=>audio.pito();detalles(THREE,mergeGeometries,{escena:scene,vias:roadData,heightAt,libre:libreDe});
+   monte=montar(THREE,mergeGeometries,{escena:scene,camara:camera,heightAt,coches:gente,calle:moverCoches,libreCoche:paredes(listaEdificios,nivel,.85),libreMoto:libreDe,yo:muñeco.yo,tipo:()=>muñeco.tipo,activoPaseo:()=>walking,alGolpe:(v,q)=>{audio.golpe(v);temblor=Math.min(.5,v*.05);if(q==='persona'||q==='vehiculo')audio.voz()},actor:()=>muñeco.actor(),alPuerta:()=>audio.golpe(0),
     alSubir:y=>{walkYaw=y;mira=0;marcha=0;path=[];arrows.clear();muñeco.terminar();document.querySelector('#help').textContent='▲ acelerar · ▼ frenar y marcha atrás · ◀▶ girar'},
     alBajar:y=>{walkYaw=y;mira=0;marcha=0;muñeco.empezar(muñeco.yo.x,muñeco.yo.z,y);parar()}});
    mimo=mimos(THREE,{escena:scene,gente,heightAt,libre:libreDe,yo:muñeco.yo,activo:()=>walking&&!monte.activo,
@@ -469,7 +475,7 @@ function brincar(){if(!walking||(monte&&monte.activo))return;
 /* personas, animales y vehículos parados son sólidos; si ya se está encima, se deja salir */
 let temblor=0,aturdido=0,descanso=0;
 function choque(ux,uz){if(descanso>0)return;const quien=gente&&gente.empujar(muñeco.yo.x+ux*.5,muñeco.yo.z+uz*.5,ux,uz);if(!quien)return;descanso=1;
- audio.golpe(marcha);temblor=.04*marcha;if(quien==='persona')audio.voz();else if(quien.startsWith('el '))audio.animal(quien)}
+ audio.golpe(marcha);temblor=.04*marcha;if(quien==='persona'||quien==='vehiculo')audio.voz();else if(quien.startsWith('el '))audio.animal(quien)}
 /* un coche en marcha que te alcanza te aparta */
 function atropello(){const g=moverCoches&&!muñeco.enAire&&moverCoches.golpe(muñeco.yo.x,muñeco.yo.z);if(!g||aturdido>0)return;g.frenar();aturdido=.5;temblor=.35;audio.golpe(g.v);audio.pito();
  const k=((muñeco.yo.x-g.cx)*-g.uz+(muñeco.yo.z-g.cz)*g.ux)<0?-1:1;aturdidoX=-g.uz*k;aturdidoZ=g.ux*k;marcha=0}
@@ -543,7 +549,7 @@ let aerial=false;document.querySelector('#map').onclick=()=>{aerial=!aerial;view
 const zoom=k=>{camera.position.sub(controls.target).multiplyScalar(k).add(controls.target);controls.update()};const view=(x,y,z)=>{const gy=heightAt(0,0);controls.target.set(0,gy,0);camera.position.set(x,gy+y,z);controls.update()};document.querySelector('#up').onclick=()=>zoom(.82);document.querySelector('#down').onclick=()=>zoom(1.22);document.querySelector('#reset').onclick=()=>view(430,390,520);document.querySelector('#towerView').onclick=()=>{if(historicTowerFocus){controls.target.copy(historicTowerFocus);camera.position.set(historicTowerFocus.x-21,historicTowerFocus.y+17,historicTowerFocus.z+44);controls.update()}};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 let pasadas=0,proxima=0;
-function animate(t=0){requestAnimationFrame(animate);const dt=Math.min(.05,(t-lastT)/1000)||0;lastT=t;const yo=walking?muñeco.yo:null;
+function animate(t=0){requestAnimationFrame(animate);const dt=Math.min(.05,(t-lastT)/1000)||0;lastT=t;calleActual(dt);const yo=walking?muñeco.yo:null;
  /* las fachadas llegan más tarde: se repasa varias veces */
  if(listaEdificios.length&&pasadas<6&&t>proxima){compactar(THREE,mergeGeometries,scene);pasadas++;proxima=t+4000}
  if(moverCoches){moverCoches.ver(walking?yo:camera.position,walking);moverCoches(dt,yo&&{x:yo.x,z:yo.z,aire:muñeco.enAire,grande:!!(monte&&monte.activo)},walking&&gente&&((x,z,r)=>gente.ocupa(x,z,r)||monte.ocupa(x,z,r)))}if(volar&&volar(dt)){renderer.render(scene,camera);return}if(ponerRotulos)ponerRotulos(dt,camera,walking?yo:controls.target);if(walking){

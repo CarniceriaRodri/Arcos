@@ -18,6 +18,7 @@ export function paseo(THREE,{escena,camara,heightAt,edificios,boton}){
  const api={yo,LARGO,DUR,
   agachar(t){agachado=t;antes={x:yo.x,z:yo.z}},
   get tipo(){return tipo},
+  actor:()=>activo(),
   figura:()=>persona(THREE,tipo),
   dentro:(x,z)=>!!celdas&&ocupado(x,z),
   get enAire(){return salto!==null},
