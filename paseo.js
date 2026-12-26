@@ -13,16 +13,23 @@ export function paseo(THREE,{escena,camara,heightAt,edificios,boton}){
  const saltar=document.createElement('button');saltar.id='saltar';saltar.textContent='⤴ Saltar';document.body.append(elegir,saltar);
  /* huellas en rejilla, para que la cámara no se meta dentro de las casas */
  const rejilla=()=>{const m=new Map();for(const b of edificios()){const X=b.points.map(p=>p[0]),Z=b.points.map(p=>p[1]);
-   for(let i=Math.floor(Math.min(...X)/30);i<=Math.floor(Math.max(...X)/30);i++)for(let j=Math.floor(Math.min(...Z)/30);j<=Math.floor(Math.max(...Z)/30);j++){const k=i+','+j;(m.get(k)||m.set(k,[]).get(k)).push(b.points)}}return m};
- const ocupado=(x,z)=>(celdas.get(Math.floor(x/30)+','+Math.floor(z/30))||[]).some(P=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[c,d]=P[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)r=!r}return r});
+   for(let i=Math.floor(Math.min(...X)/30);i<=Math.floor(Math.max(...X)/30);i++)for(let j=Math.floor(Math.min(...Z)/30);j<=Math.floor(Math.max(...Z)/30);j++){const k=i+','+j;(m.get(k)||m.set(k,[]).get(k)).push(b.points);b.points.alto=b.height||8}}return m};
+ const huella=(x,z)=>{if(!celdas){if(!edificios().length)return null;celdas=rejilla()}return(celdas.get(Math.floor(x/30)+','+Math.floor(z/30))||[]).find(P=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[c,d]=P[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)r=!r}return r})||null};
+ const ocupado=(x,z)=>!!huella(x,z);
+ /* hasta dónde puede alejarse la cámara desde (ox,oz) hacia (tx,tz) sin meterse en un edificio: 0..1 */
+ const libreHasta=(ox,oz,tx,tz)=>{const l=Math.hypot(tx-ox,tz-oz);if(!l||ocupado(ox,oz))return 1;let bien=0;
+  for(let d=.2;;d+=.2){const k=Math.min(1,d/l),x=ox+(tx-ox)*k,z=oz+(tz-oz)*k;if(ocupado(x,z)||ocupado(x+.3,z)||ocupado(x-.3,z)||ocupado(x,z+.3)||ocupado(x,z-.3))return bien;bien=k;if(k===1)return 1}};
  const api={yo,LARGO,DUR,
   agachar(t){agachado=t;antes={x:yo.x,z:yo.z}},
   get tipo(){return tipo},
   actor:()=>activo(),
   figura:()=>persona(THREE,tipo),
-  dentro:(x,z)=>!!celdas&&ocupado(x,z),
+  dentro:(x,z)=>ocupado(x,z),
+  limitar:libreHasta,
+  /* altura del tejado si el punto cae sobre un edificio */
+  techo(x,z){const P=huella(x,z);return P?heightAt(P[0][0],P[0][1])+P.alto:null},
   get enAire(){return salto!==null},
-  empezar(x,z,yaw){yo.set(x,heightAt(x,z),z);antes={x,z};rumbo=yaw;salto=null;dist=4.4;const p=activo();p.visible=true;p.position.copy(yo);p.rotation.y=yaw;if(!celdas&&edificios().length)celdas=rejilla()},
+  empezar(x,z,yaw){yo.set(x,heightAt(x,z),z);antes={x,z};rumbo=yaw;salto=null;dist=4.4;const p=activo();p.visible=true;p.position.copy(yo);p.rotation.y=yaw},
   terminar(){for(const p of Object.values(muñecos))p.visible=false},
   saltar(alto){if(salto!==null)return false;salto=0;grande=!!alto;return true},
   get saltoGrande(){return salto!==null&&grande},
@@ -34,10 +41,9 @@ export function paseo(THREE,{escena,camara,heightAt,edificios,boton}){
    const sube=salto===null?0:4*(grande?ALTO:ALTO_C)*salto*(1-salto);yo.y=heightAt(yo.x,yo.z);
    const p=activo();p.visible=true;p.position.set(yo.x,yo.y+.42+sube,yo.z);p.rotation.y=rumbo;p.userData.animar(dt,v,salto);if(v>8)p.userData.partes.cuerpo.rotation.x=.25;else if(salto===null)p.userData.partes.cuerpo.rotation.x=0;
    if(agachado>0){agachado-=dt;if(v>.3)agachado=0;else{const u=p.userData.partes,k=Math.min(1,agachado*3);u.piernas.forEach((e,i)=>{e.rotation.x=(i?-1.5:-.5)*k;u.rodillas[i].rotation.x=(i?1.6:2.1)*k});u.brazos[1].rotation.x=-(1+Math.sin(agachado*9)*.18)*k;u.codos[1].rotation.x=-.3*k;u.cuerpo.rotation.x=.38*k;u.cuerpo.position.y=-.42*k}}
-   const sx=Math.sin(yaw),sz=Math.cos(yaw),atras=4.4*Math.cos(Math.min(.9,Math.abs(pitch)));let libre=atras;
-   if(celdas&&!ocupado(yo.x,yo.z))for(let d=.6;d<=atras;d+=.3)if(ocupado(yo.x-sx*d,yo.z-sz*d)){libre=Math.max(1.2,d-.4);break}
-   dist+=(libre-dist)*Math.min(1,dt*(libre<dist?20:3));
-   const cx=yo.x-sx*dist,cz=yo.z-sz*dist,cy=Math.max(heightAt(cx,cz)+.6,yo.y+2.9+sube*.35+(4.4-dist)*.35-pitch*5);
+   const sx=Math.sin(yaw),sz=Math.cos(yaw),atras=4.4*Math.cos(Math.min(.9,Math.abs(pitch))),libre=atras*libreHasta(yo.x,yo.z,yo.x-sx*atras,yo.z-sz*atras);
+   dist=libre<dist?libre:dist+(libre-dist)*Math.min(1,dt*3);
+   const cx=yo.x-sx*dist,cz=yo.z-sz*dist,cy=Math.max(heightAt(cx,cz)+.6,yo.y+2.9+sube*.35+(4.4-dist)*.35-pitch*5,dist<1.6?yo.y+4.2-dist*.4:-1e9);
    camara.position.set(cx,cy,cz);camara.lookAt(yo.x+sx*2.5,yo.y+1.75+sube*.5+pitch*4.5,yo.z+sz*2.5);return yaw}};
  saltar.onclick=()=>boton();
  return api}

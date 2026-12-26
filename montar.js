@@ -2,7 +2,9 @@
 import {modelo} from './coche.js';
 const CLASES={coche:{max:[9,16],atras:-3,radio:.85,lejos:7.5,alto:3,ojo:[.38,1.28,.05]},moto:{max:[9,16],atras:-2,radio:.45,lejos:5,alto:2.4,ojo:[0,1.62,.02]},bici:{max:[4.5,7],atras:-1.5,radio:.4,lejos:4.5,alto:2.3,ojo:[0,1.66,.05]}};
 const NOMBRE={coche:'🚗 Subir al coche',moto:'🏍 Coger la moto',bici:'🚲 Coger la bici'};
-export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,calle,libreCoche,libreMoto,yo,tipo,alSubir,alBajar,activoPaseo,alGolpe,actor,alPuerta}){
+export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,calle,libreCoche,libreMoto,yo,tipo,alSubir,alBajar,activoPaseo,alGolpe,actor,alPuerta,dentro:enCasa,limitar}){
+ /* puntos del coche (morro, cola y esquinas) que caen dentro de un edificio */
+ const metidos=(x,z,a)=>{if(!enCasa)return 0;const s=Math.sin(a),c=Math.cos(a);return[[0,0],[2.1,0],[-2.1,0],[1.9,.8],[1.9,-.8],[-1.9,.8],[-1.9,-.8],[0,.85],[0,-.85]].filter(([l,w])=>enCasa(x+s*l+c*w,z+c*l-s*w)).length};
  const boton=document.createElement('button');boton.id='montar';const vista=document.createElement('button');vista.id='vista';vista.textContent='👁 Dentro';document.body.append(boton,vista);
  const aparcados=[];let m=null,dentro=false,vel=0,ultimo='';
  const mate=(c,brillo=20)=>new THREE.MeshPhongMaterial({color:c,shininess:brillo});
@@ -68,12 +70,12 @@ export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,call
       if(calle&&calle.choca(yo.x,yo.z,vx*s,vz*s,largo,medio))continue;
       const px=yo.x+vx*s*largo,pz=yo.z+vz*s*largo;/* si va con algo de velocidad y da a alguien, lo tira */
       if(coches&&coches.ocupa(px,pz,medio)){if(!g&&Math.abs(vel)>1.5){const q=coches.empujar(px,pz,vx*s,vz*s);if(q&&alGolpe){alGolpe(Math.abs(vel),q);vel*=.4;ido=true;break}}continue}
-      if(api.ocupa(px,pz,medio))continue;if(libre&&!libre(yo.x,yo.z,x,z))continue;yo.x=x;yo.z=z;if(g)yaw+=g*Math.min(1,dt*4);ido=true;break}
+      if(api.ocupa(px,pz,medio))continue;if(m.clase==='coche'){const n=metidos(x,z,a);if(n&&n>=metidos(yo.x,yo.z,yaw))continue}if(libre&&!libre(yo.x,yo.z,x,z))continue;yo.x=x;yo.z=z;if(g)yaw+=g*Math.min(1,dt*4);ido=true;break}
     if(!ido){/* choque: rebota según la velocidad */if(Math.abs(vel)>1.5&&alGolpe)alGolpe(Math.abs(vel));vel*=-.25}}
    colocar(m,yo.x,yo.z,yaw);if(m.cab)m.cab.userData.volante.rotation.z=giro*1.6;return yaw},
   camara(yaw,pitch,mira){const C=CLASES[m.clase],y0=m.g.position.y,a=yaw+mira;
    if(dentro){const[ox,oy,oz]=C.ojo,sx=Math.sin(yaw),sz=Math.cos(yaw),cx=yo.x+sz*ox+sx*oz,cz=yo.z-sx*ox+sz*oz;camara.position.set(cx,y0+oy,cz);camara.lookAt(cx+Math.sin(a)*10,y0+oy-.9+pitch*8,cz+Math.cos(a)*10);return}
-   const sx=Math.sin(a),sz=Math.cos(a),cx=yo.x-sx*C.lejos,cz=yo.z-sz*C.lejos;camara.position.set(cx,Math.max(heightAt(cx,cz)+.8,y0+C.alto-pitch*5),cz);camara.lookAt(yo.x+sx*2,y0+1.2+pitch*4.5,yo.z+sz*2)},
+   const sx=Math.sin(a),sz=Math.cos(a),k=limitar?limitar(yo.x,yo.z,yo.x-sx*C.lejos,yo.z-sz*C.lejos):1,cx=yo.x-sx*C.lejos*k,cz=yo.z-sz*C.lejos*k;camara.position.set(cx,Math.max(heightAt(cx,cz)+.8,y0+C.alto-pitch*5+(1-k)*2.2),cz);camara.lookAt(yo.x+sx*2,y0+1.2+pitch*4.5,yo.z+sz*2)},
   /* muestra u oculta el botón según haya algo cerca */
   cuadro(){const t=!activoPaseo()||anim?'':m?'⏏ Bajar':(h=>h?NOMBRE[h.clase]:'')(hallar());if(t!==ultimo){ultimo=t;boton.textContent=t;boton.style.display=t?'block':'none'}}};
  boton.onclick=()=>m?api.bajar():api.subir();vista.onclick=()=>{if(anim)return;dentro=!dentro;vistas()};

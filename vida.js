@@ -31,7 +31,7 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
   g.scale.setScalar(1);return{piezas:[{g:cocer(g),eje:null},...patas],tam}};
  /* persona sentada o montada, cocida en una pieza */
  const jinete=(tipo,g,x,y,z,pierna,rodilla,brazo,inclina,arriba)=>{const p=persona(THREE,tipo,{ligera:true,arriba}),u=p.userData.partes;
-  u.piernas.forEach((a,i)=>{a.rotation.x=-pierna;a.rotation.z=(i?1:-1)*.12;u.rodillas[i].rotation.x=rodilla});u.brazos.forEach(a=>{a.rotation.x=-brazo;u.codos[brazo?0:1].rotation.x=-.35});u.cuerpo.rotation.x=inclina;p.position.set(x,y,z);g.add(p)};
+  u.piernas.forEach((a,i)=>{a.rotation.x=-pierna;a.rotation.z=(i?1:-1)*.12;u.rodillas[i].rotation.x=rodilla});u.brazos.forEach(a=>{a.rotation.x=-brazo;u.codos[brazo?0:1].rotation.x=-.35});u.cuerpo.rotation.x=inclina;p.position.set(x,y,z);g.add(p);p.updateMatrixWorld(true);return u.cuerpo.localToWorld(new THREE.Vector3(0,1.72,0))};
  const rueda=(g,z,r,gr,llanta)=>{const t=new THREE.TorusGeometry(r-gr,gr,6,16);t.rotateY(Math.PI/2);pon(g,t,'#141414',0,r,z);const a=new THREE.TorusGeometry(r-gr*2.1,.015,3,16);a.rotateY(Math.PI/2);pon(g,a,llanta,0,r,z);
   for(let k=0;k<4;k++){const q=pon(g,caja(.012,(r-gr)*2,.012),llanta,0,r,z);q.rotation.x=k*Math.PI/4}pon(g,cil(.04,.04,.14),llanta,0,r,z).rotation.z=Math.PI/2};
  const moto=(color,tipo,piloto)=>{const g=new THREE.Group();rueda(g,.68,.31,.075,'#c9ced3');rueda(g,-.66,.31,.09,'#c9ced3');
@@ -39,7 +39,7 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
   for(const s of[-1,1])tubo(g,[s*.09,.31,.68],[s*.09,.95,.42],.028,'#c9ced3');tubo(g,[-.33,.98,.4],[.33,.98,.4],.022,'#222222');for(const s of[-1,1])pon(g,caja(.09,.05,.04),'#111111',s*.35,.98,.4);
   pon(g,bola(.1),color,0,.88,.5,1.1,.9,.8);pon(g,bola(.055),'#fff7cf',0,.88,.58);pon(g,caja(.1,.07,.04),'#c11a12',0,.72,-.88);tubo(g,[.14,.34,0],[.16,.36,-.85],.045,'#9aa0a6');
   pon(g,bola(.14),color,0,.62,.68,.8,.25,1.9);
-  if(piloto){jinete(tipo,g,0,-.1,-.24,1.35,1.3,1.05,.3,'#2f3b47');pon(g,bola(.155),color,0,1.67,.02,1,.95,1.08);pon(g,bola(.1),'#20303a',0,1.65,.12,1.15,.65,.7)}
+  if(piloto){const h=jinete(tipo,g,0,-.1,-.24,1.35,1.3,1.05,.3,'#2f3b47');/* casco integral con visera */pon(g,bola(.175),color,h.x,h.y+.02,h.z,1,1,1.1);pon(g,bola(.12),'#15202a',h.x,h.y+.01,h.z+.11,1.2,.6,.8);pon(g,new THREE.TorusGeometry(.14,.025,5,14),'#1b1b1d',h.x,h.y-.1,h.z).rotation.x=Math.PI/2}
   return cocer(g)};
  const bici=(color,tipo,piloto)=>{const g=new THREE.Group();rueda(g,.55,.34,.028,'#b9bec4');rueda(g,-.55,.34,.028,'#b9bec4');
   const A=[0,.34,-.55],B=[0,.3,-.05],C=[0,.82,-.2],D=[0,.82,.38],E=[0,.34,.55];

@@ -54,8 +54,8 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
  const andando={cerca:TIPOS.map((_,t)=>crear(MODELOS[t],30)),lejos:crear(BAJO,todos.length)};
  const tramoDe=(r,s)=>r.tr.find(t=>s<t.ini+t.L)||r.tr[r.tr.length-1];
  const situar=m=>{const t=tramoDe(m.r,m.s),d=m.s-t.ini,ux=t.ux*m.sentido,uz=t.uz*m.sentido,o=m.r.lado;/* que no se metan en las casas: si el carril toca una, van por el centro; si aun así, no se dibujan */
-  const en=k=>({x:t.a+t.ux*d-uz*k,z:t.b+t.uz*d+ux*k}),mal=p=>dentro(p.x,p.z)||dentro(p.x-uz*.8,p.z+ux*.8)||dentro(p.x+uz*.8,p.z-ux*.8);
-  let p=en(o);if(mal(p))p=en(0);m.pos={x:p.x,z:p.z,ux,uz,c:m.c,y:dentro(p.x,p.z)?-500:undefined}};
+  const en=k=>({x:t.a+t.ux*d-uz*k,z:t.b+t.uz*d+ux*k}),mal=p=>[[0,0],[2.1,.85],[2.1,-.85],[-2.1,.85],[-2.1,-.85],[0,.85],[0,-.85]].some(([l,w])=>dentro(p.x+ux*l-uz*w,p.z+uz*l+ux*w));
+  let p=en(o);if(mal(p))p=en(0);m.pos={x:p.x,z:p.z,ux,uz,c:m.c,y:mal(p)?-500:undefined}};
  /* al final de la vía: se toma otra permitida; sin salida, se da la vuelta solo si es de doble sentido */
  const seguir=m=>{const t=m.r.tr[m.sentido>0?m.r.tr.length-1:0],x=t.a+(m.sentido>0?t.ux*t.L:0),z=t.b+(m.sentido>0?t.uz*t.L:0),hx=t.ux*m.sentido,hz=t.uz*m.sentido,op=[];
   for(const{r,s}of(nudos.get(clave(x,z))||{salidas:[]}).salidas)if(r!==m.r)for(const k of r.ow?[r.ow]:[1,-1]){if(k>0?s>r.T-2:s<2)continue;const u=tramoDe(r,s+k*.6),giro=(u.ux*k)*hx+(u.uz*k)*hz;if(giro>-.6)op.push({r,s,k,p:giro+Math.random()})}
