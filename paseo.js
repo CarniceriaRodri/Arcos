@@ -31,7 +31,7 @@ export function paseo(THREE,{escena,camara,heightAt,edificios,boton}){
    if(fijo||frente!==undefined)rumbo+=Math.atan2(Math.sin(cara-rumbo),Math.cos(cara-rumbo))*Math.min(1,dt*10);else if(v>.3){rumbo=Math.atan2(dx,dz);const d=Math.atan2(Math.sin(rumbo-yaw),Math.cos(rumbo-yaw));if(Math.abs(d)<1.9)yaw+=d*Math.min(1,dt*2.5)}else rumbo+=Math.atan2(Math.sin(yaw-rumbo),Math.cos(yaw-rumbo))*Math.min(1,dt*8);
    if(salto!==null){salto+=dt/(grande?DUR:DUR_C);if(salto>=1)salto=null}
    const sube=salto===null?0:4*(grande?ALTO:ALTO_C)*salto*(1-salto);yo.y=heightAt(yo.x,yo.z);
-   const p=activo();p.visible=true;p.position.set(yo.x,yo.y+.42+sube,yo.z);p.rotation.y=rumbo;p.userData.animar(dt,v,salto);
+   const p=activo();p.visible=true;p.position.set(yo.x,yo.y+.42+sube,yo.z);p.rotation.y=rumbo;p.userData.animar(dt,v,salto);if(v>8)p.userData.partes.cuerpo.rotation.x=.25;else if(salto===null)p.userData.partes.cuerpo.rotation.x=0;
    if(agachado>0){agachado-=dt;if(v>.3)agachado=0;else{const u=p.userData.partes,k=Math.min(1,agachado*3);u.piernas.forEach((e,i)=>{e.rotation.x=(i?-1.5:-.5)*k;u.rodillas[i].rotation.x=(i?1.6:2.1)*k});u.brazos[1].rotation.x=-(1+Math.sin(agachado*9)*.18)*k;u.codos[1].rotation.x=-.3*k;u.cuerpo.rotation.x=.38*k;u.cuerpo.position.y=-.42*k}}
    const sx=Math.sin(yaw),sz=Math.cos(yaw),atras=4.4*Math.cos(Math.min(.9,Math.abs(pitch)));let libre=atras;
    if(celdas&&!ocupado(yo.x,yo.z))for(let d=.6;d<=atras;d+=.3)if(ocupado(yo.x-sx*d,yo.z-sz*d)){libre=Math.max(1.2,d-.4);break}

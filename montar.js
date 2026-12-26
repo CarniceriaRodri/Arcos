@@ -2,7 +2,7 @@
 import {modelo} from './coche.js';
 const CLASES={coche:{max:[9,16],atras:-3,radio:.85,lejos:7.5,alto:3,ojo:[.38,1.28,.05]},moto:{max:[9,16],atras:-2,radio:.45,lejos:5,alto:2.4,ojo:[0,1.62,.02]},bici:{max:[4.5,7],atras:-1.5,radio:.4,lejos:4.5,alto:2.3,ojo:[0,1.66,.05]}};
 const NOMBRE={coche:'🚗 Subir al coche',moto:'🏍 Coger la moto',bici:'🚲 Coger la bici'};
-export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,calle,libreCoche,libreMoto,yo,tipo,alSubir,alBajar,activoPaseo}){
+export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,calle,libreCoche,libreMoto,yo,tipo,alSubir,alBajar,activoPaseo,alGolpe}){
  const boton=document.createElement('button');boton.id='montar';const vista=document.createElement('button');vista.id='vista';vista.textContent='👁 Dentro';document.body.append(boton,vista);
  const aparcados=[];let m=null,dentro=false,vel=0,ultimo='';
  const mate=(c,brillo=20)=>new THREE.MeshPhongMaterial({color:c,shininess:brillo});
@@ -25,7 +25,7 @@ export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,call
   const q=coches&&coches.cercano(x,z,d);if(q){veh=coches;mejor={clase:q.clase,usar:()=>{q.tomar();const v=crear({clase:q.clase,color:q.color});escena.add(v.g);colocar(v,q.x,q.z,q.yaw);return v}}}
   return mejor};
  const vistas=()=>{if(!m)return;const d=dentro;vista.textContent=d?'🎥 Fuera':'👁 Dentro';if(m.clase==='coche'){m.fuera.visible=!d;m.cab.visible=d}else{m.con.visible=!d;m.sin.visible=d}camara.fov=d?72:65;camara.updateProjectionMatrix()};
- const api={get activo(){return !!m},get clase(){return m&&m.clase},
+ const api={get velocidad(){return m?vel:0},get activo(){return !!m},get clase(){return m&&m.clase},
   /* vehículos que se han dejado aparcados */
   ocupa(x,z,r){return aparcados.some(v=>Math.hypot(v.x-x,v.z-z)<CLASES[v.clase].radio+r)},
   subir(){const h=hallar();if(!h)return false;veh=coches;m=h.usar();vel=0;yo.x=m.x;yo.z=m.z;if(m.con){m.con.visible=true;m.sin.visible=false}vistas();document.body.classList.add('montado');alSubir(m.yaw);return true},
@@ -34,7 +34,7 @@ export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,call
    aparcados.push(v);const l=Math.cos(v.yaw),s=-Math.sin(v.yaw),paso=v.clase==='coche'?1.5:.8;
    for(const k of[1,-1]){const x=v.x+l*paso*k,z=v.z+s*paso*k;if(!libreMoto||libreMoto(v.x,v.z,x,z)){yo.x=x;yo.z=z;break}}alBajar(v.yaw)},
   /* marcha: -1 atrás, 0 freno, 1 adelante, 2 rápido; giro: -1..1. Devuelve el rumbo nuevo. */
-  mover(dt,marcha,giro,yaw){const C=CLASES[m.clase],meta=marcha>0?C.max[marcha-1]:marcha<0?C.atras:0,frena=Math.abs(meta)<Math.abs(vel)||meta*vel<0;
+  mover(dt,marcha,giro,yaw){const C=CLASES[m.clase],meta=marcha>0?C.max[Math.min(2,marcha)-1]*(marcha>2?1.3:1):marcha<0?C.atras:0,frena=Math.abs(meta)<Math.abs(vel)||meta*vel<0;
    vel+=Math.max(-(frena?11:4.5)*dt,Math.min((frena?11:4.5)*dt,meta-vel));
    yaw-=giro*1.9*dt*Math.max(-1,Math.min(1,vel/3));
    const libre=m.clase==='coche'?libreCoche:libreMoto,paso=vel*dt;
@@ -42,7 +42,7 @@ export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,call
       const largo=m.clase==='coche'?2.2:1,medio=m.clase==='coche'?.75:.3;
       if(calle&&calle.choca(yo.x,yo.z,vx*s,vz*s,largo,medio))continue;
       const px=yo.x+vx*s*largo,pz=yo.z+vz*s*largo;if((coches&&coches.ocupa(px,pz,medio))||api.ocupa(px,pz,medio))continue;if(libre&&!libre(yo.x,yo.z,x,z))continue;yo.x=x;yo.z=z;if(g)yaw+=g*Math.min(1,dt*4);ido=true;break}
-    if(!ido)vel=0}
+    if(!ido){/* choque: rebota según la velocidad */if(Math.abs(vel)>1.5&&alGolpe)alGolpe(Math.abs(vel));vel*=-.25}}
    colocar(m,yo.x,yo.z,yaw);if(m.cab)m.cab.userData.volante.rotation.z=giro*1.6;return yaw},
   camara(yaw,pitch,mira){const C=CLASES[m.clase],y0=m.g.position.y,a=yaw+mira;
    if(dentro){const[ox,oy,oz]=C.ojo,sx=Math.sin(yaw),sz=Math.cos(yaw),cx=yo.x+sz*ox+sx*oz,cz=yo.z-sx*ox+sz*oz;camara.position.set(cx,y0+oy,cz);camara.lookAt(cx+Math.sin(a)*10,y0+oy-.9+pitch*8,cz+Math.cos(a)*10);return}

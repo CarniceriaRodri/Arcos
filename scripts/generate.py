@@ -223,8 +223,10 @@ def catastro_buildings():
     print(f"Catastro INSPIRE WFS: {len(results)} edificios")
     return results
 
+PARQUES = []
+
 def osm_data():
-    query = f"""[out:json][timeout:180];(way["building"]({S},{W},{N},{E});way["highway"]({S},{W},{N},{E}););out body geom;"""
+    query = f"""[out:json][timeout:180];(way["building"]({S},{W},{N},{E});way["highway"]({S},{W},{N},{E});way["leisure"~"^(park|garden)$"]({S},{W},{N},{E});way["landuse"~"^(recreation_ground|village_green)$"]({S},{W},{N},{E}););out body geom;"""
     endpoints = [
         "https://overpass-api.de/api/interpreter",
         "https://overpass.kumi.systems/api/interpreter",
@@ -270,6 +272,13 @@ def osm_data():
         elif "highway" in tags:
             roads.append({"kind":tags.get("highway","residential"),"name":tags.get("name",""),
                           "points":pts})
+            ow = tags.get("oneway")
+            if ow == "-1":
+                roads[-1]["oneway"] = -1
+            elif ow in ("yes", "1", "true") or (tags.get("junction") == "roundabout" and ow != "no"):
+                roads[-1]["oneway"] = 1
+        elif (tags.get("leisure") or tags.get("landuse")) and len(pts) >= 4:
+            PARQUES.append(pts[:-1] if pts[0] == pts[-1] else pts)
     return buildings, roads
 
 def osm_pois():
@@ -434,7 +443,7 @@ payload = {
     "source":{"buildings":"Dirección General del Catastro INSPIRE + OpenStreetMap",
               "roads":"© OpenStreetMap contributors","ortho":"PNOA IGN-CNIG","terrain":"IGN MDT (WCS inspire)"},
     "center":[LAT0,LON0],"bounds":[W,S,E,N],
-    "buildings":buildings,"roads":roads,"pois":osm_pois(),
+    "buildings":buildings,"roads":roads,"pois":osm_pois(),"parques":PARQUES,
     "ortho":"./data/ortho.jpg" if ortho_ok else None,
     "terrain":terrain,
 }

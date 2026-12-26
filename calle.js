@@ -36,18 +36,37 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
  lista.forEach((c,i)=>c.t=tipoDe(i));
  const malla=new Map();for(const c of lista){const k=Math.floor(c.x/20)+','+Math.floor(c.z/20);(malla.get(k)||malla.set(k,[]).get(k)).push(c)}
  const quietos={cerca:TIPOS.map((_,t)=>crear(MODELOS[t],40)),lejos:crear(BAJO,900)};
- /* en marcha: coches subiendo y bajando, cada uno por su lado */
+ /* en marcha: circulan por la derecha, respetan el sentido único y el límite de cada vía, frenan en las curvas
+    y ceden en los cruces al que ya está dentro o llega por la derecha. */
+ const VEL={secondary:11,tertiary:8.3,residential:5.5,unclassified:5.5,living_street:2.8,service:3};
  const ruta=pts=>{const tr=[];let T=0;for(let s=0;s<pts.length-1;s++){const[a,b]=pts[s],[c,d]=pts[s+1],L=Math.hypot(c-a,d-b);if(L<.5)continue;tr.push({a,b,ux:(c-a)/L,uz:(d-b)/L,ini:T,L});T+=L}return{tr,T}};
  const lado=k=>Math.min(1.5,Math.max(1.1,(VIAS[k]||[4])[0]/2-1.2));
- const rutas=vias.filter(v=>/^(secondary|tertiary|residential|unclassified|living_street)$/.test(v.kind)).map(v=>({...ruta(v.points),lado:lado(v.kind),n:v.kind[0]==='s'||v.kind[0]==='t'?1:0})).filter(r=>r.T>60).sort((a,b)=>b.n-a.n||b.T-a.T).slice(0,90);
- const moviles=[];rutas.forEach((r,i)=>{for(const sentido of[1,-1])moviles.push({r,s:azar(i,7+sentido)*r.T,v:4+azar(i,3+sentido)*4,sentido,c:COLORES[moviles.length%COLORES.length]})});
+ const red=vias.filter(v=>VEL[v.kind]).map(v=>({...ruta(v.points),lado:lado(v.kind),vmax:VEL[v.kind],ow:v.oneway||0,kind:v.kind})).filter(r=>r.T>1);
+ /* cruces: puntos donde se juntan tres o más ramales */
+ const clave=(x,z)=>Math.round(x)+','+Math.round(z),nudos=new Map();
+ for(const r of red){const P=[...r.tr.map(t=>[t.a,t.b,t.ini]),(t=>[t.a+t.ux*t.L,t.b+t.uz*t.L,r.T])(r.tr[r.tr.length-1])];
+  P.forEach(([x,z,s],i)=>{const k=clave(x,z),n=nudos.get(k)||nudos.set(k,{x,z,grado:0,salidas:[]}).get(k);n.grado+=i===0||i===P.length-1?1:2;n.salidas.push({r,s})})}
+ for(const n of nudos.values())for(const{r,s}of n.salidas)if(n.grado>2)(r.cruces||(r.cruces=[])).push({s,n});
+ const moviles=[];red.filter(r=>r.T>60&&r.kind!=='service').sort((a,b)=>b.vmax-a.vmax||b.T-a.T).slice(0,90).forEach((r,i)=>{for(const sentido of r.ow?[r.ow]:[1,-1])moviles.push({r,s:azar(i,7+sentido)*r.T,v:.75+azar(i,3+sentido)*.25,sentido,c:COLORES[moviles.length%COLORES.length]})});
  /* cuatro coches más en la calle por la que se pasea */
- const locales=[0,1,2,3].map(i=>({r:null,s:0,v:3.5+i*.5,sentido:i%2?1:-1,c:COLORES[(i*3+2)%COLORES.length]}));
- const todos=[...moviles,...locales];todos.forEach((m,i)=>{m.t=tipoDe(i);m.vel=0;m.parado=0});
+ const locales=[0,1,2,3].map(i=>({r:null,s:0,v:.7+i*.08,sentido:i%2?1:-1,c:COLORES[(i*3+2)%COLORES.length]}));
+ const todos=[...moviles,...locales];todos.forEach((m,i)=>{m.t=tipoDe(i);m.vel=0;m.parado=0;m.ceda=0});
  const andando={cerca:TIPOS.map((_,t)=>crear(MODELOS[t],30)),lejos:crear(BAJO,todos.length)};
- const situar=m=>{const t=m.r.tr.find(t=>m.s<t.ini+t.L)||m.r.tr[m.r.tr.length-1],d=m.s-t.ini,ux=t.ux*m.sentido,uz=t.uz*m.sentido,o=m.r.lado;/* que no se metan en las casas: si el carril toca una, van por el centro; si aun así, no se dibujan */
+ const tramoDe=(r,s)=>r.tr.find(t=>s<t.ini+t.L)||r.tr[r.tr.length-1];
+ const situar=m=>{const t=tramoDe(m.r,m.s),d=m.s-t.ini,ux=t.ux*m.sentido,uz=t.uz*m.sentido,o=m.r.lado;/* que no se metan en las casas: si el carril toca una, van por el centro; si aun así, no se dibujan */
   const en=k=>({x:t.a+t.ux*d-uz*k,z:t.b+t.uz*d+ux*k}),mal=p=>dentro(p.x,p.z)||dentro(p.x-uz*.8,p.z+ux*.8)||dentro(p.x+uz*.8,p.z-ux*.8);
   let p=en(o);if(mal(p))p=en(0);m.pos={x:p.x,z:p.z,ux,uz,c:m.c,y:dentro(p.x,p.z)?-500:undefined}};
+ /* al final de la vía: se toma otra permitida; sin salida, se da la vuelta solo si es de doble sentido */
+ const seguir=m=>{const t=m.r.tr[m.sentido>0?m.r.tr.length-1:0],x=t.a+(m.sentido>0?t.ux*t.L:0),z=t.b+(m.sentido>0?t.uz*t.L:0),hx=t.ux*m.sentido,hz=t.uz*m.sentido,op=[];
+  for(const{r,s}of(nudos.get(clave(x,z))||{salidas:[]}).salidas)if(r!==m.r)for(const k of r.ow?[r.ow]:[1,-1]){if(k>0?s>r.T-2:s<2)continue;const u=tramoDe(r,s+k*.6),giro=(u.ux*k)*hx+(u.uz*k)*hz;if(giro>-.6)op.push({r,s,k,p:giro+Math.random()})}
+  if(op.length){const o=op.sort((a,b)=>b.p-a.p)[0];m.r=o.r;m.s=o.s;m.sentido=o.k}else if(!m.r.ow){m.sentido*=-1;m.s=Math.max(0,Math.min(m.r.T,m.s))}else{m.s=m.sentido>0?0:m.r.T;m.vel=0}};
+ /* ¿hay que ceder el paso en el próximo cruce? */
+ const ceder=(m,yo)=>{for(const{s,n}of m.r.cruces||[]){const d=(s-m.s)*m.sentido;if(d<2.5||d>8)continue;const{ux,uz}=m.pos;
+   for(const q of todos){if(q===m||!q.pos||q.quitado)continue;const dx=q.pos.x-n.x,dz=q.pos.z-n.z,l=Math.hypot(dx,dz),igual=q.pos.ux*ux+q.pos.uz*uz;
+    if(l<3.5&&igual<.7)return true;
+    /* llega por mi derecha: va hacia el cruce desde ese lado */
+    if(l<9&&q.vel>.5&&-dx*q.pos.ux-dz*q.pos.uz>0&&(-uz*q.pos.ux+ux*q.pos.uz)<-.7)return true}
+   if(yo&&yo.grande&&Math.hypot(yo.x-n.x,yo.z-n.z)<4)return true}return false};
  /* ¿el punto cae dentro de un coche (con un margen r)? Devuelve ese coche. */
  const pisa=(c,x,z,r)=>{const dx=x-c.x,dz=z-c.z;return Math.abs(dx*c.ux+dz*c.uz)<2.1+r&&Math.abs(dx*c.uz-dz*c.ux)<.9+r};
  const ocupa=(x,z,r,salvo)=>{const i=Math.floor(x/20),j=Math.floor(z/20);for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++)for(const c of malla.get(a+','+b)||[])if(!c.quitado&&pisa(c,x,z,r))return true;
@@ -60,18 +79,25 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
   if(!hecho||hecho.paseo!==paseo||Math.hypot(foco.x-hecho.x,foco.z-hecho.z)>(paseo?8:80))repartirQuietos();
   andando.cerca.forEach(vaciar);vaciar(andando.lejos);
   for(const m of todos){if(!m.r||m.quitado)continue;if(!m.pos)situar(m);
-   const d=Math.hypot(m.pos.x-foco.x,paseo?0:foco.y*1.2,m.pos.z-foco.z);if(d>(paseo?300:800))continue;
-   /* frena si delante hay el muñeco, alguien andando u otro coche */
-   const{x,z,ux,uz}=m.pos;let libre=true;
-   if(yo){const dx=yo.x-x,dz=yo.z-z,f=dx*ux+dz*uz;if(!yo.aire&&f>0&&f<(yo.grande?8:6)&&Math.abs(dx*uz-dz*ux)<1.5)libre=false}
+   const d=Math.hypot(m.pos.x-foco.x,paseo?0:foco.y*1.2,m.pos.z-foco.z);
+   /* lejos siguen circulando, sin comprobar nada, para que el centro no se quede vacío */
+   if(d>(paseo?300:800)){m.vel=m.r.vmax*m.v;m.s+=m.vel*m.sentido*dt;if(m.s>m.r.T||m.s<0){m.s=Math.max(0,Math.min(m.r.T,m.s));seguir(m)}situar(m);continue}
+   const{x,z,ux,uz}=m.pos;let libre=true,porMi=false;
+   if(yo){const dx=yo.x-x,dz=yo.z-z,f=dx*ux+dz*uz;if(!yo.aire&&f>0&&f<(yo.grande?8:6)&&Math.abs(dx*uz-dz*ux)<1.5){libre=false;porMi=true}}
    if(libre&&d<120)for(const k of[3,4.5]){const px=x+ux*k,pz=z+uz*k;if(ocupa(px,pz,.1,m)||(otros&&otros(px,pz,.5))){libre=false;break}}
-   const meta=libre?m.v:0;m.vel+=Math.max(-14*dt,Math.min(2.5*dt,meta-m.vel));
-   /* si lleva un rato sin poder pasar, da la vuelta */
-   m.parado=libre?0:m.parado+dt;if(m.parado>4){m.sentido*=-1;m.parado=0;situar(m)}
-   if(m.vel>0){m.s+=m.vel*m.sentido*dt;/* al final de la calle gira y vuelve, sin saltar de un extremo a otro */
-    if(m.s>m.r.T){m.s=2*m.r.T-m.s;m.sentido=-1}else if(m.s<0){m.s=-m.s;m.sentido=1}situar(m)}
+   if(libre&&d<120&&m.ceda<4&&ceder(m,yo)){libre=false;m.ceda+=dt}else if(libre&&m.vel>2)m.ceda=0;
+   let meta=libre?m.r.vmax*m.v:0;
+   if(meta){const u=tramoDe(m.r,Math.max(0,Math.min(m.r.T,m.s+7*m.sentido)));if((u.ux*m.sentido)*ux+(u.uz*m.sentido)*uz<.85)meta=Math.min(meta,3)}
+   m.vel+=Math.max(-12*dt,Math.min(2.5*dt,meta-m.vel));
+   /* pita si le cortan el paso; y si lleva mucho atascado en vía de doble sentido, da la vuelta */
+   m.parado=libre?0:m.parado+dt;if(porMi&&m.parado>.6&&!m.pitado&&d<14){m.pitado=true;actualizar.pito&&actualizar.pito()}if(libre)m.pitado=false;
+   if(m.parado>8&&!m.r.ow){m.sentido*=-1;m.parado=0;situar(m)}
+   if(m.vel>0){m.s+=m.vel*m.sentido*dt;if(m.s>m.r.T||m.s<0){m.s=Math.max(0,Math.min(m.r.T,m.s));seguir(m)}situar(m)}
    if(m.pos.y!==-500)poner(paseo&&d<70?andando.cerca[m.t]:andando.lejos,m.pos)}
   andando.cerca.forEach(cerrar);cerrar(andando.lejos)};
+ /* coche en marcha que alcanza al punto (atropello) y el coche más cercano, para el ruido del motor */
+ actualizar.golpe=(x,z)=>{for(const m of todos)if(m.pos&&!m.quitado&&m.vel>1&&m.pos.y!==-500&&pisa(m.pos,x,z,.15))return{ux:m.pos.ux,uz:m.pos.uz,cx:m.pos.x,cz:m.pos.z,v:m.vel,frenar:()=>m.vel=0};return null};
+ actualizar.ruido=(x,z)=>{let d=30,v=0;for(const m of todos)if(m.pos&&!m.quitado){const e=Math.hypot(m.pos.x-x,m.pos.z-z);if(e<d){d=e;v=m.vel}}return{d,v}};
  actualizar.ocupa=ocupa;
  actualizar.ver=(p,andar)=>{foco={x:p.x,y:andar?0:p.y,z:p.z};paseo=!!andar};
  /* une los trozos de una misma calle y reparte los cuatro coches lejos del muñeco */
@@ -82,9 +108,10 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
   const linea=trozos.shift(),igual=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<1;
   for(let hay=true;hay;){hay=false;for(let k=0;k<trozos.length;k++){const t=trozos[k],A=linea[0],Z=linea[linea.length-1],a=t[0],b=t[t.length-1];
      if(igual(Z,a))linea.push(...t.slice(1));else if(igual(Z,b))linea.push(...t.reverse().slice(1));else if(igual(A,b))linea.unshift(...t.slice(0,-1));else if(igual(A,a))linea.unshift(...t.reverse().slice(0,-1));else continue;trozos.splice(k,1);hay=true;break}}
-  const via=vias.find(v=>v.name===nombre),r={...ruta(linea),lado:lado(via.kind)};if(r.T<15){locales.forEach(m=>{m.r=null;m.pos=null});return}
+  const via=vias.find(v=>v.name===nombre),r={...ruta(linea),lado:lado(via.kind),vmax:VEL[via.kind]||3,ow:via.oneway||0};
+  if(r.ow){/* la línea unida debe ir en el mismo orden que la vía */const p=via.points,k=linea.findIndex(q=>igual(q,p[0]));if(k>=0&&!(linea[k+1]&&igual(linea[k+1],p[1])))r.ow*=-1}if(r.T<15){locales.forEach(m=>{m.r=null;m.pos=null});return}
   let s0=0,mejor=1e9;for(const t of r.tr){const d=Math.hypot(t.a-x,t.b-z);if(d<mejor){mejor=d;s0=t.ini}}
-  locales.forEach((m,i)=>{m.r=r;m.pos=null;m.s=(s0+[22,-18,48,-44][i]+r.T*4)%r.T;situar(m)})};
+  locales.forEach((m,i)=>{m.r=r;m.pos=null;m.sentido=r.ow||(i%2?1:-1);m.s=(s0+[22,-18,48,-44][i]+r.T*4)%r.T;situar(m)})};
  /* ¿se chocaría al avanzar? "largo" y "medio" son el tamaño de quien se mueve; si ya está encima, se le deja salir */
  actualizar.choca=(x,z,ux,uz,largo=.45,medio=.2)=>ocupa(x+ux*largo,z+uz*largo,medio)&&!ocupa(x,z,medio);
  /* coche (aparcado o en marcha) junto al punto, para subirse a él */
