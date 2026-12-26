@@ -1,0 +1,19 @@
+name: Sentidos de las calles (OpenStreetMap)
+on:
+  push:
+    branches: [referencias]
+    paths: ['scripts/sentidos.py','.github/workflows/sentidos.yml']
+permissions:
+  contents: write
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/sentidos.py
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add referencias/sentidos.json
+          git commit -m "Calles y sentidos de OpenStreetMap" && git push
