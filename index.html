@@ -2,12 +2,13 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#172c3b"><title>Arcos de la Frontera · 3D</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#a9c5d0;font-family:system-ui,Arial}#scene{position:absolute;inset:0}#hud{position:absolute;top:env(safe-area-inset-top,10px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;color:#fff;text-shadow:0 2px 8px #000}h1{font-size:18px;margin:8px 0 2px}small{font-size:11px}button{pointer-events:auto;border:1px solid #ffffff55;background:#172c3bdc;color:white;border-radius:12px;padding:10px 13px;font-size:14px}#tools{position:absolute;right:12px;top:75px;display:grid;gap:8px}#bottom{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;gap:8px;color:white;text-shadow:0 1px 5px #000;pointer-events:none}#bottom>*{pointer-events:auto}#help{max-width:65%;font-size:11px;background:#172c3bbd;padding:9px 11px;border-radius:10px}#status{font-size:11px;background:#172c3bdc;padding:8px;border-radius:9px}.pill{display:flex;gap:6px}
-#photoPanel{position:absolute;left:12px;top:76px;bottom:78px;width:min(340px,78vw);background:#102635ed;color:white;border:1px solid #ffffff44;border-radius:14px;z-index:5;display:none;overflow:auto;padding:12px;backdrop-filter:blur(8px)}#photoPanel.open{display:block}#photoPanel header{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-12px;background:#102635;padding:6px 0 10px;z-index:2}#photoList{display:grid;grid-template-columns:1fr 1fr;gap:8px}.photo{border:0;padding:0;background:#ffffff16;text-align:left;overflow:hidden;border-radius:9px;color:white}.photo img{width:100%;height:100px;object-fit:cover;display:block}.photo span{display:block;padding:6px;font-size:10px}#walk{position:absolute;right:12px;top:290px;z-index:4}body.walking #walk,body.walking #tools,body.walking #map{display:none}#walkPad{position:absolute;left:50%;bottom:82px;transform:translateX(-50%);display:none;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,48px);gap:6px;z-index:4}#walkPad button{padding:8px;font-size:20px;background:#102635dd}body.walking #walkPad{display:grid}body.walking #help{max-width:90%}#elegir{display:none;position:absolute;right:12px;top:76px;z-index:5;gap:6px;flex-direction:column}body.walking #elegir{display:flex}
+#photoPanel{position:absolute;left:12px;top:76px;bottom:78px;width:min(340px,78vw);background:#102635ed;color:white;border:1px solid #ffffff44;border-radius:14px;z-index:5;display:none;overflow:auto;padding:12px;backdrop-filter:blur(8px)}#photoPanel.open{display:block}#photoPanel header{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-12px;background:#102635;padding:6px 0 10px;z-index:2}#photoList{display:grid;grid-template-columns:1fr 1fr;gap:8px}.photo{border:0;padding:0;background:#ffffff16;text-align:left;overflow:hidden;border-radius:9px;color:white}.photo img{width:100%;height:100px;object-fit:cover;display:block}.photo span{display:block;padding:6px;font-size:10px}#walk{position:absolute;right:12px;top:290px;z-index:4}
+#coger{position:absolute;right:12px;top:345px;z-index:4;font-size:30px;padding:8px 12px;background:#b45309ee;touch-action:none;user-select:none;-webkit-user-select:none}#llevado{position:fixed;z-index:9;display:none;font-size:46px;pointer-events:none;transform:translate(-50%,-100%);text-shadow:0 3px 8px #000}body.walking #coger{display:none}body.walking #walk,body.walking #tools,body.walking #map{display:none}#walkPad{position:absolute;left:50%;bottom:82px;transform:translateX(-50%);display:none;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,48px);gap:6px;z-index:4}#walkPad button{padding:8px;font-size:20px;background:#102635dd}body.walking #walkPad{display:grid}body.walking #help{max-width:90%}#elegir{display:none;position:absolute;right:12px;top:76px;z-index:5;gap:6px;flex-direction:column}body.walking #elegir{display:flex}
 #saltar{display:none;position:absolute;right:8px;bottom:96px;z-index:5;font-size:17px;padding:16px 12px;background:#b45309ee}body.walking #saltar{display:block}
 body.walking #buscar{top:124px!important}
 #walkExit{display:none;position:absolute;left:12px;top:75px;z-index:5}body.walking #walkExit{display:block}</style></head><body><div id="scene"></div>
 <div id="hud"><div><h1>ARCOS DE LA FRONTERA · 3D</h1><small>Explora el pueblo • Datos abiertos • LiDAR PNOA © IGN/CNIG • Catastro © DG del Catastro</small></div><div class="pill"><button id="day">☀ Día</button><button id="map">Vista aérea</button></div></div>
-<button id="walk">🚶 Recorrer calles</button><button id="walkExit">Salir del paseo</button><div id="walkPad"><span></span><button data-move="forward">▲</button><span></span><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div><div id="photoPanel"><header><b>Arcos · recorrido fotográfico</b><button id="closePhotos">✕</button></header><p id="photoCount">Cargando fotografías públicas…</p><div id="photoList"></div></div><div id="tools"><button id="up">＋</button><button id="down">－</button><button id="reset">⌖ Centrar</button><button id="towerView">🏛 Torre</button><button id="photos">📷 Fotos</button></div>
+<button id="walk">🚶 Recorrer calles</button><button id="coger" title="Arrástrame hasta una calle">🧍</button><div id="llevado">🧍</div><button id="walkExit">Salir del paseo</button><div id="walkPad"><span></span><button data-move="forward">▲</button><span></span><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div><div id="photoPanel"><header><b>Arcos · recorrido fotográfico</b><button id="closePhotos">✕</button></header><p id="photoCount">Cargando fotografías públicas…</p><div id="photoList"></div></div><div id="tools"><button id="up">＋</button><button id="down">－</button><button id="reset">⌖ Centrar</button><button id="towerView">🏛 Torre</button><button id="photos">📷 Fotos</button></div>
 <div id="bottom"><div id="help">Arrastra para girar · Pellizca para acercar · En ordenador: ratón y rueda</div><div id="status">Preparando mapa…</div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -366,11 +367,11 @@ function showArrows(){arrows.clear();if(!walking||path.length)return;const a=nod
   m.position.set(x,heightAt(x,z)+.5,z);m.rotation.y=yaw;m.renderOrder=10;m.userData.yaw=yaw;arrows.add(m)}}
 let chosen='';function streetName(){document.querySelector('#help').textContent=chosen||(nodes[cur].name||'Calle sin nombre')+' · Desliza abajo: ▲ andar, ▼ parar, ◀▶ girar'}
 function go(list){if(!list.length)return;if(typeof list[0]==='number')chosen='';path=list;arrows.clear()}
-function setWalking(on){
+function setWalking(on,punto){
  if(on===walking)return;
  marcha=0;giro=0;if(mantenido){clearTimeout(mantenido.t);mantenido=null}
  if(on){
-  if(!roadData.length)return;if(!nodes)buildGraph();const start=nearest(controls.target.x,controls.target.z);if(start.i<0)return;
+  if(!roadData.length)return;if(!nodes)buildGraph();const start=nearest(...(punto||[controls.target.x,controls.target.z]));if(start.i<0)return;
   saved={pos:camera.position.clone(),target:controls.target.clone()};
   walking=true;chosen='';cur=start.i;path=[];walkPitch=0;const a=nodes[cur],b=nodes[a.n[0]];walkYaw=Math.atan2(b.x-a.x,b.z-a.z);
   panel.classList.remove('open');controls.enabled=false;camera.fov=65;muñeco.empezar(a.x,a.z,walkYaw);if(!libreDe&&listaEdificios.length)libreDe=paredes(listaEdificios,nivel);if(moverCoches)moverCoches.calle(a.name,a.x,a.z);streetName();
@@ -435,6 +436,24 @@ muñeco=paseo(THREE,{escena:scene,camara:camera,heightAt,edificios:()=>listaEdif
 addEventListener('keyup',e=>{if(/^(w|arrowup)$/i.test(e.key))soltarAdelante();if(/^(a|d|arrowleft|arrowright)$/i.test(e.key))giro=0});
 addEventListener('keydown',e=>{if(e.code==='Space'&&walking){e.preventDefault();brincar()}});
 document.querySelector('#walk').onclick=()=>setWalking(true);
+/* coger el muñeco y soltarlo en una calle, como el hombrecito de los mapas */
+{const boton=document.querySelector('#coger'),llevado=document.querySelector('#llevado'),ayuda=document.querySelector('#help');let destino=null,agarrado=false;
+ const marca=new THREE.Group(),amarillo=new THREE.MeshBasicMaterial({color:0xffc400,depthTest:false,transparent:true});
+ const aro=new THREE.Mesh(new THREE.TorusGeometry(2,.35,8,28),amarillo);aro.rotation.x=Math.PI/2;const flecha=new THREE.Mesh(new THREE.ConeGeometry(1.3,3.5,12),amarillo);flecha.rotation.x=Math.PI;flecha.position.y=5;
+ aro.renderOrder=flecha.renderOrder=20;marca.add(aro,flecha);marca.visible=false;scene.add(marca);
+ /* punto del terreno bajo el dedo y calle más cercana a él */
+ const buscar=(cx,cy)=>{const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1),camera);
+  const o=ray.ray.origin,d=ray.ray.direction;for(let t=2;t<4000;t+=2){const x=o.x+d.x*t,z=o.z+d.z*t;if(o.y+d.y*t<=heightAt(x,z)){const n=nearest(x,z);return n.i>=0&&n.d<60?nodes[n.i]:null}}return null};
+ const mover=e=>{if(!agarrado)return;llevado.style.left=e.clientX+'px';llevado.style.top=e.clientY+'px';
+  /* se apunta un poco por encima del dedo, para que no lo tape */
+  destino=buscar(e.clientX,e.clientY-30);marca.visible=!!destino;
+  if(destino){marca.position.set(destino.x,heightAt(destino.x,destino.z)+1,destino.z);marca.scale.setScalar(Math.max(1,camera.position.distanceTo(marca.position)/120));ayuda.textContent='Suelta en: '+(destino.name||'calle sin nombre')}
+  else ayuda.textContent='Llévalo encima de una calle'};
+ boton.addEventListener('pointerdown',e=>{e.preventDefault();if(!roadData.length)return;if(!nodes)buildGraph();boton.setPointerCapture(e.pointerId);agarrado=true;destino=null;llevado.style.display='block';mover(e)});
+ boton.addEventListener('pointermove',mover);
+ const dejar=(e,vale)=>{if(!agarrado)return;agarrado=false;llevado.style.display='none';marca.visible=false;
+  if(vale&&destino)setWalking(true,[destino.x,destino.z]);else ayuda.textContent='Arrastra el muñeco 🧍 hasta una calle y suéltalo'};
+ boton.addEventListener('pointerup',e=>dejar(e,true));boton.addEventListener('pointercancel',e=>dejar(e,false));boton.addEventListener('contextmenu',e=>e.preventDefault())}
 document.querySelector('#walkExit').onclick=()=>setWalking(false);
 document.querySelectorAll('[data-move]').forEach(b=>{const k=b.dataset.move;b.style.touchAction='none';
  if(k==='back'){b.addEventListener('click',()=>orden('atras'));return}
