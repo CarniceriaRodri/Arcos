@@ -30,7 +30,7 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
   o.position.set(c.x,y0,c.z);o.rotation.set(-cab,Math.atan2(c.ux,c.uz),0,'YXZ');o.updateMatrix();mallas.forEach((m,k)=>{m.setMatrixAt(i,o.matrix);if(!MODELOS[m.userData.tipo][k][1])m.setColorAt(i,col.set(c.c))})};
  const tipoDe=i=>[0,1,0,2,1,0,3,2][i%8];
  const sectores=new Map();lista.forEach((c,i)=>{const t=tipoDe(i),k=Math.floor(c.x/400)+','+Math.floor(c.z/400)+','+t;(sectores.get(k)||sectores.set(k,{t,l:[]}).get(k)).l.push(c)});
- const aparcados=[];for(const{t,l}of sectores.values()){const m=crear(t,l.length);l.forEach((c,i)=>poner(m,i,c));m.forEach(e=>e.computeBoundingSphere());aparcados.push({x:l[0].x,z:l[0].z,m})}
+ const aparcados=[];for(const{t,l}of sectores.values()){const m=crear(t,l.length);l.forEach((c,i)=>{poner(m,i,c);c.mallas=m;c.i=i;c.t=t});m.forEach(e=>e.computeBoundingSphere());aparcados.push({x:l[0].x,z:l[0].z,m})}
  /* en marcha: coches subiendo y bajando, cada uno por su lado; se paran si tienen delante al muñeco */
  const ruta=pts=>{const tr=[];let T=0;for(let s=0;s<pts.length-1;s++){const[a,b]=pts[s],[c,d]=pts[s+1],L=Math.hypot(c-a,d-b);if(L<.5)continue;tr.push({a,b,ux:(c-a)/L,uz:(d-b)/L,ini:T,L});T+=L}return{tr,T}};
  const lado=k=>Math.min(1.5,Math.max(1.1,(VIAS[k]||[4])[0]/2-1.2));
@@ -44,8 +44,8 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
   const en=k=>({x:t.a+t.ux*d-uz*k,z:t.b+t.uz*d+ux*k}),mal=p=>dentro(p.x,p.z)||dentro(p.x-uz*.8,p.z+ux*.8)||dentro(p.x+uz*.8,p.z-ux*.8);
   let p=en(o);if(mal(p))p=en(0);m.pos={x:p.x,z:p.z,ux,uz,c:m.c,y:dentro(p.x,p.z)?-500:undefined}};
  const oculto={x:0,z:0,ux:0,uz:1,c:'#000000',y:-500};
- const actualizar=(dt,yo)=>{todos.forEach(m=>{const[t,i]=m.hueco,mm=flota[t];if(!m.r){poner(mm,i,oculto);return}
-   let avanza=true;if(yo&&m.pos){const dx=yo.x-m.pos.x,dz=yo.z-m.pos.z,f=dx*m.pos.ux+dz*m.pos.uz;if(!yo.aire&&f>0&&f<5&&Math.abs(dx*m.pos.uz-dz*m.pos.ux)<1.5)avanza=false}
+ const actualizar=(dt,yo)=>{todos.forEach(m=>{const[t,i]=m.hueco,mm=flota[t];if(!m.r||m.quitado){poner(mm,i,oculto);return}
+   let avanza=true;if(yo&&m.pos){const dx=yo.x-m.pos.x,dz=yo.z-m.pos.z,f=dx*m.pos.ux+dz*m.pos.uz;if(!yo.aire&&f>0&&f<(yo.grande?8:5)&&Math.abs(dx*m.pos.uz-dz*m.pos.ux)<1.5)avanza=false}
    if(avanza||!m.pos){m.s=(m.s+m.v*m.sentido*dt+m.r.T)%m.r.T;situar(m)}poner(mm,i,m.pos)});
   flota.forEach(mm=>mm.forEach(e=>{e.instanceMatrix.needsUpdate=true;if(e.instanceColor)e.instanceColor.needsUpdate=true}))};
  /* une los trozos de una misma calle y reparte los cuatro coches lejos del muñeco */
@@ -60,7 +60,11 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
   let s0=0,mejor=1e9;for(const t of r.tr){const d=Math.hypot(t.a-x,t.b-z);if(d<mejor){mejor=d;s0=t.ini}}
   locales.forEach((m,i)=>{m.r=r;m.pos=null;m.s=(s0+[22,-18,48,-44][i]+r.T*4)%r.T;situar(m)})};
  /* ¿hay un coche justo delante? (aparcado o en marcha) */
- actualizar.choca=(x,z,ux,uz)=>{const mira=c=>{const dx=c.x-x,dz=c.z-z,f=dx*ux+dz*uz;return f>0&&f<3.4&&Math.abs(dx*uz-dz*ux)<1.25};return lista.some(mira)||todos.some(m=>m.pos&&mira(m.pos))};
+ actualizar.choca=(x,z,ux,uz)=>{const mira=c=>{const dx=c.x-x,dz=c.z-z,f=dx*ux+dz*uz;return f>0&&f<3.4&&Math.abs(dx*uz-dz*ux)<1.25};return lista.some(c=>!c.quitado&&mira(c))||todos.some(m=>m.pos&&!m.quitado&&mira(m.pos))};
+ /* coche (aparcado o en marcha) junto al punto, para subirse a él */
+ actualizar.cercano=(x,z,r)=>{let d=r,q=null;for(const c of lista){if(c.quitado)continue;const e=Math.hypot(c.x-x,c.z-z);if(e<d){d=e;q={c,pos:c,t:c.t}}}
+  for(const m of todos){if(!m.pos||m.quitado||m.pos.y===-500)continue;const e=Math.hypot(m.pos.x-x,m.pos.z-z);if(e<d){d=e;q={m,pos:m.pos,t:m.hueco[0]}}}
+  return q&&{d,tipo:TIPOS[q.t],color:q.pos.c,x:q.pos.x,z:q.pos.z,yaw:Math.atan2(q.pos.ux,q.pos.uz),tomar(){if(q.m)q.m.quitado=true;else{q.c.quitado=true;const nada=new THREE.Matrix4().makeScale(0,0,0);q.c.mallas.forEach(e=>{e.setMatrixAt(q.c.i,nada);e.instanceMatrix.needsUpdate=true})}}}};
  /* los aparcados lejanos no se dibujan, para no cargar el móvil */
  actualizar.ver=p=>{for(const a of aparcados){const v=Math.hypot(a.x-p.x,p.y*1.2,a.z-p.z)<900;for(const e of a.m)e.visible=v}};
  return actualizar}

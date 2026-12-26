@@ -1,14 +1,15 @@
 /* Muñeco del paseo: hombre o mujer con cuerpo de formas suaves, cara, peinado, ropa y brazos y piernas articulados.
    Mira hacia +z y mide ~1,75 m. */
-export function persona(THREE,tipo){
+export function persona(THREE,tipo,op={}){
+ const L=op.ligera;
  const mujer=tipo==='mujer',g=new THREE.Group(),cuerpo=new THREE.Group();g.add(cuerpo);
  const mat={};const M=c=>mat[c]||(mat[c]=new THREE.MeshLambertMaterial({color:c}));
  const m=(padre,geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(geo,M(c));o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;padre.add(o);return o};
- const cil=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,16),bola=r=>new THREE.SphereGeometry(r,18,14),caja=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
+ const cil=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,L?7:16),bola=r=>new THREE.SphereGeometry(r,L?8:18,L?6:14),caja=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
  /* sólido de revolución a partir de un perfil [radio, altura], de abajo arriba */
- const torno=pts=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),20);
- const PIEL=mujer?'#e8b894':'#d9a47e',PELO=mujer?'#6b3319':'#2b1b10',ARRIBA=mujer?'#c22f4a':'#2d6a9f',DETALLE=mujer?'#f3d9a4':'#f4f4f0',
-  ABAJO=mujer?'#c22f4a':'#34425c',ZAPATO=mujer?'#8a2f22':'#4a3326',SUELA='#d8d4cc',LABIO=mujer?'#b8323c':'#9c5648';
+ const torno=pts=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),L?10:20);
+ const PIEL=mujer?'#e8b894':'#d9a47e',PELO=mujer?'#6b3319':'#2b1b10',ARRIBA=op.arriba||(mujer?'#c22f4a':'#2d6a9f'),DETALLE=mujer?'#f3d9a4':'#f4f4f0',
+  ABAJO=op.abajo||(mujer?'#c22f4a':'#34425c'),ZAPATO=mujer?'#8a2f22':'#4a3326',SUELA='#d8d4cc',LABIO=mujer?'#b8323c':'#9c5648';
  /* tronco: cadera, cintura, pecho y hombros en una sola superficie */
  if(mujer){m(cuerpo,torno([[0,.9],[.155,.93],[.15,1.0],[.112,1.1],[.125,1.2],[.158,1.31],[.162,1.4],[.14,1.48],[.085,1.53],[.05,1.55],[0,1.55]]),ARRIBA,0,0,0,1,1,.7);
   for(const s of[-1,1])m(cuerpo,bola(.05),ARRIBA,s*.058,1.345,.062,1.1,.95,.75);
@@ -50,6 +51,7 @@ export function persona(THREE,tipo){
  const P=[pierna(-1),pierna(1)],B=[brazo(-1),brazo(1)];
  let fase=0,mov=0,reposo=0;
  /* velocidad en m/s; salto de 0 a 1 mientras está en el aire, o null */
+ g.userData.partes={cuerpo,piernas:[P[0].a,P[1].a],brazos:[B[0].a,B[1].a],rodillas:[P[0].b,P[1].b],codos:[B[0].b,B[1].b]};
  g.userData.animar=(dt,velocidad,salto)=>{mov+=((velocidad>.1?1:0)-mov)*Math.min(1,dt*10);fase+=dt*Math.min(12,velocidad*1.6);reposo+=dt;cab.rotation.y=(1-mov)*Math.sin(reposo*.7)*.18;
   if(salto!==null){const k=Math.sin(Math.PI*salto);
    P[0].a.rotation.x=-1.35*k;P[0].b.rotation.x=1.5*k;P[1].a.rotation.x=(mujer?-1.05:-.75)*k;P[1].b.rotation.x=1.7*k;
