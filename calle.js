@@ -1,5 +1,6 @@
 /* Vida en las calles: estilos de vía, coches (aparcados y en marcha) y rótulos de comercios y calles.
    Las vías y comercios son de OpenStreetMap; los coches son decorativos. */
+import {modelo,TIPOS} from './coche.js';
 export const VIAS={secondary:[7,'#55585d',true],secondary_link:[5,'#55585d'],tertiary:[6,'#64676b',true],tertiary_link:[4.5,'#64676b'],primary:[8,'#4c4f54',true],
  unclassified:[4.5,'#85878a'],residential:[4.5,'#8e8f91'],service:[3.2,'#9d9c99'],living_street:[4,'#cfc3a6'],pedestrian:[4,'#ded3ba'],footway:[1.8,'#d6ccb6'],
  steps:[2,'#b9ab8e'],track:[3,'#b08a5c'],path:[1.4,'#a98557'],busway:[4,'#77797d'],construction:[4,'#c4a56a']};
@@ -20,26 +21,16 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
     if([[0,0],[2,.9],[2,-.9],[-2,.9],[-2,-.9]].some(([a,b])=>dentro(x+ux*a-uz*b,z+uz*a+ux*b)))continue;
     lista.push({x,z,ux:ux*lado,uz:uz*lado,c:COLORES[Math.floor(azar(x,z)*COLORES.length)]})}
    resto-=L}});
- if(lista.length>1800){const paso=lista.length/1800;const f=[];for(let i=0;i<1800;i++)f.push(lista[Math.floor(i*paso)]);lista.length=0;lista.push(...f)}
- /* coche: carrocería con perfil, cristales, techo, retrovisores, ruedas con llanta y luces (mira hacia +z) */
- const perfil=(pts,ancho)=>{const f=new THREE.Shape();pts.forEach(([z,y],i)=>i?f.lineTo(z,y):f.moveTo(z,y));
-  const g=new THREE.ExtrudeGeometry(f,{depth:ancho-.12,bevelEnabled:true,bevelThickness:.06,bevelSize:.05,bevelSegments:1});g.rotateY(-Math.PI/2);g.translate((ancho-.12)/2,0,0);return g};
- const bloque=(an,al,la,x,y,z)=>{const g=new THREE.BoxGeometry(an,al,la).toNonIndexed();g.translate(x,y,z);return g};
- const rueda=(r,an,x,z)=>{const g=new THREE.CylinderGeometry(r,r,an,10).toNonIndexed();g.rotateZ(Math.PI/2);g.translate(x,.32,z);return g};
- const ruedas=[[-.8,1.3],[.8,1.3],[-.8,-1.3],[.8,-1.3]];
- const PIEZAS=[
-  [mergeGeometries([perfil([[-2,.34],[2,.34],[2.08,.62],[1.95,.8],[.95,.95],[-1.55,1],[-2.05,.92],[-2.08,.55]],1.76),perfil([[-1.3,1.44],[.2,1.45],[.3,1.5],[-1.2,1.52]],1.46),bloque(.18,.12,.22,-.96,1.02,.85),bloque(.18,.12,.22,.96,1.02,.85),bloque(1.6,.5,.09,0,1.2,-.5)].map(g=>g.index?g.toNonIndexed():g)),null],
-  [perfil([[-1.6,.96],[.98,.92],[.25,1.46],[-1.28,1.46]],1.56),'#1f2f3a'],
-  [mergeGeometries([...ruedas.map(([x,z])=>rueda(.32,.24,x,z)),bloque(1.5,.18,3.6,0,.36,0)]),'#151617'],
-  [mergeGeometries(ruedas.map(([x,z])=>rueda(.18,.26,x*1.015,z))),'#c3c7ca'],
-  [mergeGeometries([bloque(.36,.13,.06,-.55,.7,2.11),bloque(.36,.13,.06,.55,.7,2.11),bloque(.42,.12,.04,0,.55,2.14)]),'#f6f1d8'],
-  [mergeGeometries([bloque(.3,.16,.06,-.62,.78,-2.12),bloque(.3,.16,.06,.62,.78,-2.12)]),'#b3201c']];
+ if(lista.length>900){const paso=lista.length/900;const f=[];for(let i=0;i<900;i++)f.push(lista[Math.floor(i*paso)]);lista.length=0;lista.push(...f)}
+ /* coches: cuatro modelos, instanciados por sectores de 400 m */
+ const MODELOS=TIPOS.map(t=>modelo(THREE,mergeGeometries,t).map(([geo,c,brillo])=>[geo,c,new THREE.MeshPhongMaterial({color:c||0xffffff,shininess:brillo||4,specular:brillo?0x555555:0x0a0a0a})]));
  const o=new THREE.Object3D(),col=new THREE.Color();
- const crear=n=>PIEZAS.map(([geo,c])=>{const m=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:c||0xffffff}),n);escena.add(m);return m});
+ const crear=(t,n)=>MODELOS[t].map(([geo,,mat])=>{const m=new THREE.InstancedMesh(geo,mat,n);m.userData.tipo=t;escena.add(m);return m});
  const poner=(mallas,i,c)=>{const y0=(c.y??heightAt(c.x,c.z))+.55,ya=heightAt(c.x+c.ux*1.5,c.z+c.uz*1.5),yb=heightAt(c.x-c.ux*1.5,c.z-c.uz*1.5),cab=Math.atan2(ya-yb,3);
-  o.position.set(c.x,y0,c.z);o.rotation.set(-cab,Math.atan2(c.ux,c.uz),0,'YXZ');o.updateMatrix();mallas.forEach((m,k)=>{m.setMatrixAt(i,o.matrix);if(!PIEZAS[k][1])m.setColorAt(i,col.set(c.c))})};
- const sectores=new Map();for(const c of lista){const k=Math.floor(c.x/400)+','+Math.floor(c.z/400);(sectores.get(k)||sectores.set(k,[]).get(k)).push(c)}
- for(const t of sectores.values()){const m=crear(t.length);t.forEach((c,i)=>poner(m,i,c));m.forEach(e=>e.computeBoundingSphere())}
+  o.position.set(c.x,y0,c.z);o.rotation.set(-cab,Math.atan2(c.ux,c.uz),0,'YXZ');o.updateMatrix();mallas.forEach((m,k)=>{m.setMatrixAt(i,o.matrix);if(!MODELOS[m.userData.tipo][k][1])m.setColorAt(i,col.set(c.c))})};
+ const tipoDe=i=>[0,1,0,2,1,0,3,2][i%8];
+ const sectores=new Map();lista.forEach((c,i)=>{const t=tipoDe(i),k=Math.floor(c.x/400)+','+Math.floor(c.z/400)+','+t;(sectores.get(k)||sectores.set(k,{t,l:[]}).get(k)).l.push(c)});
+ const aparcados=[];for(const{t,l}of sectores.values()){const m=crear(t,l.length);l.forEach((c,i)=>poner(m,i,c));m.forEach(e=>e.computeBoundingSphere());aparcados.push({x:l[0].x,z:l[0].z,m})}
  /* en marcha: coches subiendo y bajando, cada uno por su lado; se paran si tienen delante al muñeco */
  const ruta=pts=>{const tr=[];let T=0;for(let s=0;s<pts.length-1;s++){const[a,b]=pts[s],[c,d]=pts[s+1],L=Math.hypot(c-a,d-b);if(L<.5)continue;tr.push({a,b,ux:(c-a)/L,uz:(d-b)/L,ini:T,L});T+=L}return{tr,T}};
  const lado=k=>Math.min(1.5,Math.max(1.1,(VIAS[k]||[4])[0]/2-1.2));
@@ -48,13 +39,13 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
  /* cuatro coches más en la calle por la que se pasea */
  const locales=[0,1,2,3].map(i=>({r:null,s:0,v:3.5+i*.5,sentido:i%2?1:-1,c:COLORES[(i*3+2)%COLORES.length]}));
  const todos=[...moviles,...locales];
- const mm=crear(todos.length);mm.forEach(m=>m.frustumCulled=false);
+ const flota=TIPOS.map((_,t)=>{const l=todos.filter((m,i)=>{const es=tipoDe(i)===t;if(es)m.hueco=[t,0];return es});l.forEach((m,i)=>m.hueco[1]=i);const mallas=crear(t,Math.max(1,l.length));mallas.forEach(e=>e.frustumCulled=false);return mallas});
  const situar=m=>{const t=m.r.tr.find(t=>m.s<t.ini+t.L)||m.r.tr[m.r.tr.length-1],d=m.s-t.ini,ux=t.ux*m.sentido,uz=t.uz*m.sentido,o=m.r.lado;m.pos={x:t.a+t.ux*d-uz*o,z:t.b+t.uz*d+ux*o,ux,uz,c:m.c}};
  const oculto={x:0,z:0,ux:0,uz:1,c:'#000000',y:-500};
- const actualizar=(dt,yo)=>{todos.forEach((m,i)=>{if(!m.r){poner(mm,i,oculto);return}
+ const actualizar=(dt,yo)=>{todos.forEach(m=>{const[t,i]=m.hueco,mm=flota[t];if(!m.r){poner(mm,i,oculto);return}
    let avanza=true;if(yo&&m.pos){const dx=yo.x-m.pos.x,dz=yo.z-m.pos.z,f=dx*m.pos.ux+dz*m.pos.uz;if(!yo.aire&&f>0&&f<5&&Math.abs(dx*m.pos.uz-dz*m.pos.ux)<1.5)avanza=false}
    if(avanza||!m.pos){m.s=(m.s+m.v*m.sentido*dt+m.r.T)%m.r.T;situar(m)}poner(mm,i,m.pos)});
-  mm.forEach(e=>{e.instanceMatrix.needsUpdate=true;if(e.instanceColor)e.instanceColor.needsUpdate=true})};
+  flota.forEach(mm=>mm.forEach(e=>{e.instanceMatrix.needsUpdate=true;if(e.instanceColor)e.instanceColor.needsUpdate=true}))};
  /* une los trozos de una misma calle y reparte los cuatro coches lejos del muñeco */
  let actual=null;
  actualizar.calle=(nombre,x,z,kind)=>{if(nombre===actual)return;actual=nombre;const trozos=vias.filter(v=>v.name===nombre&&nombre).map(v=>v.points.slice());
@@ -68,6 +59,8 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
   locales.forEach((m,i)=>{m.r=r;m.pos=null;m.s=(s0+[22,-18,48,-44][i]+r.T*4)%r.T;situar(m)})};
  /* ¿hay un coche justo delante? (aparcado o en marcha) */
  actualizar.choca=(x,z,ux,uz)=>{const mira=c=>{const dx=c.x-x,dz=c.z-z,f=dx*ux+dz*uz;return f>0&&f<3.4&&Math.abs(dx*uz-dz*ux)<1.25};return lista.some(mira)||todos.some(m=>m.pos&&mira(m.pos))};
+ /* los aparcados lejanos no se dibujan, para no cargar el móvil */
+ actualizar.ver=p=>{for(const a of aparcados){const v=Math.hypot(a.x-p.x,p.y*1.2,a.z-p.z)<900;for(const e of a.m)e.visible=v}};
  return actualizar}
 
 const ICONOS={restaurant:'🍴',bar:'🍺',cafe:'☕',fast_food:'🍔',pharmacy:'💊',bank:'🏦',atm:'🏧',fuel:'⛽',supermarket:'🛒',convenience:'🛒',butcher:'🥩',bakery:'🥖',hotel:'🛏',guest_house:'🛏',hostel:'🛏',museum:'🏛',viewpoint:'👀',information:'ℹ',townhall:'🏛',police:'👮',school:'🏫',clinic:'🏥',hospital:'🏥',hairdresser:'✂',clothes:'👕',post_office:'✉'};
