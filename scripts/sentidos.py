@@ -1,10 +1,10 @@
-import json,time,urllib.request,urllib.parse
-q='[out:json][timeout:60];way["highway"](36.742,-5.818,36.756,-5.800);out tags geom;'
-for url in ["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"]*2:
-    try:
-        req=urllib.request.Request(url,data=urllib.parse.urlencode({"data":q}).encode(),headers={"User-Agent":"Arcos3D (github.com/CarniceriaRodri/Arcos)"})
-        d=json.load(urllib.request.urlopen(req,timeout=90));break
-    except Exception as e: print(url,e);time.sleep(20)
-else: raise SystemExit(1)
-json.dump(d,open("referencias/sentidos.json","w"),ensure_ascii=False,separators=(",",":"))
-print(len(d["elements"]))
+import json,urllib.request,xml.etree.ElementTree as E
+req=urllib.request.Request("https://api.openstreetmap.org/api/0.6/map?bbox=-5.818,36.742,-5.800,36.756",headers={"User-Agent":"Arcos3D (github.com/CarniceriaRodri/Arcos)"})
+r=E.fromstring(urllib.request.urlopen(req,timeout=120).read())
+N={n.get("id"):(float(n.get("lat")),float(n.get("lon"))) for n in r.findall("node")}
+W=[]
+for w in r.findall("way"):
+    t={x.get("k"):x.get("v") for x in w.findall("tag")}
+    if "highway" in t: W.append({"tags":t,"geom":[N[d.get("ref")] for d in w.findall("nd") if d.get("ref") in N]})
+json.dump(W,open("referencias/sentidos.json","w"),ensure_ascii=False,separators=(",",":"))
+print(len(W))
