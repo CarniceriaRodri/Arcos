@@ -7,7 +7,7 @@ OUT = "referencias/audio"
 LIBRE = re.compile(r"^(cc0|public domain|pd|cc by(-sa)? [0-9.]+)", re.I)
 BUSQUEDAS = {
     "motor": ["car engine idle", "car engine revving", "engine accelerating gear", "car driving interior engine", "car accelerate", "motor car sound"],
-    "guitarra": ["flamenco guitar", "spanish guitar", "guitarra flamenca", "Tarrega guitar", "Recuerdos de la Alhambra", "Asturias Leyenda guitar", "Malaguena guitar", "classical guitar romance"],
+    "guitarra": ["flamenco guitar", "spanish guitar", "guitarra flamenca", "Tarrega guitar", "Recuerdos de la Alhambra", "Asturias Leyenda guitar", "Malaguena guitar", "classical guitar romance", "Granados guitar", "Albeniz guitar", "Spanish Romance guitarra", "Sevillanas", "guitar Tarrega Capricho arabe"],
 }
 def get(url):
     for i in range(6):
@@ -30,10 +30,10 @@ for tipo, qs in BUSQUEDAS.items():
         for p in d.get("query", {}).get("pages", {}).values():
             ii = p["imageinfo"][0]; m = ii.get("extmetadata", {})
             lic = txt(m, "LicenseShortName")
-            if p["title"] in vistos or not LIBRE.match(lic) or ii["size"] > 8_000_000 or (ii.get("duration") or 99) < 3: continue
+            if p["title"] in vistos or not LIBRE.match(lic) or ii["size"] > 25_000_000 or (ii.get("duration") or 99) < 3: continue
             if re.search(r"\.midi?$", p["title"], re.I) or n >= 14: continue
             vistos.add(p["title"]); n += 1
-            f = f"{tipo}_{n:02d}{os.path.splitext(ii['url'])[1].lower()}"
+            f = f"{tipo}_{n:02d}{os.path.splitext(ii["url"].split("?")[0])[1].lower()}"
             try: open(f"{OUT}/{f}", "wb").write(get(ii["url"]))
             except Exception as e: print(f, e); continue
             indice.append({"f": f, "titulo": p["title"], "licencia": lic, "autor": txt(m, "Artist")[:150], "dur": ii.get("duration"),

@@ -11,9 +11,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: python scripts/commons_audio.py
+      - run: rm -rf referencias/audio && python scripts/commons_audio.py
       - run: |
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
-          git add referencias/audio
+          git add -A referencias/audio
           git commit -m "Audio libre de Wikimedia Commons" && git push origin HEAD:referencias
