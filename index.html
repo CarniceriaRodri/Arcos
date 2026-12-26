@@ -368,7 +368,7 @@ let chosen='';function streetName(){document.querySelector('#help').textContent=
 function go(list){if(!list.length)return;if(typeof list[0]==='number')chosen='';path=list;arrows.clear()}
 function setWalking(on){
  if(on===walking)return;
- marcha=0;giro=0;
+ marcha=0;giro=0;if(mantenido){clearTimeout(mantenido.t);mantenido=null}
  if(on){
   if(!roadData.length)return;if(!nodes)buildGraph();const start=nearest(controls.target.x,controls.target.z);if(start.i<0)return;
   saved={pos:camera.position.clone(),target:controls.target.clone()};
@@ -397,17 +397,24 @@ const lift=e=>{fingers.delete(e.pointerId);pinch=0};renderer.domElement.addEvent
 renderer.domElement.addEventListener('pointermove',e=>{if(!walking||!fingers.has(e.pointerId))return;fingers.set(e.pointerId,[e.clientX,e.clientY]);if(fingers.size!==2)return;const [a,b]=[...fingers.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch){camera.fov=Math.max(25,Math.min(80,camera.fov*pinch/d));camera.updateProjectionMatrix()}pinch=d});
 renderer.domElement.addEventListener('pointerdown',e=>{if(!walking)return;fingers.set(e.pointerId,[e.clientX,e.clientY]);if(down){down.moved=99;return}down={id:e.pointerId,gesto:false,x:e.clientX,y:e.clientY,moved:0,ox:e.clientX,oy:e.clientY,andar:e.clientY>innerHeight*.45};renderer.domElement.setPointerCapture(e.pointerId)});
 renderer.domElement.addEventListener('pointermove',e=>{if(!walking||!down||down.id!==e.pointerId)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down.x=e.clientX;down.y=e.clientY;down.moved+=Math.abs(dx)+Math.abs(dy);if(down.andar)return;walkYaw+=dx*.004;guiando=.6;walkPitch=Math.max(-1.15,Math.min(1.15,walkPitch+dy*.003))});
-renderer.domElement.addEventListener('pointerup',e=>{if(!down||down.id!==e.pointerId)return;const t=down.moved<10;down=null;if(walking&&t){marcha=0;tap(e)}});
-renderer.domElement.addEventListener('pointercancel',()=>{down=null});
+renderer.domElement.addEventListener('pointerup',e=>{if(!down||down.id!==e.pointerId)return;const t=down.moved<10;if(down.corre)correr(false);down=null;if(walking&&t){marcha=0;tap(e)}});
+renderer.domElement.addEventListener('pointercancel',()=>{if(down&&down.corre)correr(false);down=null});
 /* controles de videojuego: el muñeco sigue andando hasta que se le frena; izquierda y derecha lo giran */
 let marcha=0,giro=0,refresco=0,guiando=0;
 function orden(o){if(!walking)return;path=[];arrows.clear();
  marcha=o==='adelante'?(marcha<0?0:Math.min(2,marcha+1)):(marcha>0?0:-1);
- if(!marcha)parar();else document.querySelector('#help').textContent=marcha<0?'Hacia atrás · ▲ para parar':marcha===2?'Corriendo · ▼ para parar':'Andando · ▲ otra vez para correr · ▼ para parar'}
+ if(!marcha)parar();else document.querySelector('#help').textContent=marcha<0?'Hacia atrás · ▲ para parar':marcha===2?'Corriendo · ▼ para parar':'Andando · mantén ▲ para correr · ▼ para parar'}
 function parar(){marcha=0;const n=nearest(muñeco.yo.x,muñeco.yo.z);if(n.i<0)return;cur=n.i;chosen='';showArrows();streetName();if(moverCoches&&nodes[cur].name)moverCoches.calle(nodes[cur].name,muñeco.yo.x,muñeco.yo.z)}
+/* mantener pulsado adelante: corre; al soltar, sigue andando */
+let mantenido=null;
+function pulsarAdelante(){if(!walking||mantenido)return;const antes=marcha;if(!antes||antes<0)orden('adelante');
+ mantenido={antes,largo:false,t:setTimeout(()=>{if(mantenido&&marcha>0){mantenido.largo=true;correr(true)}},450)}}
+function soltarAdelante(){const m=mantenido;if(!m)return;mantenido=null;clearTimeout(m.t);if(m.largo)correr(false);else if(m.antes>0)orden('adelante')}
+function correr(si){if(!walking||marcha<=0)return;marcha=si?2:1;document.querySelector('#help').textContent=si?'Corriendo':'Andando · mantén ▲ para correr · ▼ para parar'}
 function conducir(dt){let g=giro;
  if(down&&down.andar&&fingers.size<2){const dx=down.x-down.ox,dy=down.y-down.oy;
   if(!down.gesto&&Math.abs(dy)>35&&Math.abs(dy)>Math.abs(dx)){down.gesto=true;down.moved=99;orden(dy<0?'adelante':'atras')}
+  if(down.gesto&&dy<-35&&marcha===1){down.alto=(down.alto||0)+dt;if(down.alto>.45){down.corre=true;correr(true)}}
   if(Math.abs(dx)>18)g=Math.max(-1,Math.min(1,(dx-Math.sign(dx)*18)/70))}
  if(g){walkYaw-=g*1.9*dt;guiando=.6}else guiando=Math.max(0,guiando-dt);
  if(!marcha||path.length)return !!(g||marcha);
@@ -425,16 +432,19 @@ function conducir(dt){let g=giro;
 /* salto: avanza por la calle pasando por encima de lo que haya delante */
 function brincar(){if(!walking||!muñeco.saltar())return;if(!path.length&&!marcha)go(ahead(walkYaw,muñeco.LARGO))}
 muñeco=paseo(THREE,{escena:scene,camara:camera,heightAt,edificios:()=>listaEdificios,boton:brincar});
-addEventListener('keyup',e=>{if(/^(a|d|arrowleft|arrowright)$/i.test(e.key))giro=0});
+addEventListener('keyup',e=>{if(/^(w|arrowup)$/i.test(e.key))soltarAdelante();if(/^(a|d|arrowleft|arrowright)$/i.test(e.key))giro=0});
 addEventListener('keydown',e=>{if(e.code==='Space'&&walking){e.preventDefault();brincar()}});
 document.querySelector('#walk').onclick=()=>setWalking(true);
 document.querySelector('#walkExit').onclick=()=>setWalking(false);
 document.querySelectorAll('[data-move]').forEach(b=>{const k=b.dataset.move;b.style.touchAction='none';
- if(k==='forward'||k==='back'){b.addEventListener('click',()=>orden(k==='forward'?'adelante':'atras'));return}
+ if(k==='back'){b.addEventListener('click',()=>orden('atras'));return}
+ if(k==='forward'){b.style.userSelect='none';b.addEventListener('contextmenu',e=>e.preventDefault());
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);pulsarAdelante()});
+  for(const f of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(f,soltarAdelante);return}
  /* izquierda y derecha giran mientras se mantienen pulsadas */
  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);giro=k==='left'?-1:1});
  for(const f of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(f,()=>giro=0)});
-addEventListener('keydown',e=>{const k={w:'forward',arrowup:'forward',s:'back',arrowdown:'back',a:'left',arrowleft:'left',d:'right',arrowright:'right'}[e.key.toLowerCase()];if(k&&walking&&!e.repeat){e.preventDefault();if(k==='left')giro=-1;else if(k==='right')giro=1;else orden(k==='forward'?'adelante':'atras')}if(e.key==='Escape')setWalking(false)});
+addEventListener('keydown',e=>{const k={w:'forward',arrowup:'forward',s:'back',arrowdown:'back',a:'left',arrowleft:'left',d:'right',arrowright:'right'}[e.key.toLowerCase()];if(k&&walking&&!e.repeat){e.preventDefault();if(k==='left')giro=-1;else if(k==='right')giro=1;else if(k==='forward')pulsarAdelante();else orden('atras')}if(e.key==='Escape')setWalking(false)});
 
 /* buscador de calles: el muñeco vuela hasta la calle y empieza el paseo */
 volar=buscador(THREE,{escena:scene,camara:camera,controles:controls,heightAt,figura:()=>muñeco.figura(),vias:()=>roadData,pasear:setWalking,paseando:()=>walking,
