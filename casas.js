@@ -20,7 +20,7 @@ export function casasCabildo(buildings,heightAt,omitir,vias){
   for(let i=Math.floor((Math.min(a[0],d[0])-18)/40);i<=Math.floor((Math.max(a[0],d[0])+18)/40);i++)for(let j=Math.floor((Math.min(a[1],d[1])-18)/40);j<=Math.floor((Math.max(a[1],d[1])+18)/40);j++){const k=i+','+j;(calles.get(k)||calles.set(k,[]).get(k)).push(sg)}}
  const daACalle=w=>{const x=w.a[0]+w.ux*w.len/2,z=w.a[1]+w.uz*w.len/2;return(calles.get(Math.floor(x/40)+','+Math.floor(z/40))||[]).some(([a,d])=>{
   const dx=d[0]-a[0],dz=d[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1))),px=a[0]+t*dx-x,pz=a[1]+t*dz-z,l=Math.hypot(px,pz);
-  return l<15&&px*w.nx+pz*w.nz>l*.5})};
+  return l<24&&px*w.nx+pz*w.nz>l*.5})};
  /* lados de la plaza: edificios de al menos 10 m */
  const LADOS=[[[275.5,560.4],[296.4,530.1]],[[338.6,550],[324.3,565.9]]];
  const distSeg=(x,z,[a,b])=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz)};
@@ -56,9 +56,9 @@ export function casasCabildo(buildings,heightAt,omitir,vias){
    quad(blanco,[A[0],low,A[1]],[B[0],low,B[1]],[B[0],alero,B[1]],[A[0],alero,A[1]]);
    if(!inclinado&&!lejos)caja(w,w.len/2,alero-.06,w.len,.12,.3,0,'#ddd5c4');
    if(nave){if(w===g&&w.len>6)caja(w,w.len/2,heightAt(w.a[0]+w.ux*w.len/2,w.a[1]+w.uz*w.len/2),3.6,3.6,.06,.05,'#5d6468');continue}
-   if(w.len<2.6||!(plaza||fachadas.has(w)))continue;
+   if(w.len<2.5||!(plaza||fachadas.has(w)||w.len>6))continue;
    /* las plantas son las del Catastro cuando constan */
-   const vanos=Math.max(1,Math.floor(w.len/(plaza?2.9:4.6))),paso=w.len/vanos,pisos=Math.max(1,Math.min(Math.round(b.floors||h/3.4),Math.round(h/2.6))),fh=h/pisos;
+   const vanos=Math.max(1,Math.floor(w.len/(plaza?2.9:3.6))),paso=w.len/vanos,pisos=Math.max(1,Math.min(Math.round(b.floors||h/3.4),Math.round(h/2.6))),fh=h/pisos;
    let visto=false;
    for(let k=0;k<vanos;k++){const x=(k+.5)*paso,px=w.a[0]+w.ux*x,pz=w.a[1]+w.uz*x;
     if(ocupado(px+w.nx*.7,pz+w.nz*.7,b))continue;visto=true;
@@ -66,7 +66,7 @@ export function casasCabildo(buildings,heightAt,omitir,vias){
     for(let f=0;f<pisos;f++){
      const y=base+f*fh;if(y+2.4>top)break;
      /* fuera de la plaza quedan paños ciegos, como en las casas encaladas */
-     if(!plaza&&!(f===0&&k===(seed+w.len|0)%vanos)&&(seed+k*13+f*29+Math.round(w.len*7))%(f?4:2)===0)continue;
+     if(!plaza&&!(f===0&&k===(seed+w.len|0)%vanos)&&(seed+k*13+f*29+Math.round(w.len*7))%(f?7:4)===0)continue;
      const puerta=f===0&&k===(seed+w.len|0)%vanos&&(plaza||w===principal||w.len>9),an=Math.min(puerta?1.3:1.05,paso*.6),al=puerta?2.3:(plaza?1.7:1.35),yb=puerta?y:y+(f?.8:1);
      const balcon=!puerta&&f===1&&(plaza?k%2===0:r(k+5)<.25);
      if(lejos){ /* versión ligera: huecos planos */

@@ -54,7 +54,7 @@ jobs:
         run: |
           mkdir -p public/data
           cp index.html public/index.html
-          cp santamaria.js casas.js buleria.js calle.js public/
+          cp santamaria.js casas.js buleria.js calle.js buscador.js public/
           cp data/map.json public/data/map.json
           cp data/photos.json public/data/photos.json
           cp data/facades.json public/data/facades.json
