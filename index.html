@@ -475,9 +475,8 @@ function atropello(){const g=moverCoches&&!muñeco.enAire&&moverCoches.golpe(mu�
  const k=((muñeco.yo.x-g.cx)*-g.uz+(muñeco.yo.z-g.cz)*g.ux)<0?-1:1;aturdidoX=-g.uz*k;aturdidoZ=g.ux*k;marcha=0}
 let aturdidoX=0,aturdidoZ=0;
 function fisicas(dt){descanso-=dt;atropello();if(aturdido>0){aturdido-=dt;const x=muñeco.yo.x+aturdidoX*dt*3,z=muñeco.yo.z+aturdidoZ*dt*3;if(!libreDe||libreDe(muñeco.yo.x,muñeco.yo.z,x,z)){muñeco.yo.x=x;muñeco.yo.z=z}}}
-let antesX=0,antesZ=0;
-function sonar(dt){const yo=muñeco.yo,v=walking&&dt?Math.hypot(yo.x-antesX,yo.z-antesZ)/dt:0;antesX=yo.x;antesZ=yo.z;
- audio.cuadro(dt,{v:v<20?v:0,motor:walking&&monte&&monte.activo?monte.velocidad:null,coche:walking&&moverCoches?moverCoches.ruido(yo.x,yo.z):null,enCalle:walking});
+function sonar(dt){const yo=muñeco.yo;
+ audio.cuadro(dt,{motor:walking&&monte&&monte.activo?monte.velocidad:null,tipo:monte&&monte.clase,coche:walking&&moverCoches?moverCoches.ruido(yo.x,yo.z):null,enCalle:walking});
  /* sacudida de cámara tras un golpe */
  if(temblor>0){camera.position.x+=(Math.random()-.5)*temblor;camera.position.y+=(Math.random()-.5)*temblor;temblor-=dt*.8}}
 function tropieza(x,z){const toca=(a,b)=>(gente&&gente.ocupa(a,b,.22))||(monte&&monte.ocupa(a,b,.25));return toca(x,z)&&!toca(muñeco.yo.x,muñeco.yo.z)}
