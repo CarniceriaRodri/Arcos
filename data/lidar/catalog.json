@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "project": "Arcos 3D",
+  "datasetId": "pnoa-lidar-2024-and",
+  "sourceRelease": {
+    "repository": "CarniceriaRodri/Arcos",
+    "tag": "Lidar",
+    "url": "https://github.com/CarniceriaRodri/Arcos/releases/tag/Lidar"
+  },
+  "format": "LAZ",
+  "description": "Nubes de puntos LiDAR PNOA 2024. Los binarios permanecen como assets de GitHub Releases; este catálogo permite localizarlos y descargarlos sin duplicarlos en Git.",
+  "tiles": [
+    {
+      "id": "246-4072",
+      "file": "PNOA_2024_AND_246-4072_H30_NPC02.LAZ",
+      "sizeBytes": 77552386,
+      "downloadUrl": "https://github.com/CarniceriaRodri/Arcos/releases/download/Lidar/PNOA_2024_AND_246-4072_H30_NPC02.LAZ"
+    },
+    {
+      "id": "248-4072",
+      "file": "PNOA_2024_AND_248-4072_H30_NPC02.LAZ",
+      "sizeBytes": 46183353,
+      "downloadUrl": "https://github.com/CarniceriaRodri/Arcos/releases/download/Lidar/PNOA_2024_AND_248-4072_H30_NPC02.LAZ"
+    },
+    {
+      "id": "248-4074",
+      "file": "PNOA_2024_AND_248-4074_H30_NPC02.LAZ",
+      "sizeBytes": 44011017,
+      "downloadUrl": "https://github.com/CarniceriaRodri/Arcos/releases/download/Lidar/PNOA_2024_AND_248-4074_H30_NPC02.LAZ"
+    },
+    {
+      "id": "250-4072",
+      "file": "PNOA_2024_AND_250-4072_H30_NPC02.LAZ",
+      "sizeBytes": 21565183,
+      "downloadUrl": "https://github.com/CarniceriaRodri/Arcos/releases/download/Lidar/PNOA_2024_AND_250-4072_H30_NPC02.LAZ"
+    }
+  ],
+  "totalSizeBytes": 189311939,
+  "processing": {
+    "status": "pending",
+    "required": "Inspect LAZ headers to determine CRS, point format, point density and spatial bounds before reprojection or fusion.",
+    "recommendedOutputs": [
+      "COPC LAZ",
+      "classified ground/vegetation/buildings point clouds",
+      "DTM",
+      "DSM",
+      "building-height products",
+      "GLB or 3D Tiles for the viewer"
+    ],
+    "preserveOriginals": true
+  },
+  "mobileApp": {
+    "status": "planned",
+    "policy": "The Android app should reference this catalogue, allow selective tile downloads for offline field work, and import user photos/videos/drone footage independently of the LiDAR dataset."
+  }
+}
