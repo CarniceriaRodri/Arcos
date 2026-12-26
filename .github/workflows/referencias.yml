@@ -1,0 +1,21 @@
+name: Fotos de referencia de Commons
+on:
+  push:
+    branches: [referencias]
+    paths: [scripts/commons_ref.py, .github/workflows/referencias.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fotos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: python scripts/commons_ref.py
+      - name: Guardar en la rama referencias
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add referencias
+          git commit -m "Fotos de referencia de Wikimedia Commons" && git push origin HEAD:referencias
