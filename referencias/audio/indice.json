@@ -1,6 +1,15 @@
 [
  {
-  "f": "motor_01.org&utm_campaign=imageinfo&utm_content=original",
+  "f": "motor_01.opus",
+  "titulo": "File:Ford Sierra RS Cosworth (tuned, about 600 hp) - engine and exhaust sound (YouTube 7e3q50wwmNE).opus",
+  "licencia": "CC BY 3.0",
+  "autor": "hggi.car (YouTube)",
+  "dur": 48.261,
+  "desc": "Ford Sierra RS Cosworth (tuned, about 600 hp) engine and exhaust sound (start-up, revving or acceleration). Audio track of a video by hggi.car on YouTube.",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Ford_Sierra_RS_Cosworth_(tuned,_about_600_hp)_-_engine_and_exhaust_sound_(YouTube_7e3q50wwmNE).opus"
+ },
+ {
+  "f": "motor_02.opus",
   "titulo": "File:Chevrolet Chevelle - engine and exhaust sound (YouTube i8AoOUTIMIk).opus",
   "licencia": "CC BY 3.0",
   "autor": "Best Sport CARS Video (YouTube)",
@@ -9,7 +18,7 @@
   "pagina": "https://commons.wikimedia.org/wiki/File:Chevrolet_Chevelle_-_engine_and_exhaust_sound_(YouTube_i8AoOUTIMIk).opus"
  },
  {
-  "f": "motor_02.org&utm_campaign=imageinfo&utm_content=original",
+  "f": "motor_03.opus",
   "titulo": "File:Ferrari F12 berlinetta - engine and exhaust sound (YouTube YGefdcd6d80).opus",
   "licencia": "CC BY 3.0",
   "autor": "Luxury Cars Videos (YouTube)",
@@ -18,7 +27,7 @@
   "pagina": "https://commons.wikimedia.org/wiki/File:Ferrari_F12_berlinetta_-_engine_and_exhaust_sound_(YouTube_YGefdcd6d80).opus"
  },
  {
-  "f": "motor_03.org&utm_campaign=imageinfo&utm_content=original",
+  "f": "motor_04.opus",
   "titulo": "File:Kia Ceed - engine and exhaust sound (YouTube g1jq9DLf0l8).opus",
   "licencia": "CC BY 3.0",
   "autor": "Digital Car Promotion (YouTube)",
@@ -27,7 +36,7 @@
   "pagina": "https://commons.wikimedia.org/wiki/File:Kia_Ceed_-_engine_and_exhaust_sound_(YouTube_g1jq9DLf0l8).opus"
  },
  {
-  "f": "motor_04.org&utm_campaign=imageinfo&utm_content=original",
+  "f": "motor_05.opus",
   "titulo": "File:Maserati GranCabrio - engine and exhaust sound (YouTube e3JISrkw2T0).opus",
   "licencia": "CC BY 3.0",
   "autor": "Luxury Cars Videos (YouTube)",
@@ -36,7 +45,7 @@
   "pagina": "https://commons.wikimedia.org/wiki/File:Maserati_GranCabrio_-_engine_and_exhaust_sound_(YouTube_e3JISrkw2T0).opus"
  },
  {
-  "f": "motor_05.org&utm_campaign=imageinfo&utm_content=original",
+  "f": "motor_06.opus",
   "titulo": "File:Maserati Quattroporte - engine and exhaust sound (YouTube y9DZtxQVQF4).opus",
   "licencia": "CC BY 3.0",
   "autor": "Luxury Car Video (YouTube)",
@@ -45,7 +54,7 @@
   "pagina": "https://commons.wikimedia.org/wiki/File:Maserati_Quattroporte_-_engine_and_exhaust_sound_(YouTube_y9DZtxQVQF4).opus"
  },
  {
-  "f": "motor_06.org&utm_campaign=imageinfo&utm_content=original",
+  "f": "motor_07.opus",
   "titulo": "File:Nissan Juke - engine and exhaust sound (YouTube m9Am72CCFuc).opus",
   "licencia": "CC BY 3.0",
   "autor": "AndCars (YouTube)",
@@ -54,7 +63,7 @@
   "pagina": "https://commons.wikimedia.org/wiki/File:Nissan_Juke_-_engine_and_exhaust_sound_(YouTube_m9Am72CCFuc).opus"
  },
  {
-  "f": "motor_07.org&utm_campaign=imageinfo&utm_content=original",
+  "f": "motor_08.opus",
   "titulo": "File:Nissan Silvia - engine and exhaust sound (YouTube ugy3NWCI7H8).opus",
   "licencia": "CC BY 3.0",
   "autor": "NISSAN CARS (YouTube)",
@@ -63,7 +72,7 @@
   "pagina": "https://commons.wikimedia.org/wiki/File:Nissan_Silvia_-_engine_and_exhaust_sound_(YouTube_ugy3NWCI7H8).opus"
  },
  {
-  "f": "motor_08.org&utm_campaign=imageinfo&utm_content=original",
+  "f": "motor_09.opus",
   "titulo": "File:Plymouth Duster - engine and exhaust sound (YouTube FWzja7TuZiw).opus",
   "licencia": "CC BY 3.0",
   "autor": "DREAMGOATINC (YouTube)",
@@ -72,21 +81,120 @@
   "pagina": "https://commons.wikimedia.org/wiki/File:Plymouth_Duster_-_engine_and_exhaust_sound_(YouTube_FWzja7TuZiw).opus"
  },
  {
-  "f": "motor_09.org&utm_campaign=imageinfo&utm_content=original",
-  "titulo": "File:Yamaha RX-100 accelerates to top speed.ogg",
-  "licencia": "CC BY-SA 4.0",
-  "autor": "Marianoberna",
-  "dur": 31.267414965986394,
-  "desc": "A Yamaha RX-100 accelerates from near idle to top speed going through all four gears.",
-  "pagina": "https://commons.wikimedia.org/wiki/File:Yamaha_RX-100_accelerates_to_top_speed.ogg"
+  "f": "motor_10.wav",
+  "titulo": "File:2006 Porsche Cayman S engine sound.wav",
+  "licencia": "CC BY-SA 3.0",
+  "autor": "John64",
+  "dur": 33.088,
+  "desc": "This is a recording of a 2006 Porsche Cayman S accelerating briskly to highway speed from a standing stop.  This is an example of what a modern high performance Flat-6 engine sounds like.  Recorded by",
+  "pagina": "https://commons.wikimedia.org/wiki/File:2006_Porsche_Cayman_S_engine_sound.wav"
  },
  {
-  "f": "guitarra_01.org&utm_campaign=imageinfo&utm_content=original",
+  "f": "motor_11.opus",
+  "titulo": "File:Austin Healey - engine and exhaust sound (YouTube Sry9AwH-3F0).opus",
+  "licencia": "CC BY 3.0",
+  "autor": "Supper Car (YouTube)",
+  "dur": 60.941,
+  "desc": "Austin Healey engine and exhaust sound (start-up, revving or acceleration). Audio track of a video by Supper Car on YouTube.",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Austin_Healey_-_engine_and_exhaust_sound_(YouTube_Sry9AwH-3F0).opus"
+ },
+ {
+  "f": "motor_12.ogg",
+  "titulo": "File:E217 Update Accelerate.ogg",
+  "licencia": "CC0",
+  "autor": "E217",
+  "dur": 29.1265306122449,
+  "desc": "It is East Japan Railway E217 faction train (update car) acceleration sound. \nIt collected between Totsuka and Higashi-Totsuka.",
+  "pagina": "https://commons.wikimedia.org/wiki/File:E217_Update_Accelerate.ogg"
+ },
+ {
+  "f": "motor_13.opus",
+  "titulo": "File:Maserati MC20 with Novitec exhaust - engine and exhaust sound (YouTube CxBBlLmDZZk).opus",
+  "licencia": "CC BY 3.0",
+  "autor": "Culture Of Car Knowledge (YouTube)",
+  "dur": 9.001,
+  "desc": "Maserati MC20 with Novitec exhaust engine and exhaust sound (start-up, revving or acceleration). Audio track of a video by Culture Of Car Knowledge on YouTube.",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Maserati_MC20_with_Novitec_exhaust_-_engine_and_exhaust_sound_(YouTube_CxBBlLmDZZk).opus"
+ },
+ {
+  "f": "guitarra_01.wav",
+  "titulo": "File:Audio files of spanish guitar chords 05.wav",
+  "licencia": "CC0",
+  "autor": "Wilfredo Rodríguez (Wilfredor)",
+  "dur": 56.376598639455786,
+  "desc": "Audio recording of Spanish guitar chords",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Audio_files_of_spanish_guitar_chords_05.wav"
+ },
+ {
+  "f": "guitarra_02.wav",
+  "titulo": "File:Audio files of spanish guitar chords 14.wav",
+  "licencia": "CC0",
+  "autor": "Wilfredo Rodríguez (Wilfredor)",
+  "dur": 7.721333333333333,
+  "desc": "Audio recording of Spanish guitar chords",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Audio_files_of_spanish_guitar_chords_14.wav"
+ },
+ {
+  "f": "guitarra_03.wav",
+  "titulo": "File:Audio files of spanish guitar chords 21.wav",
+  "licencia": "CC0",
+  "autor": "Wilfredo Rodríguez (Wilfredor)",
+  "dur": 32.02133333333333,
+  "desc": "Audio recording of Spanish guitar chords",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Audio_files_of_spanish_guitar_chords_21.wav"
+ },
+ {
+  "f": "guitarra_04.wav",
+  "titulo": "File:Audio files of spanish guitar chords 24.wav",
+  "licencia": "CC0",
+  "autor": "Wilfredo Rodríguez (Wilfredor)",
+  "dur": 9.393333333333333,
+  "desc": "Audio recording of Spanish guitar chords",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Audio_files_of_spanish_guitar_chords_24.wav"
+ },
+ {
+  "f": "guitarra_05.ogg",
+  "titulo": "File:Francisco Tárrega - Gran Vals.ogg",
+  "licencia": "Public domain",
+  "autor": "Joni Ikäläinen, Francisco Tárrega",
+  "dur": 182.31582766439908,
+  "desc": "Recreation of \"Gran Vals\" (1902) from Francisco Tárrega (1852 - 1909) by Joni Ikäläinen (2024).",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Francisco_T%C3%A1rrega_-_Gran_Vals.ogg"
+ },
+ {
+  "f": "guitarra_06.ogg",
+  "titulo": "File:Nokia tune.ogg",
+  "licencia": "Public domain",
+  "autor": "Ender2101 at English Wikipedia",
+  "dur": 6.115238095238095,
+  "desc": "Piano rendition of bars 13–16 from Francisco Tárrega's composition for solo guitar \"Gran vals\" (1902) as used in Nokia's Nokia tune",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Nokia_tune.ogg"
+ },
+ {
+  "f": "guitarra_07.ogg",
   "titulo": "File:Recuerdos de la Alhambra.ogg",
   "licencia": "CC BY-SA 3.0",
   "autor": "Carlo Alberto Boni",
   "dur": 239.88532879818595,
   "desc": "Carlo Alberto Boni essegue il brano Recuerdos de la Alhambra di Francisco Tárrega.",
   "pagina": "https://commons.wikimedia.org/wiki/File:Recuerdos_de_la_Alhambra.ogg"
+ },
+ {
+  "f": "guitarra_08.ogg",
+  "titulo": "File:Romance Anónimo (Jeux interdits).ogg",
+  "licencia": "CC0",
+  "autor": "composer unknown; performed by Jim Greeninger",
+  "dur": 167.15755102040816,
+  "desc": "\"Romance Anónimo\" (Anonymous Romance) is a piece for guitar, also known as \"Estudio en Mi de Rubira\" (Study in E by Rubira), \"Spanish Romance\", \"Romance de España\", \"Romance of the Guitar\", \"Romanza\" ",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Romance_An%C3%B3nimo_(Jeux_interdits).ogg"
+ },
+ {
+  "f": "guitarra_09.ogg",
+  "titulo": "File:Isaac Albeniz - suite espanola op. 47 - leyenda.ogg",
+  "licencia": "Public domain",
+  "autor": "(See Musopen for author information)",
+  "dur": 400.64,
+  "desc": "Asturias, from Chants d'Espagne and Suite española op. 47",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Isaac_Albeniz_-_suite_espanola_op._47_-_leyenda.ogg"
  }
 ]
