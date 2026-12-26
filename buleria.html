@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#172c3b"><title>Arcos 3D · Prueba Calle Bulería</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#d7dfdc;font-family:system-ui,Arial}#scene{position:absolute;inset:0}#panel{position:absolute;z-index:2;top:12px;left:12px;max-width:min(440px,calc(100vw - 24px));padding:12px 14px;border-radius:14px;background:#102635eF;color:#fff;box-shadow:0 4px 20px #0003}h1{font-size:17px;margin:0 0 4px}p{font-size:11px;line-height:1.45;margin:4px 0;color:#d9e5e9}#buttons{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}button{border:1px solid #ffffff50;background:#29495b;color:#fff;border-radius:9px;padding:8px 10px;font-size:12px}#legend{position:absolute;bottom:12px;left:12px;right:12px;z-index:2;display:flex;gap:8px;flex-wrap:wrap;color:#132b38;font-size:11px}#legend span{background:#ffffffdf;padding:7px 9px;border-radius:8px}#status{position:absolute;right:12px;bottom:12px;z-index:2;background:#102635eF;color:white;padding:8px 10px;border-radius:9px;font-size:11px}
+</style></head><body><div id="scene"></div>
+<div id="panel"><h1>ARCOS 3D · CALLE BULERÍA</h1><p>Prueba aislada del modelo existente: huellas de edificios de Catastro, alturas/planta disponibles y trazado vial de OpenStreetMap. No modifica el modelo principal.</p><div id="buttons"><button id="top">Vista cenital</button><button id="oblique">Vista 3D</button><button id="footprints">Huellas sí/no</button><button id="reset">Recentrar</button></div><p id="details">Cargando datos cartográficos…</p></div>
+<div id="legend"><span>■ Volúmenes: Catastro INSPIRE</span><span>━ Calle: OpenStreetMap</span><span>Modelo exploratorio; LiDAR pendiente de recorte exacto</span></div><div id="status">Preparando visor…</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+const host=document.querySelector('#scene'),status=document.querySelector('#status'),details=document.querySelector('#details');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xc9d8d8);scene.fog=new THREE.Fog(0xc9d8d8,500,1300);
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,5000);camera.position.set(170,170,230);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.49;controls.minDistance=12;controls.maxDistance=850;
+scene.add(new THREE.HemisphereLight(0xffffff,0x77766a,2));
+const sun=new THREE.DirectionalLight(0xfff0d7,2.1);sun.position.set(-180,320,120);sun.castShadow=true;scene.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(1100,900),new THREE.MeshStandardMaterial({color:0xb8b99a,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-1;ground.receiveShadow=true;scene.add(ground);
+const model=new THREE.Group();scene.add(model);let footprintGroup=null,buildingsGroup=null;
+function distancePointSegment(p,a,b){const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(dx*dx+dz*dz||1)));return Math.hypot(p[0]-(a[0]+t*dx),p[1]-(a[1]+t*dz))}
+function minDistance(p,line){let d=Infinity;for(let i=0;i<line.length-1;i++)d=Math.min(d,distancePointSegment(p,line[i],line[i+1]));return d}
+function addRoad(points,color,width){const pts=points.map(p=>new THREE.Vector3(p[0],.25,p[1]));const curve=new THREE.CatmullRomCurve3(pts);const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(30,points.length*12),width/2,6,false),new THREE.MeshStandardMaterial({color,roughness:.95}));mesh.receiveShadow=true;model.add(mesh)}
+function addBuilding(b,ox,oz){if(!b.points||b.points.length<3)return;const shape=new THREE.Shape();b.points.forEach((p,i)=>{const x=p[0]-ox,z=p[1]-oz;if(i===0)shape.moveTo(x,-z);else shape.lineTo(x,-z)});shape.closePath();const h=Math.max(2.8,Number(b.height)||((Number(b.floors)||1)*3.1));const geo=new THREE.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false});geo.rotateX(-Math.PI/2);const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xe6d9bd,roughness:.95}));mesh.castShadow=true;mesh.receiveShadow=true;buildingsGroup.add(mesh);
+const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BufferGeometry().setFromPoints([])),new THREE.LineBasicMaterial({color:0x9a8b73}));}
+async function start(){const response=await fetch('./data/base/map.json');if(!response.ok)throw Error('No se pudo cargar data/base/map.json');const data=await response.json();const road=data.roads.find(r=>r.name==='Calle Bulería');if(!road)throw Error('No aparece Calle Bulería en el callejero del proyecto');const line=road.points;const ox=line.reduce((a,p)=>a+p[0],0)/line.length,oz=line.reduce((a,p)=>a+p[1],0)/line.length;
+const localLine=line.map(p=>[p[0]-ox,p[1]-oz]);addRoad(localLine,0x777b80,7);
+for(const r of data.roads){if(r===road||!r.points||r.points.length<2)continue;const close=r.points.some(p=>minDistance(p,line)<38);if(close)addRoad(r.points.map(p=>[p[0]-ox,p[1]-oz]),0xb2aaa0,4)}
+buildingsGroup=new THREE.Group();model.add(buildingsGroup);footprintGroup=new THREE.Group();model.add(footprintGroup);
+const near=data.buildings.filter(b=>{if(!b.points?.length)return false;const c=[b.points.reduce((a,p)=>a+p[0],0)/b.points.length,b.points.reduce((a,p)=>a+p[1],0)/b.points.length];return minDistance(c,line)<=85});
+near.forEach(b=>addBuilding(b,ox,oz));
+const groundGrid=new THREE.GridHelper(500,50,0x7b8985,0xaab3ad);groundGrid.position.y=-.8;model.add(groundGrid);
+const mid=localLine[Math.floor(localLine.length/2)];const marker=new THREE.Mesh(new THREE.SphereGeometry(3,18,12),new THREE.MeshStandardMaterial({color:0xc43e32,emissive:0x42100b}));marker.position.set(mid[0],5,mid[1]);model.add(marker);
+const bbox=near.reduce((a,b)=>a+b.points.length,0);details.textContent=near.length+' huellas próximas (radio 85 m desde el eje), alturas y plantas según atributos catastrales disponibles. Trazado de calle tomado del mapa base del proyecto.';status.textContent='Calle Bulería · '+near.length+' edificios';document.querySelector('#reset').click();}
+document.querySelector('#top').onclick=()=>{camera.position.set(0,420,1);controls.target.set(0,0,0);controls.update()};
+document.querySelector('#oblique').onclick=()=>{camera.position.set(170,170,230);controls.target.set(0,0,0);controls.update()};
+document.querySelector('#footprints').onclick=()=>{buildingsGroup.visible=!buildingsGroup.visible};
+document.querySelector('#reset').onclick=()=>{camera.position.set(170,170,230);controls.target.set(0,0,0);controls.update()};
+start().catch(e=>{status.textContent='Error: '+e.message;details.textContent='No se ha podido generar la prueba.';console.error(e)});
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
