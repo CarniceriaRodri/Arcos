@@ -49,7 +49,7 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
  for(const n of nudos.values())for(const{r,s}of n.salidas)if(n.grado>2)(r.cruces||(r.cruces=[])).push({s,n});
  const moviles=[];red.filter(r=>r.T>60&&r.kind!=='service'&&!r.fija).sort((a,b)=>b.vmax-a.vmax||b.T-a.T).slice(0,90).forEach((r,i)=>{for(const sentido of r.ow?[r.ow]:[1,-1])moviles.push({r,s:azar(i,7+sentido)*r.T,v:.75+azar(i,3+sentido)*.25,sentido,c:COLORES[moviles.length%COLORES.length]})});
  /* siempre algunos coches haciendo el recorrido de sentido único del casco */
- const casco=red.find(r=>r.fija);if(casco)for(let i=0;i<6;i++)moviles.push({r:casco,s:casco.T*(i+.3)/6,v:.8+i*.03,sentido:1,c:COLORES[(i*5+1)%COLORES.length]});
+ for(const casco of red.filter(r=>r.fija))for(let i=0;i<4;i++)moviles.push({r:casco,s:casco.T*(i+.3)/4,v:.8+i*.03,sentido:1,c:COLORES[(i*5+1)%COLORES.length]});
  /* cuatro coches más en la calle por la que se pasea */
  const locales=[0,1,2,3].map(i=>({r:null,s:0,v:.7+i*.08,sentido:i%2?1:-1,c:COLORES[(i*3+2)%COLORES.length]}));
  const todos=[...moviles,...locales];todos.forEach((m,i)=>{m.t=tipoDe(i);m.vel=0;m.parado=0;m.ceda=0});
@@ -59,7 +59,7 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
   const en=k=>({x:t.a+t.ux*d-uz*k,z:t.b+t.uz*d+ux*k}),mal=p=>[[0,0],[2.1,.85],[2.1,-.85],[-2.1,.85],[-2.1,-.85],[0,.85],[0,-.85]].some(([l,w])=>dentro(p.x+ux*l-uz*w,p.z+uz*l+ux*w));
   let p=en(o);if(mal(p))p=en(0);m.pos={x:p.x,z:p.z,ux,uz,c:m.c,y:mal(p)?-500:undefined}};
  /* al final de la vía: se toma otra permitida; sin salida, se da la vuelta solo si es de doble sentido */
- const seguir=m=>{const t=m.r.tr[m.sentido>0?m.r.tr.length-1:0],x=t.a+(m.sentido>0?t.ux*t.L:0),z=t.b+(m.sentido>0?t.uz*t.L:0),hx=t.ux*m.sentido,hz=t.uz*m.sentido,op=[];
+ const seguir=m=>{if(m.r.fija){m.s=m.sentido>0?0:m.r.T;return}const t=m.r.tr[m.sentido>0?m.r.tr.length-1:0],x=t.a+(m.sentido>0?t.ux*t.L:0),z=t.b+(m.sentido>0?t.uz*t.L:0),hx=t.ux*m.sentido,hz=t.uz*m.sentido,op=[];
   for(const{r,s}of(nudos.get(clave(x,z))||{salidas:[]}).salidas)if(r!==m.r)for(const k of r.ow?[r.ow]:[1,-1]){if(k>0?s>r.T-2:s<2)continue;const u=tramoDe(r,s+k*.6),giro=(u.ux*k)*hx+(u.uz*k)*hz;if(giro>-.6)op.push({r,s,k,p:giro+Math.random()})}
   if(op.length){const o=op.sort((a,b)=>b.p-a.p)[0];m.r=o.r;m.s=o.s;m.sentido=o.k}else if(!m.r.ow){m.sentido*=-1;m.s=Math.max(0,Math.min(m.r.T,m.s))}else{/* fin de un sentido único sin salida: vuelve a empezar */m.s=m.sentido>0?0:m.r.T;m.vel=0}};
  /* ¿hay que ceder el paso en el próximo cruce? */
@@ -88,6 +88,8 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
    if(yo){const dx=yo.x-x,dz=yo.z-z,f=dx*ux+dz*uz;if(!yo.aire&&f>0&&f<(yo.grande?8:6)&&Math.abs(dx*uz-dz*ux)<1.5){libre=false;porMi=true}}
    if(libre&&d<120)for(const k of[3,4.5]){const px=x+ux*k,pz=z+uz*k;if(ocupa(px,pz,.1,m)||(otros&&otros(px,pz,.5))){libre=false;break}}
    if(libre&&d<120&&m.ceda<4&&ceder(m,yo)){libre=false;m.ceda+=dt}else if(libre&&m.vel>2)m.ceda=0;
+   /* en los recorridos del casco no se quedan trabados entre ellos: tras unos segundos, pasan */
+   if(m.r.fija){if(m.parado>6&&!porMi)m.paso=4;if(m.paso>0&&!porMi){m.paso-=dt;libre=true}}
    let meta=libre?m.r.vmax*m.v:0;
    if(meta){const u=tramoDe(m.r,Math.max(0,Math.min(m.r.T,m.s+7*m.sentido)));if((u.ux*m.sentido)*ux+(u.uz*m.sentido)*uz<.85)meta=Math.min(meta,3)}
    m.vel+=Math.max(-12*dt,Math.min(2.5*dt,meta-m.vel));
