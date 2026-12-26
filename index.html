@@ -2,7 +2,10 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#172c3b"><title>Arcos de la Frontera · 3D</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#a9c5d0;font-family:system-ui,Arial}#scene{position:absolute;inset:0}#hud{position:absolute;top:env(safe-area-inset-top,10px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;color:#fff;text-shadow:0 2px 8px #000}h1{font-size:18px;margin:8px 0 2px}small{font-size:11px}button{pointer-events:auto;border:1px solid #ffffff55;background:#172c3bdc;color:white;border-radius:12px;padding:10px 13px;font-size:14px}#tools{position:absolute;right:12px;top:75px;display:grid;gap:8px}#bottom{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;gap:8px;color:white;text-shadow:0 1px 5px #000;pointer-events:none}#bottom>*{pointer-events:auto}#help{max-width:65%;font-size:11px;background:#172c3bbd;padding:9px 11px;border-radius:10px}#status{font-size:11px;background:#172c3bdc;padding:8px;border-radius:9px}.pill{display:flex;gap:6px}
-#photoPanel{position:absolute;left:12px;top:76px;bottom:78px;width:min(340px,78vw);background:#102635ed;color:white;border:1px solid #ffffff44;border-radius:14px;z-index:5;display:none;overflow:auto;padding:12px;backdrop-filter:blur(8px)}#photoPanel.open{display:block}#photoPanel header{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-12px;background:#102635;padding:6px 0 10px;z-index:2}#photoList{display:grid;grid-template-columns:1fr 1fr;gap:8px}.photo{border:0;padding:0;background:#ffffff16;text-align:left;overflow:hidden;border-radius:9px;color:white}.photo img{width:100%;height:100px;object-fit:cover;display:block}.photo span{display:block;padding:6px;font-size:10px}#walk{position:absolute;right:12px;top:290px;z-index:4}body.walking #walk,body.walking #tools,body.walking #map{display:none}#walkPad{position:absolute;left:50%;bottom:82px;transform:translateX(-50%);display:none;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,48px);gap:6px;z-index:4}#walkPad button{padding:8px;font-size:20px;background:#102635dd}body.walking #walkPad{display:grid}body.walking #help{max-width:90%}#walkExit{display:none;position:absolute;left:12px;top:75px;z-index:5}body.walking #walkExit{display:block}</style></head><body><div id="scene"></div>
+#photoPanel{position:absolute;left:12px;top:76px;bottom:78px;width:min(340px,78vw);background:#102635ed;color:white;border:1px solid #ffffff44;border-radius:14px;z-index:5;display:none;overflow:auto;padding:12px;backdrop-filter:blur(8px)}#photoPanel.open{display:block}#photoPanel header{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-12px;background:#102635;padding:6px 0 10px;z-index:2}#photoList{display:grid;grid-template-columns:1fr 1fr;gap:8px}.photo{border:0;padding:0;background:#ffffff16;text-align:left;overflow:hidden;border-radius:9px;color:white}.photo img{width:100%;height:100px;object-fit:cover;display:block}.photo span{display:block;padding:6px;font-size:10px}#walk{position:absolute;right:12px;top:290px;z-index:4}body.walking #walk,body.walking #tools,body.walking #map{display:none}#walkPad{position:absolute;left:50%;bottom:82px;transform:translateX(-50%);display:none;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,48px);gap:6px;z-index:4}#walkPad button{padding:8px;font-size:20px;background:#102635dd}body.walking #walkPad{display:grid}body.walking #help{max-width:90%}#elegir{display:none;position:absolute;right:12px;top:76px;z-index:5;gap:6px;flex-direction:column}body.walking #elegir{display:flex}
+#saltar{display:none;position:absolute;right:8px;bottom:96px;z-index:5;font-size:17px;padding:16px 12px;background:#b45309ee}body.walking #saltar{display:block}
+body.walking #buscar{top:124px!important}
+#walkExit{display:none;position:absolute;left:12px;top:75px;z-index:5}body.walking #walkExit{display:block}</style></head><body><div id="scene"></div>
 <div id="hud"><div><h1>ARCOS DE LA FRONTERA · 3D</h1><small>Explora el pueblo • Datos abiertos • LiDAR PNOA © IGN/CNIG</small></div><div class="pill"><button id="day">☀ Día</button><button id="map">Vista aérea</button></div></div>
 <button id="walk">🚶 Recorrer calles</button><button id="walkExit">Salir del paseo</button><div id="walkPad"><span></span><button data-move="forward">▲</button><span></span><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div><div id="photoPanel"><header><b>Arcos · recorrido fotográfico</b><button id="closePhotos">✕</button></header><p id="photoCount">Cargando fotografías públicas…</p><div id="photoList"></div></div><div id="tools"><button id="up">＋</button><button id="down">－</button><button id="reset">⌖ Centrar</button><button id="towerView">🏛 Torre</button><button id="photos">📷 Fotos</button></div>
 <div id="bottom"><div id="help">Arrastra para girar · Pellizca para acercar · En ordenador: ratón y rueda</div><div id="status">Preparando mapa…</div></div>
@@ -15,6 +18,8 @@ import {santaMaria} from './santamaria.js';
 import {casasCabildo} from './casas.js';
 import {VIAS,coches,rotulos,fueraDeCalzada} from './calle.js';
 import {buscador} from './buscador.js';
+import {paseo} from './paseo.js';
+import {cuesta,esDeLaCuesta,CUESTA} from './cuesta.js';
 import {bloqueBuleria,BULERIA} from './buleria.js';
 const host=document.querySelector('#scene'),status=document.querySelector('#status');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc4d5);scene.fog=new THREE.Fog(0x9fc4d5,900,2600);
@@ -58,7 +63,7 @@ function applyOrtho(path){
   mesh.rotation.x=-Math.PI/2;mesh.position.y=-1.5;mesh.material.side=THREE.DoubleSide;scene.add(mesh);
  });
 }
-let roadData=[],moverCoches=null,ponerRotulos=null,volar=null;
+let roadData=[],moverCoches=null,ponerRotulos=null,volar=null,listaEdificios=[],muñeco=null;
 /* cada tipo de vía con su ancho y color; línea central en carreteras y peldaños en las escaleras */
 function pintarVias(lista){const vias=lista.filter(r=>!/motorway|trunk/.test(r.kind));
  const conAcera=/^(residential|tertiary|secondary|unclassified|living_street)/,ancho=r=>(VIAS[r.kind]||[4])[0];
@@ -159,15 +164,24 @@ function addBuleria(list){const r=bloqueBuleria(list,heightAt);if(!r)return;
  for(const [color,pos] of Object.entries(r.capas)){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
   const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color,side:THREE.DoubleSide}));m.castShadow=true;m.receiveShadow=true;m.userData.ranges=[[pos.length/3,r.b]];buildings.add(m)}
  for(const b of list)if(String(b.id).startsWith(BULERIA)){casasHechas.add(b.id);byId.set(b.id,b)}}
+/* Cuesta de Belén (cuesta.js), modelada a partir de un vídeo del usuario */
+function addCuesta(list){const r=cuesta(list,heightAt);
+ for(const [color,pos] of Object.entries(r.capas)){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+  const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color,side:THREE.DoubleSide}));m.castShadow=true;m.receiveShadow=true;m.userData.ranges=[[pos.length/3,r.edificios[0]]];buildings.add(m)}
+ for(const c of r.carteles){const lienzo=document.createElement('canvas');lienzo.width=170;lienzo.height=200;const q=lienzo.getContext('2d');q.fillStyle='#efe6cf';q.fillRect(0,0,170,200);q.strokeStyle='#8a4a22';q.lineWidth=10;q.strokeRect(5,5,160,190);
+  q.fillStyle='#5a2f1c';q.textAlign='center';q.font='bold 30px serif';c.texto.forEach((t,i)=>q.fillText(t,85,62+i*46));
+  const tx=new THREE.CanvasTexture(lienzo);tx.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(c.an,c.al),new THREE.MeshLambertMaterial({map:tx}));m.position.set(c.x,c.y,c.z);m.rotation.y=c.yaw;scene.add(m)}
+ for(const b of r.edificios){casasHechas.add(b.id);byId.set(b.id,b)}}
 /* Casas de todo el pueblo (casas.js) */
 let casasHechas=new Set();
 function addCasas(list,conFoto){
- const omitir=(b,x,z)=>String(b.id).startsWith(BULERIA)||conFoto.has(b.id)||MONUMENTS.some(([x0,x1,z0,z1])=>x>x0&&x<x1&&z>z0&&z<z1)||String(b.id).includes('9508701TF4790N');
+ const omitir=(b,x,z)=>esDeLaCuesta(b)||String(b.id).startsWith(BULERIA)||conFoto.has(b.id)||MONUMENTS.some(([x0,x1,z0,z1])=>x>x0&&x<x1&&z>z0&&z<z1)||String(b.id).includes('9508701TF4790N');
  const {capas,hechos,rangos}=casasCabildo(list,heightAt,omitir,roadData);casasHechas=hechos;
  for(const [clave,pos] of Object.entries(capas)){const color=clave.split('|')[0];const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
   const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color,side:THREE.DoubleSide}));m.castShadow=true;m.receiveShadow=true;m.userData.ranges=rangos[clave]||[];buildings.add(m)}
  for(const b of list)if(hechos.has(b.id))byId.set(b.id,b);
  addBuleria(list);
+ addCuesta(list);
 }
 /* Almenas en el perímetro del castillo */
 function addBattlements(list){const b=list.find(x=>x.id==='ES.SDGC.BU.9408706TF4790N_part1');if(!b)return;
@@ -301,10 +315,10 @@ function addStreetTrees(buildingData, roadsData){
  const group=new THREE.Group();group.add(trunks,crowns);scene.add(group);
 }
 function terrain(){const geo=new THREE.PlaneGeometry(2200,2200,40,40);geo.rotateX(-Math.PI/2);const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,Math.sin(x*.006)*4+Math.cos(z*.005)*5+Math.sin((x+z)*.012)*2)}geo.computeVertexNormals();const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x9da987,roughness:1,side:THREE.DoubleSide}));m.position.y=-3;scene.add(m);ground.visible=false;}
-try{let res=await fetch('./data/map.json');let usingBase=false;if(!res.ok){res=await fetch('./data/base/map.json');usingBase=true}if(!res.ok)throw Error('No se encuentra el mapa generado ni el mapa base');const data=await res.json();if(usingBase)data.ortho='./data/base/ortho.jpg';roadData=data.roads;if(data.bounds){const [w,s0,e,n]=data.bounds,k=111000*Math.cos(data.center[0]*Math.PI/180);TW=(e-w)*k;TD=(n-s0)*111000}if(data.terrain)data.terrain.ortho=data.ortho;applyTerrain(data.terrain);await loadOrtho(data.ortho);data.buildings=fixMonuments(data.buildings);const fach=await fetch('./data/facades.json').then(r=>r.ok?r.json():[]).catch(()=>[]);addCasas(data.buildings,new Set(fach.map(f=>f.id)));for(const b of data.buildings)if(!casasHechas.has(b.id))addBuilding(b);flush();addBattlements(data.buildings);addPhotoWalls();fetch('./data/facades.json').then(r=>r.ok?r.json():[]).then(l=>{l.forEach(addFacade);addHistoricDetails(data.buildings)}).catch(e=>console.warn('Fachadas',e));pintarVias(data.roads);if(!data.terrain)terrain();moverCoches=coches(THREE,mergeGeometries,scene,data.roads,data.buildings,heightAt);ponerRotulos=rotulos(THREE,scene,data.pois,heightAt);if(data.trees&&data.trees.length)addLidarTrees(fueraDeCalzada(data.trees,data.roads));else addStreetTrees(data.buildings,data.roads);status.textContent=data.buildings.length.toLocaleString('es')+' edificios · '+data.roads.length.toLocaleString('es')+' calles · '+(data.terrain?'relieve IGN':'relieve aproximado');if(data.center){const gy=heightAt(0,0);controls.target.set(0,gy,0);camera.position.set(480,gy+430,570)}}catch(e){status.textContent='Esperando datos · '+e.message;terrain();const label=document.createElement('div');label.style.cssText='position:absolute;inset:40% 8% auto;text-align:center;color:#233b49;background:#ffffffd9;padding:18px;border-radius:14px';label.innerHTML='<b>El mapa está en construcción</b><br>El generador descargará los edificios y calles públicos en la primera ejecución de GitHub Actions.';host.appendChild(label)}
+try{let res=await fetch('./data/map.json');let usingBase=false;if(!res.ok){res=await fetch('./data/base/map.json');usingBase=true}if(!res.ok)throw Error('No se encuentra el mapa generado ni el mapa base');const data=await res.json();if(usingBase)data.ortho='./data/base/ortho.jpg';roadData=data.roads;for(const r of roadData)if(r.name===CUESTA){r.points=cuesta([],()=>0).eje;r.kind='residential'}if(data.bounds){const [w,s0,e,n]=data.bounds,k=111000*Math.cos(data.center[0]*Math.PI/180);TW=(e-w)*k;TD=(n-s0)*111000}if(data.terrain)data.terrain.ortho=data.ortho;applyTerrain(data.terrain);await loadOrtho(data.ortho);data.buildings=fixMonuments(data.buildings);const fach=await fetch('./data/facades.json').then(r=>r.ok?r.json():[]).catch(()=>[]);addCasas(data.buildings,new Set(fach.map(f=>f.id)));for(const b of data.buildings)if(!casasHechas.has(b.id))addBuilding(b);flush();addBattlements(data.buildings);addPhotoWalls();fetch('./data/facades.json').then(r=>r.ok?r.json():[]).then(l=>{l.forEach(addFacade);addHistoricDetails(data.buildings)}).catch(e=>console.warn('Fachadas',e));pintarVias(data.roads.filter(r=>r.name!==CUESTA));listaEdificios=data.buildings;if(!data.terrain)terrain();moverCoches=coches(THREE,mergeGeometries,scene,data.roads,data.buildings,heightAt);ponerRotulos=rotulos(THREE,scene,data.pois,heightAt);if(data.trees&&data.trees.length)addLidarTrees(fueraDeCalzada(data.trees,data.roads));else addStreetTrees(data.buildings,data.roads);status.textContent=data.buildings.length.toLocaleString('es')+' edificios · '+data.roads.length.toLocaleString('es')+' calles · '+(data.terrain?'relieve IGN':'relieve aproximado');if(data.center){const gy=heightAt(0,0);controls.target.set(0,gy,0);camera.position.set(480,gy+430,570)}}catch(e){status.textContent='Esperando datos · '+e.message;terrain();const label=document.createElement('div');label.style.cssText='position:absolute;inset:40% 8% auto;text-align:center;color:#233b49;background:#ffffffd9;padding:18px;border-radius:14px';label.innerHTML='<b>El mapa está en construcción</b><br>El generador descargará los edificios y calles públicos en la primera ejecución de GitHub Actions.';host.appendChild(label)}
 const panel=document.querySelector('#photoPanel'), photoList=document.querySelector('#photoList'), photoCount=document.querySelector('#photoCount');
 let walking=false,walkYaw=0,walkPitch=0;
-const EYE=1.8;let nodes=null,cur=0,path=[],saved=null,lastT=0,down=null;
+let nodes=null,cur=0,path=[],saved=null,lastT=0,down=null;
 const arrows=new THREE.Group();scene.add(arrows);
 const arrowShape=new THREE.Shape();[[0,.9],[.8,-.2],[.4,-.2],[0,.3],[-.4,-.2],[-.8,-.2]].forEach((p,i)=>i?arrowShape.lineTo(p[0],p[1]):arrowShape.moveTo(p[0],p[1]));
 const arrowGeo=new THREE.ShapeGeometry(arrowShape);arrowGeo.rotateX(Math.PI/2);
@@ -340,9 +354,9 @@ function setWalking(on){
   if(!roadData.length)return;if(!nodes)buildGraph();const start=nearest(controls.target.x,controls.target.z);if(start.i<0)return;
   saved={pos:camera.position.clone(),target:controls.target.clone()};
   walking=true;chosen='';cur=start.i;path=[];walkPitch=0;const a=nodes[cur],b=nodes[a.n[0]];walkYaw=Math.atan2(b.x-a.x,b.z-a.z);
-  panel.classList.remove('open');controls.enabled=false;camera.fov=70;camera.position.set(a.x,heightAt(a.x,a.z)+EYE,a.z);streetName();
+  panel.classList.remove('open');controls.enabled=false;camera.fov=65;muñeco.empezar(a.x,a.z,walkYaw);if(moverCoches)moverCoches.calle(a.name,a.x,a.z);streetName();
  }else{
-  walking=false;path=[];arrows.clear();controls.enabled=true;camera.fov=48;camera.position.copy(saved.pos);controls.target.copy(saved.target);
+  walking=false;path=[];arrows.clear();muñeco.terminar();controls.enabled=true;camera.fov=48;camera.position.copy(saved.pos);controls.target.copy(saved.target);
   document.querySelector('#help').textContent='Arrastra para girar · Pellizca para acercar · En ordenador: ratón y rueda';controls.update();
  }
  camera.updateProjectionMatrix();document.body.classList.toggle('walking',on);showArrows();
@@ -369,6 +383,10 @@ renderer.domElement.addEventListener('pointerdown',e=>{if(!walking)return;finger
 renderer.domElement.addEventListener('pointermove',e=>{if(!walking||!down||down.id!==e.pointerId)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down.x=e.clientX;down.y=e.clientY;down.moved+=Math.abs(dx)+Math.abs(dy);walkYaw+=dx*.004;walkPitch=Math.max(-1.15,Math.min(1.15,walkPitch+dy*.003))});
 renderer.domElement.addEventListener('pointerup',e=>{if(!down||down.id!==e.pointerId)return;const t=down.moved<10;down=null;if(walking&&t)tap(e)});
 renderer.domElement.addEventListener('pointercancel',()=>{down=null});
+/* salto: avanza por la calle pasando por encima de lo que haya delante */
+function brincar(){if(!walking||!muñeco.saltar())return;if(!path.length)go(ahead(walkYaw,muñeco.LARGO))}
+muñeco=paseo(THREE,{escena:scene,camara:camera,heightAt,edificios:()=>listaEdificios,boton:brincar});
+addEventListener('keydown',e=>{if(e.code==='Space'&&walking){e.preventDefault();brincar()}});
 document.querySelector('#walk').onclick=()=>setWalking(true);
 document.querySelector('#walkExit').onclick=()=>setWalking(false);
 document.querySelectorAll('[data-move]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.move)));
@@ -401,14 +419,15 @@ let night=false;document.querySelector('#day').onclick=()=>{night=!night;scene.b
 let aerial=false;document.querySelector('#map').onclick=()=>{aerial=!aerial;view(aerial?0:450,aerial?1100:430,aerial?1:570);document.querySelector('#map').textContent=aerial?'Vista 3D':'Vista aérea'};
 const zoom=k=>{camera.position.sub(controls.target).multiplyScalar(k).add(controls.target);controls.update()};const view=(x,y,z)=>{const gy=heightAt(0,0);controls.target.set(0,gy,0);camera.position.set(x,gy+y,z);controls.update()};document.querySelector('#up').onclick=()=>zoom(.82);document.querySelector('#down').onclick=()=>zoom(1.22);document.querySelector('#reset').onclick=()=>view(430,390,520);document.querySelector('#towerView').onclick=()=>{if(historicTowerFocus){controls.target.copy(historicTowerFocus);camera.position.set(historicTowerFocus.x-21,historicTowerFocus.y+17,historicTowerFocus.z+44);controls.update()}};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-function animate(t=0){requestAnimationFrame(animate);const dt=Math.min(.05,(t-lastT)/1000)||0;lastT=t;if(moverCoches)moverCoches(dt);if(volar&&volar(dt)){renderer.render(scene,camera);return}if(ponerRotulos)ponerRotulos(dt,camera,walking?camera.position:controls.target);if(walking){
- let step=18*dt;
- while(path.length&&step>0){const a=typeof path[0]==='number'?nodes[path[0]]:path[0],dx=a.x-camera.position.x,dz=a.z-camera.position.z,l=Math.hypot(dx,dz);
-  if(l<=step){camera.position.x=a.x;camera.position.z=a.z;step-=l;const q=path.shift();cur=typeof q==='number'?q:nearest(a.x,a.z).i;if(!path.length){showArrows();streetName()}}
-  else{camera.position.x+=dx/l*step;camera.position.z+=dz/l*step;step=0}}
- camera.position.y=heightAt(camera.position.x,camera.position.z)+EYE;
- const cp=Math.cos(walkPitch),look=new THREE.Vector3(Math.sin(walkYaw)*cp,Math.sin(walkPitch),Math.cos(walkYaw)*cp);
- camera.lookAt(camera.position.clone().add(look));
+function animate(t=0){requestAnimationFrame(animate);const dt=Math.min(.05,(t-lastT)/1000)||0;lastT=t;const yo=walking?muñeco.yo:null;
+ if(moverCoches)moverCoches(dt,yo&&{x:yo.x,z:yo.z,aire:muñeco.enAire});if(volar&&volar(dt)){renderer.render(scene,camera);return}if(ponerRotulos)ponerRotulos(dt,camera,walking?yo:controls.target);if(walking){
+ let step=(muñeco.enAire?muñeco.LARGO/muñeco.DUR:6.5)*dt;
+ while(path.length&&step>0){const a=typeof path[0]==='number'?nodes[path[0]]:path[0],dx=a.x-yo.x,dz=a.z-yo.z,l=Math.hypot(dx,dz);
+  /* un coche delante corta el paso hasta que se salta */
+  if(!muñeco.enAire&&moverCoches&&l>.05&&moverCoches.choca(yo.x,yo.z,dx/l,dz/l)){path=[];showArrows();document.querySelector('#help').textContent='🚗 Coche delante: pulsa ⤴ Saltar';break}
+  if(l<=step){yo.x=a.x;yo.z=a.z;step-=l;const q=path.shift();cur=typeof q==='number'?q:nearest(a.x,a.z).i;if(!path.length){showArrows();streetName()}if(moverCoches&&nodes[cur].name)moverCoches.calle(nodes[cur].name,a.x,a.z)}
+  else{yo.x+=dx/l*step;yo.z+=dz/l*step;step=0}}
+ walkYaw=muñeco.cuadro(dt,walkYaw,walkPitch);
  }else{controls.update();const gh=heightAt(camera.position.x,camera.position.z)+4;if(camera.position.y<gh)camera.position.y=gh;const th=heightAt(controls.target.x,controls.target.z);if(controls.target.y<th)controls.target.y=th;}
  renderer.render(scene,camera)}animate();
 </script></body></html>

@@ -13,7 +13,7 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
  const dentro=(x,z)=>(celda.get(Math.floor(x/40)+','+Math.floor(z/40))||[]).some(P=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[c,d]=P[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)r=!r}return r});
  const APARCA={residential:.3,tertiary:.2,service:.25,secondary:.1,unclassified:.2};
  const lista=[];
- vias.forEach((v,n)=>{const p=APARCA[v.kind];if(!p)return;const ancho=VIAS[v.kind][0];let resto=6;
+ vias.forEach((v,n)=>{const p=APARCA[v.kind];if(!p||v.name==='Calle Cuesta de Belén')return;const ancho=VIAS[v.kind][0];let resto=6;
   for(let s=0;s<v.points.length-1;s++){const[x0,z0]=v.points[s],[x1,z1]=v.points[s+1],L=Math.hypot(x1-x0,z1-z0);if(L<.5)continue;const ux=(x1-x0)/L,uz=(z1-z0)/L;
    for(;resto<L-3;resto+=7){const r=azar(n,s*100+resto);if(r>p||resto<3)continue;const lado=azar(resto,n)<.5?1:-1,o=ancho/2-.85,x=x0+ux*resto-uz*o*lado,z=z0+uz*resto+ux*o*lado;
     if([1,-1].some(k=>dentro(x0+ux*resto-uz*(ancho/2+1.3)*k,z0+uz*resto+ux*(ancho/2+1.3)*k)))continue;
@@ -36,16 +36,39 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
   [mergeGeometries([bloque(.3,.16,.06,-.62,.78,-2.12),bloque(.3,.16,.06,.62,.78,-2.12)]),'#b3201c']];
  const o=new THREE.Object3D(),col=new THREE.Color();
  const crear=n=>PIEZAS.map(([geo,c])=>{const m=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:c||0xffffff}),n);escena.add(m);return m});
- const poner=(mallas,i,c)=>{const y0=heightAt(c.x,c.z)+.4,ya=heightAt(c.x+c.ux*1.5,c.z+c.uz*1.5),yb=heightAt(c.x-c.ux*1.5,c.z-c.uz*1.5),cab=Math.atan2(ya-yb,3);
+ const poner=(mallas,i,c)=>{const y0=(c.y??heightAt(c.x,c.z))+.55,ya=heightAt(c.x+c.ux*1.5,c.z+c.uz*1.5),yb=heightAt(c.x-c.ux*1.5,c.z-c.uz*1.5),cab=Math.atan2(ya-yb,3);
   o.position.set(c.x,y0,c.z);o.rotation.set(-cab,Math.atan2(c.ux,c.uz),0,'YXZ');o.updateMatrix();mallas.forEach((m,k)=>{m.setMatrixAt(i,o.matrix);if(!PIEZAS[k][1])m.setColorAt(i,col.set(c.c))})};
  const sectores=new Map();for(const c of lista){const k=Math.floor(c.x/400)+','+Math.floor(c.z/400);(sectores.get(k)||sectores.set(k,[]).get(k)).push(c)}
  for(const t of sectores.values()){const m=crear(t.length);t.forEach((c,i)=>poner(m,i,c));m.forEach(e=>e.computeBoundingSphere())}
- /* en marcha: por las carreteras largas, circulando por la derecha */
- const rutas=vias.filter(v=>v.kind==='secondary'||v.kind==='tertiary').map(v=>{const tr=[];let T=0;for(let s=0;s<v.points.length-1;s++){const[a,b]=v.points[s],[c,d]=v.points[s+1],L=Math.hypot(c-a,d-b);if(L<.5)continue;tr.push({a,b,ux:(c-a)/L,uz:(d-b)/L,ini:T,L});T+=L}return{tr,T}}).filter(r=>r.T>90).sort((a,b)=>b.T-a.T).slice(0,45);
- const moviles=rutas.map((r,i)=>({r,s:azar(i,7)*r.T,v:6+azar(i,3)*5,sentido:i%2?1:-1,c:COLORES[i%COLORES.length]}));
- const mm=crear(moviles.length);mm.forEach(m=>m.frustumCulled=false);
- return dt=>{moviles.forEach((m,i)=>{m.s=(m.s+m.v*m.sentido*dt+m.r.T)%m.r.T;const t=m.r.tr.find(t=>m.s<t.ini+t.L)||m.r.tr[m.r.tr.length-1],d=m.s-t.ini,ux=t.ux*m.sentido,uz=t.uz*m.sentido;
-   poner(mm,i,{x:t.a+t.ux*d-uz*1.5,z:t.b+t.uz*d+ux*1.5,ux,uz,c:m.c})});mm.forEach(e=>{e.instanceMatrix.needsUpdate=true;if(e.instanceColor)e.instanceColor.needsUpdate=true})}}
+ /* en marcha: coches subiendo y bajando, cada uno por su lado; se paran si tienen delante al muñeco */
+ const ruta=pts=>{const tr=[];let T=0;for(let s=0;s<pts.length-1;s++){const[a,b]=pts[s],[c,d]=pts[s+1],L=Math.hypot(c-a,d-b);if(L<.5)continue;tr.push({a,b,ux:(c-a)/L,uz:(d-b)/L,ini:T,L});T+=L}return{tr,T}};
+ const lado=k=>Math.min(1.5,Math.max(1.1,(VIAS[k]||[4])[0]/2-1.2));
+ const rutas=vias.filter(v=>/^(secondary|tertiary|residential|unclassified|living_street)$/.test(v.kind)).map(v=>({...ruta(v.points),lado:lado(v.kind),n:v.kind[0]==='s'||v.kind[0]==='t'?1:0})).filter(r=>r.T>60).sort((a,b)=>b.n-a.n||b.T-a.T).slice(0,90);
+ const moviles=[];rutas.forEach((r,i)=>{for(const sentido of[1,-1])moviles.push({r,s:azar(i,7+sentido)*r.T,v:4+azar(i,3+sentido)*4,sentido,c:COLORES[moviles.length%COLORES.length]})});
+ /* cuatro coches más en la calle por la que se pasea */
+ const locales=[0,1,2,3].map(i=>({r:null,s:0,v:3.5+i*.5,sentido:i%2?1:-1,c:COLORES[(i*3+2)%COLORES.length]}));
+ const todos=[...moviles,...locales];
+ const mm=crear(todos.length);mm.forEach(m=>m.frustumCulled=false);
+ const situar=m=>{const t=m.r.tr.find(t=>m.s<t.ini+t.L)||m.r.tr[m.r.tr.length-1],d=m.s-t.ini,ux=t.ux*m.sentido,uz=t.uz*m.sentido,o=m.r.lado;m.pos={x:t.a+t.ux*d-uz*o,z:t.b+t.uz*d+ux*o,ux,uz,c:m.c}};
+ const oculto={x:0,z:0,ux:0,uz:1,c:'#000000',y:-500};
+ const actualizar=(dt,yo)=>{todos.forEach((m,i)=>{if(!m.r){poner(mm,i,oculto);return}
+   let avanza=true;if(yo&&m.pos){const dx=yo.x-m.pos.x,dz=yo.z-m.pos.z,f=dx*m.pos.ux+dz*m.pos.uz;if(!yo.aire&&f>0&&f<5&&Math.abs(dx*m.pos.uz-dz*m.pos.ux)<1.5)avanza=false}
+   if(avanza||!m.pos){m.s=(m.s+m.v*m.sentido*dt+m.r.T)%m.r.T;situar(m)}poner(mm,i,m.pos)});
+  mm.forEach(e=>{e.instanceMatrix.needsUpdate=true;if(e.instanceColor)e.instanceColor.needsUpdate=true})};
+ /* une los trozos de una misma calle y reparte los cuatro coches lejos del muñeco */
+ let actual=null;
+ actualizar.calle=(nombre,x,z,kind)=>{if(nombre===actual)return;actual=nombre;const trozos=vias.filter(v=>v.name===nombre&&nombre).map(v=>v.points.slice());
+  if(!trozos.length){locales.forEach(m=>{m.r=null;m.pos=null});return}
+  const cerca=p=>Math.min(...p.map(q=>Math.hypot(q[0]-x,q[1]-z)));trozos.sort((a,b)=>cerca(a)-cerca(b));
+  const linea=trozos.shift(),igual=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<1;
+  for(let hay=true;hay;){hay=false;for(let k=0;k<trozos.length;k++){const t=trozos[k],A=linea[0],Z=linea[linea.length-1],a=t[0],b=t[t.length-1];
+     if(igual(Z,a))linea.push(...t.slice(1));else if(igual(Z,b))linea.push(...t.reverse().slice(1));else if(igual(A,b))linea.unshift(...t.slice(0,-1));else if(igual(A,a))linea.unshift(...t.reverse().slice(0,-1));else continue;trozos.splice(k,1);hay=true;break}}
+  const via=vias.find(v=>v.name===nombre),r={...ruta(linea),lado:lado(via.kind)};if(r.T<15){locales.forEach(m=>{m.r=null;m.pos=null});return}
+  let s0=0,mejor=1e9;for(const t of r.tr){const d=Math.hypot(t.a-x,t.b-z);if(d<mejor){mejor=d;s0=t.ini}}
+  locales.forEach((m,i)=>{m.r=r;m.pos=null;m.s=(s0+[22,-18,48,-44][i]+r.T*4)%r.T;situar(m)})};
+ /* ¿hay un coche justo delante? (aparcado o en marcha) */
+ actualizar.choca=(x,z,ux,uz)=>{const mira=c=>{const dx=c.x-x,dz=c.z-z,f=dx*ux+dz*uz;return f>0&&f<3.4&&Math.abs(dx*uz-dz*ux)<1.25};return lista.some(mira)||todos.some(m=>m.pos&&mira(m.pos))};
+ return actualizar}
 
 const ICONOS={restaurant:'🍴',bar:'🍺',cafe:'☕',fast_food:'🍔',pharmacy:'💊',bank:'🏦',atm:'🏧',fuel:'⛽',supermarket:'🛒',convenience:'🛒',butcher:'🥩',bakery:'🥖',hotel:'🛏',guest_house:'🛏',hostel:'🛏',museum:'🏛',viewpoint:'👀',information:'ℹ',townhall:'🏛',police:'👮',school:'🏫',clinic:'🏥',hospital:'🏥',hairdresser:'✂',clothes:'👕',post_office:'✉'};
 export function rotulos(THREE,escena,pois,heightAt){

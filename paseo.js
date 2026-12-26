@@ -1,0 +1,34 @@
+/* Paseo en tercera persona: muñeco a elegir, cámara detrás y salto para pasar por encima de los coches. */
+import {persona} from './persona.js';
+const DUR=.95,ALTO=2.15,LARGO=7.5;
+export function paseo(THREE,{escena,camara,heightAt,edificios,boton}){
+ const yo=new THREE.Vector3();let tipo='hombre';try{tipo=localStorage.getItem('muneco')||tipo}catch(e){}
+ const muñecos={},activo=()=>muñecos[tipo]||(muñecos[tipo]=(()=>{const p=persona(THREE,tipo);escena.add(p);return p})());
+ let salto=null,rumbo=0,dist=4.4,antes={x:0,z:0},dentro=null,celdas=null;
+ const elegir=document.createElement('div');elegir.id='elegir';
+ const botones=['hombre','mujer'].map(t=>{const b=document.createElement('button');b.textContent=t==='hombre'?'👨 Hombre':'👩 Mujer';
+  b.onclick=()=>{activo().visible=false;tipo=t;try{localStorage.setItem('muneco',t)}catch(e){}marcar()};elegir.append(b);return[t,b]});
+ const marcar=()=>botones.forEach(([t,b])=>b.style.outline=t===tipo?'3px solid #ffd45c':'none');marcar();
+ const saltar=document.createElement('button');saltar.id='saltar';saltar.textContent='⤴ Saltar';document.body.append(elegir,saltar);
+ /* huellas en rejilla, para que la cámara no se meta dentro de las casas */
+ const rejilla=()=>{const m=new Map();for(const b of edificios()){const X=b.points.map(p=>p[0]),Z=b.points.map(p=>p[1]);
+   for(let i=Math.floor(Math.min(...X)/30);i<=Math.floor(Math.max(...X)/30);i++)for(let j=Math.floor(Math.min(...Z)/30);j<=Math.floor(Math.max(...Z)/30);j++){const k=i+','+j;(m.get(k)||m.set(k,[]).get(k)).push(b.points)}}return m};
+ const ocupado=(x,z)=>(celdas.get(Math.floor(x/30)+','+Math.floor(z/30))||[]).some(P=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[c,d]=P[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)r=!r}return r});
+ const api={yo,LARGO,DUR,
+  get enAire(){return salto!==null},
+  empezar(x,z,yaw){yo.set(x,heightAt(x,z),z);antes={x,z};rumbo=yaw;salto=null;dist=4.4;const p=activo();p.visible=true;p.position.copy(yo);p.rotation.y=yaw;if(!celdas&&edificios().length)celdas=rejilla()},
+  terminar(){for(const p of Object.values(muñecos))p.visible=false},
+  saltar(){if(salto!==null)return false;salto=0;return true},
+  /* coloca el muñeco y la cámara; devuelve el rumbo de la cámara, que sigue las curvas al avanzar */
+  cuadro(dt,yaw,pitch){const dx=yo.x-antes.x,dz=yo.z-antes.z,v=dt?Math.hypot(dx,dz)/dt:0;antes={x:yo.x,z:yo.z};
+   if(v>.3){rumbo=Math.atan2(dx,dz);const d=Math.atan2(Math.sin(rumbo-yaw),Math.cos(rumbo-yaw));if(Math.abs(d)<1.9)yaw+=d*Math.min(1,dt*2.5)}else rumbo+=Math.atan2(Math.sin(yaw-rumbo),Math.cos(yaw-rumbo))*Math.min(1,dt*8);
+   if(salto!==null){salto+=dt/DUR;if(salto>=1)salto=null}
+   const sube=salto===null?0:4*ALTO*salto*(1-salto);yo.y=heightAt(yo.x,yo.z);
+   const p=activo();p.visible=true;p.position.set(yo.x,yo.y+.55+sube,yo.z);p.rotation.y=rumbo;p.userData.animar(dt,v,salto);
+   const sx=Math.sin(yaw),sz=Math.cos(yaw),atras=4.4*Math.cos(Math.min(.9,Math.abs(pitch)));let libre=atras;
+   if(celdas&&!ocupado(yo.x,yo.z))for(let d=.6;d<=atras;d+=.3)if(ocupado(yo.x-sx*d,yo.z-sz*d)){libre=Math.max(1.2,d-.4);break}
+   dist+=(libre-dist)*Math.min(1,dt*(libre<dist?20:3));
+   const cx=yo.x-sx*dist,cz=yo.z-sz*dist,cy=Math.max(heightAt(cx,cz)+1.2,yo.y+2.9+sube*.35+(4.4-dist)*.35-pitch*3);
+   camara.position.set(cx,cy,cz);camara.lookAt(yo.x+sx*2.5,yo.y+1.75+sube*.5+pitch*2.5,yo.z+sz*2.5);return yaw}};
+ saltar.onclick=()=>boton();
+ return api}

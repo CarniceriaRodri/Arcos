@@ -1,8 +1,8 @@
 /* Buscador de calles. Al elegir una, un muñeco vuela hasta allí y empieza el paseo a pie. */
 export function buscador(THREE,{escena,camara,controles,heightAt,vias,pasear,paseando,mirar}){
  const limpio=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
- const boton=document.createElement('button');boton.textContent='🔎 Buscar calle';boton.style.cssText='position:absolute;left:12px;top:76px;z-index:6';
- const panel=document.createElement('div');panel.style.cssText='position:absolute;left:12px;top:122px;width:min(320px,calc(100vw - 24px));max-height:45vh;display:none;flex-direction:column;gap:6px;z-index:7;background:#102635f2;border:1px solid #ffffff44;border-radius:12px;padding:8px';
+ const boton=document.createElement('button');boton.id='buscar';boton.textContent='🔎 Buscar calle';boton.style.cssText='position:absolute;left:12px;top:76px;z-index:6';
+ const panel=document.createElement('div');panel.style.cssText='position:absolute;left:12px;top:172px;width:min(320px,calc(100vw - 24px));max-height:45vh;display:none;flex-direction:column;gap:6px;z-index:7;background:#102635f2;border:1px solid #ffffff44;border-radius:12px;padding:8px';
  const campo=document.createElement('input');campo.type='search';campo.placeholder='Nombre de la calle';campo.style.cssText='font-size:16px;padding:9px;border-radius:8px;border:0;width:100%';
  const lista=document.createElement('div');lista.style.cssText='overflow:auto;display:flex;flex-direction:column;gap:4px';
  panel.append(campo,lista);document.body.append(boton,panel);
