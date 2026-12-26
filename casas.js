@@ -72,15 +72,18 @@ export function casasCabildo(buildings,heightAt,omitir,vias){
      const balcon=!puerta&&f===1&&(plaza?k%2===0:r(k+5)<.25),cierro=!puerta&&!plaza&&f===1&&!balcon&&r(k+11)<.2;
      if(lejos){ /* versión ligera: huecos planos */
       const plano=(an2,y0,al2,s,c)=>{const q=(d,y1)=>[w.a[0]+w.ux*(x+d)+w.nx*s,y1,w.a[1]+w.uz*(x+d)+w.nz*s];quad(c,q(-an2/2,y0),q(an2/2,y0),q(an2/2,y0+al2),q(-an2/2,y0+al2))};
-      plano(an+.3,yb-(puerta?0:.12),al+(puerta?.16:.28),.04,albero?'#d9a63f':'#ffffff');plano(an,yb,al,.07,puerta?'#4a2a1a':'#33261f');if(!puerta){caja(w,x,yb+al+.14,an+.42,.09,.16,.08,'#ffffff');if(f===0){for(const d of[-.25,0,.25])plano(.04,yb,al,.14,'#1d1d1d');plano(an,yb+al*.5,.04,.14,'#1d1d1d')}}
+      plano(an+.3,yb-(puerta?0:.12),al+(puerta?.16:.28),.04,albero?'#d9a63f':'#ffffff');plano(an,yb,al,.07,puerta?'#4a2a1a':'#33261f');if(!puerta){caja(w,x,yb+al+.14,an+.42,.09,.16,.08,'#ffffff');plano(.05,yb,al,.09,'#4a3022');plano(an,yb+al*.64,.05,.09,'#4a3022');if(f===0){for(const d of[-.25,0,.25])plano(.04,yb,al,.14,'#1d1d1d');plano(an,yb+al*.5,.04,.14,'#1d1d1d')}}
       if(cierro){caja(w,x,yb-.18,an+.55,.16,.5,.25,'#ffffff');caja(w,x,yb,an+.4,al+.1,.42,.24,'#ffffff');for(const d of[-.3,.02,.34])caja(w,x+d*an,yb+.12,an*.26,al-.18,.04,.46,'#3b4a52');caja(w,x,yb+al+.1,an+.62,.14,.58,.29,'#e9e6de')}
       if(balcon){plano(an+.7,yb,.95,.3,'#2a2a2a');caja(w,x,yb-.14,an+.7,.12,.34,.17,'#cfc6b4')}
       continue}
-     caja(w,x,yb-(puerta?0:.1),an+.3,al+(puerta?.16:.26),.06,.02,plaza?'#e8e2d2':albero?'#d9a63f':'#ffffff');
+     const marco=plaza?'#e8e2d2':albero?'#d9a63f':'#ffffff';
+     for(const s of[-1,1])caja(w,x+s*(an/2+.085),yb-(puerta?0:.1),.17,al+(puerta?.16:.26),.16,.06,marco);
+     caja(w,x,yb+al,an+.34,.17,.17,.065,marco);if(!puerta)caja(w,x,yb-.11,an+.34,.11,.2,.08,marco);
      if(!puerta){caja(w,x,yb+al+.16,an+.46,.1,.18,.09,'#ffffff');caja(w,x,yb-.14,an+.4,.08,.2,.1,'#eeece6')}
-     caja(w,x,yb,an,al,.06,.05,puerta?'#4a2a1a':(plaza?'#5b2a20':'#33261f'));
+     caja(w,x,yb,an,al,.05,.01,puerta?'#4a2a1a':'#22333f');
+     if(puerta){for(const s of[-1,0,1])caja(w,x+s*(an/2-.03),yb,.05,al,.03,.045,'#33190c')}
+     else{const mad=plaza?'#5b2a20':'#4a3022';for(const s of[-1,0,1])caja(w,x+s*(an/2-.03),yb,.06,al,.03,.045,mad);for(const t of[0,.36,.68,.96])caja(w,x,yb+al*t,an,.05,.03,.042,mad);caja(w,x-an*.22,yb+al*.42,an*.16,al*.5,.008,.038,'#7d97a6')}
      if(puerta){for(let fila=1;fila<6;fila++)for(const d of[-.3,-.1,.1,.3])caja(w,x+d*an,yb+fila*al/6,.05,.05,.03,.09,'#1c130d')}
-     caja(w,x,yb,.05,al,.04,.09,puerta?'#2e1b10':'#d9d2c2');
      if(puerta&&(plaza||r(k+9)<.3)){const p='#c2a274';for(const s of[-1,1])caja(w,x+s*(an/2+.17),y,.2,al+.15,.14,.07,p);caja(w,x,y+al+.12,an+.64,.24,.2,.1,p)}
      if(puerta&&r(k+2)<.55){const fx=x+an/2+.55;caja(w,fx,y+2.55,.05,.05,.4,.2,'#1c1c1c');caja(w,fx,y+2.22,.22,.32,.22,.4,'#e8c877');caja(w,fx,y+2.54,.32,.07,.32,.4,'#1c1c1c')}
      if(!puerta&&!plaza&&r(k+f+7)<.4){const flor=['#c8262b','#d9467a','#c8262b','#e8e2da'][(seed+k+f)%4],yy=balcon?y:yb-.1,sale=balcon?.48:.2;
