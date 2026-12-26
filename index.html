@@ -18,6 +18,7 @@ import {santaMaria} from './santamaria.js';
 import {casasCabildo} from './casas.js';
 import {VIAS,coches,rotulos,fueraDeCalzada} from './calle.js';
 import {buscador} from './buscador.js';
+import {sanPedro,esSanPedro} from './sanpedro.js';
 import {paseo} from './paseo.js';
 import {cuesta,esDeLaCuesta,CUESTA,nivelar,afinarTerreno} from './cuesta.js';
 import {bloqueBuleria,BULERIA} from './buleria.js';
@@ -174,16 +175,22 @@ function addCuesta(list){const r=cuesta(list,heightAt);
   q.fillStyle='#5a2f1c';q.textAlign='center';q.font='bold 30px serif';c.texto.forEach((t,i)=>q.fillText(t,85,62+i*46));
   const tx=new THREE.CanvasTexture(lienzo);tx.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(c.an,c.al),new THREE.MeshLambertMaterial({map:tx}));m.position.set(c.x,c.y,c.z);m.rotation.y=c.yaw;scene.add(m)}
  for(const b of r.edificios){casasHechas.add(b.id);byId.set(b.id,b)}}
+/* Iglesia de San Pedro (sanpedro.js) */
+function addSanPedro(list){const r=sanPedro(list,heightAt);if(!r)return;
+ for(const [color,pos] of Object.entries(r.capas)){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+  const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color,side:THREE.DoubleSide}));m.castShadow=true;m.receiveShadow=true;m.userData.ranges=[[pos.length/3,r.edificios[0]]];buildings.add(m)}
+ for(const b of r.edificios){casasHechas.add(b.id);byId.set(b.id,b)}}
 /* Casas de todo el pueblo (casas.js) */
 let casasHechas=new Set();
 function addCasas(list,conFoto){
- const omitir=(b,x,z)=>esDeLaCuesta(b)||String(b.id).startsWith(BULERIA)||conFoto.has(b.id)||MONUMENTS.some(([x0,x1,z0,z1])=>x>x0&&x<x1&&z>z0&&z<z1)||String(b.id).includes('9508701TF4790N');
+ const omitir=(b,x,z)=>esSanPedro(b)||esDeLaCuesta(b)||String(b.id).startsWith(BULERIA)||conFoto.has(b.id)||MONUMENTS.some(([x0,x1,z0,z1])=>x>x0&&x<x1&&z>z0&&z<z1)||String(b.id).includes('9508701TF4790N');
  const {capas,hechos,rangos}=casasCabildo(list,heightAt,omitir,roadData);casasHechas=hechos;
  for(const [clave,pos] of Object.entries(capas)){const color=clave.split('|')[0];const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
   const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color,side:THREE.DoubleSide}));m.castShadow=true;m.receiveShadow=true;m.userData.ranges=rangos[clave]||[];buildings.add(m)}
  for(const b of list)if(hechos.has(b.id))byId.set(b.id,b);
  addBuleria(list);
  addCuesta(list);
+ addSanPedro(list);
 }
 /* Almenas en el perímetro del castillo */
 function addBattlements(list){const b=list.find(x=>x.id==='ES.SDGC.BU.9408706TF4790N_part1');if(!b)return;
