@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Captura de fachadas · Arcos 3D</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#14171a;color:#eee;font:15px system-ui;overflow:hidden}
+.p{position:fixed;inset:0;display:none;flex-direction:column}.p.on{display:flex}
+header,footer{display:flex;gap:6px;padding:8px;background:#1d2227;align-items:center;flex-wrap:wrap}header b{flex:1;font-size:14px}
+main{flex:1;position:relative;min-height:0;overflow:hidden}canvas{display:block;touch-action:none}
+button,.bt,select,input[type=search]{background:#2c333a;color:#eee;border:1px solid #4a545e;border-radius:10px;padding:10px 12px;font:inherit}
+button.ok{background:#1f7a4d;border-color:#2c9c65}button.mal{background:#7a2d24}button.on{background:#8a6d14}
+footer button,footer .bt{flex:1}input[type=search]{flex:1;min-width:0}input[type=range]{width:100%}
+#info{position:absolute;left:8px;right:8px;bottom:8px;background:#000b;border-radius:10px;padding:8px 10px;font-size:13px;pointer-events:none}
+#tramo{padding:4px 12px;background:#1d2227;display:none;font-size:13px}
+#res{position:absolute;left:8px;right:8px;top:4px;background:#1d2227;border-radius:10px;max-height:55%;overflow:auto;display:none}#res div{padding:11px;border-bottom:1px solid #333}
+#gal{overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;align-content:start;height:100%}#gal figure{margin:0;position:relative}#gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}#gal figcaption{font-size:11px;opacity:.75}
+#gal figure.sel img{outline:3px solid #ffc93c}
+#vista{display:block;width:100%;height:100%}
+</style></head><body>
+<section class="p on" id="mapa">
+ <header><input type="search" id="buscar" placeholder="Buscar calle"><button id="gps">📍</button><button id="abrirGal">🖼 Galería</button></header>
+ <div id="tramo">Trozo de la pared: <span id="tramoTxt"></span><input type="range" id="t0" min="0" max="100" value="0"><input type="range" id="t1" min="0" max="100" value="100"></div>
+ <main><canvas id="plano"></canvas><div id="res"></div><div id="info">Cargando el pueblo…</div></main>
+ <footer id="acc" style="display:none"><label class="bt ok">📷 Foto<input type="file" accept="image/*" capture="environment" id="camara" hidden></label><label class="bt">📂 Del móvil<input type="file" accept="image/*" id="fichero" multiple hidden></label><button id="deGal">🖼 De la app</button><button id="ver3d">👁 3D</button></footer>
+</section>
+<section class="p" id="galeria">
+ <header><button data-volver>←</button><b id="galTit">Galería</b><label class="bt">➕ Añadir<input type="file" accept="image/*" id="anadir" multiple hidden></label></header>
+ <main><div id="gal"></div></main>
+ <footer><button id="usar" class="ok">Usar en la pared</button><button id="borrarFoto" class="mal">Borrar</button><button id="exportar">⬇ Exportar Zip</button></footer>
+ <footer><label style="font-size:13px"><input type="checkbox" id="originales" checked> incluir las fotos originales en el Zip</label></footer>
+</section>
+<section class="p" id="esquinas">
+ <header><button data-volver>←</button><b>Lleva cada punto a una esquina de la fachada</b><button id="girar">⟳</button></header>
+ <main><canvas id="foto"></canvas></main>
+ <footer><button id="enderezar" class="ok">Enderezar y ver</button></footer>
+</section>
+<section class="p" id="previa">
+ <header><button data-volver>←</button><b id="preTit">Vista en el modelo</b></header>
+ <main><canvas id="vista"></canvas></main>
+ <div style="padding:4px 12px;background:#1d2227;font-size:13px" id="altoCaja">Alto de la pared: <span id="altoTxt"></span><input type="range" id="alto" min="25" max="200" step="1"></div>
+ <footer id="preAcc"><button id="tapar">▨ Tapar cara o matrícula</button><button id="retocar">Mover esquinas</button><button id="guardar" class="ok">Guardar</button></footer>
+</section>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="./captura.js"></script>
+</body></html>
