@@ -392,8 +392,8 @@ if cat_buildings:
         nearest = min(osm_centres,key=lambda item:math.hypot(cx-item[0][0],cz-item[0][1]),default=None)
         if nearest and math.hypot(cx-nearest[0][0],cz-nearest[0][1])<=8:
             ob=nearest[1]
-            if not cb.get("floors") and ob.get("floors"): cb["floors"]=ob["floors"]
-            if not cb.get("height") and ob.get("height"): cb["height"]=ob["height"]
+            if cb.get("floors") is None and ob.get("floors"): cb["floors"]=ob["floors"]
+            if cb.get("floors") != 0 and not cb.get("height") and ob.get("height"): cb["height"]=ob["height"]
     for b in osm_buildings:
         cx,cz=center(b["points"])
         if all(math.hypot(cx-x,cz-z)>8 for x,z in cat_centres):
