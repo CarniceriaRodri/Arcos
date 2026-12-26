@@ -19,7 +19,7 @@ import {casasCabildo} from './casas.js';
 import {VIAS,coches,rotulos,fueraDeCalzada} from './calle.js';
 import {buscador} from './buscador.js';
 import {paseo} from './paseo.js';
-import {cuesta,esDeLaCuesta,CUESTA} from './cuesta.js';
+import {cuesta,esDeLaCuesta,CUESTA,nivelar,afinarTerreno} from './cuesta.js';
 import {bloqueBuleria,BULERIA} from './buleria.js';
 const host=document.querySelector('#scene'),status=document.querySelector('#status');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc4d5);scene.fog=new THREE.Fog(0x9fc4d5,900,2600);
@@ -31,7 +31,8 @@ scene.add(new THREE.HemisphereLight(0xdcecff,0x8a7a5a,1.5));
 const sun=new THREE.DirectionalLight(0xffedcc,2.1);sun.position.set(-350,650,250);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(16000,11000),new THREE.MeshStandardMaterial({color:0xb8b99a,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-4;ground.receiveShadow=true;scene.add(ground);
 let terrainMesh=null, orthoTexture=null, terrainGrid=null, terrainMin=0, TW=3558, TD=3330;
-function heightAt(x,z){if(!terrainGrid)return 0;const V=terrainGrid.values,rows=V.length,cols=V[0].length;const fx=Math.max(0,Math.min(cols-1.001,(x+TW/2)/TW*(cols-1))),fz=Math.max(0,Math.min(rows-1.001,(z+TD/2)/TD*(rows-1)));const i=Math.floor(fx),j=Math.floor(fz),a=fx-i,c=fz-j;const g=(jj,ii)=>{const v=V[jj][ii];return Number.isFinite(v)?v-terrainMin:0};/* mismo reparto en triángulos que la malla, para que calles y coches no queden hundidos */
+function heightAt(x,z){return terrainGrid?nivelar(alturaCruda,x,z):0}
+function alturaCruda(x,z){if(!terrainGrid)return 0;const V=terrainGrid.values,rows=V.length,cols=V[0].length;const fx=Math.max(0,Math.min(cols-1.001,(x+TW/2)/TW*(cols-1))),fz=Math.max(0,Math.min(rows-1.001,(z+TD/2)/TD*(rows-1)));const i=Math.floor(fx),j=Math.floor(fz),a=fx-i,c=fz-j;const g=(jj,ii)=>{const v=V[jj][ii];return Number.isFinite(v)?v-terrainMin:0};/* mismo reparto en triángulos que la malla, para que calles y coches no queden hundidos */
  return a+c<1?g(j,i)+(g(j,i+1)-g(j,i))*a+(g(j+1,i)-g(j,i))*c:g(j+1,i+1)+(g(j+1,i)-g(j+1,i+1))*(1-a)+(g(j,i+1)-g(j+1,i+1))*(1-c)}
 function applyTerrain(grid){
  if(!grid||!grid.values||grid.values.length<2)return;
@@ -46,6 +47,7 @@ function applyTerrain(grid){
  terrainMesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0x9bab7a}));
  terrainMesh.position.y=0;terrainMesh.receiveShadow=true;scene.add(terrainMesh);ground.position.y=-4;
  addCliffs(geo);
+ afinarTerreno(THREE,scene,terrainMesh,heightAt);
  if(grid.ortho){new THREE.TextureLoader().load(grid.ortho,tex=>{tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();terrainMesh.material.map=tex;terrainMesh.material.color.set(0xffffff);terrainMesh.material.needsUpdate=true;});}
 }
 function addCliffs(geo){const p=geo.toNonIndexed().attributes.position,pos=[],uv=[],a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3();
