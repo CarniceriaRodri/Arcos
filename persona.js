@@ -1,5 +1,14 @@
 /* Muñeco del paseo: hombre o mujer con cuerpo de formas suaves, cara, peinado, ropa y brazos y piernas articulados.
    Mira hacia +z y mide ~1,75 m. */
+let mergeGeometries=null;
+export const usarUnion=f=>mergeGeometries=f;
+/* cada tramo articulado queda en una sola malla con color por vértice: ~12 dibujados en vez de ~150 */
+function compactar(THREE,unir,raiz){const material=new THREE.MeshLambertMaterial({vertexColors:true});
+ const ver=grupo=>{const mallas=grupo.children.filter(o=>o.isMesh);grupo.children.filter(o=>!o.isMesh).forEach(ver);if(mallas.length<2)return;
+  const l=mallas.map(o=>{o.updateMatrix();let q=o.geometry.clone();if(q.index)q=q.toNonIndexed();q.applyMatrix4(o.matrix);const n=q.attributes.position.count,c=new Float32Array(n*3),k=o.material.color;
+   for(let i=0;i<n;i++){c[i*3]=k.r;c[i*3+1]=k.g;c[i*3+2]=k.b}const h=new THREE.BufferGeometry();h.setAttribute('position',q.attributes.position);h.setAttribute('normal',q.attributes.normal);h.setAttribute('color',new THREE.BufferAttribute(c,3));return h});
+  grupo.remove(...mallas);grupo.add(new THREE.Mesh(unir(l),material))};
+ ver(raiz)}
 export function persona(THREE,tipo,op={}){
  const L=op.ligera;
  const mujer=tipo==='mujer',g=new THREE.Group(),cuerpo=new THREE.Group();g.add(cuerpo);
@@ -51,6 +60,7 @@ export function persona(THREE,tipo,op={}){
  const P=[pierna(-1),pierna(1)],B=[brazo(-1),brazo(1)];
  let fase=0,mov=0,reposo=0;
  /* velocidad en m/s; salto de 0 a 1 mientras está en el aire, o null */
+ if(!L&&mergeGeometries)compactar(THREE,mergeGeometries,g);
  g.userData.partes={cuerpo,piernas:[P[0].a,P[1].a],brazos:[B[0].a,B[1].a],rodillas:[P[0].b,P[1].b],codos:[B[0].b,B[1].b]};
  g.userData.animar=(dt,velocidad,salto)=>{mov+=((velocidad>.1?1:0)-mov)*Math.min(1,dt*10);fase+=dt*Math.min(12,velocidad*1.6);reposo+=dt;cab.rotation.y=(1-mov)*Math.sin(reposo*.7)*.18;
   if(salto!==null){const k=Math.sin(Math.PI*salto);

@@ -26,6 +26,8 @@ export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,call
   return mejor};
  const vistas=()=>{if(!m)return;const d=dentro;vista.textContent=d?'🎥 Fuera':'👁 Dentro';if(m.clase==='coche'){m.fuera.visible=!d;m.cab.visible=d}else{m.con.visible=!d;m.sin.visible=d}camara.fov=d?72:65;camara.updateProjectionMatrix()};
  const api={get activo(){return !!m},get clase(){return m&&m.clase},
+  /* vehículos que se han dejado aparcados */
+  ocupa(x,z,r){return aparcados.some(v=>Math.hypot(v.x-x,v.z-z)<CLASES[v.clase].radio+r)},
   subir(){const h=hallar();if(!h)return false;veh=coches;m=h.usar();vel=0;yo.x=m.x;yo.z=m.z;if(m.con){m.con.visible=true;m.sin.visible=false}vistas();document.body.classList.add('montado');alSubir(m.yaw);return true},
   bajar(){if(!m)return;const v=m;m=null;vel=0;dentro=false;document.body.classList.remove('montado');camara.fov=65;camara.updateProjectionMatrix();
    if(v.clase==='coche'){v.fuera.visible=true;v.cab.visible=false}else{v.con.visible=false;v.sin.visible=true}
@@ -37,7 +39,9 @@ export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,call
    yaw-=giro*1.9*dt*Math.max(-1,Math.min(1,vel/3));
    const libre=m.clase==='coche'?libreCoche:libreMoto,paso=vel*dt;
    if(paso){let ido=false;for(const g of[0,.25,-.25,.55,-.55]){const a=yaw+g,vx=Math.sin(a),vz=Math.cos(a),x=yo.x+vx*paso,z=yo.z+vz*paso,s=Math.sign(vel);
-      if(calle&&calle.choca(yo.x,yo.z,vx*s,vz*s))continue;if(libre&&!libre(yo.x,yo.z,x,z))continue;yo.x=x;yo.z=z;if(g)yaw+=g*Math.min(1,dt*4);ido=true;break}
+      const largo=m.clase==='coche'?2.2:1,medio=m.clase==='coche'?.75:.3;
+      if(calle&&calle.choca(yo.x,yo.z,vx*s,vz*s,largo,medio))continue;
+      const px=yo.x+vx*s*largo,pz=yo.z+vz*s*largo;if((coches&&coches.ocupa(px,pz,medio))||api.ocupa(px,pz,medio))continue;if(libre&&!libre(yo.x,yo.z,x,z))continue;yo.x=x;yo.z=z;if(g)yaw+=g*Math.min(1,dt*4);ido=true;break}
     if(!ido)vel=0}
    colocar(m,yo.x,yo.z,yaw);if(m.cab)m.cab.userData.volante.rotation.z=giro*1.6;return yaw},
   camara(yaw,pitch,mira){const C=CLASES[m.clase],y0=m.g.position.y,a=yaw+mira;
