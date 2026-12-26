@@ -29,9 +29,11 @@ if not LAZ.exists():
 
 # Punto de referencia publicado para Calle Bulería, transformado a EPSG:25830.
 CX,CY=248051.366,4071026.614
+# Recorte local de trabajo alrededor de la referencia UTM de Calle Bulería.
+# Se limita a la tesela 248-4072; los originales LAZ permanecen intactos.
 XMIN_TILE,YMIN_TILE=248000.0,4071000.0
-XMAX_TILE,YMAX_TILE=249000.0,4072000.0
-CELL=4.0
+XMAX_TILE,YMAX_TILE=248600.0,4071600.0
+CELL=2.0
 chunks=[]
 with laspy.open(LAZ) as reader:
     header=reader.header
@@ -56,7 +58,7 @@ norm=np.clip((z-np.percentile(z,2))/(np.percentile(z,98)-np.percentile(z,2)+1e-6
 rgba=(plt.get_cmap("terrain")(norm)*255).astype(np.uint8)
 trimesh.points.PointCloud(cloud_pts, colors=rgba).export(OUT/"buleria_lidar_points.ply")
 
-# Superficie exploratoria de la tesela completa con celdas de 4 m.
+# Superficie exploratoria del recorte de Calle Bulería con celdas de 2 m.
 # No se denomina DTM porque aún no hay clasificación del terreno.
 xmin,xmax=XMIN_TILE,XMAX_TILE
 ymin,ymax=YMIN_TILE,YMAX_TILE
@@ -93,7 +95,7 @@ report={
  "sourceTile":"PNOA_2024_AND_248-4072_H30_NPC02.LAZ",
  "crs":"EPSG:25830",
  "referenceUtm":{"easting":CX,"northing":CY},
- "crop":{"mode":"full-tile","cellSizeMeters":CELL,"bounds":[xmin,ymin,xmax,ymax]},
+ "crop":{"mode":"buleria-reference-window","cellSizeMeters":CELL,"bounds":[xmin,ymin,xmax,ymax]},
  "croppedPointCount":int(len(all_crop)),
  "exportedPointCount":int(len(cloud_pts)),
  "heightRangeMeters":[float(z.min()),float(z.max())],
@@ -102,7 +104,7 @@ report={
  "outputs":["buleria_lidar_points.ply","buleria_surface_preview.glb","buleria_surface_preview.png"],
  "limitations":[
   "Se genera la tesela completa 248-4072; la referencia de Calle Bulería cae dentro de ella, pero no se ha delimitado todavía el semicírculo completo.",
-  "La superficie usa el punto de menor cota por celda, sin clasificación suelo/edificios; no es un DTM certificado.",
+  "La superficie usa el punto de menor cota por celda, sin clasificación suelo/edificios; no es un DTM certificado ni debe usarse aún para ajustar fachadas."
   "El PLY es una muestra visual limitada a 450.000 puntos; los LAZ originales permanecen intactos."
  ]
 }
