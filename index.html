@@ -20,7 +20,9 @@ import {VIAS,coches,rotulos,fueraDeCalzada} from './calle.js';
 import {buscador} from './buscador.js';
 import {sanPedro,esSanPedro} from './sanpedro.js';
 import {paseo} from './paseo.js';
-import {cuesta,esDeLaCuesta,CUESTA,nivelar,afinarTerreno} from './cuesta.js';
+import {cuesta,esDeLaCuesta,CUESTA} from './cuesta.js';
+import {nivelVias,afinarTerreno} from './vias.js';
+import {paredes} from './choque.js';
 import {bloqueBuleria,BULERIA} from './buleria.js';
 const host=document.querySelector('#scene'),status=document.querySelector('#status');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc4d5);scene.fog=new THREE.Fog(0x9fc4d5,900,2600);
@@ -32,7 +34,8 @@ scene.add(new THREE.HemisphereLight(0xdcecff,0x8a7a5a,1.5));
 const sun=new THREE.DirectionalLight(0xffedcc,2.1);sun.position.set(-350,650,250);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(16000,11000),new THREE.MeshStandardMaterial({color:0xb8b99a,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-4;ground.receiveShadow=true;scene.add(ground);
 let terrainMesh=null, orthoTexture=null, terrainGrid=null, terrainMin=0, TW=3558, TD=3330;
-function heightAt(x,z){return terrainGrid?nivelar(alturaCruda,x,z):0}
+let nivel=null,libreDe=null;
+function heightAt(x,z){return terrainGrid?(nivel?nivel.altura(x,z):alturaCruda(x,z)):0}
 function alturaCruda(x,z){if(!terrainGrid)return 0;const V=terrainGrid.values,rows=V.length,cols=V[0].length;const fx=Math.max(0,Math.min(cols-1.001,(x+TW/2)/TW*(cols-1))),fz=Math.max(0,Math.min(rows-1.001,(z+TD/2)/TD*(rows-1)));const i=Math.floor(fx),j=Math.floor(fz),a=fx-i,c=fz-j;const g=(jj,ii)=>{const v=V[jj][ii];return Number.isFinite(v)?v-terrainMin:0};/* mismo reparto en triángulos que la malla, para que calles y coches no queden hundidos */
  return a+c<1?g(j,i)+(g(j,i+1)-g(j,i))*a+(g(j+1,i)-g(j,i))*c:g(j+1,i+1)+(g(j+1,i)-g(j+1,i+1))*(1-a)+(g(j,i+1)-g(j+1,i+1))*(1-c)}
 function applyTerrain(grid){
@@ -47,12 +50,14 @@ function applyTerrain(grid){
  geo.computeVertexNormals();
  terrainMesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0x9bab7a}));
  terrainMesh.position.y=0;terrainMesh.receiveShadow=true;scene.add(terrainMesh);ground.position.y=-4;
+ nivel=nivelVias(roadData,alturaCruda);
  addCliffs(geo);
- afinarTerreno(THREE,scene,terrainMesh,heightAt);
+ afinarTerreno(THREE,scene,terrainMesh,nivel,heightAt);
  if(grid.ortho){new THREE.TextureLoader().load(grid.ortho,tex=>{tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();terrainMesh.material.map=tex;terrainMesh.material.color.set(0xffffff);terrainMesh.material.needsUpdate=true;});}
 }
 function addCliffs(geo){const p=geo.toNonIndexed().attributes.position,pos=[],uv=[],a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3();
  for(let i=0;i<p.count;i+=3){a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+1);c.fromBufferAttribute(p,i+2);n.subVectors(c,b).cross(a.clone().sub(b)).normalize();if(Math.abs(n.y)>.78)continue;
+  if(nivel.cerca((a.x+b.x+c.x)/3,(a.z+b.z+c.z)/3).d<12)continue;
   for(const v of[a,b,c]){pos.push(v.x,v.y+.25,v.z);uv.push((v.x+v.z)/45,v.y/24)}}
  const tex=makeTex(256,128,x=>{paint(x,'#c9a466',0,0,256,128);for(let j=0;j<24;j++)paint(x,j%3?'rgba(120,85,45,.22)':'rgba(240,215,160,.35)',0,(j*43)%128,256,2+j%4);for(let i=0;i<500;i++)paint(x,i%2?'rgba(90,65,35,.25)':'rgba(255,232,180,.25)',(i*89)%256,(i*47+i*i%41)%128,2,3+i%9)});
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
@@ -355,24 +360,22 @@ function ahead(yaw,meters){const out=[];let u=cur,prev=-1,dx=Math.sin(yaw),dz=Ma
 function showArrows(){arrows.clear();if(!walking||path.length)return;const a=nodes[cur];
  for(const v of a.n){const yaw=Math.atan2(nodes[v].x-a.x,nodes[v].z-a.z),x=a.x+Math.sin(yaw)*4.5,z=a.z+Math.cos(yaw)*4.5,m=new THREE.Mesh(arrowGeo,arrowMat);
   m.position.set(x,heightAt(x,z)+.5,z);m.rotation.y=yaw;m.renderOrder=10;m.userData.yaw=yaw;arrows.add(m)}}
-let chosen='';function streetName(){document.querySelector('#help').textContent=chosen||(nodes[cur].name||'Calle sin nombre')+' · Desliza abajo para andar y arriba para mirar · Toca para avanzar'}
+let chosen='';function streetName(){document.querySelector('#help').textContent=chosen||(nodes[cur].name||'Calle sin nombre')+' · Desliza abajo: ▲ andar, ▼ parar, ◀▶ girar'}
 function go(list){if(!list.length)return;if(typeof list[0]==='number')chosen='';path=list;arrows.clear()}
 function setWalking(on){
  if(on===walking)return;
+ marcha=0;giro=0;
  if(on){
   if(!roadData.length)return;if(!nodes)buildGraph();const start=nearest(controls.target.x,controls.target.z);if(start.i<0)return;
   saved={pos:camera.position.clone(),target:controls.target.clone()};
   walking=true;chosen='';cur=start.i;path=[];walkPitch=0;const a=nodes[cur],b=nodes[a.n[0]];walkYaw=Math.atan2(b.x-a.x,b.z-a.z);
-  panel.classList.remove('open');controls.enabled=false;camera.fov=65;muñeco.empezar(a.x,a.z,walkYaw);if(moverCoches)moverCoches.calle(a.name,a.x,a.z);streetName();
+  panel.classList.remove('open');controls.enabled=false;camera.fov=65;muñeco.empezar(a.x,a.z,walkYaw);if(!libreDe&&listaEdificios.length)libreDe=paredes(listaEdificios,nivel);if(moverCoches)moverCoches.calle(a.name,a.x,a.z);streetName();
  }else{
   walking=false;path=[];arrows.clear();muñeco.terminar();controls.enabled=true;camera.fov=48;camera.position.copy(saved.pos);controls.target.copy(saved.target);
   document.querySelector('#help').textContent='Arrastra para girar · Pellizca para acercar · En ordenador: ratón y rueda';controls.update();
  }
  camera.updateProjectionMatrix();document.body.classList.toggle('walking',on);showArrows();
 }
-function act(k){if(!walking)return;
- if(k==='left')walkYaw+=Math.PI/4;else if(k==='right')walkYaw-=Math.PI/4;
- else if(!path.length){const l=ahead(k==='back'?walkYaw+Math.PI:walkYaw,14);go(l)}}
 const ray=new THREE.Raycaster();
 function approach(hit){const v=hit.faceIndex*3,r=hit.object.userData.ranges.find(x=>v<x[0]);if(!r)return;const b=r[1],q=hit.point;let cara=0,best=Infinity,w;
  for(let i=0;i<b.points.length;i++){const e=wall(b,i);if(!e.len)continue;const t=Math.max(0,Math.min(e.len,(q.x-e.a[0])*e.ux+(q.z-e.a[1])*e.uz)),d=Math.hypot(q.x-e.a[0]-e.ux*t,q.z-e.a[1]-e.uz*t);if(d<best){best=d;cara=i;w=e}}
@@ -388,34 +391,49 @@ function tap(e){if(path.length)return;const r=renderer.domElement.getBoundingCli
 const fingers=new Map();let pinch=0;
 const lift=e=>{fingers.delete(e.pointerId);pinch=0};renderer.domElement.addEventListener('pointerup',lift);renderer.domElement.addEventListener('pointercancel',lift);
 renderer.domElement.addEventListener('pointermove',e=>{if(!walking||!fingers.has(e.pointerId))return;fingers.set(e.pointerId,[e.clientX,e.clientY]);if(fingers.size!==2)return;const [a,b]=[...fingers.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch){camera.fov=Math.max(25,Math.min(80,camera.fov*pinch/d));camera.updateProjectionMatrix()}pinch=d});
-renderer.domElement.addEventListener('pointerdown',e=>{if(!walking)return;fingers.set(e.pointerId,[e.clientX,e.clientY]);if(down){down.moved=99;return}down={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0,ox:e.clientX,oy:e.clientY,andar:e.clientY>innerHeight*.45};renderer.domElement.setPointerCapture(e.pointerId)});
-renderer.domElement.addEventListener('pointermove',e=>{if(!walking||!down||down.id!==e.pointerId)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down.x=e.clientX;down.y=e.clientY;down.moved+=Math.abs(dx)+Math.abs(dy);if(down.andar)return;walkYaw+=dx*.004;walkPitch=Math.max(-1.15,Math.min(1.15,walkPitch+dy*.003))});
-renderer.domElement.addEventListener('pointerup',e=>{if(!down||down.id!==e.pointerId)return;const t=down.moved<10;soltar();down=null;if(walking&&t)tap(e)});
-renderer.domElement.addEventListener('pointercancel',()=>{soltar();down=null});
-/* joystick invisible: deslizar el dedo por la parte baja mueve el muñeco; por la parte alta se mira alrededor */
-function cercaVia(x,z){for(const a of nodes)for(const v of a.n){const b=nodes[v],ux=b.x-a.x,uz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*ux+(z-a.z)*uz)/(ux*ux+uz*uz||1)));if(Math.hypot(x-a.x-ux*t,z-a.z-uz*t)<2.2)return true}return false}
-function andarDedo(dt){if(!down||!down.andar||fingers.size>1)return false;
- const dx=down.x-down.ox,dy=down.y-down.oy,m=Math.hypot(dx,dy);if(m<12)return false;
- if(path.length){path=[]}arrows.clear();down.anduvo=true;
- const yo=muñeco.yo,f=Math.min(1,(m-12)/60),paso=(muñeco.enAire?muñeco.LARGO/muñeco.DUR:6.5)*f*dt,sx=Math.sin(walkYaw),sz=Math.cos(walkYaw);
- let vx=(-dy*sx-dx*sz)/m,vz=(-dy*sz+dx*sx)/m;
- walkYaw-=dx/m*f*1.1*dt;
- if(!muñeco.enAire&&moverCoches&&moverCoches.choca(yo.x,yo.z,vx,vz)){document.querySelector('#help').textContent='🚗 Coche delante: pulsa ⤴ Saltar';return true}
- const libre=(x,z)=>!muñeco.dentro(x,z)||muñeco.dentro(yo.x,yo.z)||cercaVia(x,z),x=yo.x+vx*paso,z=yo.z+vz*paso;
- if(libre(x,z)){yo.x=x;yo.z=z}else if(libre(x,yo.z))yo.x=x;else if(libre(yo.x,z))yo.z=z;
+renderer.domElement.addEventListener('pointerdown',e=>{if(!walking)return;fingers.set(e.pointerId,[e.clientX,e.clientY]);if(down){down.moved=99;return}down={id:e.pointerId,gesto:false,x:e.clientX,y:e.clientY,moved:0,ox:e.clientX,oy:e.clientY,andar:e.clientY>innerHeight*.45};renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!walking||!down||down.id!==e.pointerId)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down.x=e.clientX;down.y=e.clientY;down.moved+=Math.abs(dx)+Math.abs(dy);if(down.andar)return;walkYaw+=dx*.004;guiando=.6;walkPitch=Math.max(-1.15,Math.min(1.15,walkPitch+dy*.003))});
+renderer.domElement.addEventListener('pointerup',e=>{if(!down||down.id!==e.pointerId)return;const t=down.moved<10;down=null;if(walking&&t){marcha=0;tap(e)}});
+renderer.domElement.addEventListener('pointercancel',()=>{down=null});
+/* controles de videojuego: el muñeco sigue andando hasta que se le frena; izquierda y derecha lo giran */
+let marcha=0,giro=0,refresco=0,guiando=0;
+function orden(o){if(!walking)return;path=[];arrows.clear();
+ marcha=o==='adelante'?(marcha<0?0:Math.min(2,marcha+1)):(marcha>0?0:-1);
+ if(!marcha)parar();else document.querySelector('#help').textContent=marcha<0?'Hacia atrás · ▲ para parar':marcha===2?'Corriendo · ▼ para parar':'Andando · ▲ otra vez para correr · ▼ para parar'}
+function parar(){marcha=0;const n=nearest(muñeco.yo.x,muñeco.yo.z);if(n.i<0)return;cur=n.i;chosen='';showArrows();streetName();if(moverCoches&&nodes[cur].name)moverCoches.calle(nodes[cur].name,muñeco.yo.x,muñeco.yo.z)}
+function conducir(dt){let g=giro;
+ if(down&&down.andar&&fingers.size<2){const dx=down.x-down.ox,dy=down.y-down.oy;
+  if(!down.gesto&&Math.abs(dy)>35&&Math.abs(dy)>Math.abs(dx)){down.gesto=true;down.moved=99;orden(dy<0?'adelante':'atras')}
+  if(Math.abs(dx)>18)g=Math.max(-1,Math.min(1,(dx-Math.sign(dx)*18)/70))}
+ if(g){walkYaw-=g*1.9*dt;guiando=.6}else guiando=Math.max(0,guiando-dt);
+ if(!marcha||path.length)return !!(g||marcha);
+ const yo=muñeco.yo,sentido=marcha<0?-1:1;
+ /* sin tocar nada, acompaña las curvas de la calle */
+ if(!guiando&&nivel){const c=nivel.cerca(yo.x,yo.z);if(c.d<4){const rumbo=walkYaw+(sentido<0?Math.PI:0),k=c.ux*Math.sin(rumbo)+c.uz*Math.cos(rumbo)<0?-1:1,d=Math.atan2(Math.sin(Math.atan2(c.ux*k,c.uz*k)-rumbo),Math.cos(Math.atan2(c.ux*k,c.uz*k)-rumbo));if(Math.abs(d)<.6)walkYaw+=d*Math.min(1,dt*1.6)}}
+ const aire=muñeco.enAire,v=aire&&sentido>0?muñeco.LARGO/muñeco.DUR:marcha===2?6.5:marcha===1?3.2:2,paso=v*dt,rumbo=walkYaw+(sentido<0?Math.PI:0);
+ /* si hay una pared o un coche delante, se aparta a un lado él solo */
+ for(const giroExtra of[0,.45,-.45,.9,-.9,1.35,-1.35]){const a=rumbo+giroExtra,vx=Math.sin(a),vz=Math.cos(a),x=yo.x+vx*paso,z=yo.z+vz*paso;
+  if(!aire&&moverCoches&&moverCoches.choca(yo.x,yo.z,vx,vz))continue;
+  if(libreDe&&!libreDe(yo.x,yo.z,x,z))continue;
+  yo.x=x;yo.z=z;break}
+ refresco-=dt;if(refresco<=0){refresco=.7;const n=nearest(yo.x,yo.z);if(n.i>=0){cur=n.i;if(moverCoches&&nodes[cur].name)moverCoches.calle(nodes[cur].name,yo.x,yo.z)}}
  return true}
-function soltar(){if(!walking||!down||!down.anduvo)return;const n=nearest(muñeco.yo.x,muñeco.yo.z);if(n.i<0)return;cur=n.i;chosen='';showArrows();streetName();if(moverCoches&&nodes[cur].name)moverCoches.calle(nodes[cur].name,muñeco.yo.x,muñeco.yo.z)}
 /* salto: avanza por la calle pasando por encima de lo que haya delante */
-function brincar(){if(!walking||!muñeco.saltar())return;if(!path.length&&!(down&&down.anduvo))go(ahead(walkYaw,muñeco.LARGO))}
+function brincar(){if(!walking||!muñeco.saltar())return;if(!path.length&&!marcha)go(ahead(walkYaw,muñeco.LARGO))}
 muñeco=paseo(THREE,{escena:scene,camara:camera,heightAt,edificios:()=>listaEdificios,boton:brincar});
+addEventListener('keyup',e=>{if(/^(a|d|arrowleft|arrowright)$/i.test(e.key))giro=0});
 addEventListener('keydown',e=>{if(e.code==='Space'&&walking){e.preventDefault();brincar()}});
 document.querySelector('#walk').onclick=()=>setWalking(true);
 document.querySelector('#walkExit').onclick=()=>setWalking(false);
-document.querySelectorAll('[data-move]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.move)));
-addEventListener('keydown',e=>{const k={w:'forward',arrowup:'forward',s:'back',arrowdown:'back',a:'left',arrowleft:'left',d:'right',arrowright:'right'}[e.key.toLowerCase()];if(k)act(k);if(e.key==='Escape')setWalking(false)});
+document.querySelectorAll('[data-move]').forEach(b=>{const k=b.dataset.move;b.style.touchAction='none';
+ if(k==='forward'||k==='back'){b.addEventListener('click',()=>orden(k==='forward'?'adelante':'atras'));return}
+ /* izquierda y derecha giran mientras se mantienen pulsadas */
+ b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);giro=k==='left'?-1:1});
+ for(const f of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(f,()=>giro=0)});
+addEventListener('keydown',e=>{const k={w:'forward',arrowup:'forward',s:'back',arrowdown:'back',a:'left',arrowleft:'left',d:'right',arrowright:'right'}[e.key.toLowerCase()];if(k&&walking&&!e.repeat){e.preventDefault();if(k==='left')giro=-1;else if(k==='right')giro=1;else orden(k==='forward'?'adelante':'atras')}if(e.key==='Escape')setWalking(false)});
 
 /* buscador de calles: el muñeco vuela hasta la calle y empieza el paseo */
-volar=buscador(THREE,{escena:scene,camara:camera,controles:controls,heightAt,vias:()=>roadData,pasear:setWalking,paseando:()=>walking,
+volar=buscador(THREE,{escena:scene,camara:camera,controles:controls,heightAt,figura:()=>muñeco.figura(),vias:()=>roadData,pasear:setWalking,paseando:()=>walking,
  mirar:yaw=>{walkYaw=yaw;showArrows()}});
 document.querySelector('#photos').onclick=()=>panel.classList.toggle('open');
 document.querySelector('#closePhotos').onclick=()=>panel.classList.remove('open');
@@ -443,14 +461,14 @@ const zoom=k=>{camera.position.sub(controls.target).multiplyScalar(k).add(contro
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 function animate(t=0){requestAnimationFrame(animate);const dt=Math.min(.05,(t-lastT)/1000)||0;lastT=t;const yo=walking?muñeco.yo:null;
  if(moverCoches)moverCoches.ver(camera.position);if(moverCoches)moverCoches(dt,yo&&{x:yo.x,z:yo.z,aire:muñeco.enAire});if(volar&&volar(dt)){renderer.render(scene,camera);return}if(ponerRotulos)ponerRotulos(dt,camera,walking?yo:controls.target);if(walking){
- const dedo=andarDedo(dt);
+ const libre=conducir(dt);
  let step=(muñeco.enAire?muñeco.LARGO/muñeco.DUR:6.5)*dt;
  while(path.length&&step>0){const a=typeof path[0]==='number'?nodes[path[0]]:path[0],dx=a.x-yo.x,dz=a.z-yo.z,l=Math.hypot(dx,dz);
   /* un coche delante corta el paso hasta que se salta */
   if(!muñeco.enAire&&moverCoches&&l>.05&&moverCoches.choca(yo.x,yo.z,dx/l,dz/l)){path=[];showArrows();document.querySelector('#help').textContent='🚗 Coche delante: pulsa ⤴ Saltar';break}
   if(l<=step){yo.x=a.x;yo.z=a.z;step-=l;const q=path.shift();cur=typeof q==='number'?q:nearest(a.x,a.z).i;if(!path.length){showArrows();streetName()}if(moverCoches&&nodes[cur].name)moverCoches.calle(nodes[cur].name,a.x,a.z)}
   else{yo.x+=dx/l*step;yo.z+=dz/l*step;step=0}}
- walkYaw=muñeco.cuadro(dt,walkYaw,walkPitch,dedo);
+ walkYaw=muñeco.cuadro(dt,walkYaw,walkPitch,libre);
  }else{controls.update();const gh=heightAt(camera.position.x,camera.position.z)+4;if(camera.position.y<gh)camera.position.y=gh;const th=heightAt(controls.target.x,controls.target.z);if(controls.target.y<th)controls.target.y=th;}
  renderer.render(scene,camera)}animate();
 </script></body></html>

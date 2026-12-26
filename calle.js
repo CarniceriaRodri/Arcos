@@ -40,7 +40,9 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
  const locales=[0,1,2,3].map(i=>({r:null,s:0,v:3.5+i*.5,sentido:i%2?1:-1,c:COLORES[(i*3+2)%COLORES.length]}));
  const todos=[...moviles,...locales];
  const flota=TIPOS.map((_,t)=>{const l=todos.filter((m,i)=>{const es=tipoDe(i)===t;if(es)m.hueco=[t,0];return es});l.forEach((m,i)=>m.hueco[1]=i);const mallas=crear(t,Math.max(1,l.length));mallas.forEach(e=>e.frustumCulled=false);return mallas});
- const situar=m=>{const t=m.r.tr.find(t=>m.s<t.ini+t.L)||m.r.tr[m.r.tr.length-1],d=m.s-t.ini,ux=t.ux*m.sentido,uz=t.uz*m.sentido,o=m.r.lado;m.pos={x:t.a+t.ux*d-uz*o,z:t.b+t.uz*d+ux*o,ux,uz,c:m.c}};
+ const situar=m=>{const t=m.r.tr.find(t=>m.s<t.ini+t.L)||m.r.tr[m.r.tr.length-1],d=m.s-t.ini,ux=t.ux*m.sentido,uz=t.uz*m.sentido,o=m.r.lado;/* que no se metan en las casas: si el carril toca una, van por el centro; si aun así, no se dibujan */
+  const en=k=>({x:t.a+t.ux*d-uz*k,z:t.b+t.uz*d+ux*k}),mal=p=>dentro(p.x,p.z)||dentro(p.x-uz*.8,p.z+ux*.8)||dentro(p.x+uz*.8,p.z-ux*.8);
+  let p=en(o);if(mal(p))p=en(0);m.pos={x:p.x,z:p.z,ux,uz,c:m.c,y:dentro(p.x,p.z)?-500:undefined}};
  const oculto={x:0,z:0,ux:0,uz:1,c:'#000000',y:-500};
  const actualizar=(dt,yo)=>{todos.forEach(m=>{const[t,i]=m.hueco,mm=flota[t];if(!m.r){poner(mm,i,oculto);return}
    let avanza=true;if(yo&&m.pos){const dx=yo.x-m.pos.x,dz=yo.z-m.pos.z,f=dx*m.pos.ux+dz*m.pos.uz;if(!yo.aire&&f>0&&f<5&&Math.abs(dx*m.pos.uz-dz*m.pos.ux)<1.5)avanza=false}

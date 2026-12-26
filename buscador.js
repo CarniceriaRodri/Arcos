@@ -1,5 +1,5 @@
 /* Buscador de calles. Al elegir una, un muñeco vuela hasta allí y empieza el paseo a pie. */
-export function buscador(THREE,{escena,camara,controles,heightAt,vias,pasear,paseando,mirar}){
+export function buscador(THREE,{escena,camara,controles,heightAt,figura,vias,pasear,paseando,mirar}){
  const limpio=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  const boton=document.createElement('button');boton.id='buscar';boton.textContent='🔎 Buscar calle';boton.style.cssText='position:absolute;left:12px;top:76px;z-index:6';
  const panel=document.createElement('div');panel.style.cssText='position:absolute;left:12px;top:172px;width:min(320px,calc(100vw - 24px));max-height:45vh;display:none;flex-direction:column;gap:6px;z-index:7;background:#102635f2;border:1px solid #ffffff44;border-radius:12px;padding:8px';
@@ -21,17 +21,15 @@ export function buscador(THREE,{escena,camara,controles,heightAt,vias,pasear,pas
  boton.onclick=()=>{const abrir=panel.style.display==='none';panel.style.display=abrir?'flex':'none';if(abrir){filtrar();campo.focus()}};
  campo.addEventListener('input',filtrar);
  campo.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&lista.firstChild&&lista.firstChild.click)lista.firstChild.click()});
- const muneco=new THREE.Group(),pieza=(g,c,x,y,z)=>{const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);muneco.add(m);return m};
- pieza(new THREE.SphereGeometry(.45,14,10),0xffc83d,0,2.05,0);pieza(new THREE.CylinderGeometry(.28,.5,1.2,12),0xf59e0b,0,1.05,0);
- for(const s of[-1,1]){pieza(new THREE.CylinderGeometry(.11,.11,.8,8),0xf59e0b,s*.62,1.35,0).rotation.z=s*1.25;pieza(new THREE.CylinderGeometry(.14,.14,.7,8),0x92400e,s*.22,.2,0)}
- muneco.visible=false;escena.add(muneco);
+ /* vuela el mismo muñeco (hombre o mujer) con el que se pasea */
+ const muneco=new THREE.Group();muneco.rotation.order='YXZ';muneco.visible=false;escena.add(muneco);let cuerpo=null;
  function despegar(c){panel.style.display='none';campo.blur();
   const desde=paseando()?camara.position.clone():controles.target.clone();if(paseando())pasear(false);
   const hasta=new THREE.Vector3(c.x,heightAt(c.x,c.z),c.z),d=desde.distanceTo(hasta),dir=hasta.clone().sub(desde).setY(0);if(dir.lengthSq()<1)dir.set(0,0,1);dir.normalize();
-  controles.enabled=false;muneco.visible=true;vuelo={t:0,dur:Math.min(5,2+d/400),desde,hasta,dir,alto:Math.min(220,40+d*.2),cam:camara.position.clone(),c};
+  controles.enabled=false;muneco.clear();cuerpo=figura();cuerpo.position.y=-.9;muneco.add(cuerpo);muneco.visible=true;vuelo={t:0,dur:Math.min(5,2+d/400),desde,hasta,dir,alto:Math.min(220,40+d*.2),cam:camara.position.clone(),c};
   document.querySelector('#help').textContent='Volando a '+c.nombre+'…'}
  return dt=>{if(!vuelo)return false;const v=vuelo;v.t=Math.min(1,v.t+dt/v.dur);const s=v.t*v.t*(3-2*v.t);
-  muneco.position.lerpVectors(v.desde,v.hasta,s);muneco.position.y+=Math.sin(Math.PI*s)*v.alto;muneco.rotation.y=Math.atan2(v.dir.x,v.dir.z);muneco.scale.setScalar(1+Math.sin(Math.PI*s)*5);
+  muneco.position.lerpVectors(v.desde,v.hasta,s);muneco.position.y+=Math.sin(Math.PI*s)*v.alto;muneco.rotation.set(Math.sin(Math.PI*s)*1.2,Math.atan2(v.dir.x,v.dir.z),0);cuerpo.userData.animar(dt,0,.5);muneco.scale.setScalar(1+Math.sin(Math.PI*s)*5);
   const atras=16+Math.sin(Math.PI*s)*60,meta=muneco.position.clone().addScaledVector(v.dir,-atras);meta.y+=8+Math.sin(Math.PI*s)*25;
   camara.position.lerpVectors(v.cam,meta,Math.min(1,v.t*4));camara.lookAt(muneco.position);
   if(v.t>=1){vuelo=null;muneco.visible=false;controles.enabled=true;controles.target.copy(v.hasta);camara.position.copy(v.hasta).addScaledVector(v.dir,-45);camara.position.y+=35;controles.update();pasear(true);mirar(v.c.yaw)}

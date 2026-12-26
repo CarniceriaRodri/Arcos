@@ -15,6 +15,7 @@ export function paseo(THREE,{escena,camara,heightAt,edificios,boton}){
    for(let i=Math.floor(Math.min(...X)/30);i<=Math.floor(Math.max(...X)/30);i++)for(let j=Math.floor(Math.min(...Z)/30);j<=Math.floor(Math.max(...Z)/30);j++){const k=i+','+j;(m.get(k)||m.set(k,[]).get(k)).push(b.points)}}return m};
  const ocupado=(x,z)=>(celdas.get(Math.floor(x/30)+','+Math.floor(z/30))||[]).some(P=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[c,d]=P[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)r=!r}return r});
  const api={yo,LARGO,DUR,
+  figura:()=>persona(THREE,tipo),
   dentro:(x,z)=>!!celdas&&ocupado(x,z),
   get enAire(){return salto!==null},
   empezar(x,z,yaw){yo.set(x,heightAt(x,z),z);antes={x,z};rumbo=yaw;salto=null;dist=4.4;const p=activo();p.visible=true;p.position.copy(yo);p.rotation.y=yaw;if(!celdas&&edificios().length)celdas=rejilla()},
@@ -22,7 +23,7 @@ export function paseo(THREE,{escena,camara,heightAt,edificios,boton}){
   saltar(){if(salto!==null)return false;salto=0;return true},
   /* coloca el muñeco y la cámara; devuelve el rumbo de la cámara, que sigue las curvas al avanzar */
   cuadro(dt,yaw,pitch,fijo){const dx=yo.x-antes.x,dz=yo.z-antes.z,v=dt?Math.hypot(dx,dz)/dt:0;antes={x:yo.x,z:yo.z};
-   if(v>.3){rumbo=Math.atan2(dx,dz);const d=Math.atan2(Math.sin(rumbo-yaw),Math.cos(rumbo-yaw));if(!fijo&&Math.abs(d)<1.9)yaw+=d*Math.min(1,dt*2.5)}else rumbo+=Math.atan2(Math.sin(yaw-rumbo),Math.cos(yaw-rumbo))*Math.min(1,dt*8);
+   if(fijo)rumbo+=Math.atan2(Math.sin(yaw-rumbo),Math.cos(yaw-rumbo))*Math.min(1,dt*10);else if(v>.3){rumbo=Math.atan2(dx,dz);const d=Math.atan2(Math.sin(rumbo-yaw),Math.cos(rumbo-yaw));if(Math.abs(d)<1.9)yaw+=d*Math.min(1,dt*2.5)}else rumbo+=Math.atan2(Math.sin(yaw-rumbo),Math.cos(yaw-rumbo))*Math.min(1,dt*8);
    if(salto!==null){salto+=dt/DUR;if(salto>=1)salto=null}
    const sube=salto===null?0:4*ALTO*salto*(1-salto);yo.y=heightAt(yo.x,yo.z);
    const p=activo();p.visible=true;p.position.set(yo.x,yo.y+.55+sube,yo.z);p.rotation.y=rumbo;p.userData.animar(dt,v,salto);
