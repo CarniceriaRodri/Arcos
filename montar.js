@@ -2,7 +2,9 @@
 import {modelo} from './coche.js';
 const CLASES={coche:{max:[9,16],atras:-3,radio:.85,lejos:7.5,alto:3,ojo:[.38,1.28,.05]},moto:{max:[9,16],atras:-2,radio:.45,lejos:5,alto:2.4,ojo:[0,1.62,.02]},bici:{max:[4.5,7],atras:-1.5,radio:.4,lejos:4.5,alto:2.3,ojo:[0,1.66,.05]}};
 const NOMBRE={coche:'🚗 Subir al coche',moto:'🏍 Coger la moto',bici:'🚲 Coger la bici'};
-export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,calle,libreCoche,libreMoto,yo,tipo,alSubir,alBajar,activoPaseo,alGolpe,actor,alPuerta,dentro:enCasa,limitar}){
+export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,calle,libreCoche,libreMoto,yo,tipo,alSubir,alBajar,activoPaseo,alGolpe,actor,alPuerta,dentro:enCasa,limitar,sentido,aviso}){
+ let atrasado=0;
+ const sentidoEnTrazado=(x,z)=>!!(sentido&&sentido(x,z)?.enTrazado);
  /* puntos del coche (morro, cola y esquinas) que caen dentro de un edificio */
  const metidos=(x,z,a)=>{if(!enCasa)return 0;const s=Math.sin(a),c=Math.cos(a);return[[0,0],[2.1,0],[-2.1,0],[1.9,.8],[1.9,-.8],[-1.9,.8],[-1.9,-.8],[0,.85],[0,-.85]].filter(([l,w])=>enCasa(x+s*l+c*w,z+c*l-s*w)).length};
  const boton=document.createElement('button');boton.id='montar';const vista=document.createElement('button');vista.id='vista';vista.textContent='👁 Dentro';document.body.append(boton,vista);
@@ -64,13 +66,20 @@ export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,call
    const C=CLASES[m.clase],meta=marcha>0?C.max[Math.min(2,marcha)-1]*(marcha>2?1.3:1):marcha<0?C.atras:0,frena=Math.abs(meta)<Math.abs(vel)||meta*vel<0;
    vel+=Math.max(-(frena?11:4.5)*dt,Math.min((frena?11:4.5)*dt,meta-vel));
    yaw-=giro*1.9*dt*Math.max(-1,Math.min(1,vel/3));
-   const libre=m.clase==='coche'?libreCoche:libreMoto,paso=vel*dt;
+   const libre=m.clase==='coche'?libreCoche:libreMoto;let paso=vel*dt;
+   /* sentido único del casco: si va en contra, se le gira hasta quedar en el sentido bueno; marcha atrás, solo para maniobrar */
+   const su=m.clase!=='bici'&&sentido&&sentido(yo.x,yo.z);
+   if(su&&vel>0&&Math.abs(giro)<.25){const d=Math.atan2(su.meta[0]-yo.x,su.meta[1]-yo.z)-yaw,e=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(e)<2.4){yaw+=Math.sign(e)*Math.min(Math.abs(e),2.6*dt);/* frena en las curvas cerradas */if(Math.abs(e)>.6){vel=Math.min(vel,3);paso=vel*dt}}}
+   if(su&&vel){const bueno=Math.atan2(su.ux,su.uz),contra=(Math.sin(yaw)*su.ux+Math.cos(yaw)*su.uz)*Math.sign(vel)<-.3;
+    if(!contra)atrasado=0;
+    else if(vel>0){const d=Math.atan2(Math.sin(bueno-yaw),Math.cos(bueno-yaw));yaw+=Math.sign(d)*Math.min(Math.abs(d),2.6*dt);vel=Math.min(vel,1);paso=0;aviso&&aviso('⛔ Dirección única: giramos en el sentido bueno')}
+    else{atrasado+=-paso;if(atrasado>5){vel=0;paso=0;aviso&&aviso('⛔ Dirección única: no se puede seguir marcha atrás')}}}
    if(paso){let ido=false;for(const g of[0,.25,-.25,.55,-.55]){const a=yaw+g,vx=Math.sin(a),vz=Math.cos(a),x=yo.x+vx*paso,z=yo.z+vz*paso,s=Math.sign(vel);
       const largo=m.clase==='coche'?2.2:1,medio=m.clase==='coche'?.75:.3;
       if(calle&&calle.choca(yo.x,yo.z,vx*s,vz*s,largo,medio))continue;
       const px=yo.x+vx*s*largo,pz=yo.z+vz*s*largo;/* si va con algo de velocidad y da a alguien, lo tira */
       if(coches&&coches.ocupa(px,pz,medio)){if(!g&&Math.abs(vel)>1.5){const q=coches.empujar(px,pz,vx*s,vz*s);if(q&&alGolpe){alGolpe(Math.abs(vel),q);vel*=.4;ido=true;break}}continue}
-      if(api.ocupa(px,pz,medio))continue;if(m.clase==='coche'){const n=metidos(x,z,a);if(n&&n>=metidos(yo.x,yo.z,yaw))continue}if(libre&&!libre(yo.x,yo.z,x,z))continue;yo.x=x;yo.z=z;if(g)yaw+=g*Math.min(1,dt*4);ido=true;break}
+      if(api.ocupa(px,pz,medio))continue;if(m.clase==='coche'){const n=su&&sentidoEnTrazado(x,z)?0:metidos(x,z,a);if(n&&n>=metidos(yo.x,yo.z,yaw))continue}if(libre&&!(su&&sentidoEnTrazado(x,z))&&!libre(yo.x,yo.z,x,z))continue;yo.x=x;yo.z=z;if(g)yaw+=g*Math.min(1,dt*4);ido=true;break}
     if(!ido){/* choque: rebota según la velocidad */if(Math.abs(vel)>1.5&&alGolpe)alGolpe(Math.abs(vel));vel*=-.25}}
    colocar(m,yo.x,yo.z,yaw);if(m.cab)m.cab.userData.volante.rotation.z=giro*1.6;return yaw},
   camara(yaw,pitch,mira){const C=CLASES[m.clase],y0=m.g.position.y,a=yaw+mira;

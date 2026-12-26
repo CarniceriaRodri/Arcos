@@ -14,7 +14,7 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
  const dentro=(x,z)=>(celda.get(Math.floor(x/40)+','+Math.floor(z/40))||[]).some(P=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[c,d]=P[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)r=!r}return r});
  const APARCA={residential:.3,tertiary:.2,service:.25,secondary:.1,unclassified:.2};
  const lista=[];
- vias.forEach((v,n)=>{const p=APARCA[v.kind];if(!p||v.name==='Calle Cuesta de Belén')return;const ancho=VIAS[v.kind][0];let resto=6;
+ vias.forEach((v,n)=>{const p=APARCA[v.kind];if(!p||v.ruta||v.name==='Calle Cuesta de Belén')return;const ancho=VIAS[v.kind][0];let resto=6;
   for(let s=0;s<v.points.length-1;s++){const[x0,z0]=v.points[s],[x1,z1]=v.points[s+1],L=Math.hypot(x1-x0,z1-z0);if(L<.5)continue;const ux=(x1-x0)/L,uz=(z1-z0)/L;
    for(;resto<L-3;resto+=7){const r=azar(n,s*100+resto);if(r>p||resto<3)continue;const lado=azar(resto,n)<.5?1:-1,o=ancho/2-.85,x=x0+ux*resto-uz*o*lado,z=z0+uz*resto+ux*o*lado;
     if([1,-1].some(k=>dentro(x0+ux*resto-uz*(ancho/2+1.3)*k,z0+uz*resto+ux*(ancho/2+1.3)*k)))continue;
@@ -41,13 +41,15 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
  const VEL={secondary:11,tertiary:8.3,residential:5.5,unclassified:5.5,living_street:2.8,service:3};
  const ruta=pts=>{const tr=[];let T=0;for(let s=0;s<pts.length-1;s++){const[a,b]=pts[s],[c,d]=pts[s+1],L=Math.hypot(c-a,d-b);if(L<.5)continue;tr.push({a,b,ux:(c-a)/L,uz:(d-b)/L,ini:T,L});T+=L}return{tr,T}};
  const lado=k=>Math.min(1.5,Math.max(1.1,(VIAS[k]||[4])[0]/2-1.2));
- const red=vias.filter(v=>VEL[v.kind]).map(v=>({...ruta(v.points),lado:lado(v.kind),vmax:VEL[v.kind],ow:v.oneway||0,kind:v.kind})).filter(r=>r.T>1);
+ const red=vias.filter(v=>VEL[v.kind]).map(v=>({...ruta(v.points),lado:lado(v.kind),vmax:VEL[v.kind],ow:v.oneway||0,kind:v.kind,fija:v.ruta,...(v.ruta?{lado:0}:{})})).filter(r=>r.T>1);
  /* cruces: puntos donde se juntan tres o más ramales */
  const clave=(x,z)=>Math.round(x)+','+Math.round(z),nudos=new Map();
  for(const r of red){const P=[...r.tr.map(t=>[t.a,t.b,t.ini]),(t=>[t.a+t.ux*t.L,t.b+t.uz*t.L,r.T])(r.tr[r.tr.length-1])];
   P.forEach(([x,z,s],i)=>{const k=clave(x,z),n=nudos.get(k)||nudos.set(k,{x,z,grado:0,salidas:[]}).get(k);n.grado+=i===0||i===P.length-1?1:2;n.salidas.push({r,s})})}
  for(const n of nudos.values())for(const{r,s}of n.salidas)if(n.grado>2)(r.cruces||(r.cruces=[])).push({s,n});
- const moviles=[];red.filter(r=>r.T>60&&r.kind!=='service').sort((a,b)=>b.vmax-a.vmax||b.T-a.T).slice(0,90).forEach((r,i)=>{for(const sentido of r.ow?[r.ow]:[1,-1])moviles.push({r,s:azar(i,7+sentido)*r.T,v:.75+azar(i,3+sentido)*.25,sentido,c:COLORES[moviles.length%COLORES.length]})});
+ const moviles=[];red.filter(r=>r.T>60&&r.kind!=='service'&&!r.fija).sort((a,b)=>b.vmax-a.vmax||b.T-a.T).slice(0,90).forEach((r,i)=>{for(const sentido of r.ow?[r.ow]:[1,-1])moviles.push({r,s:azar(i,7+sentido)*r.T,v:.75+azar(i,3+sentido)*.25,sentido,c:COLORES[moviles.length%COLORES.length]})});
+ /* siempre algunos coches haciendo el recorrido de sentido único del casco */
+ const casco=red.find(r=>r.fija);if(casco)for(let i=0;i<6;i++)moviles.push({r:casco,s:casco.T*(i+.3)/6,v:.8+i*.03,sentido:1,c:COLORES[(i*5+1)%COLORES.length]});
  /* cuatro coches más en la calle por la que se pasea */
  const locales=[0,1,2,3].map(i=>({r:null,s:0,v:.7+i*.08,sentido:i%2?1:-1,c:COLORES[(i*3+2)%COLORES.length]}));
  const todos=[...moviles,...locales];todos.forEach((m,i)=>{m.t=tipoDe(i);m.vel=0;m.parado=0;m.ceda=0});
@@ -59,7 +61,7 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
  /* al final de la vía: se toma otra permitida; sin salida, se da la vuelta solo si es de doble sentido */
  const seguir=m=>{const t=m.r.tr[m.sentido>0?m.r.tr.length-1:0],x=t.a+(m.sentido>0?t.ux*t.L:0),z=t.b+(m.sentido>0?t.uz*t.L:0),hx=t.ux*m.sentido,hz=t.uz*m.sentido,op=[];
   for(const{r,s}of(nudos.get(clave(x,z))||{salidas:[]}).salidas)if(r!==m.r)for(const k of r.ow?[r.ow]:[1,-1]){if(k>0?s>r.T-2:s<2)continue;const u=tramoDe(r,s+k*.6),giro=(u.ux*k)*hx+(u.uz*k)*hz;if(giro>-.6)op.push({r,s,k,p:giro+Math.random()})}
-  if(op.length){const o=op.sort((a,b)=>b.p-a.p)[0];m.r=o.r;m.s=o.s;m.sentido=o.k}else if(!m.r.ow){m.sentido*=-1;m.s=Math.max(0,Math.min(m.r.T,m.s))}else{m.s=m.sentido>0?0:m.r.T;m.vel=0}};
+  if(op.length){const o=op.sort((a,b)=>b.p-a.p)[0];m.r=o.r;m.s=o.s;m.sentido=o.k}else if(!m.r.ow){m.sentido*=-1;m.s=Math.max(0,Math.min(m.r.T,m.s))}else{/* fin de un sentido único sin salida: vuelve a empezar */m.s=m.sentido>0?0:m.r.T;m.vel=0}};
  /* ¿hay que ceder el paso en el próximo cruce? */
  const ceder=(m,yo)=>{for(const{s,n}of m.r.cruces||[]){const d=(s-m.s)*m.sentido;if(d<2.5||d>8)continue;const{ux,uz}=m.pos;
    for(const q of todos){if(q===m||!q.pos||q.quitado)continue;const dx=q.pos.x-n.x,dz=q.pos.z-n.z,l=Math.hypot(dx,dz),igual=q.pos.ux*ux+q.pos.uz*uz;
