@@ -124,7 +124,15 @@ function addBuilding(b){if(!b.points||b.points.length<3)return;const P=b.points,
 const HEIGHTS={'ES.SDGC.BU.9508701TF4790N_part1':18,'ES.SDGC.BU.9408706TF4790N_part1':11};
 function fixMonuments(list){const church=list.some(b=>b.id==='ES.SDGC.BU.9508701TF4790N_part1');
  /* la huella duplicada de la iglesia (8 m) se omite para que no se solape */
- return list.filter(b=>!(church&&String(b.id).endsWith('978820882'))).map(b=>HEIGHTS[b.id]?{...b,height:HEIGHTS[b.id]}:b)}
+ return list.filter(b=>!(church&&String(b.id).endsWith('978820882'))).map(b=>HEIGHTS[b.id]?{...b,height:HEIGHTS[b.id]}:b).map(detrasDeFachada).filter(b=>b.points.length>2)}
+/* Las huellas de la iglesia sobresalen varios metros de la fachada modelada (santamaria.js) y tapaban la
+   puerta grande de la plaza: se recortan para que queden por detrás. */
+function detrasDeFachada(b){if(!String(b.id).includes('9508701TF4790N'))return b;
+ const g=25*Math.PI/180,d=p=>-(p[0]-320.4)*Math.sin(g)+(p[1]-533.9)*Math.cos(g)+.35,P=b.points,out=[];
+ for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],da=d(a),dc=d(c);
+  if(da<=0)out.push(a);if(da*dc<0){const t=da/(da-dc);out.push([a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t])}}
+ /* la huella de la torre no debe superar el cuerpo bajo: la torre se dibuja aparte */
+ return String(b.id).endsWith('_part5')?{...b,points:out,height:9.3,tejado:false}:{...b,points:out}}
 /* Bloque de Calle Bulería (buleria.js): sustituye a la versión genérica y a sus huecos de facades.json */
 function addBuleria(list){const r=bloqueBuleria(list,heightAt);if(!r)return;
  for(const [color,pos] of Object.entries(r.capas)){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
