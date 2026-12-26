@@ -3,7 +3,7 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#a9c5d0;font-family:system-ui,Arial}#scene{position:absolute;inset:0}#hud{position:absolute;top:env(safe-area-inset-top,10px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;color:#fff;text-shadow:0 2px 8px #000}h1{font-size:18px;margin:8px 0 2px}small{font-size:11px}button{pointer-events:auto;border:1px solid #ffffff55;background:#172c3bdc;color:white;border-radius:12px;padding:10px 13px;font-size:14px}#tools{position:absolute;right:12px;top:75px;display:grid;gap:8px}#bottom{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;gap:8px;color:white;text-shadow:0 1px 5px #000;pointer-events:none}#bottom>*{pointer-events:auto}#help{max-width:65%;font-size:11px;background:#172c3bbd;padding:9px 11px;border-radius:10px}#status{font-size:11px;background:#172c3bdc;padding:8px;border-radius:9px}.pill{display:flex;gap:6px}
 #photoPanel{position:absolute;left:12px;top:76px;bottom:78px;width:min(340px,78vw);background:#102635ed;color:white;border:1px solid #ffffff44;border-radius:14px;z-index:5;display:none;overflow:auto;padding:12px;backdrop-filter:blur(8px)}#photoPanel.open{display:block}#photoPanel header{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-12px;background:#102635;padding:6px 0 10px;z-index:2}#photoList{display:grid;grid-template-columns:1fr 1fr;gap:8px}.photo{border:0;padding:0;background:#ffffff16;text-align:left;overflow:hidden;border-radius:9px;color:white}.photo img{width:100%;height:100px;object-fit:cover;display:block}.photo span{display:block;padding:6px;font-size:10px}#walk{position:absolute;right:12px;top:290px;z-index:4}
-#coger{position:absolute;right:12px;top:345px;z-index:4;font-size:30px;padding:8px 12px;background:#b45309ee;touch-action:none;user-select:none;-webkit-user-select:none}#llevado{position:fixed;z-index:9;display:none;font-size:46px;pointer-events:none;transform:translate(-50%,-100%);text-shadow:0 3px 8px #000}body.walking #coger{display:none}#montar,#vista{display:none;position:absolute;left:8px;z-index:5;font-size:15px;background:#166534ee}#montar{bottom:196px}#vista{bottom:252px}body.montado #vista{display:block}body.montado #saltar,body.montado #elegir{display:none!important}body.walking #walk,body.walking #tools,body.walking #map{display:none}#walkPad{position:absolute;left:50%;bottom:82px;transform:translateX(-50%);display:none;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,48px);gap:6px;z-index:4}#walkPad button{padding:8px;font-size:20px;background:#102635dd}body.walking #walkPad{display:grid}body.walking #help{max-width:90%}#elegir{display:none;position:absolute;right:12px;top:76px;z-index:5;gap:6px;flex-direction:column}body.walking #elegir{display:flex}
+#coger{position:absolute;right:12px;top:345px;z-index:4;font-size:30px;padding:8px 12px;background:#b45309ee;touch-action:none;user-select:none;-webkit-user-select:none}#llevado{position:fixed;z-index:9;display:none;font-size:46px;pointer-events:none;transform:translate(-50%,-100%);text-shadow:0 3px 8px #000}body.walking #coger{display:none}#mimos{display:none;position:absolute;left:8px;top:178px;z-index:5;flex-direction:column;gap:6px}#mimos button{font-size:15px;background:#7c2d92ee;text-align:left}#montar,#vista{display:none;position:absolute;left:8px;z-index:5;font-size:15px;background:#166534ee}#montar{bottom:196px}#vista{bottom:252px}body.montado #vista{display:block}body.montado #saltar,body.montado #elegir{display:none!important}body.walking #walk,body.walking #tools,body.walking #map{display:none}#walkPad{position:absolute;left:50%;bottom:82px;transform:translateX(-50%);display:none;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,48px);gap:6px;z-index:4}#walkPad button{padding:8px;font-size:20px;background:#102635dd}body.walking #walkPad{display:grid}body.walking #help{max-width:90%}#elegir{display:none;position:absolute;right:12px;top:76px;z-index:5;gap:6px;flex-direction:column}body.walking #elegir{display:flex}
 #saltar{display:none;position:absolute;right:8px;bottom:96px;z-index:5;font-size:17px;padding:16px 12px;background:#b45309ee}body.walking #saltar{display:block}
 body.walking #buscar{top:124px!important}
 #walkExit{display:none;position:absolute;left:12px;top:75px;z-index:5}body.walking #walkExit{display:block}</style></head><body><div id="scene"></div>
@@ -27,6 +27,7 @@ import {paredes} from './choque.js';
 import {arcosCallejon} from './arcos_calle.js';
 import {vida} from './vida.js';
 import {montar} from './montar.js';
+import {mimos} from './mimos.js';
 import {bloqueBuleria,BULERIA} from './buleria.js';
 const host=document.querySelector('#scene'),status=document.querySelector('#status');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc4d5);scene.fog=new THREE.Fog(0x9fc4d5,900,2600);
@@ -382,12 +383,14 @@ function setWalking(on,punto){
   if(!gente&&libreDe){gente=vida(THREE,mergeGeometries,{escena:scene,vias:roadData,heightAt,libre:libreDe});
    monte=montar(THREE,mergeGeometries,{escena:scene,camara:camera,heightAt,coches:gente,calle:moverCoches,libreCoche:paredes(listaEdificios,nivel,.85),libreMoto:libreDe,yo:muñeco.yo,tipo:()=>muñeco.tipo,activoPaseo:()=>walking,
     alSubir:y=>{walkYaw=y;mira=0;marcha=0;path=[];arrows.clear();muñeco.terminar();document.querySelector('#help').textContent='▲ acelerar · ▼ frenar y marcha atrás · ◀▶ girar'},
-    alBajar:y=>{walkYaw=y;mira=0;marcha=0;muñeco.empezar(muñeco.yo.x,muñeco.yo.z,y);parar()}})}if(moverCoches)moverCoches.calle(a.name,a.x,a.z);streetName();
+    alBajar:y=>{walkYaw=y;mira=0;marcha=0;muñeco.empezar(muñeco.yo.x,muñeco.yo.z,y);parar()}});
+   mimo=mimos(THREE,{escena:scene,gente,heightAt,libre:libreDe,yo:muñeco.yo,activo:()=>walking&&!monte.activo,
+    alMimar:y=>{marcha=0;path=[];arrows.clear();walkYaw=y;mira=1.15;sinMirar=0;walkPitch=-.2;muñeco.agachar(3.8)},decir:t=>document.querySelector('#help').textContent=t})}if(moverCoches)moverCoches.calle(a.name,a.x,a.z);streetName();
  }else{
   walking=false;path=[];arrows.clear();muñeco.terminar();controls.enabled=true;camera.fov=48;camera.position.copy(saved.pos);controls.target.copy(saved.target);
   document.querySelector('#help').textContent='Arrastra para girar · Pellizca para acercar · En ordenador: ratón y rueda';controls.update();
  }
- camera.updateProjectionMatrix();document.body.classList.toggle('walking',on);showArrows();if(monte)monte.cuadro();
+ camera.updateProjectionMatrix();document.body.classList.toggle('walking',on);showArrows();if(monte)monte.cuadro();if(mimo)mimo.cuadro(0);
 }
 const ray=new THREE.Raycaster();
 function approach(hit){const v=hit.faceIndex*3,r=hit.object.userData.ranges.find(x=>v<x[0]);if(!r)return;const b=r[1],q=hit.point;let cara=0,best=Infinity,w;
@@ -421,7 +424,7 @@ function pulsarAdelante(){if(!walking||mantenido)return;const antes=marcha;if(!a
  mantenido={antes,largo:false,t:setTimeout(()=>{if(mantenido&&marcha>0){mantenido.largo=true;correr(true)}},450)}}
 function soltarAdelante(){const m=mantenido;if(!m)return;mantenido=null;clearTimeout(m.t);if(m.largo)correr(false);else if(m.antes>0)orden('adelante')}
 function correr(si){if(!walking||marcha<=0)return;marcha=si?2:1;if(monte&&monte.activo)return;document.querySelector('#help').textContent=si?'Corriendo':'Andando · mantén ▲ para correr · ▼ para parar'}
-let gente=null,monte=null,mira=0,sinMirar=0,lento=0,escalaPx=Math.min(devicePixelRatio,1.5);
+let gente=null,monte=null,mimo=null,mira=0,sinMirar=0,lento=0,escalaPx=Math.min(devicePixelRatio,1.5);
 /* si el móvil va justo, se baja la resolución para ganar fluidez */
 function ajustarFluidez(dt){lento=Math.max(0,lento+(dt>.04?dt:-dt));if(lento>2&&escalaPx>.85){escalaPx=Math.max(.85,escalaPx-.25);renderer.setPixelRatio(escalaPx);lento=0}}
 function conducir(dt){let g=giro;
@@ -521,7 +524,7 @@ function animate(t=0){requestAnimationFrame(animate);const dt=Math.min(.05,(t-la
   else{yo.x+=dx/l*step;yo.z+=dz/l*step;step=0}}
  if(gente)gente.cuadro(dt,yo.x,yo.z);ajustarFluidez(dt);
  if(monte&&monte.activo)monte.camara(walkYaw,walkPitch,mira);else if(mira){muñeco.cuadro(dt,walkYaw+mira,walkPitch,libre,walkYaw)}else walkYaw=muñeco.cuadro(dt,walkYaw,walkPitch,libre);
- if(monte)monte.cuadro();
+ if(monte)monte.cuadro();if(mimo)mimo.cuadro(dt);
  }else{controls.update();const gh=heightAt(camera.position.x,camera.position.z)+4;if(camera.position.y<gh)camera.position.y=gh;const th=heightAt(controls.target.x,controls.target.z);if(controls.target.y<th)controls.target.y=th;}
  renderer.render(scene,camera)}animate();
 </script></body></html>
