@@ -26,8 +26,10 @@ export function casasCabildo(buildings,heightAt,omitir,vias){
  const distSeg=(x,z,[a,b])=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz)};
  const hechos=new Set(),rangos={},visto_={};
  /* calles señaladas por el usuario: huecos en todas las plantas y puertas en toda la fachada */
- const COMPLETAS=(vias||[]).filter(v=>/Marqués de Santillana|Mío Cid/.test(v.name||''));
- const enCompleta=w=>{const x=w.a[0]+w.ux*w.len/2,z=w.a[1]+w.uz*w.len/2;return COMPLETAS.some(v=>v.points.some((a,i)=>{const d=v.points[i+1];if(!d)return false;const dx=d[0]-a[0],dz=d[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1))),px=a[0]+t*dx-x,pz=a[1]+t*dz-z,l=Math.hypot(px,pz);return l<16&&px*w.nx+pz*w.nz>l*.5}))};
+ const COMPLETAS=(vias||[]).filter(v=>/Mío Cid/.test(v.name||''));
+ /* Marqués de Santillana: como Gonzalo de Berceo; su fachada son paños estrechos del Catastro, que también llevan hueco */
+ const ADOSADAS=(vias||[]).filter(v=>/Marqués de Santillana/.test(v.name||''));
+ const enCompleta=(w,calle=COMPLETAS)=>{const x=w.a[0]+w.ux*w.len/2,z=w.a[1]+w.uz*w.len/2;return calle.some(v=>v.points.some((a,i)=>{const d=v.points[i+1];if(!d)return false;const dx=d[0]-a[0],dz=d[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1))),px=a[0]+t*dx-x,pz=a[1]+t*dz-z,l=Math.hypot(px,pz);return l<16&&px*w.nx+pz*w.nz>l*.5}))};
  /* caja orientada según un muro: x a lo largo, y altura, sale hacia fuera */
  const caja=(w,x,y,an,al,fondo,sale,c)=>{const p=(s,f,h)=>[w.a[0]+w.ux*(x+s)+w.nx*(sale+f),y+h,w.a[1]+w.uz*(x+s)+w.nz*(sale+f)],s=an/2,f=fondo/2;
   quad(c,p(-s,f,0),p(s,f,0),p(s,f,al),p(-s,f,al));quad(c,p(-s,-f,al),p(s,-f,al),p(s,f,al),p(-s,f,al));
@@ -60,8 +62,8 @@ export function casasCabildo(buildings,heightAt,omitir,vias){
    quad(blanco,[A[0],low,A[1]],[B[0],low,B[1]],[B[0],alero,B[1]],[A[0],alero,A[1]]);
    if(!inclinado&&!lejos)caja(w,w.len/2,alero-.06,w.len,.12,.3,0,'#ddd5c4');
    if(nave){if(w===g&&w.len>6)caja(w,w.len/2,heightAt(w.a[0]+w.ux*w.len/2,w.a[1]+w.uz*w.len/2),3.6,3.6,.06,.05,'#5d6468');continue}
-   const llena=COMPLETAS.length&&enCompleta(w);
-   if(w.len<(llena?1.4:2.5)||!(llena||plaza||fachadas.has(w)||w.len>6))continue;
+   const llena=COMPLETAS.length&&enCompleta(w),adosada=enCompleta(w,ADOSADAS);
+   if(w.len<(llena||adosada?1.4:2.5)||!(llena||adosada||plaza||fachadas.has(w)||w.len>6))continue;
    /* las plantas son las del Catastro cuando constan */
    const vanos=Math.max(1,Math.floor(w.len/(plaza?2.9:llena?2.6:3.6))),paso=w.len/vanos,pisos=Math.max(1,Math.min(Math.round(b.floors||h/3.4),Math.round(h/2.6))),fh=h/pisos;
    let visto=false;
@@ -72,7 +74,8 @@ export function casasCabildo(buildings,heightAt,omitir,vias){
      const y=base+f*fh;if(y+2.4>top)break;
      /* fuera de la plaza quedan paños ciegos, como en las casas encaladas */
      if(!plaza&&!llena&&!(f===0&&k===(seed+w.len|0)%vanos)&&(seed+k*13+f*29+Math.round(w.len*7))%(f?7:4)===0)continue;
-     const puerta=f===0&&(llena?k%2===0:k===(seed+w.len|0)%vanos&&(plaza||w===principal||w.len>9)),an=Math.min(puerta?1.3:1.05,paso*.6),al=puerta?2.3:(plaza?1.7:1.35),yb=puerta?y:y+(f?.8:1);
+     /* en los paños estrechos, uno de cada tres queda ciego */if(adosada&&f===0&&w.len<2.5&&seed%3===2)continue;
+     const puerta=f===0&&(llena?k%2===0:adosada&&w.len<2.5?seed%3===0:k===(seed+w.len|0)%vanos&&(plaza||w===principal||w.len>9)),an=Math.min(puerta?1.3:1.05,paso*.6),al=puerta?2.3:(plaza?1.7:1.35),yb=puerta?y:y+(f?.8:1);
      const balcon=!puerta&&f===1&&(plaza?k%2===0:r(k+5)<.25),cierro=!puerta&&!plaza&&f===1&&!balcon&&r(k+11)<.2;
      if(lejos){ /* versión ligera: huecos planos */
       const plano=(an2,y0,al2,s,c)=>{const q=(d,y1)=>[w.a[0]+w.ux*(x+d)+w.nx*s,y1,w.a[1]+w.uz*(x+d)+w.nz*s];quad(c,q(-an2/2,y0),q(an2/2,y0),q(an2/2,y0+al2),q(-an2/2,y0+al2))};
