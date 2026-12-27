@@ -1,6 +1,6 @@
-/* Motor y guitarra: grabaciones libres (ver audio/CREDITOS.txt). El resto de efectos se generan en el móvil. */
+/* Motor: grabaciones libres (ver audio/CREDITOS.txt). El resto de efectos se generan en el móvil. */
 export function sonido(){
- let ac=null,master,musica,efectos,motorF,motorG,cocheG,ruidoB,on=true,cancion=false,disco=null;
+ let ac=null,master,efectos,motorF,motorG,cocheG,ruidoB,on=true;
  const capas={};
  try{on=localStorage.getItem('sonido')!=='0'}catch(e){}
  const iniciar=()=>{if(ac){if(ac.state==='suspended')ac.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();
@@ -19,8 +19,8 @@ export function sonido(){
  const api={iniciar,
   get encendido(){return on},
   alternar(){on=!on;try{localStorage.setItem('sonido',on?'1':'0')}catch(e){}iniciar();if(master)master.gain.value=on?1:0;return on},
-  musica(){iniciar();cancion=!cancion;if(!disco){disco=new Audio('audio/guitarra.mp3');disco.loop=true;disco.volume=.45}
-   if(cancion)disco.play().catch(()=>{});else disco.pause();return cancion},
+  /* silencio momentáneo, sin cambiar lo que haya elegido cada uno */
+  callar(si){if(ac)si?ac.suspend():ac.resume()},
   golpe(f=1){ruido(500,.18,Math.min(1,.35+f*.07));tono(130,40,.2,.5)},
   pito(){tono(415,415,.28,.12,'square');tono(330,330,.28,.1,'square')},
   animal(nombre){if(nombre==='el gatito')tono(750,430,.55,.16,'triangle');else for(const k of[0,.22]){tono(420,180,.14,.22,'sawtooth',k);ruido(900,.1,.15,k)}},

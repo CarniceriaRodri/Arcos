@@ -3,6 +3,7 @@
 import {persona} from './persona.js';
 import {aligerar} from './ligero.js';
 import {sombra} from './coche.js';
+import {humano,perro,jinete as jineteReal} from './humano.js';
 import {fisica} from './fisica.js';
 import {rutas} from './rutas.js';
 const CAIDA=3.2;
@@ -102,8 +103,16 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
  /* una sola moto y una sola bici; la moto a veces aparca y su piloto se da un paseo */
  const gMoto=grupo(moto('#b3261e','hombre',true),1,'moto'),gSola=grupo(moto('#b3261e','hombre',false),1,'moto'),gPie=grupo(gente('hombre','#2f3b47','#2b2b2f'),1,'gente');
  const piloto={g:gPie,i:0,fase:0,esc:1,v:true,fuera:true},laMoto=nuevo(gMoto,{vel:5,esc:1,lado:1,radio:.4,color:'#b3261e',rodado:true,marcha:30});agentes.push(laMoto);gSola.lista.push({});gPie.lista.push(piloto);
- {const g=grupo(bici('#2e7d5b','mujer',true),1,'bici');agentes.push(nuevo(g,{vel:3,esc:1,lado:1,radio:.3,color:'#2e7d5b',rodado:true}))}
+ let laBici=null;{const g=grupo(bici('#2e7d5b','mujer',true),1,'bici');laBici=nuevo(g,{vel:3,esc:1,lado:1,radio:.3,color:'#2e7d5b',rodado:true});agentes.push(laBici)}
 
+ /* personas de verdad: llegan de una en una después de empezar y sustituyen a los muñecos sencillos */
+ const cambiarMalla=(g,otra)=>g.mallas.forEach((m,k)=>{m.geometry=otra[k].g});
+ (async()=>{const peatones=agentes.filter(a=>a.g.clase==='gente'),ids=['h1','h3','m2','m3','m1','n1','h2','h4','n2'];
+  const traer=async(q,id)=>{try{const f=await humano(THREE,id);f.grupo.visible=false;escena.add(f.grupo);q.figura=f;q.talla=1}catch(e){console.warn('persona',id,e)}await new Promise(r=>setTimeout(r,120))};
+  for(const[i,q]of peatones.entries())await traer(q,ids[i%ids.length]);await traer(piloto,'h5');
+  for(const[i,q]of agentes.filter(a=>a.nombre==='el perrito').entries())try{const f=await perro(THREE,'p'+(i+1));f.grupo.visible=false;escena.add(f.grupo);q.figura=f;q.talla=1}catch(e){console.warn('perro',e)}
+  for(const[q,id,clase,sola]of[[laMoto,'h5','moto',gSola.piezas],[laBici,'m4','bici',bici('#2e7d5b','mujer',false)]])try{const f=await jineteReal(THREE,id,clase,q.color);f.grupo.visible=false;escena.add(f.grupo);cambiarMalla(q.g,sola);q.jinete=f}catch(e){console.warn('jinete',e)}
+ })();
  /* calles cercanas al muñeco */
  const validas=vias.filter(v=>/^(residential|living_street|pedestrian|tertiary|secondary|unclassified|service|footway|steps)$/.test(v.kind)&&v.points.length>1);
  let cerca=[],centro=null;
@@ -140,22 +149,26 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
  const S=sombra(THREE),som=new THREE.InstancedMesh(S.geo,S.mat,24),oS=new THREE.Object3D();som.count=0;som.frustumCulled=false;som.layers.set(1);som.renderOrder=1;escena.add(som);
  const asentar=q=>{if(q.sm===undefined){if(som.count>=24)return;q.sm=som.count++}if(q.fuera||!q.v){som.setMatrixAt(q.sm,cero);return}
   const A=q.rodado?.75:q.nombre?.5:.72,L=q.rodado?2.1:q.nombre?1.05:.62,e=.4,h=heightAt(q.x,q.z);oS.position.set(q.x,h+.45,q.z);oS.rotation.set(-Math.atan2(heightAt(q.x,q.z+e)-heightAt(q.x,q.z-e),e*2),0,Math.atan2(heightAt(q.x+e,q.z)-heightAt(q.x-e,q.z),e*2),'XZY');oS.rotateY(q.yaw||0);oS.scale.set(A*q.esc,1,L*q.esc);oS.updateMatrix();som.setMatrixAt(q.sm,oS.matrix)};
- const pintar=q=>{/* sin sitio válido todavía: se queda oculto y se le busca otro */if(q.v&&!q.fuera&&!(Number.isFinite(q.x)&&Number.isFinite(q.z))){if(q===piloto)q.fuera=true;else q.v=null}asentar(q);const g=q.g;if(q.fuera||!q.v){g.mallas.forEach(m=>m.setMatrixAt(q.i,cero));return}
+ const ojo={x:0,z:0};let paso=0;
+ const pintar=q=>{/* sin sitio válido todavía: se queda oculto y se le busca otro */if(q.v&&!q.fuera&&!(Number.isFinite(q.x)&&Number.isFinite(q.z))){if(q===piloto)q.fuera=true;else q.v=null}asentar(q);const g=q.g,fig=q.figura||q.jinete;if(q.fuera||!q.v){if(fig)fig.grupo.visible=false;g.mallas.forEach(m=>m.setMatrixAt(q.i,cero));return}
   const come=q.mimo&&q.mimo!=='caricia',salta=q.mimo==='caricia'?Math.abs(Math.sin(q.t*7))*.07:0;
   const cae=q.golpe>0?Math.sin(q.golpe*9)*q.golpe*.6:0;/* 0 = de pie, 1 = tumbado: cae deprisa (acelerando) y se levanta más despacio */
   let tumbado=0;if(q.caida>0){const t=CAIDA-q.caida;tumbado=t<.45?(t/.45)**2:q.caida<1?(q.caida)**1.5:1}
-  o.position.set(q.x,heightAt(q.x,q.z)+.42+salta+tumbado*.16,q.z);o.rotation.set(come?.22+Math.sin(q.t*9)*.06:cae,q.yaw,cae*.5+tumbado*1.5*(q.lado_caida||1),'YXZ');o.scale.setScalar(q.esc);
+  o.position.set(q.x,heightAt(q.x,q.z)+.42+salta+tumbado*.16,q.z);o.rotation.set(come?.22+Math.sin(q.t*9)*.06:cae,q.yaw,cae*.5+tumbado*1.5*(q.lado_caida||1),'YXZ');o.scale.setScalar(q.talla||q.esc);
   if(q.rodado&&!tumbado){const sx=Math.sin(q.yaw)*.6,sz=Math.cos(q.yaw)*.6;o.rotation.x-=Math.atan2(heightAt(q.x+sx,q.z+sz)-heightAt(q.x-sx,q.z-sz),1.2)}
   const c=q.cuerpo;if(c){/* la figura sigue al cuerpo rígido y al final se incorpora */
    qf.set(c.q.x,c.q.y,c.q.z,c.q.w);v.set(0,-c.hy,0).applyQuaternion(qf).add(v2.set(c.x,c.y,c.z));
    const k=q.caida<1?1-Math.max(0,q.caida):0;o.quaternion.setFromEuler(eu.set(0,q.yaw,0,'YXZ'));o.quaternion.slerpQuaternions(qf,qe.copy(o.quaternion),k);o.position.lerpVectors(v,v2.set(c.x,c.y-c.hy,c.z),k)}
   o.updateMatrix();
+  if(fig){const G=fig.grupo,lejos=centro?Math.hypot(q.x-ojo.x,q.z-ojo.z):0;G.visible=lejos<95&&!(q.jinete&&q.aparcada!==undefined);G.position.copy(o.position);G.quaternion.copy(o.quaternion);
+   /* de lejos se mueven menos veces por segundo, y detrás de la cámara nada */
+   if(q.figura){q.dtf=(q.dtf||0)+paso;fig.charla=!!q.quieto&&(!!q.junto||agentes.some(a=>a.junto===q));if(G.visible&&(lejos<22||(q.vez=(q.vez||0)+1)%3===0)){fig.animar(Math.min(.12,q.dtf),q.quieto||q.caida>0?0:q===piloto?1.3:q.vel*1.15,null);q.dtf=0}g.mallas.forEach(m=>m.setMatrixAt(q.i,cero));return}}
   g.piezas.forEach((p,k)=>{if(!p.eje){g.mallas[k].setMatrixAt(q.i,o.matrix);return}
    P.copy(o.matrix).multiply(T.makeTranslation(p.eje.x,p.eje.y,p.eje.z)).multiply(R.makeRotationX(p.gira?(q.andado||0)/p.gira%6.28318:Math.sin(q.fase+p.fase)*p.amp*(q.quieto?0:1)));g.mallas[k].setMatrixAt(q.i,P)})};
  return{
-  moto,bici,
-  ocultar(){agentes.forEach(soltar);grupos.forEach(g=>g.mallas.forEach(m=>m.visible=false));som.visible=false;centro=null},
-  cuadro(dt,x,z){jolt.paso(dt,libre);
+  moto,bici,jinete:jineteReal,
+  ocultar(){agentes.forEach(soltar);for(const q of[...agentes,piloto])for(const f of[q.figura,q.jinete])if(f)f.grupo.visible=false;grupos.forEach(g=>g.mallas.forEach(m=>m.visible=false));som.visible=false;centro=null},
+  cuadro(dt,x,z){paso=dt;ojo.x=x;ojo.z=z;jolt.paso(dt,libre);
    /* parada de la moto: queda aparcada, el piloto va andando y vuelve */
    {const q=laMoto;if(q.v&&!q.fuera){
      if(q.aparcada===undefined){q.marcha-=dt;if((q.marcha<=0||q.parar)&&!(q.caida>0)){q.aparcada=0;q.parar=false}}

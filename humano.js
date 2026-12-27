@@ -1,0 +1,80 @@
+/* Personas de verdad: modelos humanos con esqueleto y movimientos capturados de personas reales.
+   Modelos y animaciones de Microsoft Rocketbox (licencia MIT, ver gente/LICENCIA.txt), aligerados para el móvil.
+   Se cargan después del mapa; mientras llegan se usa el muñeco sencillo de persona.js. */
+const memo=new Map();
+async function abrir(f){const r=await fetch('./gente/'+f);if(!r.ok)throw Error(f);const b=await r.arrayBuffer(),n=new DataView(b).getUint32(0,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),T={uint16:Uint16Array,int16:Int16Array,int8:Int8Array,uint8:Uint8Array,float32:Float32Array};
+ for(const[k,t,o,c]of j.v)j[k]=new T[t](b,4+n+o,c);return j}
+/* clips de movimiento por sexo: quieto, anda, corre y habla; el avance se quita y se guarda aparte su velocidad natural */
+const movimientos=(THREE,s)=>memo.get('a'+s)||memo.set('a'+s,abrir(`anim_${s}.bin`).then(j=>{const N=23,M={};let f0=0;
+ for(const[nombre,dur,n]of j.clips){const t=Float32Array.from({length:n},(_,i)=>dur*i/(n-1)),pistas=[],av=[0,1,2].map(k=>j.p[(f0+n-1)*3+k]-j.p[f0*3+k]);
+  for(let h=0;h<N;h++){const q=new Float32Array(n*4);for(let i=0;i<n;i++){let m=0;for(let k=0;k<4;k++){const v=j.q[((f0+i)*N+h)*4+k]/32767;q[i*4+k]=v;m+=v*v}m=Math.sqrt(m)||1;for(let k=0;k<4;k++)q[i*4+k]/=m}pistas.push(new THREE.QuaternionKeyframeTrack(`h${h}.quaternion`,t,q))}
+  const p=new Float32Array(n*3);for(let i=0;i<n;i++)for(let k=0;k<3;k++)p[i*3+k]=j.p[(f0+i)*3+k]-(k===1?0:j.p[f0*3+k]+av[k]*i/(n-1));
+  M[nombre]={clip:pistas,p,t,dur,vel:Math.hypot(av[0],av[2])/dur};f0+=n}
+ M.base=M.quieto.p[1];return M})).get('a'+s);
+const cuerpo=(THREE,id)=>memo.get(id)||memo.set(id,Promise.all([abrir(id+'.bin'),new THREE.TextureLoader().loadAsync(`./gente/${id}.webp`)]).then(([j,tx])=>{
+ const g=new THREE.BufferGeometry(),n=j.pos.length/3,P=new Float32Array(n*3);for(let i=0;i<n*3;i++)P[i]=j.pos[i]/32767*2.5;const uv=new Float32Array(n*2);for(let i=0;i<n*2;i++)uv[i]=j.uv[i]/65535;
+ g.setAttribute('position',new THREE.BufferAttribute(P,3));const N=new Float32Array(n*3);for(let i=0;i<n*3;i++)N[i]=j.nor[i]/127;g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+ g.setAttribute('skinIndex',new THREE.BufferAttribute(j.si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(j.sw,4,true));g.setIndex(new THREE.BufferAttribute(j.ix,1));
+ g.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.9,0),1.5);g.boundingBox=new THREE.Box3(new THREE.Vector3(-1,-.2,-1),new THREE.Vector3(1,2,1));
+ tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;tx.generateMipmaps=true;tx.minFilter=THREE.LinearMipmapLinearFilter;
+ return{j,g,mat:new THREE.MeshLambertMaterial({map:tx,alphaTest:.45,side:THREE.DoubleSide})}})).get(id);
+const mujer=id=>/^(mujer|m\d|n2)$/.test(id);
+function armar(THREE,{j,g,mat}){
+ const grupo=new THREE.Group(),dentro=new THREE.Group();grupo.add(dentro);
+ const mundo=j.reposo.map(r=>new THREE.Matrix4().compose(new THREE.Vector3(r[0],r[1],r[2]),new THREE.Quaternion(r[3],r[4],r[5],r[6]),new THREE.Vector3(1,1,1)));
+ const H=j.huesos.map((_,i)=>{const b=new THREE.Bone();b.name='h'+i;return b}),inv=mundo.map(m=>m.clone().invert());
+ H.forEach((b,i)=>{const p=j.padres[i],m=p<0?mundo[i].clone():inv[p].clone().multiply(mundo[i]);m.decompose(b.position,b.quaternion,b.scale);b.scale.set(1,1,1);if(p<0)dentro.add(b);else H[p].add(b)});
+ const malla=new THREE.SkinnedMesh(g,mat);malla.receiveShadow=true;malla.frustumCulled=false;dentro.add(malla);malla.bind(new THREE.Skeleton(H,inv),new THREE.Matrix4());
+ return{grupo,dentro,H,malla}}
+/* devuelve una promesa con la figura: {grupo, partes, animar(dt, velocidad, salto), charla} */
+export async function humano(THREE,id){const[{j,g,mat},M]=await Promise.all([cuerpo(THREE,id),movimientos(THREE,mujer(id)?'f':'m')]);
+ const{grupo,dentro,H,malla}=armar(THREE,{j,g,mat});
+ const N=k=>j.huesos.indexOf('Bip01_'+k),N2=k=>H[N(k)],ref=H[0].position.y/M.base,mezcla=new THREE.AnimationMixer(dentro),A={};
+ for(const k of['quieto','anda','corre','habla']){const c=M[k],p=c.p.map(v=>v*ref),clip=new THREE.AnimationClip(k,c.dur,[new THREE.VectorKeyframeTrack('h0.position',c.t,p),...c.clip]);const a=A[k]=mezcla.clipAction(clip);a.play();a.setEffectiveWeight(k==='quieto'?1:0);a.time=Math.random()*c.dur}
+ /* articulaciones que otros módulos mueven a mano (agacharse, subirse a un coche…): se suman a la postura */
+ const mando=()=>({rotation:new THREE.Euler(),position:new THREE.Vector3()}),partes={cuerpo:dentro,piernas:[mando(),mando()],rodillas:[mando(),mando()],brazos:[mando(),mando()],codos:[mando(),mando()]};
+ const LADO=['R','L'],lista=[];for(const i of[0,1])for(const[k,n]of[['piernas','Thigh'],['rodillas','Calf'],['brazos','UpperArm'],['codos','Forearm']])lista.push([partes[k][i],H[N(LADO[i]+'_'+n)]]);
+ const qp=new THREE.Quaternion(),qr=new THREE.Quaternion(),qi=new THREE.Quaternion();let peso={quieto:1,anda:0,corre:0,habla:0},base=new Map();
+ const torcer=(m,b)=>{const e=m.rotation;if(!e.x&&!e.y&&!e.z)return;qp.identity();for(let p=b.parent;p&&p!==dentro;p=p.parent)qp.premultiply(p.quaternion);qi.copy(qp).invert();b.quaternion.premultiply(qi.multiply(qr.setFromEuler(e)).multiply(qp))};
+ let quieta=false;const f={grupo,partes,malla,charla:false,alto:j.alto,huesos:H,hueso:N2,fija(){quieta=true;},
+  animar(dt,v,salto){for(const[m]of lista)m.rotation.set(0,0,0);dentro.rotation.x=0;dentro.position.y=0;
+   const enAire=salto!==null&&salto!==undefined,quiere={quieto:0,anda:0,corre:0,habla:0};
+   if(enAire)quiere.corre=1;else if(v<.15)quiere[f.charla?'habla':'quieto']=1;else{const c=Math.max(0,Math.min(1,(v-1.9)/1.1));quiere.anda=1-c;quiere.corre=c}
+   for(const k in A){peso[k]+=(quiere[k]-peso[k])*Math.min(1,dt*(enAire?14:7));A[k].setEffectiveWeight(peso[k]<.01?0:peso[k])}
+   /* el paso va al ritmo de lo que se avanza; andar y correr llevan el mismo pie a la vez */
+   const ka=Math.max(.6,Math.min(1.7,v/M.anda.vel)),kc=enAire?.25:Math.max(.75,Math.min(1.75,v/M.corre.vel));A.anda.setEffectiveTimeScale(ka);A.corre.setEffectiveTimeScale(kc);
+   if(peso.anda>.02&&peso.corre>.02&&!enAire){const mas=peso.corre>peso.anda;if(mas)A.anda.time=A.corre.time/M.corre.dur*M.anda.dur;else A.corre.time=A.anda.time/M.anda.dur*M.corre.dur}
+   for(const[,b]of lista)if(base.has(b))b.quaternion.copy(base.get(b));mezcla.update(dt);
+   if(enAire){const k=Math.sin(Math.PI*salto);partes.piernas[0].rotation.x=-.55*k;partes.rodillas[0].rotation.x=.5*k;partes.brazos.forEach((m,i)=>{m.rotation.x=-.7*k;m.rotation.z=(i?1:-1)*.35*k});dentro.rotation.x=.1*k}
+   for(const[,b]of lista){let q=base.get(b);if(!q)base.set(b,q=b.quaternion.clone());else q.copy(b.quaternion)}sucio=true}};
+ /* los añadidos a mano se aplican justo antes de dibujar, una vez por cuadro */
+ let sucio=true;const normal=grupo.updateMatrixWorld.bind(grupo);grupo.updateMatrixWorld=forzar=>{if(sucio&&!quieta){sucio=false;for(const[m,b]of lista){const q=base.get(b);if(q)b.quaternion.copy(q)}for(const[m,b]of lista)torcer(m,b)}normal(forzar)};
+ f.animar(0,0,null);return f}
+/* envoltorio para el protagonista: enseña el muñeco sencillo hasta que llega el humano, sin que nadie más se entere */
+export function figura(THREE,sencillo,tipo){const caja=new THREE.Group();caja.add(sencillo);caja.userData=sencillo.userData;
+ humano(THREE,tipo).then(f=>{caja.remove(sencillo);caja.add(f.grupo);caja.userData={partes:f.partes,animar:f.animar,humano:f}}).catch(e=>console.warn('modelo humano',e));return caja}
+/* sienta a la figura en una moto o una bici: cadera en la silla, manos en los puños y pies en los estribos. Queda fija en esa postura. */
+export function montada(THREE,f,{silla,puno,pies,inclina}){const H=f.huesos,V=()=>new THREE.Vector3(),pos=b=>V().setFromMatrixPosition(b.matrixWorld),N=f.hueso;f.animar=()=>{};f.fija();
+ const poner=()=>f.grupo.updateMatrixWorld(true),d=f.partes.cuerpo;d.rotation.x=inclina;d.position.set(0,0,0);poner();const p=pos(N('Pelvis'));d.position.set(0,silla[0]-p.y,silla[1]-p.z);poner();
+ const qp=new THREE.Quaternion(),q=new THREE.Quaternion(),girar=(b,de,a)=>{b.parent.getWorldQuaternion(qp);q.setFromUnitVectors(de.normalize(),a.normalize());b.quaternion.premultiply(qp.clone().invert().multiply(q).multiply(qp));poner()};
+ const alcanza=(a,b,c,meta,polo)=>{const S=pos(a),E=pos(b),W=pos(c),l1=S.distanceTo(E),l2=E.distanceTo(W),D=meta.clone().sub(S),dist=Math.min(D.length(),(l1+l2)*.995);D.normalize();const k=(l1*l1-l2*l2+dist*dist)/(2*dist),h=Math.sqrt(Math.max(0,l1*l1-k*k)),P=polo.clone().addScaledVector(D,-polo.dot(D)).normalize(),codo=S.clone().addScaledVector(D,k).addScaledVector(P,h);
+  girar(a,E.sub(S),codo.clone().sub(S));const E2=pos(b);girar(b,pos(c).sub(E2),S.clone().addScaledVector(D,dist).sub(E2))};
+ /* la cabeza mira al frente aunque el cuerpo vaya inclinado */
+ {const b=N('Head');b.parent.getWorldQuaternion(qp);q.setFromAxisAngle(new THREE.Vector3(1,0,0),-inclina*.8);b.quaternion.premultiply(qp.clone().invert().multiply(q).multiply(qp));poner()}
+ for(const s of[-1,1]){const L=s>0?'L':'R';alcanza(N(L+'_UpperArm'),N(L+'_Forearm'),N(L+'_Hand'),new THREE.Vector3(s*puno[0],puno[1]+.035,puno[2]-.075),new THREE.Vector3(s*.7,-.6,-.35));alcanza(N(L+'_Thigh'),N(L+'_Calf'),N(L+'_Foot'),new THREE.Vector3(...pies[s>0?1:0]),new THREE.Vector3(s*.22,.35,1))}
+ return f}
+export const SILLAS={moto:{silla:[.95,-.2],puno:[.33,1.04,.34],pies:[[-.2,.43,-.13],[.2,.43,-.13]],inclina:.26},bici:{silla:[1.05,-.24],puno:[.225,1.02,.285],pies:[[-.13,.27,-.14],[.13,.53,.02]],inclina:.4}};
+/* jinete completo; la moto lleva casco integral */
+export async function jinete(THREE,id,clase,color){const f=montada(THREE,await humano(THREE,id),SILLAS[clase]);
+ if(clase==='moto'){const g=new THREE.Group(),m=(geo,c,b)=>{const o=new THREE.Mesh(geo,new THREE.MeshPhongMaterial({color:c,shininess:b,specular:0x777777}));o.receiveShadow=true;g.add(o);return o};
+  m(new THREE.SphereGeometry(.152,20,14),color,120).scale.set(.95,1.05,1.12);const v=m(new THREE.SphereGeometry(.154,20,10,Math.PI*.12,Math.PI*.76,Math.PI*.36,Math.PI*.24),'#10161b',300);v.scale.set(.97,1.05,1.14);const b=m(new THREE.TorusGeometry(.118,.022,6,20),'#17181a',30);b.rotation.x=Math.PI/2;b.position.y=-.115;
+  const c=f.hueso('Head');f.grupo.updateMatrixWorld(true);g.position.setFromMatrixPosition(c.matrixWorld).add(new THREE.Vector3(0,.095,.035));f.grupo.add(g);f.grupo.updateMatrixWorld(true);c.attach(g)}
+ return f}
+/* perro con esqueleto: trote por diagonales, cabeceo y meneo de cola, calculados aquí */
+export async function perro(THREE,id){const{j,g,mat}=await cuerpo(THREE,id),{grupo,dentro,H}=armar(THREE,{j,g,mat}),h=k=>H[j.huesos.indexOf(k)],base=H.map(b=>b.quaternion.clone()),qp=new THREE.Quaternion(),qr=new THREE.Quaternion(),X=new THREE.Vector3(1,0,0),Y=new THREE.Vector3(0,1,0);let fase=Math.random()*6,t=Math.random()*9,m=0;
+ const gira=(b,eje,a)=>{if(!b)return;qp.identity();for(let p=b.parent;p&&p!==dentro;p=p.parent)qp.premultiply(p.quaternion);b.quaternion.premultiply(qp.clone().invert().multiply(qr.setFromAxisAngle(eje,a)).multiply(qp))};
+ return{grupo,alto:j.alto,animar(dt,v){t+=dt;m+=((v>.1?1:0)-m)*Math.min(1,dt*6);fase+=dt*Math.max(5,v*8)*(v>.1?1:.0);H.forEach((b,i)=>b.quaternion.copy(base[i]));
+  for(const[l,k]of[['L',0],['R',Math.PI]]){const a=fase+k,b=a+Math.PI,sa=Math.sin(a),sb=Math.sin(b);gira(h(l+'_UpperArm'),X,-sa*.42*m);gira(h(l+'_Forearm'),X,-Math.max(0,Math.cos(a))*.75*m);gira(h(l+'_Hand'),X,Math.max(0,Math.cos(a))*.6*m);
+   gira(h(l+'_Thigh'),X,-sb*.4*m);gira(h(l+'_Calf'),X,Math.max(0,Math.cos(b))*.55*m);gira(h(l+'_Foot'),X,-Math.max(0,Math.cos(b))*.4*m)}
+  dentro.position.y=Math.abs(Math.sin(fase))*.012*m;gira(h('Neck'),X,Math.sin(fase*2)*.03*m+Math.sin(t*.6)*.05);gira(h('Neck1'),Y,(1-m)*Math.sin(t*.45)*.35);
+  gira(h('Tail'),Y,Math.sin(t*(9-m*3))*.35);gira(h('Tail1'),Y,Math.sin(t*(9-m*3)-.5)*.3)}}}

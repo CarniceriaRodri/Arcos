@@ -1,10 +1,11 @@
 /* Paseo en tercera persona: muñeco a elegir, cámara detrás y salto para pasar por encima de los coches. */
 import {persona} from './persona.js';
+import {figura} from './humano.js';
 /* salto normal (como el de una persona) y salto grande, solo para pasar por encima de un coche */
 const DUR=.95,ALTO=2.0,LARGO=7.5,DUR_C=.66,ALTO_C=.55;
 export function paseo(THREE,{escena,camara,heightAt,edificios,boton}){
  const yo=new THREE.Vector3();let tipo='hombre';try{tipo=localStorage.getItem('muneco')||tipo}catch(e){}
- const muñecos={},activo=()=>muñecos[tipo]||(muñecos[tipo]=(()=>{const p=persona(THREE,tipo);escena.add(p);return p})());
+ const muñecos={},activo=()=>muñecos[tipo]||(muñecos[tipo]=(()=>{const p=figura(THREE,persona(THREE,tipo),tipo);escena.add(p);return p})());
  let salto=null,grande=false,agachado=0,rumbo=0,dist=4.4,antes={x:0,z:0},dentro=null,celdas=null;
  const elegir=document.createElement('div');elegir.id='elegir';
  const botones=['hombre','mujer'].map(t=>{const b=document.createElement('button');b.textContent=t==='hombre'?'👨 Hombre':'👩 Mujer';
@@ -22,8 +23,9 @@ export function paseo(THREE,{escena,camara,heightAt,edificios,boton}){
  const api={yo,LARGO,DUR,
   agachar(t){agachado=t;antes={x:yo.x,z:yo.z}},
   get tipo(){return tipo},
+  elegir(t){activo().visible=false;tipo=t;try{localStorage.setItem('muneco',t)}catch(e){}marcar()},
   actor:()=>activo(),
-  figura:()=>persona(THREE,tipo),
+  figura:()=>figura(THREE,persona(THREE,tipo),tipo),
   dentro:(x,z)=>ocupado(x,z),
   limitar:libreHasta,
   /* altura del tejado si el punto cae sobre un edificio */

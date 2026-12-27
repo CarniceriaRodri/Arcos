@@ -3,5 +3,3 @@ Sonidos de Wikimedia Commons (recortados y adaptados):
   https://commons.wikimedia.org/wiki/File:Maserati_Quattroporte_-_engine_and_exhaust_sound_(YouTube_y9DZtxQVQF4).opus
 - moto.ogg: "Yamaha RX-100 accelerates to top speed", Marianoberna, CC BY-SA 4.0
   https://commons.wikimedia.org/wiki/File:Yamaha_RX-100_accelerates_to_top_speed.ogg
-- guitarra.mp3: F. Tárrega, "Recuerdos de la Alhambra", interpreta Carlo Alberto Boni, CC BY-SA 3.0
-  https://commons.wikimedia.org/wiki/File:Recuerdos_de_la_Alhambra.ogg

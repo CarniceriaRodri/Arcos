@@ -40,6 +40,7 @@ import {rugoso,envejecer} from './materiales.js';
 import {reflejos} from './reflejos.js';
 import {luzDeNoche} from './noche.js';
 import {velocidad} from './velocidad.js';
+import {menu} from './menu.js';
 import {iluminar} from './luz.js';
 import {oclusion} from './oclusion.js';
 import {fachadas} from './fachadas.js';
@@ -128,7 +129,8 @@ function pintarVias(lista){const vias=lista.filter(r=>!/motorway|trunk/.test(r.k
  senales(THREE,{escena:scene,vias,heightAt,anchos:VIAS,line:(p,c,w,a)=>line(p,c,w,a,asf)});flushRoads(10);
  for(const r of vias){const eje=(VIAS[r.kind]||[])[2];if(!eje&&r.kind!=='steps')continue;const paso=eje?9:.8,largo=eje?4:.18;
   for(let s=0;s<r.points.length-1;s++){const[x0,z0]=r.points[s],[x1,z1]=r.points[s+1],L=Math.hypot(x1-x0,z1-z0);for(let d=paso/2;d+largo<L;d+=paso){const a=d/L,b=(d+largo)/L;
-    line([[x0+(x1-x0)*a,z0+(z1-z0)*a],[x0+(x1-x0)*b,z0+(z1-z0)*b]],eje?'#f4f1e6':'#6f644f',eje?.18:ancho(r),.42,eje||!esCasco(x0,z0)?asf:null)}}}
+    const q=t=>[x0+(x1-x0)*t,z0+(z1-z0)*t];
+    if(eje)line([q(a),q(b)],'#f4f1e6',.18,.42,asf);else{/* peldaño: canto claro y, justo debajo, su sombra */line([q(a),q(a+.1/L)],'#d9d3c5',ancho(r)-.1,.42,asf);line([q(a+.1/L),q(a+.17/L)],'#5b554b',ancho(r)-.1,.42,asf)}}}}
  flushRoads(8)}
 const buildings=new THREE.Group(),roads=new THREE.Group();scene.add(buildings,roads);
 const roadParts=[];
@@ -503,8 +505,6 @@ function sonar(dt){const yo=muñeco.yo;
  /* sacudida de cámara tras un golpe */
  if(temblor>0){camera.position.x+=(Math.random()-.5)*temblor;camera.position.y+=(Math.random()-.5)*temblor;temblor-=dt*.8}}
 function tropieza(x,z){const toca=(a,b)=>(gente&&gente.ocupa(a,b,.22))||(monte&&monte.ocupa(a,b,.25));return toca(x,z)&&!toca(muñeco.yo.x,muñeco.yo.z)}
-{const p=document.createElement('div');p.id='audio';const s=document.createElement('button'),m=document.createElement('button');
- s.textContent=audio.encendido?'🔊':'🔇';s.title='Sonido';m.textContent='🎵';m.title='Música';s.onclick=()=>s.textContent=audio.alternar()?'🔊':'🔇';m.onclick=()=>m.style.outline=audio.musica()?'3px solid #ffd45c':'none';p.append(s,m);document.body.append(p)}
 muñeco=paseo(THREE,{escena:scene,camara:camera,heightAt:pisa,edificios:()=>listaEdificios,boton:brincar});
 addEventListener('keyup',e=>{if(/^(w|arrowup)$/i.test(e.key))soltarAdelante();if(/^(a|d|arrowleft|arrowright)$/i.test(e.key))giro=0});
 addEventListener('keydown',e=>{if(e.code==='Space'&&walking){e.preventDefault();brincar()}});
@@ -533,6 +533,7 @@ addEventListener('keydown',e=>{const k={w:'forward',arrowup:'forward',s:'back',a
 /* buscador de calles: el muñeco vuela hasta la calle y empieza el paseo */
 volar=buscador(THREE,{escena:scene,camara:camera,controles:controls,heightAt,figura:()=>muñeco.figura(),vias:()=>roadData,pasear:setWalking,paseando:()=>walking,
  mirar:yaw=>{walkYaw=yaw;showArrows()}});
+menu({luz,horas:luz.horas,audio,personaje:()=>muñeco.tipo,elegir:t=>muñeco.elegir(t),paseando:()=>walking,salirPaseo:()=>setWalking(false),estado:()=>rotuloAntes||status.textContent});
 document.querySelector('#photos').onclick=()=>panel.classList.toggle('open');
 document.querySelector('#closePhotos').onclick=()=>panel.classList.remove('open');
 fetch('./data/photos.json').then(r=>{if(!r.ok)throw Error('Catálogo aún no publicado');return r.json()}).then(data=>{
@@ -558,7 +559,7 @@ const zoom=k=>{camera.position.sub(controls.target).multiplyScalar(k).add(contro
 addEventListener('contextmenu',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 let pasadas=0,proxima=0;
-function animate(t=0){requestAnimationFrame(animate);const dt=Math.min(.05,(t-lastT)/1000)||0;lastT=t;calleActual(dt);const yo=walking?muñeco.yo:null;
+function animate(t=0){requestAnimationFrame(animate);if(document.body.classList.contains('fuera'))return;const dt=Math.min(.05,(t-lastT)/1000)||0;lastT=t;calleActual(dt);const yo=walking?muñeco.yo:null;
  /* las fachadas llegan más tarde: se repasa varias veces */
  if(listaEdificios.length&&pasadas<6&&t>proxima){/* lo que haya llegado tarde */envejecer(THREE,scene,'casa',false);envejecer(THREE,buildings,'casa');compactar(THREE,mergeGeometries,scene);luz.repasar();pasadas++;proxima=t+4000}
  if(moverCoches){moverCoches.ver(walking?yo:camera.position,walking);moverCoches(dt,yo&&{x:yo.x,z:yo.z,aire:muñeco.enAire,grande:!!(monte&&monte.activo)},walking&&gente&&((x,z,r)=>gente.ocupa(x,z,r)||monte.ocupa(x,z,r)))}luz.cuadro(t);if(cercanas){const q=walking?yo:camera.position.y-heightAt(camera.position.x,camera.position.z)<70?camera.position:null;cercanas.cuadro(q?q.x:null,q?q.z:0)}if(volar&&volar(dt)){renderer.render(scene,camera);return}if(ponerRotulos)ponerRotulos(dt,camera,walking?yo:controls.target);if(walking){
