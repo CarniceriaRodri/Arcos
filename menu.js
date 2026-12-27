@@ -17,7 +17,7 @@ body.walking #bottom{bottom:auto;top:calc(12px + env(safe-area-inset-top));left:
 #panel .salir{width:100%;margin-top:18px;padding:15px;font-size:16px;font-weight:650;background:#b3372d;border-color:#ffffff33}#panel .pie{font-size:11px;color:#ffffff88;margin-top:14px;line-height:1.5}#panel .pie a{color:inherit}
 #adios{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:28px;color:#fff;background:linear-gradient(#22384c,#b5673a 78%,#e6a45c)}body.fuera #adios{display:flex}#adios h2{font-size:28px;margin:0}#adios p{margin:0;opacity:.9;max-width:300px;line-height:1.5}#adios button{padding:15px 26px;border-radius:28px;font-size:16px;font-weight:650;background:#fff;color:#33200f;border:0}
 body.walking #buscar{display:none}`;
-export function menu({luz,horas,audio,personaje,elegir,paseando,salirPaseo,estado}){
+export function menu({calidad,recuperar,luz,horas,audio,personaje,elegir,paseando,salirPaseo,estado}){
  const D=document,$=q=>D.querySelector(q),st=D.createElement('style');st.textContent=CSS;D.head.append(st);
  const barra=D.createElement('div');barra.id='barra';$('#walk').textContent='🚶 Pasear por Arcos';$('#buscar').textContent='🔎';$('#buscar').title='Buscar calle';barra.append($('#buscar'),$('#walk'),$('#coger'));D.body.append(barra);
  $('#walkExit').textContent='✕';$('#walkExit').title='Salir del paseo';
@@ -28,6 +28,8 @@ export function menu({luz,horas,audio,personaje,elegir,paseando,salirPaseo,estad
  const fh=grupo('Hora del día',horas.length);for(const[k,t]of horas){const[i,...r]=t.split(' '),q=boton(fh,i,r.join(' '),()=>{luz.poner(k);marcar()});marcas.push(()=>q.classList.toggle('puesto',luz.hora===k))}
  const fp=grupo('Paseo',3);for(const[k,i,t]of[['hombre','👨','Hombre'],['mujer','👩','Mujer']]){const q=boton(fp,i,t,()=>{elegir(k);marcar()});marcas.push(()=>q.classList.toggle('puesto',personaje()===k))}
  {const q=boton(fp,'🔊','Sonido',()=>{audio.alternar();marcar()});marcas.push(()=>{q.firstChild.textContent=audio.encendido?'🔊':'🔇';q.classList.toggle('puesto',audio.encendido)})}
+ const fq=grupo('Imagen',4);for(const[k,i,t]of[['auto','✨','Automática'],['fluida','⚡','Más fluida'],['bonita','💎','Más bonita']]){const q=boton(fq,i,t,()=>{calidad.elegir(k);marcar()});marcas.push(()=>q.classList.toggle('puesto',calidad.modo===k))}
+ {const q=boton(fq,'🎯','Recuperar vista',()=>{cerrar();recuperar()});marcas.push(()=>q.style.opacity=paseando()?1:.4)}
  const fi=grupo('Ir a',4),fuera=f=>()=>{cerrar();if(paseando())salirPaseo();f()};boton(fi,'🔎','Buscar calle',()=>{cerrar();if(paseando())salirPaseo();$('#buscar').click()});boton(fi,'🏛','Torre',fuera(()=>$('#towerView').click()));boton(fi,'🛩','Vista aérea',fuera(()=>$('#map').click()));boton(fi,'📷','Fotos',fuera(()=>$('#photos').click()));
  const s=D.createElement('button');s.className='salir';hoja.append(s);const pie=D.createElement('div');pie.className='pie';hoja.append(pie);
  marcas.push(()=>{s.textContent=paseando()?'✕  Salir del paseo':'⏻  Salir de Arcos 3D';pie.innerHTML=`${estado()}<br>LiDAR PNOA © IGN/CNIG · Catastro © DG del Catastro · © OpenStreetMap · <a href="audio/CREDITOS.txt" target="_blank">Sonidos: Wikimedia Commons</a> · <a href="gente/LICENCIA.txt" target="_blank">Personas: Microsoft Rocketbox (MIT)</a>`});

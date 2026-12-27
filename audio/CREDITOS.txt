@@ -3,3 +3,4 @@ Sonidos aportados por Carnicería Rodri, recortados y adaptados. Los identificad
 - cabina.ogg: "Inside Car Noise While Driving", freesound_community (Pixabay)
 - fuera_*.ogg (motor del coche por fuera), arranque.ogg, bocina.ogg, puerta_abre.ogg, puerta_cierra.ogg
 - moto_*.ogg, arranque_moto.ogg, claxon_moto.ogg
+- pajaros.ogg: "Birds Singing Spring Morning", freesound_community (Pixabay)

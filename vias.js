@@ -22,22 +22,24 @@ export function nivelVias(vias,crudo){
    const y=crudo(x,z);return peso?y+(suma/peso-y)*fuerza:y},
   /* distancia a la calle más cercana y su dirección */
   cerca(x,z){let d=1e9,ux=0,uz=1;for(const s of lista(x,z)){const e=medir(s,x,z);if(e<d){const L=Math.hypot(s[2],s[3])||1;d=e;ux=s[2]/L;uz=s[3]/L}}return{d,ux,uz}}}}
-/* Sustituye las celdas del terreno junto a las calles por otras más finas (más aún en el casco antiguo) */
-export function afinarTerreno(THREE,escena,malla,nivel,heightAt){
- const g=malla.geometry,{widthSegments:nx,heightSegments:nz}=g.parameters,P=g.attributes.position,U=g.attributes.uv,I=g.index.array;
- const quedan=[],pos=[],uv=[],idx=[];
+/* Terreno por sectores: junto a las calles las celdas se afinan (más aún en el casco). Cada sector tiene dos versiones, de cerca y de lejos,
+   que comparten vértices; solo se dibujan los que caen en la vista y con el detalle que pide la distancia. Devuelve la lista de sectores. */
+export function afinarTerreno(THREE,escena,malla,nivel,heightAt,LADO=210){
+ const g=malla.geometry,{widthSegments:nx,heightSegments:nz}=g.parameters,P=g.attributes.position,U=g.attributes.uv,Q=g.attributes.normal,I=g.index.array,S=new Map();
+ const sector=(x,z)=>{const k=Math.floor(x/LADO)+','+Math.floor(z/LADO);return S.get(k)||S.set(k,{pos:[],uv:[],nor:[],cerca:[],lejos:[]}).get(k)};
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const n=(j*nx+i)*6,a=j*(nx+1)+i,v=[a,a+1,a+nx+1,a+nx+2];
-  const x0=P.getX(v[0]),x1=P.getX(v[3]),z0=P.getZ(v[0]),z1=P.getZ(v[3]),mx=(x0+x1)/2,mz=(z0+z1)/2;
+  const x0=P.getX(v[0]),x1=P.getX(v[3]),z0=P.getZ(v[0]),z1=P.getZ(v[3]),mx=(x0+x1)/2,mz=(z0+z1)/2,s0=sector(mx,mz),base=s0.pos.length/3;
   let toca=false;for(const s of[0,.5,1])for(const t of[0,.5,1])if(!toca&&nivel.cerca(x0+(x1-x0)*s,z0+(z1-z0)*t).d<13)toca=true;
-  if(!toca){for(let k=0;k<6;k++)quedan.push(I[n+k]);continue}
-  const N=Math.hypot(mx-300,mz-500)<800?6:4,base=pos.length/3;
+  if(!toca){for(const k of v){s0.pos.push(P.getX(k),P.getY(k),P.getZ(k));s0.uv.push(U.getX(k),U.getY(k));s0.nor.push(Q.getX(k),Q.getY(k),Q.getZ(k))}for(let k=0;k<6;k++){const o=base+v.indexOf(I[n+k]);s0.cerca.push(o);s0.lejos.push(o)}continue}
+  const N=Math.hypot(mx-300,mz-500)<800?6:4,W=N+1,dx=(x1-x0)/N,dz=(z1-z0)/N,Y=[];
   for(let q=0;q<=N;q++)for(let p=0;p<=N;p++){const s=p/N,t=q/N,mezcla=f=>(f(v[0])*(1-s)+f(v[1])*s)*(1-t)+(f(v[2])*(1-s)+f(v[3])*s)*t;
-   const x=mezcla(k=>P.getX(k)),z=mezcla(k=>P.getZ(k));/* junto a las calles el terreno queda algo por debajo de la calzada, para que no se trague los pies */const d=nivel.cerca(x,z).d;pos.push(x,heightAt(x,z)-.35*Math.max(0,Math.min(1,(8-d)/3)),z);uv.push(mezcla(k=>U.getX(k)),mezcla(k=>U.getY(k)))}
-  for(let q=0;q<N;q++)for(let p=0;p<N;p++){const o=base+q*(N+1)+p;idx.push(o,o+N+1,o+1,o+N+1,o+N+2,o+1)}}
- if(!idx.length)return;
- g.setIndex(quedan);
- const fino=new THREE.BufferGeometry();fino.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));fino.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));fino.setIndex(idx);fino.computeVertexNormals();
- const m=new THREE.Mesh(fino,malla.material);m.receiveShadow=true;escena.add(m)}
+   const x=mezcla(k=>P.getX(k)),z=mezcla(k=>P.getZ(k));/* junto a las calles el terreno queda algo por debajo de la calzada, para que no se trague los pies */const d=nivel.cerca(x,z).d,y=heightAt(x,z)-.35*Math.max(0,Math.min(1,(8-d)/3));Y.push(y);s0.pos.push(x,y,z);s0.uv.push(mezcla(k=>U.getX(k)),mezcla(k=>U.getY(k)))}
+  for(let q=0;q<=N;q++)for(let p=0;p<=N;p++){const p0=Math.max(0,p-1),p1=Math.min(N,p+1),q0=Math.max(0,q-1),q1=Math.min(N,q+1),hx=(Y[q*W+p1]-Y[q*W+p0])/((p1-p0)*dx),hz=(Y[q1*W+p]-Y[q0*W+p])/((q1-q0)*dz),L=Math.hypot(hx,1,hz);s0.nor.push(-hx/L,1/L,-hz/L)}
+  const teja=(l,e)=>{for(let q=0;q<N;q+=e)for(let p=0;p<N;p+=e){const o=base+q*W+p;l.push(o,o+W*e,o+e,o+W*e,o+W*e+e,o+e)}};teja(s0.cerca,1);teja(s0.lejos,N/2)}
+ const lista=[];for(const s of S.values()){const at=[['position',s.pos,3],['normal',s.nor,3],['uv',s.uv,2]].map(([k,l,d])=>[k,new THREE.BufferAttribute(new Float32Array(l),d)]),hacer=ix=>{const h=new THREE.BufferGeometry();for(const[k,a]of at)h.setAttribute(k,a);h.setIndex(new THREE.BufferAttribute(s.pos.length/3>65535?new Uint32Array(ix):new Uint16Array(ix),1));h.computeBoundingSphere();const m=new THREE.Mesh(h,malla.material);m.receiveShadow=true;m.matrixAutoUpdate=false;m.userData.terreno=true;escena.add(m);return m};
+  const cerca=hacer(s.cerca),lejos=hacer(s.lejos);cerca.visible=false;lista.push({cerca,lejos,e:cerca.geometry.boundingSphere})}
+ /* la malla original solo servía de molde; se queda como dueña del material */
+ malla.removeFromParent();return lista}
 /* Cuánto sube el suelo que se pisa sobre el nivel del terreno: 42 cm en calles y aceras (así están dibujadas) y a ras de tierra fuera.
    Sin esto, al salir de la calle se andaba por el aire. */
 export function alturaPiso(vias,anchos,nivel){const C=10,g=new Map(),acera=/^(residential|tertiary|secondary|unclassified|living_street)/;
