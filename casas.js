@@ -62,6 +62,8 @@ export function casasCabildo(buildings,heightAt,omitir,vias){
    quad(blanco,[A[0],low,A[1]],[B[0],low,B[1]],[B[0],alero,B[1]],[A[0],alero,A[1]]);
    if(!inclinado&&!lejos)caja(w,w.len/2,alero-.06,w.len,.12,.3,0,'#ddd5c4');
    if(nave){if(w===g&&w.len>6)caja(w,w.len/2,heightAt(w.a[0]+w.ux*w.len/2,w.a[1]+w.uz*w.len/2),3.6,3.6,.06,.05,'#5d6468');continue}
+   /* pared cubierta por una foto: se queda lisa */
+   if(b.conFoto&&b.conFoto.some((p,i)=>i&&distSeg(w.a[0]+w.ux*w.len/2,w.a[1]+w.uz*w.len/2,[b.conFoto[i-1],p])<.5))continue;
    const llena=COMPLETAS.length&&enCompleta(w),adosada=enCompleta(w,ADOSADAS);
    if(w.len<(llena||adosada?1.4:2.5)||!(llena||adosada||plaza||fachadas.has(w)||w.len>6))continue;
    /* las plantas son las del Catastro cuando constan */
