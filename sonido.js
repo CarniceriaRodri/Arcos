@@ -22,7 +22,7 @@ export function sonido(){
  const ruido=(frec,dur,vol,cuando=0)=>{if(!ac)return;const t=ac.currentTime+cuando,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=ruidoB;f.type='lowpass';f.frequency.value=frec;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(efectos);s.start(t,Math.random()*.5,dur)};
  /* suena una vez, con volumen, tono y lado */
  const toca=(n,vol=1,tono_=1,lado=0,cuando=0)=>{if(!ac||!on||!suelto[n]||vol<.01)return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=suelto[n];s.playbackRate.value=tono_;g.gain.value=vol;s.connect(g);if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,lado));g.connect(p);p.connect(efectos)}else g.connect(efectos);s.start(ac.currentTime+cuando);return{s,g}};
- const PAJAROS=.2;const aves=[];let canto=true,cantoT=45;let pidiendo=false,traer=null;let marchaM=0,hz=50,antes=0,embrague=0;
+ const lluv={t:[],ult:-1};const PAJAROS=.2;const aves=[];let canto=true,cantoT=45;let pidiendo=false,traer=null;let marchaM=0,hz=50,antes=0,embrague=0;
  const api={iniciar,
   get encendido(){return on},
   alternar(){on=!on;try{localStorage.setItem('sonido',on?'1':'0')}catch(e){}iniciar();if(master)master.gain.value=on?1:0;return on},
@@ -35,13 +35,18 @@ export function sonido(){
   claxon(si,tipo='coche'){if(!si){if(claxon){const t=ac.currentTime,c=claxon;claxon=null;c.g.gain.setTargetAtTime(0,Math.max(t,c.t0+.16),.035);c.s.stop(Math.max(t,c.t0+.16)+.3)}return}iniciar();if(!on||claxon)return;
    if(tipo==='bici'){for(const k of[0,.13]){tono(2350,2300,.5,.13,'sine',k);tono(3520,3480,.35,.06,'sine',k)}return}
    const mo=tipo==='moto';claxon=toca(mo?'claxon_moto':'bocina',.75);if(claxon){claxon.t0=ac.currentTime;claxon.s.loop=true;claxon.s.loopStart=mo?.16:.16;claxon.s.loopEnd=mo?.31:.5}},
+  /* un trueno al azar, nunca el mismo dos veces seguidas; lejos llega más flojo y más sordo */
+  trueno(lejos=.3){if(!ac||!on||!lluv.t.length)return;let i;do i=Math.random()*lluv.t.length|0;while(lluv.t.length>1&&i===lluv.ult);lluv.ult=i;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+lejos*2.6;s.buffer=lluv.t[i];s.playbackRate.value=.9+Math.random()*.16;f.type='lowpass';f.frequency.value=(lluv.casa?700:lluv.coche?1500:9000)*(1-lejos*.75);g.gain.value=(1-lejos*.62)*(lluv.casa?.5:lluv.coche?.62:.8);s.connect(f);f.connect(g);if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=Math.random()*1.4-.7;g.connect(p);p.connect(efectos)}else g.connect(efectos);s.start(t)},
+  /* sonidos de casa: tonos sueltos y ruidos seguidos (ducha, sartén, tele) que se paran con la función que devuelven */
+  nota(f0,f1,dur,vol,tipo,cuando){if(on)tono(f0,f1,dur,vol,tipo,cuando)},
+  seguido(frec,q,vol,tipo='bandpass',temblor=0){if(!ac||!on)return()=>{};const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;s.buffer=ruidoB;s.loop=true;f.type=tipo;f.frequency.value=frec;f.Q.value=q;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.4);let l=null;if(temblor){l=ac.createOscillator();const k=ac.createGain();l.type='sawtooth';l.frequency.value=temblor;k.gain.value=vol*.5;l.connect(k);k.connect(g.gain);l.start()}s.connect(f);f.connect(g);g.connect(efectos);s.start();return()=>{const t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.12);s.stop(t+.8);if(l)l.stop(t+.8)}},
   puerta(abre,vol=.8,lado=0,cuando=0){toca(abre?'puerta_abre':'puerta_cierra',vol,1,lado,cuando)},
   /* al arrancar, el motor entra cuando la grabación ya está al ralentí; si se acelera antes, entra enseguida */
   arranque(tipo='coche'){iniciar();if(!ac||tipo==='bici')return;const mo=tipo==='moto',q=toca(mo?'arranque_moto':'arranque',.8,1,0,.15);arr={q,t0:ac.currentTime,listo:mo?1.7:4.1}},
   animal(nombre){if(nombre==='el gatito')tono(750,430,.55,.16,'triangle');else for(const k of[0,.22]){tono(420,180,.14,.22,'sawtooth',k);ruido(900,.1,.15,k)}},
   voz(){tono(300,230,.18,.12,'sawtooth');tono(260,200,.2,.1,'sawtooth',.2)},
   salto(){tono(220,440,.18,.08)},
-  cuadro(dt,{motor=null,tipo='coche',dentro=false,coches=[],motoCerca=null,noche=false,alba=false,verde=.5,enCalle=false}){if(!ac||!on)return;
+  cuadro(dt,{motor=null,tipo='coche',dentro=false,coches=[],motoCerca=null,noche=false,alba=false,verde=.5,enCalle=false,lluvia=0}){if(!ac||!on)return;
    /* motor con marchas: sube de vueltas, suelta gas al cambiar y vuelve a subir (la bici no suena) */
    const hay=motor!==null&&tipo!=='bici',v=hay?Math.abs(motor):0,CAMBIOS=[0,4.5,8.5,13,19,60],acel=dt>0?(v-antes)/dt:0;antes=v;
    let m=0;while(m<CAMBIOS.length-2&&v>=CAMBIOS[m+1]+(m<marchaM?-.8:0))m++;
@@ -70,8 +75,11 @@ export function sonido(){
    trafico.forEach((c,i)=>{const q=enCalle&&coches[i];pon(c.g.gain,q?Math.max(0,1-q.d/38)**1.6*(.16+Math.min(.3,q.v*.03))*amb:0);if(q){pon(c.s.playbackRate,(.66+q.v*.04)*(q.tono||1));pon(c.f.frequency,450+2200*Math.max(0,1-q.d/30));if(c.p)pon(c.p.pan,q.lado)}});
    {const c=motos[0],q=enCalle&&motoCerca;if(c){pon(c.g.gain,q&&q.d<42?Math.max(0,1-q.d/42)**1.5*(q.v>.3?.4:.14)*amb:0);if(q){pon(c.s.playbackRate,.6+q.v*.05);pon(c.f.frequency,600+2600*Math.max(0,1-q.d/32));if(c.p)pon(c.p.pan,q.lado)}}}
    /* pájaros de fondo: la misma grabación por los dos lados, a destiempo y con ritmo algo distinto, así no se nota que se repite */
-   if(enCalle&&!aves.length&&!pidiendo){pidiendo=true;traer('pajaros').then(b=>{[-.55,.6].forEach((lado,i)=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.playbackRate.value=i?.965:1;g.gain.value=0;s.connect(g);if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=lado;g.connect(p);p.connect(efectos)}else g.connect(efectos);s.start(0,i*b.duration*.47);aves.push(g)})}).catch(e=>console.warn('sin sonido pajaros',e))}
-   /* van y vienen: al empezar están; luego cantan un rato y callan otro, más seguido cuanto más verde o abierto sea el sitio */
-   if(enCalle&&(cantoT-=dt)<0){canto=!canto;cantoT=canto?18+Math.random()*28*(.6+verde):(10+Math.random()*30)*(1.5-verde)}
-   for(const g of aves)pon(g.gain,enCalle&&canto?PAJAROS*(.3+1.1*verde)*(noche?.06:alba?1.35:1)*(hay?(cab?.25:.5):1):0,1.8)}};
+   /* lluvia: una grabación en la calle y otra dentro del coche; en casa se oye apagada tras los cristales. Los truenos van por libre */
+   if(lluvia&&!lluv.pedida){lluv.pedida=true;for(const[k,n]of[['f','lluvia_fuera'],['c','lluvia_coche']])traer(n).then(b=>{const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=18000;s.buffer=b;s.loop=true;g.gain.value=0;s.connect(f);f.connect(g);g.connect(efectos);s.start(0,Math.random()*20);lluv[k]={g,f}}).catch(e=>console.warn('sin sonido',n,e));for(let i=1;i<7;i++)traer('trueno'+i).then(b=>lluv.t.push(b)).catch(()=>{})}
+   lluv.casa=lluvia===2;lluv.coche=cab;if(lluv.f){pon(lluv.f.g.gain,lluvia===2?.3:lluvia&&!cab?1.3:0,.5);pon(lluv.f.f.frequency,lluvia===2?900:18000,.3)}if(lluv.c)pon(lluv.c.g.gain,lluvia===1&&cab?.95:0,.4);
+   if(enCalle&&!lluvia&&verde>.05&&!aves.length&&!pidiendo){pidiendo=true;traer('pajaros').then(b=>{[-.55,.6].forEach((lado,i)=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.playbackRate.value=i?.965:1;g.gain.value=0;s.connect(g);if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=lado;g.connect(p);p.connect(efectos)}else g.connect(efectos);s.start(0,i*b.duration*.47);aves.push(g)})}).catch(e=>console.warn('sin sonido pajaros',e))}
+   /* solo cerca del campo (verde = lo cerca que está): cantan un rato y callan otro; con lluvia, ni uno */
+   if(enCalle&&(cantoT-=dt)<0){canto=!canto;cantoT=canto?22+Math.random()*30:8+Math.random()*18}
+   for(const g of aves)pon(g.gain,enCalle&&canto&&!lluvia?PAJAROS*1.35*verde*(noche?.06:alba?1.35:1)*(hay?(cab?.25:.5):1):0,1.8)}};
  return api}

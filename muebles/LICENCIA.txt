@@ -1,0 +1,3 @@
+Muebles, lámparas, adornos y alimentos: modelos de Poly Haven (https://polyhaven.com), licencia CC0 1.0 (dominio público).
+Aligerados (menos triángulos y texturas más pequeñas) para el móvil. Copia de origen: github.com/zuujis-cc0
+Cocina, baño, camas, armarios, televisores y sofás de tela: hechos para Arcos 3D.

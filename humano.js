@@ -5,12 +5,13 @@ const memo=new Map();
 async function abrir(f){const r=await fetch('./gente/'+f);if(!r.ok)throw Error(f);const b=await r.arrayBuffer(),n=new DataView(b).getUint32(0,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),T={uint16:Uint16Array,int16:Int16Array,int8:Int8Array,uint8:Uint8Array,float32:Float32Array};
  for(const[k,t,o,c]of j.v)j[k]=new T[t](b,4+n+o,c);return j}
 /* clips de movimiento por sexo: quieto, anda, corre y habla; el avance se quita y se guarda aparte su velocidad natural */
-const movimientos=(THREE,s)=>memo.get('a'+s)||memo.set('a'+s,abrir(`anim_${s}.bin`).then(j=>{const N=23,M={};let f0=0;
+const clips=(THREE,s)=>memo.get('a'+s)||memo.set('a'+s,abrir(s+'.bin').then(j=>{const N=23,M={};let f0=0;
  for(const[nombre,dur,n]of j.clips){const t=Float32Array.from({length:n},(_,i)=>dur*i/(n-1)),pistas=[],av=[0,1,2].map(k=>j.p[(f0+n-1)*3+k]-j.p[f0*3+k]);
   for(let h=0;h<N;h++){const q=new Float32Array(n*4);for(let i=0;i<n;i++){let m=0;for(let k=0;k<4;k++){const v=j.q[((f0+i)*N+h)*4+k]/32767;q[i*4+k]=v;m+=v*v}m=Math.sqrt(m)||1;for(let k=0;k<4;k++)q[i*4+k]/=m}pistas.push(new THREE.QuaternionKeyframeTrack(`h${h}.quaternion`,t,q))}
   const p=new Float32Array(n*3);for(let i=0;i<n;i++)for(let k=0;k<3;k++)p[i*3+k]=j.p[(f0+i)*3+k]-(k===1?0:j.p[f0*3+k]+av[k]*i/(n-1));
   M[nombre]={clip:pistas,p,t,dur,vel:Math.hypot(av[0],av[2])/dur};f0+=n}
- M.base=M.quieto.p[1];return M})).get('a'+s);
+ if(M.quieto)M.base=M.quieto.p[1];return M})).get('a'+s);
+const movimientos=(THREE,s)=>clips(THREE,'anim_'+s);
 const cuerpo=(THREE,id)=>memo.get(id)||memo.set(id,Promise.all([abrir(id+'.bin'),new THREE.TextureLoader().loadAsync(`./gente/${id}.webp`)]).then(([j,tx])=>{
  const g=new THREE.BufferGeometry(),n=j.pos.length/3,P=new Float32Array(n*3);for(let i=0;i<n*3;i++)P[i]=j.pos[i]/32767*2.5;const uv=new Float32Array(n*2);for(let i=0;i<n*2;i++)uv[i]=j.uv[i]/65535;
  g.setAttribute('position',new THREE.BufferAttribute(P,3));const N=new Float32Array(n*3);for(let i=0;i<n*3;i++)N[i]=j.nor[i]/127;g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
@@ -36,11 +37,13 @@ export async function humano(THREE,id){const[{j,g,mat},M]=await Promise.all([cue
  const LADO=['R','L'],lista=[];for(const i of[0,1])for(const[k,n]of[['piernas','Thigh'],['rodillas','Calf'],['brazos','UpperArm'],['codos','Forearm']])lista.push([partes[k][i],H[N(LADO[i]+'_'+n)]]);
  const qp=new THREE.Quaternion(),qr=new THREE.Quaternion(),qi=new THREE.Quaternion();let peso={quieto:1,anda:0,corre:0,habla:0},base=new Map();
  const torcer=(m,b)=>{const e=m.rotation;if(!e.x&&!e.y&&!e.z)return;qp.identity();for(let p=b.parent;p&&p!==dentro;p=p.parent)qp.premultiply(p.quaternion);qi.copy(qp).invert();b.quaternion.premultiply(qi.multiply(qr.setFromEuler(e)).multiply(qp))};
- let quieta=false;const f={grupo,partes,malla,charla:false,alto:j.alto,huesos:H,hueso:N2,fija(){quieta=true;},
+ /* gestos de casa (sentarse, cocinar, móvil…): se piden por su nombre y se funden con la postura de estar o andar */
+ let gesto=null,pedido=false;const traer=()=>{if(pedido)return;pedido=true;clips(THREE,'casa_'+(mujer(id)?'f':'m')).then(C=>{for(const k in C){const c=C[k],n='casa_'+k,a=mezcla.clipAction(new THREE.AnimationClip(n,c.dur,[new THREE.VectorKeyframeTrack('h0.position',c.t,c.p.map(v=>v*ref)),...c.clip]));a.setLoop(THREE.LoopPingPong,Infinity);a.play();a.setEffectiveWeight(0);A[n]=a;peso[n]=0}}).catch(()=>{pedido=false})};
+ let quieta=false;const f={grupo,partes,malla,traer,get gesto(){return gesto},set gesto(n){gesto=n?'casa_'+n:null;traer()},charla:false,alto:j.alto,huesos:H,hueso:N2,fija(){quieta=true;},
   animar(dt,v,salto){for(const[m]of lista)m.rotation.set(0,0,0);dentro.rotation.x=0;dentro.position.y=0;
    const enAire=salto!==null&&salto!==undefined,quiere={quieto:0,anda:0,corre:0,habla:0};
-   if(enAire)quiere.corre=1;else if(v<.15)quiere[f.charla?'habla':'quieto']=1;else{const c=Math.max(0,Math.min(1,(v-1.9)/1.1));quiere.anda=1-c;quiere.corre=c}
-   for(const k in A){peso[k]+=(quiere[k]-peso[k])*Math.min(1,dt*(enAire?14:7));A[k].setEffectiveWeight(peso[k]<.01?0:peso[k])}
+   if(gesto&&A[gesto])quiere[gesto]=1;else if(enAire)quiere.corre=1;else if(v<.15)quiere[f.charla?'habla':'quieto']=1;else{const c=Math.max(0,Math.min(1,(v-1.9)/1.1));quiere.anda=1-c;quiere.corre=c}
+   for(const k in A){peso[k]+=((quiere[k]||0)-peso[k])*Math.min(1,dt*(enAire?14:gesto||k[4]==='_'?4.5:7));A[k].setEffectiveWeight(peso[k]<.01?0:peso[k])}
    /* el paso va al ritmo de lo que se avanza; andar y correr llevan el mismo pie a la vez */
    const ka=Math.max(.6,Math.min(1.7,v/M.anda.vel)),kc=enAire?.25:Math.max(.75,Math.min(1.75,v/M.corre.vel));A.anda.setEffectiveTimeScale(ka);A.corre.setEffectiveTimeScale(kc);
    if(peso.anda>.02&&peso.corre>.02&&!enAire){const mas=peso.corre>peso.anda;if(mas)A.anda.time=A.corre.time/M.corre.dur*M.anda.dur;else A.corre.time=A.anda.time/M.anda.dur*M.corre.dur}

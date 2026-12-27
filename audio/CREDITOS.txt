@@ -4,3 +4,5 @@ Sonidos aportados por Carnicería Rodri, recortados y adaptados. Los identificad
 - fuera_*.ogg (motor del coche por fuera), arranque.ogg, bocina.ogg, puerta_abre.ogg, puerta_cierra.ogg
 - moto_*.ogg, arranque_moto.ogg, claxon_moto.ogg
 - pajaros.ogg: "Birds Singing Spring Morning", freesound_community (Pixabay)
+
+Lluvia en la calle, lluvia dentro del coche y truenos: grabaciones aportadas por el autor del proyecto (Pixabay).

@@ -8,7 +8,7 @@ const HORAS={
  noche:{boton:'🌙 Noche',rumbo:140,alto:42,sol:0x9db8ff,fuerza:1.5,cielo:0x5a72ac,suelo:0x3a3c52,relleno:1.7,zenit:0x070d20,medio:0x101b38,horizonte:0x27324f,halo:0xbfd0ff,brillo:.35,foto:0x4a5474,niebla:0x1b2540,expo:.92,lampara:1,aire:[.009,20,.8,.35],rayos:.16},
  amanecer:{boton:'🌅 Amanecer',rumbo:112,alto:12,sol:0xffbfa0,fuerza:3.8,cielo:0xc4cee6,suelo:0xa48a80,relleno:2.6,zenit:0x5b84b8,medio:0xb9c6dc,horizonte:0xf6c9b4,halo:0xffa98c,brillo:1,foto:0xe8d6cf,niebla:0xe6cfc6,expo:.92,lampara:0,aire:[.034,17,.95,.8],rayos:.4},
  mediodia:{boton:'☀ Mediodía',rumbo:196,alto:56,sol:0xfff3df,fuerza:3.9,cielo:0xcfe0fa,suelo:0xb5a286,relleno:2.1,zenit:0x2f69b0,medio:0x7fabd8,horizonte:0xd9e4ea,halo:0xfff4dc,brillo:.7,foto:0xffffff,niebla:0xd0dce2,expo:.88,lampara:0,aire:[.00022,150,.5,.4],rayos:.12},
- lluvia:{boton:'🌦 Mojado',rumbo:236,alto:27,sol:0xffe9c8,fuerza:2.7,cielo:0xc4cfdc,suelo:0x8f8a82,relleno:2.5,zenit:0x64809f,medio:0xa4b3c2,horizonte:0xe2dfd6,halo:0xfff0d2,brillo:.8,foto:0xd9dcde,niebla:0xccd1d3,expo:.9,lampara:0,aire:[.013,24,.88,.6],rayos:.24,mojado:1}};
+ lluvia:{boton:'🌧 Lluvia',rumbo:236,alto:44,sol:0xdfe6ee,fuerza:.85,cielo:0xb4c0ce,suelo:0x7c7a74,relleno:2.55,zenit:0x5b6772,medio:0x808c97,horizonte:0xa6afb6,halo:0xb9c2ca,brillo:0,foto:0xb8bdc1,niebla:0x9da6ad,expo:.88,lampara:0,aire:[.02,42,.95,.15],rayos:0,mojado:1}};
 const ORDEN=['tarde','noche','amanecer','mediodia','lluvia'];
 /* sombras de borde suave con 6 lecturas (las de serie usan más de 17 y pesan en el móvil) */
 export function sombrasLigeras(THREE){const C=THREE.ShaderChunk,k='shadowmap_pars_fragment';let s=C[k];
@@ -23,16 +23,16 @@ export function sombrasLigeras(THREE){const C=THREE.ShaderChunk,k='shadowmap_par
  /* margen según lo de lado que da el sol: las paredes casi paralelas a la luz necesitan mucho más */
  const q='lights_fragment_begin',v='directionalLightShadow.shadowBias,';if(C[q].includes(v))C[q]=C[q].replace(v,'directionalLightShadow.shadowBias*(1.5+3.2*min(sqrt(1.-min(1.,pow(max(dot(geometryNormal,directLight.direction),.02),2.)))/max(dot(geometryNormal,directLight.direction),.02),11.)),');return true}
 export function cielo(THREE,escena){
- const v=()=>({value:new THREE.Vector3()}),u={zenit:v(),medio:v(),horizonte:v(),halo:v(),haciaSol:v(),brillo:{value:1},noche:{value:0},cubo:{value:0}};
+ const v=()=>({value:new THREE.Vector3()}),u={zenit:v(),medio:v(),horizonte:v(),halo:v(),haciaSol:v(),brillo:{value:1},noche:{value:0},cubo:{value:0},rayo:{value:0}};
  const m=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),new THREE.ShaderMaterial({uniforms:u,side:THREE.BackSide,depthWrite:false,depthTest:false,fog:false,toneMapped:false,
   vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=p.xyww;}',
-  fragmentShader:`varying vec3 d;uniform vec3 zenit,medio,horizonte,halo,haciaSol;uniform float brillo,noche,cubo;
+  fragmentShader:`varying vec3 d;uniform vec3 zenit,medio,horizonte,halo,haciaSol;uniform float brillo,noche,cubo,rayo;
   float azar(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
   void main(){vec3 r=normalize(d);float h=max(r.y,0.),s=max(dot(r,haciaSol),0.);
   vec3 c=mix(horizonte,medio,smoothstep(0.,.22,h));c=mix(c,zenit,smoothstep(.12,.85,h));
-  c=mix(c,halo,brillo*(pow(s,6.)*.35*(1.-h)+pow(s,60.)*.45));c+=vec3(1.,.95,.85)*smoothstep(.99955,.99985,s)*(noche>.5?.9:1.);
+  c=mix(c,halo,brillo*(pow(s,6.)*.35*(1.-h)+pow(s,60.)*.45));c+=vec3(1.,.95,.85)*smoothstep(.99955,.99985,s)*(noche>.5?.9:1.)*min(1.,brillo*4.);
   if(noche>.5){vec3 q=floor(r*330.);float e=azar(q);c+=step(.9982,e)*(.35+.65*azar(q+3.))*smoothstep(.05,.3,h);}
-  c+=(azar(vec3(gl_FragCoord.xy,1.))-.5)/255.;/* para los reflejos, en luz lineal como el resto */if(cubo>.5)c=pow(c,vec3(2.2))*1.7;gl_FragColor=vec4(c,1.);}`}));
+  c+=rayo*vec3(.42,.46,.58)*(1.-.5*h);c+=(azar(vec3(gl_FragCoord.xy,1.))-.5)/255.;/* para los reflejos, en luz lineal como el resto */if(cubo>.5)c=pow(c,vec3(2.2))*1.7;gl_FragColor=vec4(c,1.);}`}));
  m.frustumCulled=false;m.renderOrder=-1000;m.userData.cielo=true;m.layers.set(1);m.layers.enable(2);escena.add(m);return u}
 export function iluminar(THREE,{escena,renderer,camara,boton,vista,alCambiar}){nieblaPorAltura(THREE);lucesEnMateriales(THREE);
  const ligeras=sombrasLigeras(THREE);renderer.shadowMap.enabled=true;renderer.shadowMap.type=ligeras?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
@@ -61,4 +61,4 @@ export function iluminar(THREE,{escena,renderer,camara,boton,vista,alCambiar}){n
  const lz=document.createElement('canvas');lz.width=lz.height=64;{const g=lz.getContext('2d'),d=g.createRadialGradient(32,32,2,32,32,31);d.addColorStop(0,'rgba(0,0,0,.75)');d.addColorStop(.45,'rgba(0,0,0,.42)');d.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=d;g.fillRect(0,0,64,64)}
  const mancha=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.15).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(lz),transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-14,polygonOffsetUnits:-60}));mancha.layers.set(1);mancha.visible=false;mancha.userData.pies=true;mancha.renderOrder=3;escena.add(mancha);
  function pies(yo,heightAt){mancha.visible=!!yo;if(!yo)return;const s=heightAt(yo.x,yo.z),x=(heightAt(yo.x+.5,yo.z)-heightAt(yo.x-.5,yo.z)),z=(heightAt(yo.x,yo.z+.5)-heightAt(yo.x,yo.z-.5));mancha.position.set(yo.x,s+.47,yo.z);mancha.rotation.set(-Math.atan(z),0,Math.atan(x))}
- poner(hora);return{cielo:u,sol,get rayos(){return HORAS[hora].rayos},get halo(){return HORAS[hora].halo},hacia,cuadro,pies,ensuciar(){sucia=true},poner,repasar(){fotos();sucia=true},get hora(){return hora},get horas(){return ORDEN.map(k=>[k,HORAS[k].boton])},get noche(){return !!HORAS[hora].lampara}}}
+ poner(hora);return{cielo:u,sol,get rayos(){return HORAS[hora].rayos},get halo(){return HORAS[hora].halo},hacia,cuadro,pies,destello(k){hemi.intensity=HORAS[hora].relleno*(1+k*1.5);u.rayo.value=k},ensuciar(){sucia=true},poner,repasar(){fotos();sucia=true},get hora(){return hora},get horas(){return ORDEN.map(k=>[k,HORAS[k].boton])},get noche(){return !!HORAS[hora].lampara}}}
