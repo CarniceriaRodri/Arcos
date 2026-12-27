@@ -15,7 +15,7 @@ footer button,footer .bt{flex:1;text-align:center;padding:10px 6px}input[type=se
 #vista{display:block;width:100%;height:100%}
 </style></head><body>
 <section class="p on" id="mapa">
- <header><input type="search" id="buscar" placeholder="Buscar calle"><button id="gps">📍</button><button id="abrirGal">🖼 Galería</button></header>
+ <header><input type="search" id="buscar" placeholder="Buscar calle"><button id="gps">📍</button><button id="abrirGal">🖼 Galería</button><label class="bt ok" style="width:100%;text-align:center;background:#1f7a4d">🗂 Elegir fotos del gestor de archivos<input type="file" id="archivosTop" multiple hidden></label></header>
  <div id="tramo">Trozo de la pared: <span id="tramoTxt"></span><input type="range" id="t0" min="0" max="100" value="0"><input type="range" id="t1" min="0" max="100" value="100"></div>
  <main><canvas id="plano"></canvas><div id="res"></div><div id="info">Cargando el pueblo…</div></main>
  <footer id="acc" style="display:none"><label class="bt ok">📷 Foto<input type="file" accept="image/*" capture="environment" id="camara" hidden></label><label class="bt">🌄 Fotos<input type="file" accept="image/*" id="fichero" multiple hidden></label><label class="bt">🗂 Archivos<input type="file" id="archivos" multiple hidden></label><button id="deGal">🖼 De la app</button><button id="ver3d">👁 3D</button></footer>
