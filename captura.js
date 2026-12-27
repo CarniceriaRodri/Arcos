@@ -81,9 +81,9 @@ async function galeria(){const l=(await todo('fotos')).sort((a,b)=>b.id<a.id?-1:
  $('#galTit').textContent=l.length+(l.length===1?' foto · ':' fotos · ')+paredes.size+(paredes.size===1?' pared hecha':' paredes hechas');$('#usar').style.display=sel?'':'none'}
 const abrirGal=async()=>{ir('galeria');await galeria()};
 $('#abrirGal').onclick=$('#deGal').onclick=abrirGal;
-$('#anadir').onchange=async e=>{await meter(e.target.files);e.target.value='';galeria()};
+$('#anadir').onchange=$('#anadirArch').onchange=async e=>{await meter(e.target.files);e.target.value='';galeria()};
 const desdeInput=async e=>{const l=await meter(e.target.files,e.target.id==='camara');e.target.value='';if(l.length===1)usarFoto(l[0]);else if(l.length){marcada=l[0].id;abrirGal()}};
-$('#camara').onchange=$('#fichero').onchange=desdeInput;
+$('#camara').onchange=$('#fichero').onchange=$('#archivos').onchange=desdeInput;
 $('#usar').onclick=async()=>{const f=marcada&&await op('fotos','readonly',s=>s.get(marcada));if(f)usarFoto(f);else alert('Toca primero una foto')};
 $('#borrarFoto').onclick=async()=>{if(!marcada)return alert('Toca primero una foto');const n=[...paredes.values()].filter(p=>p.foto===marcada);
  if(!confirm(n.length?'Esta foto está puesta en '+n.length+' pared(es). ¿Borrar la foto? La pared se conserva.':'¿Borrar esta foto?'))return;await quita('fotos',marcada);marcada=null;galeria()};

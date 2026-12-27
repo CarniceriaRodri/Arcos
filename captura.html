@@ -6,7 +6,7 @@ header,footer{display:flex;gap:6px;padding:8px;background:#1d2227;align-items:ce
 main{flex:1;position:relative;min-height:0;overflow:hidden}canvas{display:block;touch-action:none}
 button,.bt,select,input[type=search]{background:#2c333a;color:#eee;border:1px solid #4a545e;border-radius:10px;padding:10px 12px;font:inherit}
 button.ok{background:#1f7a4d;border-color:#2c9c65}button.mal{background:#7a2d24}button.on{background:#8a6d14}
-footer button,footer .bt{flex:1}input[type=search]{flex:1;min-width:0}input[type=range]{width:100%}
+footer button,footer .bt{flex:1;text-align:center;padding:10px 6px}input[type=search]{flex:1;min-width:0}input[type=range]{width:100%}
 #info{position:absolute;left:8px;right:8px;bottom:8px;background:#000b;border-radius:10px;padding:8px 10px;font-size:13px;pointer-events:none}
 #tramo{padding:4px 12px;background:#1d2227;display:none;font-size:13px}
 #res{position:absolute;left:8px;right:8px;top:4px;background:#1d2227;border-radius:10px;max-height:55%;overflow:auto;display:none}#res div{padding:11px;border-bottom:1px solid #333}
@@ -18,10 +18,10 @@ footer button,footer .bt{flex:1}input[type=search]{flex:1;min-width:0}input[type
  <header><input type="search" id="buscar" placeholder="Buscar calle"><button id="gps">📍</button><button id="abrirGal">🖼 Galería</button></header>
  <div id="tramo">Trozo de la pared: <span id="tramoTxt"></span><input type="range" id="t0" min="0" max="100" value="0"><input type="range" id="t1" min="0" max="100" value="100"></div>
  <main><canvas id="plano"></canvas><div id="res"></div><div id="info">Cargando el pueblo…</div></main>
- <footer id="acc" style="display:none"><label class="bt ok">📷 Foto<input type="file" accept="image/*" capture="environment" id="camara" hidden></label><label class="bt">📂 Del móvil<input type="file" accept="image/*" id="fichero" multiple hidden></label><button id="deGal">🖼 De la app</button><button id="ver3d">👁 3D</button></footer>
+ <footer id="acc" style="display:none"><label class="bt ok">📷 Foto<input type="file" accept="image/*" capture="environment" id="camara" hidden></label><label class="bt">🌄 Fotos<input type="file" accept="image/*" id="fichero" multiple hidden></label><label class="bt">🗂 Archivos<input type="file" id="archivos" multiple hidden></label><button id="deGal">🖼 De la app</button><button id="ver3d">👁 3D</button></footer>
 </section>
 <section class="p" id="galeria">
- <header><button data-volver>←</button><b id="galTit">Galería</b><label class="bt">➕ Añadir<input type="file" accept="image/*" id="anadir" multiple hidden></label></header>
+ <header><button data-volver>←</button><b id="galTit">Galería</b><label class="bt">➕ Fotos<input type="file" accept="image/*" id="anadir" multiple hidden></label><label class="bt">🗂 Archivos<input type="file" id="anadirArch" multiple hidden></label></header>
  <main><div id="gal"></div></main>
  <footer><button id="usar" class="ok">Usar en la pared</button><button id="borrarFoto" class="mal">Borrar</button><button id="exportar">⬇ Exportar Zip</button></footer>
  <footer><label style="font-size:13px"><input type="checkbox" id="originales" checked> incluir las fotos originales en el Zip</label></footer>
