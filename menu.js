@@ -3,11 +3,13 @@
 const CSS=`
 #hud h1{font-size:16px;letter-spacing:.3px;margin:6px 0 0}#hud small,#hud .pill,#tools,#elegir,#audio,body.walking #hud h1{display:none!important}
 .vidrio,#menu,#buscar,#walk,#coger,#walkExit{background:rgba(16,30,42,.62)!important;backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 4px 18px rgba(0,0,0,.28)}
-#menu{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:8;width:46px;height:46px;padding:0;border-radius:23px;font-size:20px;line-height:1}
-#barra{position:absolute;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:10px;justify-content:center;pointer-events:none}#barra>*{position:static!important;margin:0}
-#walk{flex:0 1 230px;height:56px;font-size:17px;font-weight:650;border-radius:28px;background:linear-gradient(180deg,#f0a63a,#d9822b)!important;color:#1d1206;border-color:#ffffff66!important}
-#barra #buscar,#coger{width:56px;height:56px;padding:0;border-radius:28px;font-size:23px;flex:none;color:#fff}body.walking #barra{display:none}
-body:not(.walking) #bottom{bottom:calc(84px + env(safe-area-inset-bottom));justify-content:center}body:not(.walking) #status{display:none}#help{background:rgba(16,30,42,.55);border-radius:16px;transition:opacity .8s;text-align:center}#help.visto{opacity:0}
+/* a mano del pulgar: ☰ en la esquina de abajo a la derecha y el muñeco justo encima */
+#menu{position:absolute;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:8;width:56px;height:56px;padding:0;border-radius:28px;font-size:23px;line-height:1}
+#barra{position:absolute;left:12px;right:78px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:10px;justify-content:center;pointer-events:none}#barra>*{position:static!important;margin:0}
+#walk{flex:0 1 230px;white-space:nowrap;height:56px;font-size:17px;font-weight:650;border-radius:28px;background:linear-gradient(180deg,#f0a63a,#d9822b)!important;color:#1d1206;border-color:#ffffff66!important}
+#barra #buscar,#coger{width:56px;height:56px;padding:0;border-radius:28px;font-size:23px;flex:none;color:#fff}#coger{right:12px!important;top:auto!important;bottom:calc(82px + env(safe-area-inset-bottom));z-index:6!important}body.walking #barra{display:none}
+body.walking #recupera{top:auto;right:17px;bottom:calc(178px + env(safe-area-inset-bottom))}body.walking #saltar{right:12px;bottom:calc(92px + env(safe-area-inset-bottom))}
+body:not(.walking) #bottom{bottom:calc(84px + env(safe-area-inset-bottom));right:78px;justify-content:center}body:not(.walking) #status{display:none}#help{background:rgba(16,30,42,.55);border-radius:16px;transition:opacity .8s;text-align:center}#help.visto{opacity:0}
 body.walking #bottom{bottom:auto;top:calc(12px + env(safe-area-inset-top));left:70px;right:70px;flex-direction:column;align-items:center;gap:8px}body.walking #status{order:-1;font-size:13px;font-weight:600;background:#f4f1e8;color:#1f3f7a;border:2px solid #2f5aa8;border-radius:8px;padding:6px 12px;text-shadow:none;max-width:100%;text-align:center}body.walking #help{max-width:100%}
 #walkExit{left:12px!important;top:calc(10px + env(safe-area-inset-top))!important;width:46px;height:46px;padding:0;border-radius:23px;font-size:19px}
 #panel{position:fixed;inset:0;z-index:12;display:none;align-items:flex-end;justify-content:center;background:rgba(6,12,18,.45)}#panel.abierto{display:flex}
@@ -19,7 +21,7 @@ body.walking #bottom{bottom:auto;top:calc(12px + env(safe-area-inset-top));left:
 body.walking #buscar{display:none}`;
 export function menu({calidad,recuperar,luz,horas,audio,personaje,elegir,paseando,salirPaseo,estado}){
  const D=document,$=q=>D.querySelector(q),st=D.createElement('style');st.textContent=CSS;D.head.append(st);
- const barra=D.createElement('div');barra.id='barra';$('#walk').textContent='🚶 Pasear por Arcos';$('#buscar').textContent='🔎';$('#buscar').title='Buscar calle';barra.append($('#buscar'),$('#walk'),$('#coger'));D.body.append(barra);
+ const barra=D.createElement('div');barra.id='barra';$('#walk').textContent='🚶 Pasear por Arcos';$('#buscar').textContent='🔎';$('#buscar').title='Buscar calle';barra.append($('#buscar'),$('#walk'));D.body.append(barra,$('#coger'));
  $('#walkExit').textContent='✕';$('#walkExit').title='Salir del paseo';
  const b=D.createElement('button');b.id='menu';b.textContent='☰';b.title='Menú';D.body.append(b);
  const panel=D.createElement('div');panel.id='panel';panel.innerHTML='<div class="hoja"><div class="asa"></div></div>';D.body.append(panel);const hoja=panel.firstChild;
