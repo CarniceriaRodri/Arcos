@@ -38,7 +38,7 @@ import {detalles} from './detalles.js';
 const audio=sonido();addEventListener('pointerdown',()=>audio.iniciar(),{capture:true});
 usarUnion(mergeGeometries);
 import {plano} from './pared.js';
-import {bloqueBuleria,BULERIA} from './buleria.js';
+import {bloqueBuleria,BULERIA,DETRAS} from './buleria.js';
 const host=document.querySelector('#scene'),status=document.querySelector('#status');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc4d5);scene.fog=new THREE.Fog(0x9fc4d5,900,2600);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,6000);camera.position.set(430,390,520);
@@ -191,12 +191,13 @@ function detrasDeFachada(b){if(!String(b.id).includes('9508701TF4790N'))return b
  /* la huella de la torre no debe superar el cuerpo bajo: la torre se dibuja aparte */
  return String(b.id).endsWith('_part5')?{...b,points:out,height:9.3,tejado:false}:{...b,points:out}}
 /* Bloque de Calle Bulería (buleria.js): sustituye a la versión genérica y a sus huecos de facades.json */
-function addBuleria(list){const r=bloqueBuleria(list,heightAt);if(!r)return;
+function addBuleria(list){const r=bloqueBuleria(list,heightAt,roadData);if(!r)return;
  if(r.rotulo){const c=document.createElement('canvas');c.width=512;c.height=180;const g=c.getContext('2d');g.fillStyle='#d8c04a';g.fillRect(0,0,512,180);g.fillStyle='#1f4f2a';g.textBaseline='middle';g.font='bold 74px sans-serif';g.fillText('COAG',18,92);g.font='bold 34px sans-serif';g.fillText('AGRICULTORES',240,66);g.fillText('Y GANADEROS',240,120);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const q=r.rotulo,m=new THREE.Mesh(new THREE.PlaneGeometry(q.an,q.al),new THREE.MeshLambertMaterial({map:t}));m.position.set(q.x,q.y,q.z);m.rotation.y=q.yaw;scene.add(m)}
  for(const [color,pos] of Object.entries(r.capas)){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
   const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color,side:THREE.DoubleSide,emissive:new THREE.Color(color).multiplyScalar(['#2c3f25','#354a2b'].includes(color)?0:.36)})/* mira al este y quedaba gris */);m.castShadow=true;m.receiveShadow=true;m.userData.ranges=[[pos.length/3,r.b]];buildings.add(m)}
- for(const b of list)if(String(b.id).startsWith(BULERIA)){casasHechas.add(b.id);byId.set(b.id,b)}}
+ for(const b of list)if(String(b.id).startsWith(BULERIA)){casasHechas.add(b.id);byId.set(b.id,b)}
+ for(const b of r.extra){casasHechas.add(b.id);byId.set(b.id,b)}}
 /* Cuesta de Belén (cuesta.js), modelada a partir de un vídeo del usuario */
 function addCuesta(list){const r=cuesta(list,heightAt);
  for(const [color,pos] of Object.entries(r.capas)){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
@@ -213,7 +214,7 @@ function addSanPedro(list){const r=sanPedro(list,heightAt);if(!r)return;
 /* Casas de todo el pueblo (casas.js) */
 let casasHechas=new Set();
 function addCasas(list,conFoto){
- const omitir=(b,x,z)=>esSanPedro(b)||esDeLaCuesta(b)||String(b.id).startsWith(BULERIA)||conFoto.has(b.id)||MONUMENTS.some(([x0,x1,z0,z1])=>x>x0&&x<x1&&z>z0&&z<z1)||String(b.id).includes('9508701TF4790N');
+ const omitir=(b,x,z)=>esSanPedro(b)||esDeLaCuesta(b)||String(b.id).startsWith(BULERIA)||DETRAS.includes(b.id)||conFoto.has(b.id)||MONUMENTS.some(([x0,x1,z0,z1])=>x>x0&&x<x1&&z>z0&&z<z1)||String(b.id).includes('9508701TF4790N');
  const {capas,hechos,rangos}=casasCabildo(list,heightAt,omitir,roadData);casasHechas=hechos;
  for(const [clave,pos] of Object.entries(capas)){const color=clave.split('|')[0];const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
   const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color,side:THREE.DoubleSide}));m.castShadow=true;m.receiveShadow=true;m.userData.ranges=rangos[clave]||[];buildings.add(m)}
@@ -240,7 +241,7 @@ function addPhotoWalls(){fetch('./data/fachadas_foto.json').then(r=>r.ok?r.json(
 /* Fachadas reproducidas a partir de fotografías: geometría propia, sin usar la imagen */
 function wall(b,i){const P=b.points,n=P.length;let area=0;for(let k=0;k<n;k++){const [x0,z0]=P[k],[x1,z1]=P[(k+1)%n];area+=x0*z1-x1*z0}
  let a=P[i],c=P[(i+1)%n];if(area>0)[a,c]=[c,a];const dx=c[0]-a[0],dz=c[1]-a[1],len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len;return{a,ux,uz,len,nx:-uz,nz:ux}}
-function addFacade(f){const b=byId.get(f.id);if(!b||String(f.id).startsWith(BULERIA)||!(f.cara>=0&&f.cara<b.points.length))return;const w=wall(b,f.cara);let cx=0,cz=0;for(const p of b.points){cx+=p[0];cz+=p[1]}cx/=b.points.length;cz/=b.points.length;
+function addFacade(f){const b=byId.get(f.id);if(!b||String(f.id).startsWith(BULERIA)||DETRAS.includes(f.id)||!(f.cara>=0&&f.cara<b.points.length))return;const w=wall(b,f.cara);let cx=0,cz=0;for(const p of b.points){cx+=p[0];cz+=p[1]}cx/=b.points.length;cz/=b.points.length;
  const h=Math.max(3.2,Math.min(60,b.height||8)),top=heightAt(cx,cz)+h+.2,base=heightAt(w.a[0]+w.ux*w.len/2,w.a[1]+w.uz*w.len/2),H=top-base,mats={};
  const mat=c=>mats[c]||(mats[c]=new THREE.MeshLambertMaterial({color:c}));
  /* x: centro en metros desde la izquierda; y: borde inferior sobre la calle */
