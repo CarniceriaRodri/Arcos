@@ -1,0 +1,23 @@
+name: Recoger referencias libres
+on:
+  push:
+    branches: [recoger]
+permissions:
+  contents: write
+jobs:
+  recoger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar de Wikimedia Commons
+        run: |
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          python3 scripts/referencias.py
+      - name: Guardar en la rama referencias
+        run: |
+          mkdir /tmp/sal && mv ref indice.json /tmp/sal/
+          git checkout --orphan referencias && git rm -rfq .
+          cp -r /tmp/sal/. . && git add ref indice.json
+          git -c user.name=referencias -c user.email=actions@github.com commit -qm "Fotos y vídeos de Commons con licencia libre (ver indice.json)"
+          git push -f origin referencias
