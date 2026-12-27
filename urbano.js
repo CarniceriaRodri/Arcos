@@ -1,3 +1,4 @@
+import {fueraDeCalzada} from './calle.js';
 /* Parques y jardines (OpenStreetMap) con césped y árboles, y farolas de báculo en las avenidas. */
 export function urbano(THREE,escena,{parques,vias,heightAt,edificios}){
  const celdas=new Map();for(const b of edificios){const P=b.points,X=P.map(p=>p[0]),Z=P.map(p=>p[1]);for(let i=Math.floor(Math.min(...X)/30);i<=Math.floor(Math.max(...X)/30);i++)for(let j=Math.floor(Math.min(...Z)/30);j<=Math.floor(Math.max(...Z)/30);j++){const k=i+','+j;(celdas.get(k)||celdas.set(k,[]).get(k)).push(P)}}
@@ -12,6 +13,7 @@ export function urbano(THREE,escena,{parques,vias,heightAt,edificios}){
  escena.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:'#586e3c',side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})));
  const o=new THREE.Object3D(),muchos=(geo,color,l,colocar)=>{if(!l.length)return;const m=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color}),l.length);l.forEach((e,i)=>{colocar(e);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.frustumCulled=false;escena.add(m)};
  const planta=(y,s=1)=>e=>{o.position.set(e[0],heightAt(e[0],e[1])+y*s,e[1]);o.rotation.set(0,e[3]||0,0);o.scale.setScalar(s)};
+ arboles.splice(0,arboles.length,...fueraDeCalzada(arboles,vias));
  muchos(new THREE.CylinderGeometry(.14,.2,2.2,6),'#6b4c33',arboles,e=>planta(1.3,e[2])(e));
  muchos(new THREE.IcosahedronGeometry(1.5,1),'#354a2b',arboles,e=>planta(3.2,e[2])(e));
  /* farolas: solo en vías anchas, al borde y nunca dentro de un edificio */

@@ -136,7 +136,7 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
     if(sola){o.position.set(q.x,heightAt(q.x,q.z)+.42,q.z);o.rotation.set(0,q.yaw,.12,'YXZ');o.scale.setScalar(1);o.updateMatrix();gSola.mallas[0].setMatrixAt(0,o.matrix)}
     pintar(piloto)}
 if(!centro||Math.hypot(x-centro.x,z-centro.z)>15){const primera=!centro;buscar(x,z);if(primera){agentes.forEach(q=>{q.fuera=false;if(!q.junto)colocar(q,x,z,true)});grupos.forEach(g=>g.mallas.forEach(m=>m.visible=true))}}
-   for(const q of agentes){if(q.junto&&!(q.caida>0)){const l=q.junto;if(!l.v){q.v=null}else{q.v=l.v;q.yaw=l.yaw;const px=l.x+Math.cos(l.yaw)*q.sep,pz=l.z-Math.sin(l.yaw)*q.sep,ok=!libre||libre(l.x,l.z,px,pz);q.x=ok?px:l.x-Math.sin(l.yaw)*q.sep;q.z=ok?pz:l.z-Math.cos(l.yaw)*q.sep;q.quieto=l.quieto}}
+   for(const q of agentes){if(q.junto){/* los acompañantes siguen a su pareja; si están en el suelo, se quedan donde cayeron (sin recorrido propio) */const l=q.junto;if(q.caida>0){}else if(!l.v){q.v=null}else{q.v=l.v;q.yaw=l.yaw;const px=l.x+Math.cos(l.yaw)*q.sep,pz=l.z-Math.sin(l.yaw)*q.sep,ok=!libre||libre(l.x,l.z,px,pz);q.x=ok?px:l.x-Math.sin(l.yaw)*q.sep;q.z=ok?pz:l.z-Math.cos(l.yaw)*q.sep;q.quieto=l.quieto}}
      else{if(!q.v||(Math.hypot(q.x-x,q.z-z)>90&&!seVe(x,z,q.x,q.z))){if(!q.fuera||!q.rodado){if(colocar(q,x,z)){q.parar=false;q.aparcada=undefined;if(!q.zona)avanzar(q,0)}}else if(colocar(q,x,z))q.fuera=false;if(!q.v){pintar(q);continue}}
       if(q.aparcada!==undefined||q.parar){q.quieto=true;pintar(q);continue}
       /* se paran si se van a chocar con el muñeco */

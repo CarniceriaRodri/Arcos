@@ -5,7 +5,8 @@ export function buscador(THREE,{escena,camara,controles,heightAt,figura,vias,pas
  const panel=document.createElement('div');panel.style.cssText='position:absolute;left:12px;top:172px;width:min(320px,calc(100vw - 24px));max-height:45vh;display:none;flex-direction:column;gap:6px;z-index:7;background:#102635f2;border:1px solid #ffffff44;border-radius:12px;padding:8px';
  const campo=document.createElement('input');campo.type='search';campo.placeholder='Nombre de la calle';campo.style.cssText='font-size:16px;padding:9px;border-radius:8px;border:0;width:100%';
  const lista=document.createElement('div');lista.style.cssText='overflow:auto;display:flex;flex-direction:column;gap:4px';
- panel.append(campo,lista);document.body.append(boton,panel);
+ const cabecera=document.createElement('div');cabecera.style.cssText='display:flex;gap:6px';const cerrar=document.createElement('button');cerrar.textContent='✕';cerrar.title='Cerrar';cerrar.onclick=()=>{panel.style.display='none';campo.blur()};cabecera.append(campo,cerrar);
+ panel.append(cabecera,lista);document.body.append(boton,panel);
  let calles=null,vuelo=null;
  /* de cada nombre, el punto medio de su tramo más largo */
  const indice=()=>{const m=new Map();for(const v of vias()){if(!v.name||/motorway|trunk/.test(v.kind))continue;
