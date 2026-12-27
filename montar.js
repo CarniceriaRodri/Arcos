@@ -36,22 +36,29 @@ export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,call
  const ladoLibre=v=>{const d=v.clase==='coche'?1.45:.75;for(const k of[1,-1]){const[x,z]=junto(v,d*k,0);if(!libreMoto||libreMoto(v.x,v.z,x,z))return k}return 1};
  /* puerta que se abre: hoja y ventanilla, con la bisagra delante */
  const puerta=(v,k)=>{const p=new THREE.Group(),hoja=new THREE.Mesh(new THREE.BoxGeometry(.07,.62,1.05),mate(v.color,40)),cristal=new THREE.Mesh(new THREE.BoxGeometry(.04,.36,.8),mate('#1d2a35',60));hoja.position.set(0,.67,-.52);cristal.position.set(-.04*k,1.15,-.55);p.add(hoja,cristal);p.position.set(.91*k,0,.5);v.g.add(p);return p};
- const empezar=(tipo,v,desde)=>{const k=tipo==='subir'&&desde?((desde[0]-v.x)*Math.cos(v.yaw)-(desde[1]-v.z)*Math.sin(v.yaw)<0?-1:1):ladoLibre(v);
-  anim={tipo,v,k,t:0,dur:v.clase==='coche'?2:1.4,desde,puerta:v.clase==='coche'?puerta(v,k):null};if(v.con){v.con.visible=false;v.sin.visible=true}};
+ /* camino a pie hasta la puerta del conductor (la izquierda del vehículo): si está al otro lado, lo rodea por delante o por detrás */
+ const rodeo=(v,desde,k)=>{const coche=v.clase==='coche',an=coche?1.45:.75,la=coche?2.85:1.5,fin=junto(v,an*k,-.1),dx=desde[0]-v.x,dz=desde[1]-v.z,lx=dx*Math.cos(v.yaw)-dz*Math.sin(v.yaw),lz=dx*Math.sin(v.yaw)+dz*Math.cos(v.yaw);
+  if(lx*k>(coche?.95:.4))return[desde,fin];
+  const via=s=>{const P=[desde];if(Math.abs(lz)<la-.2)P.push(junto(v,-an*k,Math.max(-la,Math.min(la,lz))),junto(v,-an*k,s*la));P.push(junto(v,an*k,s*la),fin);
+   let L=0,mal=0;for(let i=1;i<P.length;i++){L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(libreMoto&&!libreMoto(P[i-1][0],P[i-1][1],P[i][0],P[i][1]))mal++}return{P,c:L+mal*50}};
+  const a=via(1),b=via(-1);return(a.c<=b.c?a:b).P};
+ const empezar=(tipo,v,desde)=>{const k=ladoLibre(v),ruta=desde?rodeo(v,desde,k):null,largo=ruta?ruta.slice(1).reduce((s,p,i)=>s+Math.hypot(p[0]-ruta[i][0],p[1]-ruta[i][1]),0):0;
+  anim={tipo,v,k,t:0,dur:v.clase==='coche'?1.5:1,ruta,largo,andar:largo/2.8,puerta:v.clase==='coche'?puerta(v,k):null};if(v.con){v.con.visible=false;v.sin.visible=true}};
  const soltar=v=>{m=null;vel=0;dentro=false;document.body.classList.remove('montado');camara.fov=65;camara.updateProjectionMatrix();
   if(v.clase==='coche'){v.fuera.visible=true;v.cab.visible=false}else{v.con.visible=false;v.sin.visible=true}
   aparcados.push(v);const k=ladoLibre(v),[x,z]=junto(v,v.clase==='coche'?1.45:.75,0),[x2,z2]=junto(v,(v.clase==='coche'?1.45:.75)*k,0);if(!libreMoto||libreMoto(v.x,v.z,x2,z2)){yo.x=x2;yo.z=z2}alBajar(v.yaw)};
  /* un fotograma de la animación: el muñeco va a la puerta, entra (o sale) y se cierra */
  const animarSubida=dt=>{const a=anim,v=a.v,coche=v.clase==='coche',p=actor(),u=p.userData.partes;a.t+=dt;
-  const T=Math.min(1,a.t/a.dur),f=a.tipo==='subir'?T:1-T,lejos=coche?1.45:.75,[px,pz]=junto(v,lejos*a.k,-.1),[sx,sz]=junto(v,(coche?.45:.05)*a.k,-.1);
+  const T=Math.max(0,Math.min(1,(a.t-a.andar)/a.dur)),andando=a.t<a.andar,f=a.tipo==='subir'?.35+.65*T:1-T,lejos=coche?1.45:.75,[px,pz]=junto(v,lejos*a.k,-.1),[sx,sz]=junto(v,(coche?.45:.05)*a.k,-.1);
   /* f: 0 = fuera y de pie, 1 = sentado dentro */
-  const anda=a.desde?suave(f/.35):1,entra=suave((f-.45)/.4);let x=px,z=pz,yaw=v.yaw-a.k*Math.PI/2*(1-entra),velocidad=0;
-  if(a.desde&&f<.35){x=a.desde[0]+(px-a.desde[0])*anda;z=a.desde[1]+(pz-a.desde[1])*anda;yaw=Math.atan2(px-a.desde[0],pz-a.desde[1]);velocidad=2}
+  const entra=suave((f-.45)/.4);let x=px,z=pz,yaw=v.yaw-a.k*Math.PI/2*(1-entra),velocidad=0;
+  if(andando){let d=a.t*2.8,i=1;for(;i<a.ruta.length-1;i++){const l=Math.hypot(a.ruta[i][0]-a.ruta[i-1][0],a.ruta[i][1]-a.ruta[i-1][1]);if(d<=l)break;d-=l}
+   const[p0,p1]=[a.ruta[i-1],a.ruta[i]],l=Math.hypot(p1[0]-p0[0],p1[1]-p0[1])||1,q=Math.min(1,d/l);x=p0[0]+(p1[0]-p0[0])*q;z=p0[1]+(p1[1]-p0[1])*q;yaw=Math.atan2(p1[0]-p0[0],p1[1]-p0[1]);velocidad=2.8}
   else{x=px+(sx-px)*entra;z=pz+(sz-pz)*entra}
   p.visible=f<.87;p.position.set(x,heightAt(x,z)+.42,z);p.rotation.y=yaw;p.userData.animar(dt,velocidad,null);u.cuerpo.position.y=0;u.cuerpo.rotation.x=0;
   if(entra>0){if(coche){u.piernas.forEach(e=>e.rotation.x=-1.4*entra);u.rodillas.forEach(e=>e.rotation.x=1.45*entra);u.cuerpo.position.y=-.36*entra;u.cuerpo.rotation.x=.35*Math.sin(Math.PI*entra)}
    else{/* pasa la pierna por encima y se sienta */u.piernas[a.k>0?1:0].rotation.z=(a.k>0?1:-1)*1.3*Math.sin(Math.PI*entra);u.piernas.forEach(e=>e.rotation.x=-1.1*entra);u.rodillas.forEach(e=>e.rotation.x=1.2*entra);u.brazos.forEach(e=>e.rotation.x=-1.1*entra);u.cuerpo.position.y=.12*Math.sin(Math.PI*entra)-.05*entra;u.cuerpo.rotation.x=.3*entra}}
-  if(a.puerta){const abre=f<.3?0:f<.45?suave((f-.3)/.15):f<.87?1:1-suave((f-.87)/.13);a.puerta.rotation.y=-a.k*1.15*abre}
+  if(a.puerta){const abre=andando||f<.35?0:f<.5?suave((f-.35)/.15):f<.87?1:1-suave((f-.87)/.13);a.puerta.rotation.y=-a.k*1.15*abre}
   if(T>=1){anim=null;if(a.puerta){v.g.remove(a.puerta);alPuerta&&alPuerta()}u.cuerpo.position.y=0;u.cuerpo.rotation.x=0;u.piernas.forEach(e=>e.rotation.z=0);p.visible=false;
    if(a.tipo==='subir'){if(v.con){v.con.visible=true;v.sin.visible=false}vistas()}else soltar(v)}};
  const api={get animando(){return !!anim},get velocidad(){return m?vel:0},get activo(){return !!m},get clase(){return m&&m.clase},

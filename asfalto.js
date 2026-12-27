@@ -13,8 +13,8 @@ export function trozos(puntos){const out=[];let act=null;
 export function dibujoAsfalto(x){x.fillStyle='#d6d6d6';x.fillRect(0,0,512,512);
  let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
  for(let i=0;i<60;i++){const cx=r()*512,cy=r()*512,R=30+r()*70,tono=r()<.5?'0,0,0':'255,255,255';
-  for(const dx of[-512,0,512])for(const dy of[-512,0,512]){const g=x.createRadialGradient(cx+dx,cy+dy,0,cx+dx,cy+dy,R);g.addColorStop(0,'rgba('+tono+',.10)');g.addColorStop(1,'rgba('+tono+',0)');x.fillStyle=g;x.fillRect(cx+dx-R,cy+dy-R,2*R,2*R)}}
- for(let i=0;i<9000;i++){x.fillStyle=r()<.55?'rgba(0,0,0,.28)':'rgba(255,255,255,.45)';const t=1+r()*2;x.fillRect(r()*512,r()*512,t,t)}}
+  for(const dx of[-512,0,512])for(const dy of[-512,0,512]){const g=x.createRadialGradient(cx+dx,cy+dy,0,cx+dx,cy+dy,R);g.addColorStop(0,'rgba('+tono+',.05)');g.addColorStop(1,'rgba('+tono+',0)');x.fillStyle=g;x.fillRect(cx+dx-R,cy+dy-R,2*R,2*R)}}
+ for(let i=0;i<26000;i++){x.fillStyle=r()<.55?'rgba(0,0,0,.13)':'rgba(255,255,255,.20)';const t=1+r()*.6;x.fillRect(r()*512,r()*512,t,t)}}
 export function senales(THREE,{escena,vias,heightAt,anchos,line}){
  const PRINCIPAL=/^(primary|secondary|tertiary)$/,MENOR=/^(residential|unclassified|service|tertiary)$/,nudos=new Map(),k=p=>Math.round(p[0])+','+Math.round(p[1]);
  for(const v of vias)if(PRINCIPAL.test(v.kind))for(const p of v.points){const q=nudos.get(k(p));if(!q||(anchos[v.kind]||[4])[0]>q.w)nudos.set(k(p),{w:(anchos[v.kind]||[4])[0],kind:v.kind,v})}
