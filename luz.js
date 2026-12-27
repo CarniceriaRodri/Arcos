@@ -34,7 +34,7 @@ export function iluminar(THREE,{escena,renderer,camara,boton,vista}){
  const hacia=new THREE.Vector3(),foco=new THREE.Vector3(1e9,0,0),q=new THREE.Vector3(),antes=new THREE.Vector3(),rgb=(v,h)=>v.set((h>>16&255)/255,(h>>8&255)/255,(h&255)/255);
  let hora='tarde',radio=0,quieta=0,sucia=true,ultima=0;
  const fotos=()=>escena.traverse(o=>{const m=o.material;if(!m||Array.isArray(m))return;
-  if(m.userData.foto){m.color.set(HORAS[hora].foto)}if(m.userData.lampara){m.emissive.set(0xffc873).multiplyScalar(HORAS[hora].lampara*1.6)}});
+  if(m.userData.foto){m.color.set(HORAS[hora].foto)}if(m.userData.faros){/* faros y pilotos encendidos de noche */m.emissive.setRGB(1,1,1).multiplyScalar(HORAS[hora].lampara?.55:.05)}if(m.userData.lampara){m.emissive.set(0xffc873).multiplyScalar(HORAS[hora].lampara*1.6)}});
  function poner(h){hora=h;const H=HORAS[h],r=H.rumbo*Math.PI/180,a=H.alto*Math.PI/180;hacia.set(Math.sin(r)*Math.cos(a),Math.sin(a),-Math.cos(r)*Math.cos(a));
   sol.color.set(H.sol);sol.intensity=H.fuerza;hemi.color.set(H.cielo);hemi.groundColor.set(H.suelo);hemi.intensity=H.relleno;renderer.toneMappingExposure=H.expo;escena.fog.color.set(H.niebla);
   for(const k of['zenit','medio','horizonte','halo'])rgb(u[k].value,H[k]);u.haciaSol.value.copy(hacia);u.brillo.value=H.brillo;u.noche.value=H.lampara;fotos();if(boton)boton.textContent=H.boton;sucia=true}

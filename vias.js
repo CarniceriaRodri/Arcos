@@ -38,3 +38,11 @@ export function afinarTerreno(THREE,escena,malla,nivel,heightAt){
  g.setIndex(quedan);
  const fino=new THREE.BufferGeometry();fino.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));fino.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));fino.setIndex(idx);fino.computeVertexNormals();
  const m=new THREE.Mesh(fino,malla.material);m.receiveShadow=true;escena.add(m)}
+/* Cuánto sube el suelo que se pisa sobre el nivel del terreno: 42 cm en calles y aceras (así están dibujadas) y a ras de tierra fuera.
+   Sin esto, al salir de la calle se andaba por el aire. */
+export function alturaPiso(vias,anchos,nivel){const C=10,g=new Map(),acera=/^(residential|tertiary|secondary|unclassified|living_street)/;
+ for(const v of vias){if(/motorway|trunk/.test(v.kind))continue;const m=(anchos[v.kind]||[4])[0]/2+(acera.test(v.kind)?1.3:0),r=m+1;
+  for(let s=0;s<v.points.length-1;s++){const[a,b]=v.points[s],[c,d]=v.points[s+1],q=[a,b,c-a,d-b,m];
+   for(let i=Math.floor((Math.min(a,c)-r)/C);i<=Math.floor((Math.max(a,c)+r)/C);i++)for(let j=Math.floor((Math.min(b,d)-r)/C);j<=Math.floor((Math.max(b,d)+r)/C);j++){const k=i*100000+j;(g.get(k)||g.set(k,[]).get(k)).push(q)}}}
+ return(x,z)=>{let e=9;for(const[a,b,u,w,m]of g.get(Math.floor(x/C)*100000+Math.floor(z/C))||[]){let t=((x-a)*u+(z-b)*w)/(u*u+w*w||1);t=t<0?0:t>1?1:t;e=Math.min(e,Math.hypot(x-a-u*t,z-b-w*t)-m)}
+  if(e<=.1)return .42;const tierra=.03-.35*Math.max(0,Math.min(1,(8-nivel.cerca(x,z).d)/3));if(e>=.7)return tierra;const t=(e-.1)/.6;return .42+(tierra-.42)*t*t*(3-2*t)}}

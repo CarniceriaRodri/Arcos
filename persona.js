@@ -23,7 +23,7 @@ export function persona(THREE,tipo,op={}){
  if(mujer){m(cuerpo,torno([[0,.9],[.155,.93],[.15,1.0],[.112,1.1],[.125,1.2],[.158,1.31],[.162,1.4],[.14,1.48],[.085,1.53],[.05,1.55],[0,1.55]]),ARRIBA,0,0,0,1,1,.7);
   for(const s of[-1,1])m(cuerpo,bola(.05),ARRIBA,s*.058,1.345,.062,1.1,.95,.75);
   /* falda con vuelo y cinturón */
-  m(cuerpo,torno([[.235,.6],[.21,.72],[.175,.86],[.152,.96],[.118,1.08],[0,1.08]]),ABAJO,0,0,0,1,1,.76);m(cuerpo,cil(.121,.121,.045),DETALLE,0,1.09,0,1,1,.73);
+  if(op.montada)m(cuerpo,torno([[0,.87],[.14,.9],[.158,.97],[.118,1.08],[0,1.08]]),ABAJO,0,0,0,1,1,.76);else m(cuerpo,torno([[.235,.6],[.21,.72],[.175,.86],[.152,.96],[.118,1.08],[0,1.08]]),ABAJO,0,0,0,1,1,.76);m(cuerpo,cil(.121,.121,.045),DETALLE,0,1.09,0,1,1,.73);
   m(cuerpo,new THREE.TorusGeometry(.066,.008,6,20),'#e8c14e',0,1.5,.035,1,.8,.9).rotation.x=1.15}
  else{m(cuerpo,torno([[0,.89],[.15,.92],[.158,1.0],[.142,1.05],[0,1.05]]),ABAJO,0,0,0,1,1,.7);
   m(cuerpo,torno([[0,1.04],[.142,1.05],[.148,1.14],[.178,1.3],[.2,1.41],[.175,1.49],[.1,1.54],[.06,1.56],[0,1.56]]),ARRIBA,0,0,0,1,1,.64);
@@ -53,7 +53,7 @@ export function persona(THREE,tipo,op={}){
   m(b,bola(r2*1.03),c2,0,0,0);m(b,cil(r2,r3,l2),c2,0,-l2/2,0);fin(b,-l2);return{a,b}};
  const pie=(b,y)=>{if(mujer){m(b,bola(.052),ZAPATO,0,y-.025,.035,.95,.65,2.1);m(b,caja(.085,.014,.2),'#3a1a12',0,y-.058,.035);m(b,cil(.044,.044,.02),ZAPATO,0,y+.015,0)}
   else{m(b,cil(.052,.058,.07),ZAPATO,0,y,0);m(b,bola(.062),ZAPATO,0,y-.028,.06,1,.68,1.85);m(b,caja(.118,.025,.245),SUELA,0,y-.066,.052)}};
- const pierna=s=>extremidad(s*(mujer?.078:.088),.92,.42,.42,mujer?.074:.086,mujer?.05:.064,mujer?.031:.048,mujer?PIEL:ABAJO,mujer?PIEL:ABAJO,pie);
+ const pierna=s=>extremidad(s*(mujer?.078:.088),.92,.42,.42,mujer?.074:.086,mujer?.05:.064,mujer?.031:.048,mujer&&!op.montada?PIEL:ABAJO,mujer?PIEL:ABAJO,pie);
  const brazo=s=>extremidad(s*(mujer?.19:.228),1.46,.29,.26,mujer?.048:.064,mujer?.033:.045,mujer?.022:.031,ARRIBA,PIEL,(b,y)=>{
   m(b,bola(.036),PIEL,0,y-.035,0,.62,1.3,1);for(let k=0;k<4;k++)m(b,cil(.0085,.007,.05),PIEL,0,y-.095,-.024+k*.016);const pulgar=m(b,cil(.01,.008,.045),PIEL,-s*.012,y-.055,.034);pulgar.rotation.x=-.6;
   if(mujer)m(b,cil(.027,.027,.012),'#e8c14e',0,y+.01,0);else if(s<0){m(b,cil(.035,.035,.022),'#151515',0,y+.02,0);m(b,caja(.012,.028,.03),'#cfd6dc',-.035,y+.02,0)}});

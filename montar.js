@@ -1,5 +1,5 @@
 /* Subirse a un coche, una moto o una bicicleta y conducirlo, con vista desde atrás o desde dentro. */
-import {modelo} from './coche.js';
+import {vehiculo,MEDIDAS,materiales} from './coche.js';
 const CLASES={coche:{max:[9,16],atras:-3,radio:.85,lejos:7.5,alto:3,ojo:[.38,1.28,.05]},moto:{max:[9,16],atras:-2,radio:.45,lejos:5,alto:2.4,ojo:[0,1.62,.02]},bici:{max:[4.5,7],atras:-1.5,radio:.4,lejos:4.5,alto:2.3,ojo:[0,1.66,.05]}};
 const NOMBRE={coche:'🚗 Subir al coche',moto:'🏍 Coger la moto',bici:'🚲 Coger la bici'};
 export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,calle,libreCoche,libreMoto,yo,tipo,alSubir,alBajar,activoPaseo,alGolpe,actor,alPuerta,dentro:enCasa,limitar,sentido,aviso}){
@@ -10,7 +10,6 @@ export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,call
  const boton=document.createElement('button');boton.id='montar';const vista=document.createElement('button');vista.id='vista';vista.textContent='👁 Dentro';document.body.append(boton,vista);
  const aparcados=[];let m=null,dentro=false,vel=0,ultimo='';
  const mate=(c,brillo=20)=>new THREE.MeshPhongMaterial({color:c,shininess:brillo});
- const crearCoche=(t,color)=>{const g=new THREE.Group();for(const[geo,c,brillo]of modelo(THREE,mergeGeometries,t))g.add(new THREE.Mesh(geo,new THREE.MeshPhongMaterial({color:c||color,shininess:brillo||4})));return g};
  /* interior visto por el conductor: salpicadero, volante, montantes y techo */
  const cabina=()=>{const g=new THREE.Group(),p=(geo,c,x,y,z)=>{const o=new THREE.Mesh(geo,mate(c));o.position.set(x,y,z);g.add(o);return o},caja=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
   p(caja(1.7,.2,.4),'#24262a',0,.93,.78);p(caja(1.66,.04,.5),'#33363c',0,1.04,.78);p(caja(1.5,.04,1),'#8f9296',0,.9,1.55);p(caja(.3,.13,.05),'#0b2b3a',.02,.99,.57);
@@ -19,9 +18,9 @@ export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,call
   p(caja(1.7,.05,.2),'#1c1d20',0,1.64,.34);p(caja(.22,.06,.03),'#0d0e10',0,1.56,.42);g.userData.volante=v;return g};
  let veh;
  const crear=x=>{const g=new THREE.Group(),fuera=new THREE.Group();g.add(fuera);g.rotation.order='YXZ';
-  if(x.clase==='coche'){fuera.add(crearCoche(x.tipo,x.color));const c=cabina();c.visible=false;g.add(c);return{g,fuera,cab:c,...x}}
-  const piel=new THREE.MeshLambertMaterial({vertexColors:true});const con=new THREE.Mesh(veh[x.clase](x.color,tipo(),true),piel),sin=new THREE.Mesh(veh[x.clase](x.color,tipo(),false),piel);sin.visible=false;fuera.add(con,sin);return{g,fuera,con,sin,...x}};
- const colocar=(v,x,z,yaw)=>{v.x=x;v.z=z;v.yaw=yaw;const sx=Math.sin(yaw),sz=Math.cos(yaw),a=heightAt(x+sx*1.3,z+sz*1.3),b=heightAt(x-sx*1.3,z-sz*1.3);v.g.position.set(x,heightAt(x,z)+.42,z);v.g.rotation.set(-Math.atan2(a-b,2.6),yaw,0)};
+  if(x.clase==='coche'){const k=vehiculo(THREE,mergeGeometries,x.tipo,x.color);k.position.y=-.04;fuera.add(k);const c=cabina();c.visible=false;g.add(c);return{g,fuera,cab:c,rod:k.userData,...x}}
+  const piel=new THREE.MeshPhongMaterial({vertexColors:true,shininess:70,specular:0x4a4a4a}),rs=[];const arma=p=>{const c=new THREE.Group();for(const q of veh[x.clase](x.color,tipo(),p)){const o=new THREE.Mesh(q.g,piel);if(q.eje){o.position.copy(q.eje);rs.push({o,s:1})}c.add(o);if(q.gira)c.userData.radio=q.gira}return c},con=arma(true),sin=arma(false);sin.visible=false;fuera.add(con,sin);return{g,fuera,con,sin,rod:{ruedas:rs,radio:con.userData.radio},...x}};
+ const colocar=(v,x,z,yaw)=>{v.x=x;v.z=z;v.yaw=yaw;const sx=Math.sin(yaw),sz=Math.cos(yaw),a=heightAt(x+sx*1.3,z+sz*1.3),b=heightAt(x-sx*1.3,z-sz*1.3);const an=v.clase==='coche'?.8:0,l=an?heightAt(x+sz*an,z-sx*an):0,r=an?heightAt(x-sz*an,z+sx*an):0,c=heightAt(x,z);v.g.position.set(x,(an?(c+Math.max((a+b)/2,(l+r)/2))/2:c)+.42,z);v.g.rotation.set(-Math.atan2(a-b,2.6),yaw,an?Math.atan2(l-r,an*2):0)};
  /* lo más cercano a lo que se puede subir */
  const hallar=()=>{const{x,z}=yo;let mejor=null,d=3.6;
   for(const v of aparcados){const e=Math.hypot(v.x-x,v.z-z);if(e<d){d=e;mejor={clase:v.clase,usar:()=>{aparcados.splice(aparcados.indexOf(v),1);return v}}}}
@@ -35,7 +34,14 @@ export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,call
  const junto=(v,x,z)=>[v.x+Math.cos(v.yaw)*x+Math.sin(v.yaw)*z,v.z-Math.sin(v.yaw)*x+Math.cos(v.yaw)*z];
  const ladoLibre=v=>{const d=v.clase==='coche'?1.45:.75;for(const k of[1,-1]){const[x,z]=junto(v,d*k,0);if(!libreMoto||libreMoto(v.x,v.z,x,z))return k}return 1};
  /* puerta que se abre: hoja y ventanilla, con la bisagra delante */
- const puerta=(v,k)=>{const p=new THREE.Group(),hoja=new THREE.Mesh(new THREE.BoxGeometry(.07,.62,1.05),mate(v.color,40)),cristal=new THREE.Mesh(new THREE.BoxGeometry(.04,.36,.8),mate('#1d2a35',60));hoja.position.set(0,.67,-.52);cristal.position.set(-.04*k,1.15,-.55);p.add(hoja,cristal);p.position.set(.91*k,0,.5);v.g.add(p);return p};
+ const puerta=(v,k)=>{const d=MEDIDAS[v.tipo]||MEDIDAS.compacto,a=d.A/2,L=Math.min(1.12,d.u0-(d.u0+d.t0)/2),c=d.cintura,M=materiales(THREE),p=new THREE.Group(),pon=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x*k,y,z);p.add(o);return o},caja=(x,y,z)=>new THREE.BoxGeometry(x,y,z),pin=mate(v.color,90),ne=mate('#1b1d20',30);
+  /* chapa, panel interior, cerco de la ventanilla, cristal, tirador y retrovisor */
+  pon(caja(.05,c-.36,L),pin,0,.33+(c-.36)/2,-L/2);pon(caja(.03,c-.42,L-.1),ne,-.035,.33+(c-.36)/2,-L/2);pon(caja(.03,.05,L*.6),ne,-.06,c-.22,-L*.5);
+  const h=(d.techo-c)*.82;pon(caja(.02,h,L-.3),M.cristal,-.05,c+h/2-.02,-L/2-.1);pon(caja(.035,.03,L-.28),ne,-.07,c+h-.03,-L/2-.12);pon(caja(.035,h,.035),ne,-.05,c+h/2-.02,-L+.03);const mo=pon(caja(.035,h*1.15,.035),ne,-.05,c+h/2-.04,-.17);mo.rotation.x=-.5;
+  pon(caja(.03,.03,.17),mate('#c4c9ce',90),.035,c-.13,-L+.2);
+  /* hueco oscuro que queda en la carrocería al abrir */
+  const hueco=new THREE.Mesh(caja(.02,c-.4,L-.06),ne);hueco.position.set((a+.004)*k,.35+(c-.4)/2,d.u0-.04-L/2);v.g.add(hueco);p.userData.hueco=hueco;p.position.set((a+.03)*k,0,d.u0-.02);v.g.add(p);p.visible=hueco.visible=false;return p};
+ const sinPuerta=(g,p)=>{g.remove(p);g.remove(p.userData.hueco)};
  /* camino a pie hasta la puerta del conductor (la izquierda del vehículo): si está al otro lado, lo rodea por delante o por detrás */
  const rodeo=(v,desde,k)=>{const coche=v.clase==='coche',an=coche?1.45:.75,la=coche?2.85:1.5,fin=junto(v,an*k,-.1),dx=desde[0]-v.x,dz=desde[1]-v.z,lx=dx*Math.cos(v.yaw)-dz*Math.sin(v.yaw),lz=dx*Math.sin(v.yaw)+dz*Math.cos(v.yaw);
   if(lx*k>(coche?.95:.4))return[desde,fin];
@@ -58,15 +64,15 @@ export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,call
   p.visible=f<.87;p.position.set(x,heightAt(x,z)+.42,z);p.rotation.y=yaw;p.userData.animar(dt,velocidad,null);u.cuerpo.position.y=0;u.cuerpo.rotation.x=0;
   if(entra>0){if(coche){u.piernas.forEach(e=>e.rotation.x=-1.4*entra);u.rodillas.forEach(e=>e.rotation.x=1.45*entra);u.cuerpo.position.y=-.36*entra;u.cuerpo.rotation.x=.35*Math.sin(Math.PI*entra)}
    else{/* pasa la pierna por encima y se sienta */u.piernas[a.k>0?1:0].rotation.z=(a.k>0?1:-1)*1.3*Math.sin(Math.PI*entra);u.piernas.forEach(e=>e.rotation.x=-1.1*entra);u.rodillas.forEach(e=>e.rotation.x=1.2*entra);u.brazos.forEach(e=>e.rotation.x=-1.1*entra);u.cuerpo.position.y=.12*Math.sin(Math.PI*entra)-.05*entra;u.cuerpo.rotation.x=.3*entra}}
-  if(a.puerta){const abre=andando||f<.35?0:f<.5?suave((f-.35)/.15):f<.87?1:1-suave((f-.87)/.13);a.puerta.rotation.y=-a.k*1.15*abre}
-  if(T>=1){anim=null;if(a.puerta){v.g.remove(a.puerta);alPuerta&&alPuerta()}u.cuerpo.position.y=0;u.cuerpo.rotation.x=0;u.piernas.forEach(e=>e.rotation.z=0);p.visible=false;
+  if(a.puerta){const abre=andando||f<.35?0:f<.5?suave((f-.35)/.15):f<.87?1:1-suave((f-.87)/.13);a.puerta.rotation.y=-a.k*1.15*abre;a.puerta.visible=a.puerta.userData.hueco.visible=abre>.01}
+  if(T>=1){anim=null;if(a.puerta){sinPuerta(v.g,a.puerta);alPuerta&&alPuerta()}u.cuerpo.position.y=0;u.cuerpo.rotation.x=0;u.piernas.forEach(e=>e.rotation.z=0);p.visible=false;
    if(a.tipo==='subir'){if(v.con){v.con.visible=true;v.sin.visible=false}vistas()}else soltar(v)}};
  const api={get animando(){return !!anim},get velocidad(){return m?vel:0},get activo(){return !!m},get clase(){return m&&m.clase},
   /* vehículos que se han dejado aparcados */
   ocupa(x,z,r){return aparcados.some(v=>Math.hypot(v.x-x,v.z-z)<CLASES[v.clase].radio+r)},
   subir(){if(anim)return false;const h=hallar();if(!h)return false;veh=coches;const desde=[yo.x,yo.z];m=h.usar();vel=0;yo.x=m.x;yo.z=m.z;dentro=false;document.body.classList.add('montado');alSubir(m.yaw);if(actor)empezar('subir',m,desde);else vistas();return true},
   /* ya=true: sin animación (al salir del paseo) */
-  bajar(ya){if(!m)return;if(anim){if(!ya)return;anim.puerta&&m.g.remove(anim.puerta);anim=null}vel=0;
+  bajar(ya){if(!m)return;if(anim){if(!ya)return;anim.puerta&&sinPuerta(m.g,anim.puerta);anim=null}vel=0;
    if(ya||!actor)return soltar(m);dentro=false;vistas();empezar('bajar',m)},
   /* marcha: -1 atrás, 0 freno, 1 adelante, 2 rápido; giro: -1..1. Devuelve el rumbo nuevo. */
   mover(dt,marcha,giro,yaw){if(anim){animarSubida(dt);if(m)colocar(m,m.x,m.z,m.yaw);return m?m.yaw:yaw}
@@ -88,7 +94,9 @@ export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,call
       if(coches&&coches.ocupa(px,pz,medio)){if(!g&&Math.abs(vel)>1.5){const q=coches.empujar(px,pz,vx*s,vz*s);if(q&&alGolpe){alGolpe(Math.abs(vel),q);vel*=.4;ido=true;break}}continue}
       if(api.ocupa(px,pz,medio))continue;if(m.clase==='coche'){const n=su&&sentidoEnTrazado(x,z)?0:metidos(x,z,a);if(n&&n>=metidos(yo.x,yo.z,yaw))continue}if(libre&&!(su&&sentidoEnTrazado(x,z))&&!libre(yo.x,yo.z,x,z))continue;yo.x=x;yo.z=z;if(g)yaw+=g*Math.min(1,dt*4);ido=true;break}
     if(!ido){/* choque: rebota según la velocidad */if(Math.abs(vel)>1.5&&alGolpe)alGolpe(Math.abs(vel));vel*=-.25}}
-   colocar(m,yo.x,yo.z,yaw);if(m.cab)m.cab.userData.volante.rotation.z=giro*1.6;return yaw},
+   colocar(m,yo.x,yo.z,yaw);if(m.cab)m.cab.userData.volante.rotation.z=giro*1.6;
+   if(m.rod){m.vuelta=((m.vuelta||0)+vel*dt/m.rod.radio)%6.28318;m.dir=(m.dir||0)+(-giro*.5*(m.rod.signo||1)-(m.dir||0))*Math.min(1,dt*8);for(const r of m.rod.ruedas){r.o.rotation.x=m.vuelta*r.s;if(r.del)r.eje.rotation.y=m.dir}
+    /* la moto y la bici se inclinan hacia dentro de la curva */if(m.con)m.fuera.rotation.z+=(giro*Math.min(1,Math.abs(vel)/6)*.42-m.fuera.rotation.z)*Math.min(1,dt*5)}return yaw},
   camara(yaw,pitch,mira){const C=CLASES[m.clase],y0=m.g.position.y,a=yaw+mira;
    if(dentro){const[ox,oy,oz]=C.ojo,sx=Math.sin(yaw),sz=Math.cos(yaw),cx=yo.x+sz*ox+sx*oz,cz=yo.z-sx*ox+sz*oz;camara.position.set(cx,y0+oy,cz);camara.lookAt(cx+Math.sin(a)*10,y0+oy-.9+pitch*8,cz+Math.cos(a)*10);return}
    const sx=Math.sin(a),sz=Math.cos(a),k=limitar?limitar(yo.x,yo.z,yo.x-sx*C.lejos,yo.z-sz*C.lejos):1,cx=yo.x-sx*C.lejos*k,cz=yo.z-sz*C.lejos*k;camara.position.set(cx,Math.max(heightAt(cx,cz)+.8,y0+C.alto-pitch*5+(1-k)*2.2),cz);camara.lookAt(yo.x+sx*2,y0+1.2+pitch*4.5,yo.z+sz*2)},
