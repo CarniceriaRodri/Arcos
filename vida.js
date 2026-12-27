@@ -170,6 +170,8 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
    P.copy(o.matrix).multiply(T.makeTranslation(p.eje.x,p.eje.y,p.eje.z)).multiply(R.makeRotationX(p.gira?(q.andado||0)/p.gira%6.28318:Math.sin(q.fase+p.fase)*p.amp*(q.quieto?0:1)));g.mallas[k].setMatrixAt(q.i,P)})};
  return{
   moto,bici,jinete:jineteReal,
+  /* la moto que circula: distancia, velocidad y lado, para oírla */
+  motoCerca(x,z,rumbo){const q=laMoto;if(!q.v||q.fuera||q.aparcada!==undefined||q.x===undefined)return null;const dx=q.x-x,dz=q.z-z,d=Math.hypot(dx,dz);return{d,v:q.quieto?0:q.vel,lado:-(dx*Math.cos(rumbo)-dz*Math.sin(rumbo))/Math.max(4,d)}},
   ocultar(){agentes.forEach(soltar);for(const q of[...agentes,piloto])for(const f of[q.figura,q.jinete])if(f)f.grupo.visible=false;grupos.forEach(g=>g.mallas.forEach(m=>m.visible=false));som.visible=false;centro=null},
   cuadro(dt,x,z){paso=dt;ojo.x=x;ojo.z=z;jolt.paso(dt,libre);
    /* parada de la moto: queda aparcada, el piloto va andando y vuelve */
@@ -197,7 +199,7 @@ if(!centro||Math.hypot(x-centro.x,z-centro.z)>15){const primera=!centro;buscar(x
       const delante=(ox,oz,r)=>{const ex=ox-q.x,ez=oz-q.z,f=ex*sy+ez*cy;return f>0&&f<largo+r&&Math.abs(ex*cy-ez*sy)<q.radio+r};
       q.quieto=!(q.prisa>0)&&delante(x,z,q.rodado?.8:.3)||agentes.some(a=>a!==q&&a.v&&!a.fuera&&a!==q.junto&&a.junto!==q&&delante(a.x,a.z,a.radio))||!!(coche&&coche(q.x+sy*largo,q.z+cy*largo,q.radio*.5)&&!coche(q.x,q.z,q.radio*.5));
       /* si está mucho rato bloqueado, se da la vuelta */
-      q.espera=q.quieto?(q.espera||0)+dt:0;if(q.espera>3){q.dir=-q.dir;q.espera=0;q.quieto=false}
+      q.espera=q.quieto?(q.espera||0)+dt:0;/* la moto pita si le cortan el paso */if(q===laMoto&&q.espera>.9&&!q.pitado&&this.pito){q.pitado=true;const m=this.motoCerca(x,z,0);if(m&&m.d<40)this.pito({d:m.d,moto:true})}if(!q.quieto)q.pitado=false;if(q.espera>3){q.dir=-q.dir;q.espera=0;q.quieto=false}
       if(!q.quieto){if(q.zona)pasear(q,dt);else{const s0=q.s,d0=q.d;if(!avanzar(q,dt)&&q.v){q.s=s0;q.d=d0;if(!q.rodado)q.dir=-q.dir;q.quieto=true}}}}
     /* en el suelo: un empujón al principio, quieto y después se levanta */
     if(q.caida>0){q.caida-=dt;q.quieto=true;if(q.caida<=0||q.fuera)soltar(q);if(!q.cuerpo&&q.caida>CAIDA-.35){const nx=q.x+q.ex*dt*2.2,nz=q.z+q.ez*dt*2.2;if(!libre||libre(q.x,q.z,nx,nz)){q.x=nx;q.z=nz}}pintar(q);continue}

@@ -1,9 +1,5 @@
-Sonidos de Wikimedia Commons (recortados y adaptados):
-- motor_*.ogg: "Maserati Quattroporte - engine and exhaust sound", Luxury Car Video (YouTube), CC BY 3.0
-  https://commons.wikimedia.org/wiki/File:Maserati_Quattroporte_-_engine_and_exhaust_sound_(YouTube_y9DZtxQVQF4).opus
-- moto.ogg: "Yamaha RX-100 accelerates to top speed", Marianoberna, CC BY-SA 4.0
-  https://commons.wikimedia.org/wiki/File:Yamaha_RX-100_accelerates_to_top_speed.ogg
-Sonidos de Pixabay (licencia de contenido de Pixabay), aportados por Carnicería Rodri, recortados y adaptados:
-- dentro_*.ogg, arranque.ogg, palanca.ogg: "Inside Car (Driving)", freesound_community
-- cabina.ogg: "Inside Car Noise While Driving", freesound_community
-- bocina.ogg, puerta_abre.ogg, puerta_cierra.ogg: efectos de bocina y puerta de coche de Pixabay
+Sonidos aportados por Carnicería Rodri, recortados y adaptados. Los identificados proceden de Pixabay (licencia de contenido de Pixabay):
+- dentro_*.ogg, palanca.ogg, palanca2.ogg: "Inside Car (Driving)", freesound_community (Pixabay)
+- cabina.ogg: "Inside Car Noise While Driving", freesound_community (Pixabay)
+- fuera_*.ogg (motor del coche por fuera), arranque.ogg, bocina.ogg, puerta_abre.ogg, puerta_cierra.ogg
+- moto_*.ogg, arranque_moto.ogg, claxon_moto.ogg
