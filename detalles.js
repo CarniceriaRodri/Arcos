@@ -4,7 +4,7 @@ export function detalles(THREE,mergeGeometries,{escena,vias,heightAt,libre}){
  const caja=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
  /* miran hacia +z (fuera de la pared) */
  const FAROL=mergeGeometries([pieza(caja(.04,.04,.42),'#161616',0,.34,.2),pieza(caja(.03,.3,.03),'#161616',0,.2,.03),pieza(new THREE.ConeGeometry(.17,.13,4),'#1c1c1c',0,.3,.4),pieza(new THREE.CylinderGeometry(.11,.075,.26,4),'#ffe2a0',0,.1,.4),pieza(caja(.11,.04,.11),'#1c1c1c',0,-.05,.4)]);
- const hoja=(x,y,z,c)=>pieza(new THREE.IcosahedronGeometry(c?.045:.1,0),c||'#3d7a35',x,y,z);
+ const hoja=(x,y,z,c)=>pieza(new THREE.IcosahedronGeometry(c?.045:.1,0),c||'#2f4628',x,y,z);
  const MACETA=mergeGeometries([pieza(new THREE.CylinderGeometry(.16,.11,.26,8),'#b0582f',0,.13,.18),hoja(0,.34,.18),hoja(.09,.3,.2),hoja(-.09,.31,.16),hoja(.05,.43,.22,'#d81e2c'),hoja(-.07,.41,.2,'#e8434d'),hoja(.01,.39,.27,'#d81e2c')]);
  const faroles=[],macetas=[];let n=0;
  for(const v of vias){if(!/^(residential|living_street|pedestrian|footway|steps)$/.test(v.kind))continue;

@@ -10,17 +10,18 @@ export function nivelVias(vias,crudo){
    for(let m=1;m<=n;m++){const b=m===n?nodo(x1,z1):nodo(x0+(x1-x0)*m/n,z0+(z1-z0)*m/n);if(a!==b){nodos[a].n.push(b);nodos[b].n.push(a);tramos.push([a,b,ANCHO[v.kind]/2])}a=b}}}
  /* suavizado a lo largo de la red: los cruces comparten altura */
  for(let k=0;k<12;k++){const h=nodos.map(p=>p.n.length<2?p.h:p.h*.4+.6*p.n.reduce((s,i)=>s+nodos[i].h,0)/p.n.length);nodos.forEach((p,i)=>p.h=h[i])}
- const C=16,celdas=new Map();
- for(const[i,j,m]of tramos){const a=nodos[i],b=nodos[j],r=m+10,s=[a.x,a.z,b.x-a.x,b.z-a.z,a.h,b.h-a.h,m];
-  for(let p=Math.floor((Math.min(a.x,b.x)-r)/C);p<=Math.floor((Math.max(a.x,b.x)+r)/C);p++)for(let q=Math.floor((Math.min(a.z,b.z)-r)/C);q<=Math.floor((Math.max(a.z,b.z)+r)/C);q++){const k=p+','+q;(celdas.get(k)||celdas.set(k,[]).get(k)).push(s)}}
- const lista=(x,z)=>celdas.get(Math.floor(x/C)+','+Math.floor(z/C))||[];
- const medir=(s,x,z)=>{const t=Math.max(0,Math.min(1,((x-s[0])*s[2]+(z-s[1])*s[3])/(s[2]*s[2]+s[3]*s[3]||1)));return[Math.hypot(x-s[0]-s[2]*t,z-s[1]-s[3]*t),s[4]+s[5]*t]};
+ /* distancia de un punto a un tramo; deja en "paso" por dónde va (sin crear listas: se llama millones de veces) */
+ let paso=0;const medir=(s,x,z)=>{let t=((x-s[0])*s[2]+(z-s[1])*s[3])/(s[2]*s[2]+s[3]*s[3]||1);t=t<0?0:t>1?1:t;paso=t;const a=x-s[0]-s[2]*t,b=z-s[1]-s[3]*t;return Math.sqrt(a*a+b*b)};
+ const C=8,celdas=new Map();
+ for(const[i,j,m]of tramos){const a=nodos[i],b=nodos[j],r=Math.max(m+10,13),s=[a.x,a.z,b.x-a.x,b.z-a.z,a.h,b.h-a.h,m];
+  for(let p=Math.floor((Math.min(a.x,b.x)-r)/C);p<=Math.floor((Math.max(a.x,b.x)+r)/C);p++)for(let q=Math.floor((Math.min(a.z,b.z)-r)/C);q<=Math.floor((Math.max(a.z,b.z)+r)/C);q++){/* solo las celdas que de verdad quedan a esa distancia del tramo */if(medir(s,(p+.5)*C,(q+.5)*C)>r+C*.71)continue;const k=p*100000+q;(celdas.get(k)||celdas.set(k,[]).get(k)).push(s)}}
+ const nada=[],lista=(x,z)=>celdas.get(Math.floor(x/C)*100000+Math.floor(z/C))||nada;
  return{
   altura(x,z){let suma=0,peso=0,fuerza=0;
-   for(const s of lista(x,z)){const[d,h]=medir(s,x,z),f=Math.min(1,(s[6]+9-d)/5.5);if(f<=0)continue;const w=f/(d*d*d*d+.05);suma+=h*w;peso+=w;if(f>fuerza)fuerza=f}
+   for(const s of lista(x,z)){const d=medir(s,x,z);let f=(s[6]+9-d)/5.5;if(f<=0)continue;if(f>1)f=1;const h=s[4]+s[5]*paso,w=f/(d*d*d*d+.05);suma+=h*w;peso+=w;if(f>fuerza)fuerza=f}
    const y=crudo(x,z);return peso?y+(suma/peso-y)*fuerza:y},
   /* distancia a la calle más cercana y su dirección */
-  cerca(x,z){let d=1e9,ux=0,uz=1;for(const s of lista(x,z)){const[e]=medir(s,x,z);if(e<d){const L=Math.hypot(s[2],s[3])||1;d=e;ux=s[2]/L;uz=s[3]/L}}return{d,ux,uz}}}}
+  cerca(x,z){let d=1e9,ux=0,uz=1;for(const s of lista(x,z)){const e=medir(s,x,z);if(e<d){const L=Math.hypot(s[2],s[3])||1;d=e;ux=s[2]/L;uz=s[3]/L}}return{d,ux,uz}}}}
 /* Sustituye las celdas del terreno junto a las calles por otras más finas (más aún en el casco antiguo) */
 export function afinarTerreno(THREE,escena,malla,nivel,heightAt){
  const g=malla.geometry,{widthSegments:nx,heightSegments:nz}=g.parameters,P=g.attributes.position,U=g.attributes.uv,I=g.index.array;

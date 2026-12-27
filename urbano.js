@@ -7,13 +7,13 @@ export function urbano(THREE,escena,{parques,vias,heightAt,edificios}){
  const tri=(a,b,c,n)=>{const l=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);if(n<6&&Math.max(l(a,b),l(b,c),l(c,a))>6){const m=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2],ab=m(a,b),bc=m(b,c),ca=m(c,a);for(const t of[[a,ab,ca],[ab,b,bc],[ca,bc,c],[ab,bc,ca]])tri(...t,n+1);return}
   for(const p of[a,b,c])cesped.push(p[0],heightAt(p[0],p[1])+.3,p[1])};
  for(const P of parques||[]){if(P.length<3)continue;for(const t of THREE.ShapeUtils.triangulateShape(P.map(p=>new THREE.Vector2(p[0],p[1])),[]))tri(P[t[0]],P[t[1]],P[t[2]],0);
-  const X=P.map(p=>p[0]),Z=P.map(p=>p[1]);for(let x=Math.min(...X)+4;x<Math.max(...X);x+=9)for(let z=Math.min(...Z)+4;z<Math.max(...Z);z+=9){const a=Math.abs(Math.sin(x*12.9+z*78.2)*43758.5)%1,px=x+a*4-2,pz=z+((a*7)%1)*4-2;if(a>.3&&enPoli(P,px,pz)&&!dentro(px,pz)&&arboles.length<500)arboles.push([px,pz,.8+a*.5])}}
+  const X=P.map(p=>p[0]),Z=P.map(p=>p[1]);for(let x=Math.min(...X)+4;x<Math.max(...X);x+=9)for(let z=Math.min(...Z)+4;z<Math.max(...Z);z+=9){const a=Math.abs(Math.sin(x*12.9+z*78.2)*43758.5)%1,px=x+a*4-2,pz=z+((a*7)%1)*4-2;if(a>.3&&enPoli(P,px,pz)&&![[0,0],[2,0],[-2,0],[0,2],[0,-2],[1.4,1.4],[-1.4,-1.4],[1.4,-1.4],[-1.4,1.4]].some(([a2,b2])=>dentro(px+a2,pz+b2))&&arboles.length<500)arboles.push([px,pz,.8+a*.5])}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(cesped,3));g.computeVertexNormals();
- escena.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:'#6f9a45',side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})));
+ escena.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:'#586e3c',side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})));
  const o=new THREE.Object3D(),muchos=(geo,color,l,colocar)=>{if(!l.length)return;const m=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color}),l.length);l.forEach((e,i)=>{colocar(e);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.frustumCulled=false;escena.add(m)};
  const planta=(y,s=1)=>e=>{o.position.set(e[0],heightAt(e[0],e[1])+y*s,e[1]);o.rotation.set(0,e[3]||0,0);o.scale.setScalar(s)};
  muchos(new THREE.CylinderGeometry(.14,.2,2.2,6),'#6b4c33',arboles,e=>planta(1.3,e[2])(e));
- muchos(new THREE.IcosahedronGeometry(1.5,1),'#4f7a3a',arboles,e=>planta(3.2,e[2])(e));
+ muchos(new THREE.IcosahedronGeometry(1.5,1),'#354a2b',arboles,e=>planta(3.2,e[2])(e));
  /* farolas: solo en vías anchas, al borde y nunca dentro de un edificio */
  const farolas=[],puestos=new Set();
  for(const v of vias){if(!/^(primary|secondary|tertiary)/.test(v.kind))continue;let resto=12,lado=1;

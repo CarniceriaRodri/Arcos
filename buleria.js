@@ -70,6 +70,6 @@ export function bloqueBuleria(buildings,heightAt){
  const prisma=(cx,cz,y0,y1,r0,r1,c,l=8)=>{for(let i=0;i<l;i++){const a=i/l*Math.PI*2,d=(i+1)/l*Math.PI*2,p=(r,t,y)=>[cx+Math.cos(t)*r,y,cz+Math.sin(t)*r];quad(c,p(r0,a,y0),p(r0,d,y0),p(r1,d,y1),p(r1,a,y1))}};
  for(let x=14,k=0;x<calle.len-8;x+=6.3,k++){const p=en(calle,x,2.1,0),cx=p[0],cz=p[2],gy=heightAt(cx,cz);
   if(k%5===2){prisma(cx,cz,gy,gy+.5,.16,.09,'#3b3f42');prisma(cx,cz,gy+.5,gy+3.6,.07,.05,'#3b3f42');prisma(cx,cz,gy+3.6,gy+4.15,.14,.3,'#e9e4c8',6);prisma(cx,cz,gy+4.15,gy+4.4,.36,.05,'#2c3033',6);continue}
-  prisma(cx,cz,gy,gy+1.5,.11,.09,'#6b4c33',6);const hoja=k%2?'#4d7a34':'#5a873b';
+  prisma(cx,cz,gy,gy+1.5,.11,.09,'#6b4c33',6);const hoja=k%2?'#2c3f25':'#354a2b';
   prisma(cx,cz,gy+1.4,gy+1.9,.35,1.05,hoja);prisma(cx,cz,gy+1.9,gy+2.7,1.05,1,hoja);prisma(cx,cz,gy+2.7,gy+3.15,1,.05,hoja)}
  return{capas,b,rotulo}}

@@ -91,7 +91,7 @@ export function casasCabildo(buildings,heightAt,omitir,vias){
      if(puerta&&(plaza||r(k+9)<.3)){const p='#c2a274';for(const s of[-1,1])caja(w,x+s*(an/2+.17),y,.2,al+.15,.14,.07,p);caja(w,x,y+al+.12,an+.64,.24,.2,.1,p)}
      if(puerta&&r(k+2)<.55){const fx=x+an/2+.55;caja(w,fx,y+2.55,.05,.05,.4,.2,'#1c1c1c');caja(w,fx,y+2.22,.22,.32,.22,.4,'#e8c877');caja(w,fx,y+2.54,.32,.07,.32,.4,'#1c1c1c')}
      if(!puerta&&!plaza&&r(k+f+7)<.4){const flor=['#c8262b','#d9467a','#c8262b','#e8e2da'][(seed+k+f)%4],yy=balcon?y:yb-.1,sale=balcon?.48:.2;
-      for(const s of[-.3,.3]){caja(w,x+s*an,yy,.2,.2,.2,sale,'#a65532');caja(w,x+s*an,yy+.2,.3,.13,.26,sale,'#4c7a37');caja(w,x+s*an,yy+.33,.18,.1,.18,sale,flor)}}
+      for(const s of[-.3,.3]){caja(w,x+s*an,yy,.2,.2,.2,sale,'#a65532');caja(w,x+s*an,yy+.2,.3,.13,.26,sale,'#33492a');caja(w,x+s*an,yy+.33,.18,.1,.18,sale,flor)}}
      if(cierro){caja(w,x,yb-.18,an+.55,.16,.55,.27,'#ffffff');caja(w,x,yb,an+.4,al+.1,.45,.25,'#ffffff');for(const d of[-.3,.02,.34]){caja(w,x+d*an,yb+.12,an*.26,al-.18,.04,.5,'#3b4a52');caja(w,x+d*an,yb+al*.55,an*.26,.04,.04,.53,'#ffffff')}caja(w,x,yb+al+.1,an+.65,.14,.62,.31,'#e9e6de')}
      if(!puerta&&!cierro&&f===0){for(let q=0;q<=4;q++)caja(w,x-an/2+q*an/4,yb-.05,.035,al+.1,.04,.22,'#222222');for(const t of[0,al])caja(w,x,yb+t,an+.08,.04,.22,.13,'#222222')}
      if(balcon){caja(w,x,yb-.16,an+.7,.13,.6,.3,'#cfc6b4');caja(w,x,yb+.95,an+.7,.05,.05,.58,'#1d1d1d');for(let q=0;q<=8;q++)caja(w,x-(an+.7)/2+q*(an+.7)/8,yb,.03,.95,.03,.58,'#1d1d1d')}
@@ -134,8 +134,8 @@ export function casasCabildo(buildings,heightAt,omitir,vias){
   caja(w,0,y,.3,1.8,.3,0,'#6b4c33');
   const anillo=(rad,h)=>Array.from({length:8},(_,i)=>[x+Math.cos(i*Math.PI/4)*rad,y+h,z+Math.sin(i*Math.PI/4)*rad]);
   const N=[anillo(.7,1.5),anillo(1.45,2.5),anillo(.8,3.5)];
-  for(let j=0;j<2;j++)for(let i=0;i<8;i++)quad(j?'#4f7a3a':'#3f6530',N[j][i],N[j][(i+1)%8],N[j+1][(i+1)%8],N[j+1][i]);
-  for(let i=0;i<8;i++){tri('#5b8743',N[2][i],N[2][(i+1)%8],[x,y+3.9,z]);if(i%2)caja({a:[N[1][i][0],N[1][i][2]],ux:1,uz:0,nx:0,nz:1},0,y+2.4,.22,.22,.22,0,'#e8871e')}
+  for(let j=0;j<2;j++)for(let i=0;i<8;i++)quad(j?'#34492c':'#2a3d24',N[j][i],N[j][(i+1)%8],N[j+1][(i+1)%8],N[j+1][i]);
+  for(let i=0;i<8;i++){tri('#3d5232',N[2][i],N[2][(i+1)%8],[x,y+3.9,z]);if(i%2)caja({a:[N[1][i][0],N[1][i][2]],ux:1,uz:0,nx:0,nz:1},0,y+2.4,.22,.22,.22,0,'#e8871e')}
  }
  return {capas:out,hechos,rangos};
 }
