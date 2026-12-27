@@ -93,10 +93,15 @@ const BRILLO=`{vec3 V=normalize(vViewPosition);float nv=max(dot(normal,V),.05);
  #if NUM_DIR_LIGHTS>0
  vec3 L=directionalLights[0].direction,H=normalize(L+V);float nl=max(dot(normal,L),0.),nh=max(dot(normal,H),0.),vh=max(dot(V,H),0.),a=gRug*gRug,a2=a*a,q=nh*nh*(a2-1.)+1.,k=a*.5;
  float D=a2/(3.1416*q*q),G=.25/((nl*(1.-k)+k)*(nv*(1.-k)+k)),F=.04+.96*pow(1.-vh,5.);
- totalEmissiveRadiance+=directionalLights[0].color*min(D*G*F,6.)*nl;
+ /* el sol que llega ya viene con la sombra descontada en la luz difusa */
+ totalEmissiveRadiance+=reflectedLight.directDiffuse*3.1416/max(diffuseColor.rgb,vec3(.02))*min(D*G*F,6.);
+ #endif
+ float dia=1.;
+ #if NUM_HEMI_LIGHTS>0
+ dia=min(1.,dot(hemisphereLights[0].skyColor,vec3(.33))*.75);dia*=dia;
  #endif
  if(gEspejo>.01){vec3 R=inverseTransformDirection(reflect(-V,normal),viewMatrix);float cielo=smoothstep(-.1,.6,R.y),fr=.06+.94*pow(1.-nv,5.);
-  totalEmissiveRadiance+=gEspejo*(fr+.10)*mix(vec3(.62,.60,.54),vec3(.24,.42,.68),cielo)*step(-.1,R.y);}}`;
+  totalEmissiveRadiance+=gEspejo*(fr+.10)*mix(vec3(.62,.60,.54),vec3(.24,.42,.68),cielo)*step(-.1,R.y)*dia;}}`;
 let tex=null;
 export function rugoso(THREE,mat,tipo){
  if(!mat||mat.userData.ruido||!mat.isMeshLambertMaterial)return mat;mat.userData.ruido=tipo;tex=tex||texturaRuido(THREE);
@@ -106,5 +111,5 @@ export function rugoso(THREE,mat,tipo){
  mat.customProgramCacheKey=()=>'ruido-'+tipo;mat.needsUpdate=true;return mat}
 /* aplica el ruido a lo que esté fijo: ni personas, ni vehículos, ni fotos, ni rótulos */
 export function envejecer(THREE,raiz,tipo,hondo=true){
- const ver=o=>{if(o.isMesh&&!o.isInstancedMesh&&o.material&&!Array.isArray(o.material)&&!o.material.transparent&&!o.material.alphaTest&&o.geometry.type!=='PlaneGeometry')rugoso(THREE,o.material,tipo);if(hondo)for(const h of o.children)ver(h)};
+ const ver=o=>{if(o.isMesh&&!o.isInstancedMesh&&o.material&&!Array.isArray(o.material)&&!o.material.transparent&&!o.material.alphaTest&&o.geometry.type!=='PlaneGeometry'){rugoso(THREE,o.material,tipo);o.receiveShadow=true;if(tipo==='casa')o.castShadow=true}if(hondo)for(const h of o.children)ver(h)};
  if(hondo)ver(raiz);else for(const h of raiz.children)ver(h)}

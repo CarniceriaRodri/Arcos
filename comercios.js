@@ -23,7 +23,7 @@ export function comercios(THREE,escena,{pois,edificios,vias,heightAt}){
  const calle=(x,z)=>{let d=1e9,c=null;for(const v of vias){if(/footway|path|track|steps|service/.test(v.kind))continue;for(let s=0;s<v.points.length-1;s++){const[a,b]=v.points[s],[e,f]=v.points[s+1],dx=e-a,dz=f-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1))),h=Math.hypot(x-a-dx*t,z-b-dz*t);if(h<d){d=h;c=[a+dx*t,b+dz*t,dx,dz]}}}return{d,c}};
  const mat=c=>new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide});
  const rotulo=(m,an,al)=>{const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*al/an);const g=c.getContext('2d');g.fillStyle=m.franja;g.fillRect(0,0,c.width,c.height);g.fillStyle=m.letra;g.textAlign='center';g.textBaseline='middle';let t=c.height*.7;do{g.font='800 '+t+'px system-ui,Arial';t-=4}while(g.measureText(m.nombre).width>c.width*.9);g.fillText(m.nombre,c.width/2,c.height/2);
-  const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;return new THREE.Mesh(new THREE.PlaneGeometry(an,al),new THREE.MeshBasicMaterial({map:tx}))};
+  const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;return new THREE.Mesh(new THREE.PlaneGeometry(an,al),Object.assign(new THREE.MeshBasicMaterial({map:tx,toneMapped:false}),{userData:{foto:true}}))};
  const usados=new Set(),nuevos=[];
  for(const p of lista){const m=MARCAS.find(m=>m.re.test(p.name));
   /* los supermercados son naves grandes y el punto suele caer en el aparcamiento */

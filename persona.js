@@ -13,7 +13,7 @@ export function persona(THREE,tipo,op={}){
  const L=op.ligera;
  const mujer=tipo==='mujer',g=new THREE.Group(),cuerpo=new THREE.Group();g.add(cuerpo);
  const mat={};const M=c=>mat[c]||(mat[c]=new THREE.MeshLambertMaterial({color:c}));
- const m=(padre,geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(geo,M(c));o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;padre.add(o);return o};
+ const m=(padre,geo,c,x,y,z,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(geo,M(c));o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.receiveShadow=true;padre.add(o);return o};
  const cil=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,L?7:16),bola=r=>new THREE.SphereGeometry(r,L?8:18,L?6:14),caja=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
  /* sólido de revolución a partir de un perfil [radio, altura], de abajo arriba */
  const torno=pts=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),L?10:20);

@@ -29,7 +29,7 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
  const cajaG=(a,h,l,y,z)=>{const g=new THREE.BoxGeometry(a,h,l);g.translate(0,y,z);return g};
  const BAJO=[[cajaG(1.75,.62,4.1,.62,0),null,new THREE.MeshLambertMaterial({color:0xffffff})],[cajaG(1.55,.5,2.1,1.17,-.25),'#1d252d',new THREE.MeshLambertMaterial({color:0x1d252d})]];
  const o=new THREE.Object3D(),col=new THREE.Color();
- const crear=(piezas,n)=>({n:0,max:n,piezas,mallas:piezas.map(([geo,,mat])=>{const m=new THREE.InstancedMesh(geo,mat,n);m.count=0;m.visible=false;m.frustumCulled=false;escena.add(m);return m})});
+ const crear=(piezas,n)=>({n:0,max:n,piezas,mallas:piezas.map(([geo,,mat])=>{const m=new THREE.InstancedMesh(geo,mat,n);m.count=0;m.visible=false;m.receiveShadow=true;m.frustumCulled=false;escena.add(m);return m})});
  const vaciar=l=>l.n=0;
  const poner=(l,c)=>{if(l.n>=l.max)return;const i=l.n++,y0=(c.y??heightAt(c.x,c.z))+.42,ya=heightAt(c.x+c.ux*1.5,c.z+c.uz*1.5),yb=heightAt(c.x-c.ux*1.5,c.z-c.uz*1.5),cab=Math.atan2(ya-yb,3);
   o.position.set(c.x,y0,c.z);o.rotation.set(-cab,Math.atan2(c.ux,c.uz),0,'YXZ');o.updateMatrix();l.mallas.forEach((m,k)=>{m.setMatrixAt(i,o.matrix);if(!l.piezas[k][1])m.setColorAt(i,col.set(c.c))})};

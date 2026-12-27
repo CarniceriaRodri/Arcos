@@ -62,7 +62,7 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
 
  const VARIOS=[['hombre','#2d6a9f','#34425c'],['mujer','#c22f4a','#c22f4a'],['hombre','#5d7a44','#6b5a45'],['mujer','#e0c04a','#3d4a6b'],['hombre','#d9d5cc','#2b2b2f'],['mujer','#4f8f8a','#2f2f38']];
  const grupos=[];
- const grupo=(piezas,n,clase)=>{const mallas=piezas.map(p=>{const m=new THREE.InstancedMesh(p.g,material,n);m.frustumCulled=false;m.visible=false;escena.add(m);return m});const g={piezas,mallas,clase,lista:[]};grupos.push(g);return g};
+ const grupo=(piezas,n,clase)=>{const mallas=piezas.map(p=>{const m=new THREE.InstancedMesh(p.g,material,n);m.frustumCulled=false;m.visible=false;m.receiveShadow=true;escena.add(m);return m});const g={piezas,mallas,clase,lista:[]};grupos.push(g);return g};
  const nuevo=(g,extra)=>{const a={g,i:g.lista.length,v:null,fase:Math.random()*6,...extra};g.lista.push(a);return a};
  const agentes=[];
  VARIOS.slice(0,3).forEach(([t,a,b],i)=>{const g=grupo(gente(t,a,b),3,'gente');

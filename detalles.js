@@ -18,5 +18,5 @@ export function detalles(THREE,mergeGeometries,{escena,vias,heightAt,libre}){
  const o=new THREE.Object3D(),mat=new THREE.MeshLambertMaterial({vertexColors:true});
  /* por manzanas, para no dibujar lo que no se ve */
  for(const[geo,lista]of[[FAROL,faroles],[MACETA,macetas]]){const zonas=new Map();for(const p of lista){const k=Math.floor(p[0]/150)+','+Math.floor(p[2]/150);(zonas.get(k)||zonas.set(k,[]).get(k)).push(p)}
-  for(const l of zonas.values()){const m=new THREE.InstancedMesh(geo,mat,l.length);l.forEach(([x,y,z,yaw],i)=>{o.position.set(x,y,z);o.rotation.set(0,yaw,0);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.computeBoundingSphere();escena.add(m)}}
+  for(const l of zonas.values()){const m=new THREE.InstancedMesh(geo,mat,l.length);l.forEach(([x,y,z,yaw],i)=>{o.position.set(x,y,z);o.rotation.set(0,yaw,0);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.computeBoundingSphere();m.castShadow=m.receiveShadow=true;escena.add(m)}}
  return[faroles.length,macetas.length]}

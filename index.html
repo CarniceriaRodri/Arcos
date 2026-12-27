@@ -18,7 +18,7 @@ body.walking #buscar{top:124px!important}
 <g class="cabeza"><ellipse cx="116" cy="66" rx="36" ry="32" fill="#d99a5b"/><path d="M140 40q26 4 18 46q-18-6-22-28zM94 44q-26-2-22 36q18 0 28-18z" fill="#8a5229"/><ellipse cx="100" cy="80" rx="20" ry="15" fill="#f4dfc2"/><ellipse cx="87" cy="73" rx="7" ry="5.5" fill="#2b1b12"/>
 <path d="M102 60q6-6 12 0M124 58q6-6 12 0" stroke="#2b1b12" stroke-width="3" fill="none" stroke-linecap="round"/><path class="lengua" d="M92 89q4 20 13 16q7-4 1-18z" fill="#ef6f86"/></g></svg>
 <div>Un momentito, que me estoy aseando…</div><div class="barra"><i></i></div><b>4 %</b><span>Abriendo el mapa</span></div><div id="scene"></div>
-<div id="hud"><div><h1>ARCOS DE LA FRONTERA · 3D</h1><small>Explora el pueblo • Datos abiertos • LiDAR PNOA © IGN/CNIG • Catastro © DG del Catastro • <a href="audio/CREDITOS.txt" target="_blank" style="color:inherit">Sonido: Wikimedia Commons</a></small></div><div class="pill"><button id="day">☀ Día</button><button id="map">Vista aérea</button></div></div>
+<div id="hud"><div><h1>ARCOS DE LA FRONTERA · 3D</h1><small>Explora el pueblo • Datos abiertos • LiDAR PNOA © IGN/CNIG • Catastro © DG del Catastro • <a href="audio/CREDITOS.txt" target="_blank" style="color:inherit">Sonido: Wikimedia Commons</a></small></div><div class="pill"><button id="day">🌇 Tarde</button><button id="map">Vista aérea</button></div></div>
 <button id="walk">🚶 Recorrer calles</button><button id="coger" title="Arrástrame hasta una calle">🧍</button><div id="llevado">🧍</div><button id="walkExit">Salir del paseo</button><div id="photoPanel"><header><b>Arcos · recorrido fotográfico</b><button id="closePhotos">✕</button></header><p id="photoCount">Cargando fotografías públicas…</p><div id="photoList"></div></div><div id="tools"><button id="up">＋</button><button id="down">－</button><button id="reset">⌖ Centrar</button><button id="towerView">🏛 Torre</button><button id="photos">📷 Fotos</button></div>
 <div id="bottom"><div id="help">Arrastra para girar · Pellizca para acercar · En ordenador: ratón y rueda</div><div id="status">Preparando mapa…</div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","@recast-navigation/core":"./lib/recast-core/index.mjs","@recast-navigation/generators":"./lib/recast-generators/index.mjs","@recast-navigation/wasm":"./lib/recast-wasm/recast-navigation.wasm-compat.js"}}</script>
@@ -32,6 +32,8 @@ import {VIAS,coches,rotulos,fueraDeCalzada} from './calle.js';
 import {esCasco,DE_ASFALTO,trozos,dibujoAsfalto,senales} from './asfalto.js';
 import {paso,listo} from './carga.js';
 import {rugoso,envejecer} from './materiales.js';
+import {iluminar} from './luz.js';
+import {oclusion} from './oclusion.js';
 import {comercios} from './comercios.js';
 import {urbano} from './urbano.js';
 import {sentidoUnico,sentidoEn} from './sentido.js';
@@ -56,11 +58,10 @@ import {bloqueBuleria,BULERIA,DETRAS} from './buleria.js';
 const host=document.querySelector('#scene'),status=document.querySelector('#status');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc4d5);scene.fog=new THREE.Fog(0x9fc4d5,900,2600);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,6000);camera.position.set(430,390,520);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;host.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);host.appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=8;controls.zoomToCursor=true;controls.maxDistance=1600;
-scene.add(new THREE.HemisphereLight(0xdcecff,0x8a7a5a,1.5));
-{const c=document.createElement('canvas');c.width=2;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#4f86c6');g.addColorStop(.55,'#a9cbe6');g.addColorStop(1,'#e8e2d0');x.fillStyle=g;x.fillRect(0,0,2,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;scene.background=t;scene.fog=new THREE.Fog(0xcfd9d8,1400,4200);}
-const sun=new THREE.DirectionalLight(0xffedcc,2.1);sun.position.set(-350,650,250);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const luz=iluminar(THREE,{escena:scene,renderer,camara:camera,boton:document.querySelector('#day'),vista:()=>({paseando:walking,centro:walking?centroPaseo.set(muñeco.yo.x,heightAt(muñeco.yo.x,muñeco.yo.z),muñeco.yo.z):controls.target})});
+const centroPaseo=new THREE.Vector3(),rincones=oclusion(THREE,renderer,scene,camera);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(16000,11000),new THREE.MeshStandardMaterial({color:0xb8b99a,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-4;ground.receiveShadow=true;scene.add(ground);
 let terrainMesh=null, orthoTexture=null, terrainGrid=null, terrainMin=0, TW=3558, TD=3330;
 let nivel=null,libreDe=null;
@@ -107,14 +108,14 @@ function pintarVias(lista){const vias=lista.filter(r=>!/motorway|trunk/.test(r.k
  for(const r of vias)if(conAcera.test(r.kind))for(const t of trozos(r.points))line(t.puntos,t.casco?'#8d877c':'#d8d6cf',ancho(r)+.36,.33,t.casco?null:asf);flushRoads(1);
  const rangos=[/footway|path|track|steps/,/pedestrian|service|busway|construction/,/residential|living|unclassified/,/tertiary/,/secondary|primary/];
  rangos.forEach((re,n)=>{for(const r of vias)if(re.test(r.kind)){const piedra=(VIAS[r.kind]||[4,'#9a9a9a'])[1],w=ancho(r),alto=.36+n*.008;
-   if(DE_ASFALTO.test(r.kind))for(const t of trozos(r.points))line(t.puntos,t.casco?piedra:/primary|secondary|tertiary/.test(r.kind)?'#4a4c51':'#5b5d61',w,alto,t.casco?null:asf);
+   if(DE_ASFALTO.test(r.kind))for(const t of trozos(r.points))line(t.puntos,t.casco?piedra:/primary|secondary|tertiary/.test(r.kind)?'#66676a':'#747578',w,alto,t.casco?null:asf);
    else if(/path|track/.test(r.kind))line(r.points,piedra,w,alto,asf);
    /* paseos y aceras: piedra solo en el casco; fuera, pavimento liso */
    else for(const t of trozos(r.points))line(t.puntos,t.casco?piedra:'#b4b2ad',w,alto,t.casco?null:asf)}flushRoads(2+n)});
  senales(THREE,{escena:scene,vias,heightAt,anchos:VIAS,line:(p,c,w,a)=>line(p,c,w,a,asf)});flushRoads(10);
  for(const r of vias){const eje=(VIAS[r.kind]||[])[2];if(!eje&&r.kind!=='steps')continue;const paso=eje?9:.8,largo=eje?4:.18;
   for(let s=0;s<r.points.length-1;s++){const[x0,z0]=r.points[s],[x1,z1]=r.points[s+1],L=Math.hypot(x1-x0,z1-z0);for(let d=paso/2;d+largo<L;d+=paso){const a=d/L,b=(d+largo)/L;
-    line([[x0+(x1-x0)*a,z0+(z1-z0)*a],[x0+(x1-x0)*b,z0+(z1-z0)*b]],eje?'#f4f1e6':'#6f644f',eje?.18:ancho(r),.42,eje?asf:null)}}}
+    line([[x0+(x1-x0)*a,z0+(z1-z0)*a],[x0+(x1-x0)*b,z0+(z1-z0)*b]],eje?'#f4f1e6':'#6f644f',eje?.18:ancho(r),.42,eje||!esCasco(x0,z0)?asf:null)}}}
  flushRoads(8)}
 const buildings=new THREE.Group(),roads=new THREE.Group();scene.add(buildings,roads);
 const roadParts=[];
@@ -127,7 +128,8 @@ function line(points,color,width=2,alto=.35,tex=null){const c=new THREE.Color(co
    const na=curva?4:1,nl=curva?Math.max(2,Math.ceil(width/1.1)):1;
    for(let u=0;u<na;u++)for(let w=0;w<nl;w++){const l0=1-2*w/nl,l1=1-2*(w+1)/nl,pi=punto(u/na,l0),qi=punto((u+1)/na,l0),pd=punto(u/na,l1),qd=punto((u+1)/na,l1);tri(pi,qi,pd);tri(pd,qi,qd)}}}
  /* juntas redondas para que no queden picos ni huecos en los giros */
- if(width>.5)for(let k=0;k<points.length;k++){const[x,z]=points[k],p=points[k-1],q=points[k+1];
+ /* (los peldaños, más anchos que largos, no llevan) */
+ if(width>.5&&(points.length>2||Math.hypot(points[1][0]-points[0][0],points[1][1]-points[0][1])>width*.5))for(let k=0;k<points.length;k++){const[x,z]=points[k],p=points[k-1],q=points[k+1];
   /* solo en extremos y giros marcados */
   if(p&&q){const g1=Math.atan2(z-p[1],x-p[0]),g2=Math.atan2(q[1]-z,q[0]-x);if(Math.abs(Math.atan2(Math.sin(g2-g1),Math.cos(g2-g1)))<.2)continue}
   for(let i=0;i<8;i++){const a=i*Math.PI/4,b=a+Math.PI/4;tri([x,z],[x+Math.cos(b)*hw,z+Math.sin(b)*hw],[x+Math.cos(a)*hw,z+Math.sin(a)*hw])}}
@@ -259,7 +261,7 @@ function addCapturas(l){for(const f of l){const t=new THREE.TextureLoader().load
 function addPhotoWalls(){fetch('./data/fachadas_foto.json').then(r=>r.ok?r.json():[]).then(l=>l.forEach(f=>{
  const tex=new THREE.TextureLoader().load('./data/'+f.img);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
  const dx=f.b[0]-f.a[0],dz=f.b[1]-f.a[1],len=Math.hypot(dx,dz),x=(f.a[0]+f.b[0])/2-dz/len*.35,z=(f.a[1]+f.b[1])/2+dx/len*.35;
- const m=new THREE.Mesh(new THREE.PlaneGeometry(len,f.alto),new THREE.MeshBasicMaterial({map:tex,alphaTest:.5}));
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(len,f.alto),Object.assign(new THREE.MeshBasicMaterial({map:tex,alphaTest:.5,toneMapped:false}),{userData:{foto:true}}));
  m.position.set(x,heightAt(x,z)+f.alto/2,z);m.rotation.y=Math.atan2(-dz,dx);scene.add(m)})).catch(e=>console.warn('Fotos en fachada',e))}
 /* Fachadas reproducidas a partir de fotografías: geometría propia, sin usar la imagen */
 function wall(b,i){const P=b.points,n=P.length;let area=0;for(let k=0;k<n;k++){const [x0,z0]=P[k],[x1,z1]=P[(k+1)%n];area+=x0*z1-x1*z0}
@@ -336,7 +338,7 @@ function addLidarTrees(list){
   trozo.forEach((t,i)=>{const[x,z,h,tono]=t,y=heightAt(x,z),r=t.radio;
    o.position.set(x,y+h*.25,z);o.scale.set(1,h*.5,1);o.rotation.set(0,0,0);o.updateMatrix();tronco.setMatrixAt(i,o.matrix);
    o.position.set(x,y+Math.max(r*.9,h-r),z);o.scale.set(r,r,r);o.rotation.set(0,i,0);o.updateMatrix();copa.setMatrixAt(i,o.matrix);copa.setColorAt(i,col.set(tono||verdes[i%4]).multiplyScalar(tono?.6:1))});
-  tronco.computeBoundingSphere();copa.computeBoundingSphere();copa.castShadow=list.length<20000;scene.add(tronco,copa)}
+  tronco.computeBoundingSphere();copa.computeBoundingSphere();copa.castShadow=copa.receiveShadow=true;scene.add(tronco,copa)}
 }
 function terrain(){const geo=new THREE.PlaneGeometry(2200,2200,40,40);geo.rotateX(-Math.PI/2);const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,Math.sin(x*.006)*4+Math.cos(z*.005)*5+Math.sin((x+z)*.012)*2)}geo.computeVertexNormals();const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x9da987,roughness:1,side:THREE.DoubleSide}));m.position.y=-3;scene.add(m);ground.visible=false;}
 try{await paso(10,'Descargando edificios y calles');let res=await fetch('./data/map.json');let usingBase=false;if(!res.ok){res=await fetch('./data/base/map.json');usingBase=true}if(!res.ok)throw Error('No se encuentra el mapa generado ni el mapa base');const data=await res.json();if(usingBase)data.ortho='./data/base/ortho.jpg';roadData=data.roads;parques=data.parques||[];for(const r of roadData)if(r.name===CUESTA){r.points=cuesta([],()=>0).eje;r.kind='residential'}if(data.bounds){const [w,s0,e,n]=data.bounds,k=111000*Math.cos(data.center[0]*Math.PI/180);TW=(e-w)*k;TD=(n-s0)*111000}if(data.terrain)data.terrain.ortho=data.ortho;await paso(30,'Levantando las cuestas');applyTerrain(data.terrain);await loadOrtho(data.ortho);await paso(45,'Construyendo las casas');data.buildings=fixMonuments(data.buildings.filter(b=>b.floors!==0));/* 0 plantas en el Catastro: sin construcción sobre rasante */const fach=await fetch('./data/facades.json').then(r=>r.ok?r.json():[]).catch(()=>[]);/* tejados con el color real de la ortofoto */for(const b of data.buildings)if(!b.roof&&b.points.length>2){const c=roofColor(b.points.reduce((a,p)=>a+p[0],0)/b.points.length,b.points.reduce((a,p)=>a+p[1],0)/b.points.length);if(c)b.roof='#'+[c.getHexString()].join('')}const capturas=await fetch('./data/capturas/index.json').then(r=>r.ok?r.json():[]).catch(()=>[]);for(const f of capturas)prepara(f,data.buildings,heightAt);const marcas=new Set(comercios(THREE,buildings,{pois:data.pois,edificios:data.buildings,vias:data.roads,heightAt}));addCasas(data.buildings,new Set([...fach.map(f=>f.id),...marcas]));for(const id of marcas)casasHechas.add(id);const manzana=b=>Math.floor(b.points[0][0]/220)+','+Math.floor(b.points[0][1]/220);let previa='';for(const b of data.buildings.filter(b=>b.points&&b.points.length>2).sort((a,b)=>manzana(a)<manzana(b)?-1:manzana(a)>manzana(b)?1:0))if(!casasHechas.has(b.id)){const k=manzana(b);if(k!==previa){flush();previa=k}addBuilding(b)}flush();await paso(70,'Pintando fachadas');addBattlements(data.buildings);addPhotoWalls();addCapturas(capturas);fetch('./data/facades.json').then(r=>r.ok?r.json():[]).then(l=>{l.forEach(addFacade);addHistoricDetails(data.buildings)}).catch(e=>console.warn('Fachadas',e));await paso(80,'Asfaltando las calles');/* Marqués de Santillana se pinta como Gonzalo de Berceo, su paralela (pedido por el usuario) */pintarVias(data.roads.filter(r=>r.name!==CUESTA).map(r=>r.name==='Calle Marqués de Santillana'?{...r,kind:'residential'}:r));empedrado(data.roads);addArcos(data.buildings,data.roads);listaEdificios=data.buildings;await paso(90,'Plantando y aparcando');urbano(THREE,scene,{parques,vias:data.roads,heightAt,edificios:data.buildings});if(!data.terrain)terrain();moverCoches=coches(THREE,mergeGeometries,scene,sentidoUnico(data.roads),data.buildings,heightAt);ponerRotulos=rotulos(THREE,scene,data.pois,heightAt);if(data.trees&&data.trees.length)addLidarTrees(lejosDeCasas(fueraDeCalzada(data.trees,data.roads),data.buildings));status.textContent=data.buildings.length.toLocaleString('es')+' edificios · '+data.roads.length.toLocaleString('es')+' calles · '+(data.terrain?'relieve IGN':'relieve aproximado');envejecer(THREE,roads,'suelo');if(terrainMesh)rugoso(THREE,terrainMesh.material,'tierra');envejecer(THREE,scene,'casa');await paso(100,'¡Listo!');listo();if(data.center){const gy=heightAt(0,0);controls.target.set(0,gy,0);camera.position.set(480,gy+430,570)}}catch(e){listo();status.textContent='Esperando datos · '+e.message;terrain();const label=document.createElement('div');label.style.cssText='position:absolute;inset:40% 8% auto;text-align:center;color:#233b49;background:#ffffffd9;padding:18px;border-radius:14px';label.innerHTML='<b>El mapa está en construcción</b><br>El generador descargará los edificios y calles públicos en la primera ejecución de GitHub Actions.';host.appendChild(label)}
@@ -436,7 +438,7 @@ function pulsarAdelante(){if(!walking||mantenido)return;orden('adelante');manten
 function soltarAdelante(){clearTimeout(mantenido);mantenido=null}
 let gente=null,monte=null,mimo=null,mira=0,sinMirar=0,lento=0,escalaPx=Math.min(devicePixelRatio,1.25);
 /* si el móvil va justo, se baja la resolución para ganar fluidez */
-function ajustarFluidez(dt){lento=Math.max(0,lento+(dt>.04?dt:-dt));if(lento>2&&escalaPx>.85){escalaPx=Math.max(.85,escalaPx-.25);renderer.setPixelRatio(escalaPx);lento=0}}
+function ajustarFluidez(dt){lento=Math.max(0,lento+(dt>.04?dt:-dt));if(lento>2&&rincones.activa){/* primero se apaga la oclusión */rincones.apagar();lento=0;return}if(lento>2&&escalaPx>.85){escalaPx=Math.max(.85,escalaPx-.25);renderer.setPixelRatio(escalaPx);lento=0}}
 function conducir(dt){let g=giro;
  if(down&&down.andar&&fingers.size<2){const dx=down.x-down.ox,dy=down.y-down.oy;
   /* un deslizamiento sube o baja una velocidad; volviendo el dedo atrás sin levantarlo, también */
@@ -533,7 +535,6 @@ fetch('./data/photos.json').then(r=>{if(!r.ok)throw Error('Catálogo aún no pub
   }; photoList.append(card);
  }
 }).catch(e=>photoCount.textContent='Las fotografías se cargarán al completar la publicación. '+e.message);
-let night=false;document.querySelector('#day').onclick=()=>{night=!night;scene.background=new THREE.Color(night?0x101b35:0x9fc4d5);scene.fog.color.copy(scene.background);sun.intensity=night?.22:2.1;scene.children.find(x=>x.isHemisphereLight).intensity=night?.35:2;ground.material.color.set(night?0x303b37:0xb8b99a);document.querySelector('#day').textContent=night?'☾ Noche':'☀ Día'};
 let aerial=false;document.querySelector('#map').onclick=()=>{aerial=!aerial;view(aerial?0:450,aerial?1100:430,aerial?1:570);document.querySelector('#map').textContent=aerial?'Vista 3D':'Vista aérea'};
 const zoom=k=>{camera.position.sub(controls.target).multiplyScalar(k).add(controls.target);controls.update()};const view=(x,y,z)=>{const gy=heightAt(0,0);controls.target.set(0,gy,0);camera.position.set(x,gy+y,z);controls.update()};document.querySelector('#up').onclick=()=>zoom(.82);document.querySelector('#down').onclick=()=>zoom(1.22);document.querySelector('#reset').onclick=()=>view(430,390,520);document.querySelector('#towerView').onclick=()=>{if(historicTowerFocus){controls.target.copy(historicTowerFocus);camera.position.set(historicTowerFocus.x-21,historicTowerFocus.y+17,historicTowerFocus.z+44);controls.update()}};
 addEventListener('contextmenu',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});
@@ -541,8 +542,8 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 let pasadas=0,proxima=0;
 function animate(t=0){requestAnimationFrame(animate);const dt=Math.min(.05,(t-lastT)/1000)||0;lastT=t;calleActual(dt);const yo=walking?muñeco.yo:null;
  /* las fachadas llegan más tarde: se repasa varias veces */
- if(listaEdificios.length&&pasadas<6&&t>proxima){/* lo que haya llegado tarde */envejecer(THREE,scene,'casa',false);envejecer(THREE,buildings,'casa');compactar(THREE,mergeGeometries,scene);pasadas++;proxima=t+4000}
- if(moverCoches){moverCoches.ver(walking?yo:camera.position,walking);moverCoches(dt,yo&&{x:yo.x,z:yo.z,aire:muñeco.enAire,grande:!!(monte&&monte.activo)},walking&&gente&&((x,z,r)=>gente.ocupa(x,z,r)||monte.ocupa(x,z,r)))}if(volar&&volar(dt)){renderer.render(scene,camera);return}if(ponerRotulos)ponerRotulos(dt,camera,walking?yo:controls.target);if(walking){
+ if(listaEdificios.length&&pasadas<6&&t>proxima){/* lo que haya llegado tarde */envejecer(THREE,scene,'casa',false);envejecer(THREE,buildings,'casa');compactar(THREE,mergeGeometries,scene);luz.repasar();pasadas++;proxima=t+4000}
+ if(moverCoches){moverCoches.ver(walking?yo:camera.position,walking);moverCoches(dt,yo&&{x:yo.x,z:yo.z,aire:muñeco.enAire,grande:!!(monte&&monte.activo)},walking&&gente&&((x,z,r)=>gente.ocupa(x,z,r)||monte.ocupa(x,z,r)))}luz.cuadro(t);if(volar&&volar(dt)){renderer.render(scene,camera);return}if(ponerRotulos)ponerRotulos(dt,camera,walking?yo:controls.target);if(walking){
  const libre=conducir(dt);
  let step=(muñeco.saltoGrande?muñeco.LARGO/muñeco.DUR:3.2)*dt;
  while(path.length&&step>0){const a=typeof path[0]==='number'?nodes[path[0]]:path[0],dx=a.x-yo.x,dz=a.z-yo.z,l=Math.hypot(dx,dz);
@@ -555,5 +556,5 @@ function animate(t=0){requestAnimationFrame(animate);const dt=Math.min(.05,(t-la
  if(monte&&monte.activo)monte.camara(walkYaw,walkPitch,mira);else if(mira){muñeco.cuadro(dt,walkYaw+mira,walkPitch,libre,walkYaw)}else walkYaw=muñeco.cuadro(dt,walkYaw,walkPitch,libre);
  if(monte)monte.cuadro();if(mimo)mimo.cuadro(dt);sonar(dt);
  }else{controls.update();const gh=heightAt(camera.position.x,camera.position.z)+4;if(camera.position.y<gh)camera.position.y=gh;const tj=muñeco.techo(camera.position.x,camera.position.z);if(tj!==null&&camera.position.y<tj+2)camera.position.y=tj+2;const th=heightAt(controls.target.x,controls.target.z);if(controls.target.y<th)controls.target.y=th;}
- renderer.render(scene,camera)}animate();
+ luz.pies(yo&&!(monte&&monte.activo)?yo:null,heightAt);renderer.render(scene,camera);if(walking)rincones.pintar(t)}animate();
 </script></body></html>
