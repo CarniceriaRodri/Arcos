@@ -1,5 +1,6 @@
 /* Vehículos: turismos, furgonetas, autobús y camión. Miran hacia +z y apoyan en y=0.
    Cada modelo son cuatro piezas (pintura, detalles con color propio, cristales y luces) más las ruedas aparte, que giran y se orientan. */
+import {ENTORNO,GLSL_ENTORNO} from './reflejos.js';
 export const TIPOS=['compacto','berlina','todoterreno','furgoneta','autobus','camion'];
 export const MEDIDAS={
  compacto:{L:3.95,A:1.74,capo:.93,cintura:.95,techo:1.49,u0:.78,u1:.2,t1:-1.38,t0:-1.8,maletero:.99,r:.31},
@@ -31,13 +32,15 @@ const REFLEJO=(base,cristal)=>`{vec3 V_=normalize(vViewPosition),R=inverseTransf
  #endif
  float az=atan(R.z,R.x)*2.6+(vMundo.x+vMundo.z)*.09,casas=.10+.10*sin(az)+.07*sin(az*2.7+1.3);
  vec3 e=mix(su,ci*.55,smoothstep(-.06,.02,R.y));e=mix(e,ci*vec3(1.05,1.,.92),smoothstep(casas-.03,casas+.03,R.y));e=mix(e,ci*vec3(.62,.78,1.08),smoothstep(.25,.95,R.y));
+ /* al pasear, lo que de verdad hay alrededor */
+ if(uHay>.5)e=entorno(vMundo,R,${cristal?'.6':'1.4'});
  outgoingLight=mix(outgoingLight,e,fr);${cristal?'diffuseColor.a=mix(diffuseColor.a,1.,min(1.,fr*1.5));':''}}`;
 function barniz(mat,base,cristal){mat.onBeforeCompile=s=>{s.vertexShader='varying vec3 vMundo;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  #ifdef USE_INSTANCING
  vMundo=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
  #else
  vMundo=(modelMatrix*vec4(transformed,1.)).xyz;
- #endif`);s.fragmentShader='varying vec3 vMundo;\n'+s.fragmentShader.replace('#include <envmap_fragment>',REFLEJO(base,cristal))};mat.customProgramCacheKey=()=>'barniz'+base+cristal;return mat}
+ #endif`);Object.assign(s.uniforms,ENTORNO);s.fragmentShader='varying vec3 vMundo;\n'+GLSL_ENTORNO+s.fragmentShader.replace('#include <envmap_fragment>',REFLEJO(base,cristal))};mat.customProgramCacheKey=()=>'barniz'+base+cristal;return mat}
 let MATS=null;
 export function materiales(THREE){if(MATS)return MATS;const P=o=>new THREE.MeshPhongMaterial(o);MATS={
   pintura:barniz(P({color:0xffffff,shininess:240,specular:0x666666}),'.075',false),

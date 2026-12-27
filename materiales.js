@@ -1,6 +1,7 @@
 /* Ruido, relieve y rugosidad procedurales en los materiales fijos del pueblo (cal, piedra, teja, asfalto, aceras y tierra).
    Se calcula sobre la posición en el mundo y en varias escalas, así que no se ven mosaicos ni juntas entre casas.
    Todo sale de una única textura de 256×256 generada aquí: R y G manchas suaves, B grano fino. */
+import {ENTORNO,GLSL_ENTORNO} from './reflejos.js';
 function texturaRuido(THREE){
  const N=256,d=new Uint8Array(N*N*4);let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
  const campo=octavas=>{const f=new Float32Array(N*N);let amp=1;
@@ -15,7 +16,8 @@ function texturaRuido(THREE){
 const COMUN=`
 varying vec3 vMundo;varying vec3 vCara;uniform sampler2D tRuido;
 /* cada material deja aquí su altura (metros), su rugosidad (1 mate, 0 espejo) y cuánto cielo refleja */
-float gAlto=0.,gRug=.9,gEspejo=0.;
+float gAlto=0.,gRug=.9,gEspejo=0.,gAgua=0.,gCharco=0.;
+${GLSL_ENTORNO}
 /* n = 0 en la media: la luminosidad general no cambia */
 /* capa de detalle, girada para que su repetición no se alinee con las casas */
 vec3 detalle(vec2 p,float t){return texture2D(tRuido,vec2(p.x*.829+p.y*.559,p.y*.829-p.x*.559)/t).rgb-.5;}
@@ -58,21 +60,24 @@ const CUERPO={
  suelo:`{vec2 p=vMundo.xz;float grande=ruido(p/83.,0),media=ruido(p/21.7,1);vec3 q=detalle(p,2.9);float fina=q.r,grano=q.b;
  diffuseColor.rgb*=1.+grande*.34+media*.34+fina*.26+grano*.42;diffuseColor.rgb*=1.+vec3(.04,.01,-.04)*grande;
  /* el asfalto gastado brilla algo más que el nuevo */
- gRug=.85+media*.22+fina*.1;gAlto=grano*.007+fina*.004;
+ gRug=.85+media*.22+fina*.1;gAlto=grano*.007+fina*.004;float hundido=grande*.55+media*.75+fina*.10;
  #ifdef USE_MAP
  gAlto+=dot(sampledDiffuseColor.rgb,vec3(.33))*.014;
  #endif
  #ifdef USE_COLOR
  /* losas de 40 cm en las aceras de fuera del casco */
- if(vColor.r>.40&&vColor.r<.50){vec2 l=p/.4;float cerca=1.-smoothstep(.1,.45,max(fwidth(l.x),fwidth(l.y)));vec2 e=abs(fract(l)-.5);float junta=max(smoothstep(.455,.49,e.x),smoothstep(.455,.49,e.y))*cerca;diffuseColor.rgb*=1.-junta*.30;gAlto-=junta*.012;gRug=.8;}
+ if(vColor.r>.40&&vColor.r<.50){vec2 l=p/.4;float cerca=1.-smoothstep(.1,.45,max(fwidth(l.x),fwidth(l.y)));vec2 e=abs(fract(l)-.5);float junta=max(smoothstep(.455,.49,e.x),smoothstep(.455,.49,e.y))*cerca;diffuseColor.rgb*=1.-junta*.30;gAlto-=junta*.012;gRug=.8;hundido-=.09;}
  #endif
+ /* recién llovido: el suelo se oscurece y en lo hundido y llano queda agua */
+ if(uMojado>0.){float llano=smoothstep(.9925,.9992,abs(normalize(vCara).y));gCharco=smoothstep(.05,.115,hundido-(1.-llano)*.4)*uMojado;gAgua=uMojado*(.55+media*.5);
+  diffuseColor.rgb*=mix(1.,mix(.60,.32,gCharco),uMojado);gAlto*=1.-gCharco;gRug=mix(gRug,mix(.42,.09,gCharco),uMojado);}
  }`,
  /* terreno: la foto aérea se ve borrosa de cerca; se le añade tierra, grava y matas */
  tierra:`{vec2 p=vMundo.xz;float dist=length(vMundo-cameraPosition),cerca=1.-smoothstep(25.,140.,dist);
  float media=ruido(p/19.,1);vec3 q=detalle(p,5.3),g=detalle(p.yx,1.7);float fina=q.r,mata=q.g,grano=g.b;
  diffuseColor.rgb*=1.+cerca*(media*.30+fina*.30+mata*.22+g.g*.16+grano*.34);
  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.72,.80,.52),cerca*smoothstep(.0,.45,media+fina*.5)*.45);
- gAlto=cerca*(fina*.07+mata*.03+grano*.012);gRug=.95;
+ gAlto=cerca*(fina*.07+mata*.03+grano*.012);gRug=.95;diffuseColor.rgb*=1.-.28*uMojado;
  ROCA}`,
 };
 /* tajos de arenisca: donde la ladera es muy empinada, el terreno pasa poco a poco de la foto aérea (que ahí sale estirada) a roca */
@@ -100,12 +105,16 @@ const BRILLO=`{vec3 V=normalize(vViewPosition);float nv=max(dot(normal,V),.05);
  #if NUM_HEMI_LIGHTS>0
  dia=min(1.,dot(hemisphereLights[0].skyColor,vec3(.33))*.75);dia*=dia;
  #endif
- if(gEspejo>.01){vec3 R=inverseTransformDirection(reflect(-V,normal),viewMatrix);float cielo=smoothstep(-.1,.6,R.y),fr=.06+.94*pow(1.-nv,5.);
+ /* agua sobre el suelo: espejo en los charcos, brillo borroso en lo mojado */
+ if(gAgua>.01&&uHay>.5){vec3 N=normalize(mix(normal,normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),gCharco));if(dot(N,V)<0.)N=-N;vec3 R=inverseTransformDirection(reflect(-V,N),viewMatrix);R.y=abs(R.y);float fr=.02+.98*pow(1.-max(dot(N,V),0.),5.);
+  totalEmissiveRadiance+=entorno(vMundo,R,mix(4.6,.3,gCharco))*fr*mix(gAgua*.45,1.,gCharco);}
+ if(gEspejo>.01&&uHay>.5){/* cristales de las casas: reflejan la calle */vec3 R=inverseTransformDirection(reflect(-V,normal),viewMatrix);float fr=.05+.95*pow(1.-nv,5.);totalEmissiveRadiance+=gEspejo*entorno(vMundo,R,1.)*(fr+.10);}
+ else if(gEspejo>.01){vec3 R=inverseTransformDirection(reflect(-V,normal),viewMatrix);float cielo=smoothstep(-.1,.6,R.y),fr=.06+.94*pow(1.-nv,5.);
   totalEmissiveRadiance+=gEspejo*(fr+.10)*mix(vec3(.62,.60,.54),vec3(.24,.42,.68),cielo)*smoothstep(-.35,.12,R.y)*dia;}}`;
 let tex=null;
 export function rugoso(THREE,mat,tipo){
  if(!mat||mat.userData.ruido||!mat.isMeshLambertMaterial)return mat;mat.userData.ruido=tipo;tex=tex||texturaRuido(THREE);
- mat.onBeforeCompile=s=>{s.uniforms.tRuido={value:tex};
+ mat.onBeforeCompile=s=>{s.uniforms.tRuido={value:tex};Object.assign(s.uniforms,ENTORNO);
   s.vertexShader='varying vec3 vMundo;varying vec3 vCara;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vMundo=(modelMatrix*vec4(transformed,1.)).xyz;vCara=mat3(modelMatrix)*normal;');
   s.fragmentShader=COMUN+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+CUERPO[tipo]).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+RELIEVE).replace('#include <aomap_fragment>','#include <aomap_fragment>\n'+BRILLO)};
  mat.customProgramCacheKey=()=>'ruido-'+tipo;mat.needsUpdate=true;return mat}
