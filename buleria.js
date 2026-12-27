@@ -75,12 +75,11 @@ export function bloqueBuleria(buildings,heightAt,vias=[]){
   for(let q=0;q<4;q++)caja(calle,x-2.1+q*1.4,ALTO+.62,.2,.2,.04,.06,'#3f5f9a')}
  return{N,X0}};
  const{N,X0}=fachada(calle,G,ALTO,3,true);
- /* naranjos recortados y farolas en la acera */
+ /* farolas en la acera (los naranjos quedaban pegados al bloque) */const farolas=[];
  const prisma=(cx,cz,y0,y1,r0,r1,c,l=8)=>{for(let i=0;i<l;i++){const a=i/l*Math.PI*2,d=(i+1)/l*Math.PI*2,p=(r,t,y)=>[cx+Math.cos(t)*r,y,cz+Math.sin(t)*r];quad(c,p(r0,a,y0),p(r0,d,y0),p(r1,d,y1),p(r1,a,y1))}};
  for(let x=14,k=0;x<calle.len-8;x+=6.3,k++){const p=en(calle,x,2.1,0),cx=p[0],cz=p[2],gy=heightAt(cx,cz);
-  if(k%5===2){prisma(cx,cz,gy,gy+.5,.16,.09,'#3b3f42');prisma(cx,cz,gy+.5,gy+3.6,.07,.05,'#3b3f42');prisma(cx,cz,gy+3.6,gy+4.15,.14,.3,'#e9e4c8',6);prisma(cx,cz,gy+4.15,gy+4.4,.36,.05,'#2c3033',6);continue}
-  prisma(cx,cz,gy,gy+1.5,.11,.09,'#6b4c33',6);const hoja=k%2?'#2c3f25':'#354a2b';
-  prisma(cx,cz,gy+1.4,gy+1.9,.35,1.05,hoja);prisma(cx,cz,gy+1.9,gy+2.7,1.05,1,hoja);prisma(cx,cz,gy+2.7,gy+3.15,1,.05,hoja)}
+  if(k%5===2){prisma(cx,cz,gy,gy+.5,.16,.09,'#3b3f42');prisma(cx,cz,gy+.5,gy+3.6,.07,.05,'#3b3f42');farolas.push([cx,gy+3.9,cz]);prisma(cx,cz,gy+3.6,gy+4.15,.14,.3,'#e9e4c8',6);prisma(cx,cz,gy+4.15,gy+4.4,.36,.05,'#2c3033',6);continue}
+}
  /* ¿el muro mira a una calle sin otra casa en medio? */
  const enPoli=(Q,x,z)=>{let r=false;for(let i=0,j=Q.length-1;i<Q.length;j=i++){const[a,c]=Q[i],[d,e]=Q[j];if((c>z)!==(e>z)&&x<(d-a)*(z-c)/(e-c)+a)r=!r}return r};
  const casas=buildings.filter(o=>o.points.some(p=>p[0]<-1000&&p[0]>-1300&&p[1]>-80&&p[1]<220));
@@ -105,4 +104,4 @@ export function bloqueBuleria(buildings,heightAt,vias=[]){
   if(id!==b.id){const todos=Q.map(p=>heightAt(p[0],p[1])),alto=Math.max(...muros.map(w=>suelo(w)[suelo(w).length>>1]),...[Math.min(...todos)]);volumen(Q,m,ar,Math.min(...todos)-.6,alto+plantas*3.1);extra.push(o)
    for(const w of muros)fachada(w,alto,alto+plantas*3.1,plantas,false)}
   else for(const w of muros)fachada(w,Math.min(G,suelo(w)[suelo(w).length>>1]),ALTO,3,false)}
- return{capas,b,rotulo,extra}}
+ return{capas,b,rotulo,extra,farolas}}

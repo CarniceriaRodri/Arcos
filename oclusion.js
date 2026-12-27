@@ -8,10 +8,10 @@ export function oclusion(THREE,renderer,escena,camara,luces){
  const vs='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',u={tP:{value:prof.depthTexture},tL:{value:luz.texture},px:{value:new THREE.Vector2()},pr:{value:new THREE.Vector4()},cf:{value:new THREE.Vector2()},fuerza:{value:1},
   /* rayos de sol: mapa de sombras, matriz de cámara, dirección y color */tS:{value:null},mS:{value:new THREE.Matrix4()},mC:{value:new THREE.Matrix4()},sol:{value:new THREE.Vector4()},halo:{value:new THREE.Vector3()}};
  const LINEAL='uniform sampler2D tP;uniform vec2 px,cf;uniform vec4 pr;varying vec2 v;float zz(vec2 p){float d=texture2D(tP,p).r;return cf.x*cf.y/(cf.y-d*(cf.y-cf.x));}';
- const medir=new THREE.ShaderMaterial({uniforms:u,vertexShader:vs,depthTest:false,depthWrite:false,toneMapped:false,fragmentShader:'#include <packing>\nuniform sampler2D tS;uniform mat4 mS,mC;uniform vec4 sol;\n'+LINEAL+`
+ const medir=new THREE.ShaderMaterial({uniforms:u,vertexShader:vs,depthTest:false,depthWrite:false,toneMapped:false,fragmentShader:'precision highp sampler2D;\n#include <packing>\nuniform sampler2D tS;uniform mat4 mS,mC;uniform vec4 sol;\n'+LINEAL+`
  /* aire iluminado entre la cámara y lo que se ve: 9 puntos del rayo, cada uno al sol o a la sombra */
  float rayos(vec3 P,float giro){if(sol.w<=0.)return 0.;float l=length(P),L=min(l,55.);vec3 d=P/l,o=(mC*vec4(0.,0.,0.,1.)).xyz,w=mat3(mC)*d;float s=0.;
-  for(int i=0;i<9;i++){float t=(float(i)+giro)/9.;vec4 q=mS*vec4(o+w*L*t,1.);vec2 e=abs(q.xy-.5);s+=max(e.x,e.y)>.5||q.z>1.?1.:step(q.z-.0004,unpackRGBAToDepth(texture2D(tS,q.xy)));}
+  for(int i=0;i<9;i++){float t=(float(i)+giro)/9.;vec4 q=mS*vec4(o+w*L*t,1.);vec2 e=abs(q.xy-.5);s+=max(e.x,e.y)>.5||q.z>1.?1.:step(q.z-.0015,unpackRGBAToDepth(texture2D(tS,q.xy)));}
   float c=max(dot(w,sol.xyz),0.);return s/9.*(L/55.)*(.10+.9*c*c*c)*sol.w;}
  vec3 pos(vec2 p){float z=zz(p);return vec3((p*2.-1.)*pr.xy*z,-z);}
  void main(){vec3 P=pos(v);float giro0=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),ray=rayos(P,giro0);if(-P.z>cf.y*.97){gl_FragColor=vec4(1.,ray,0.,1.);return;}
@@ -24,7 +24,7 @@ export function oclusion(THREE,renderer,escena,camara,luces){
   vec3 w=pos(q)-P;float l=length(w);oc+=max(0.,dot(w/max(l,1e-4),N)-.12)*(1.-smoothstep(.7,2.4,l));}
  float ao=1.-clamp(oc/10.*2.3,0.,.72);gl_FragColor=vec4(mix(ao,1.,smoothstep(cf.y*.5,cf.y*.92,-P.z)),ray,0.,1.);}`});
  const juntar=new THREE.ShaderMaterial({uniforms:u,vertexShader:vs,depthTest:false,depthWrite:false,toneMapped:false,transparent:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.SrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,blendEquation:THREE.AddEquation,
-  fragmentShader:LINEAL.replace('varying','uniform sampler2D tL;uniform vec3 halo;varying')+`void main(){float z=zz(v),k=0.;vec2 s=vec2(0.);for(int x=0;x<4;x++)for(int y=0;y<4;y++){vec2 q=v+(vec2(float(x),float(y))-1.5)*px;float w=exp(-abs(zz(q)-z)*6./max(1.,z*.12))+1e-4;s+=texture2D(tL,q).rg*w;k+=w;}
+  fragmentShader:'precision highp sampler2D;\n'+LINEAL.replace('varying','uniform sampler2D tL;uniform vec3 halo;varying')+`void main(){float z=zz(v),k=0.;vec2 s=vec2(0.);for(int x=0;x<4;x++)for(int y=0;y<4;y++){vec2 q=v+(vec2(float(x),float(y))-1.5)*px;float w=exp(-abs(zz(q)-z)*6./max(1.,z*.12))+1e-4;s+=texture2D(tL,q).rg*w;k+=w;}
   s/=k;gl_FragColor=vec4(halo*s.g,s.r);}`});
  const prof2=new THREE.MeshBasicMaterial({color:0,side:THREE.DoubleSide,fog:false});let t0=0,activa=true;
  return{get activa(){return activa},apagar(){activa=false},encender(){activa=true},

@@ -8,7 +8,7 @@ export function urbano(THREE,escena,{parques,vias,heightAt,edificios}){
  const tri=(a,b,c,n)=>{const l=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);if(n<6&&Math.max(l(a,b),l(b,c),l(c,a))>6){const m=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2],ab=m(a,b),bc=m(b,c),ca=m(c,a);for(const t of[[a,ab,ca],[ab,b,bc],[ca,bc,c],[ab,bc,ca]])tri(...t,n+1);return}
   for(const p of[a,b,c])cesped.push(p[0],heightAt(p[0],p[1])+.3,p[1])};
  for(const P of parques||[]){if(P.length<3)continue;for(const t of THREE.ShapeUtils.triangulateShape(P.map(p=>new THREE.Vector2(p[0],p[1])),[]))tri(P[t[0]],P[t[1]],P[t[2]],0);
-  const X=P.map(p=>p[0]),Z=P.map(p=>p[1]);for(let x=Math.min(...X)+4;x<Math.max(...X);x+=9)for(let z=Math.min(...Z)+4;z<Math.max(...Z);z+=9){const a=Math.abs(Math.sin(x*12.9+z*78.2)*43758.5)%1,px=x+a*4-2,pz=z+((a*7)%1)*4-2;if(a>.3&&enPoli(P,px,pz)&&![[0,0],[2,0],[-2,0],[0,2],[0,-2],[1.4,1.4],[-1.4,-1.4],[1.4,-1.4],[-1.4,1.4]].some(([a2,b2])=>dentro(px+a2,pz+b2))&&arboles.length<500)arboles.push([px,pz,.8+a*.5])}}
+  const X=P.map(p=>p[0]),Z=P.map(p=>p[1]);for(let x=Math.min(...X)+4;x<Math.max(...X);x+=9)for(let z=Math.min(...Z)+4;z<Math.max(...Z);z+=9){const a=Math.abs(Math.sin(x*12.9+z*78.2)*43758.5)%1,px=x+a*4-2,pz=z+((a*7)%1)*4-2;if(a>.3&&enPoli(P,px,pz)&&![[0,0],[3.8,0],[-3.8,0],[0,3.8],[0,-3.8],[2.7,2.7],[-2.7,-2.7],[2.7,-2.7],[-2.7,2.7],[1.8,0],[-1.8,0],[0,1.8],[0,-1.8]].some(([a2,b2])=>dentro(px+a2,pz+b2))&&arboles.length<500)arboles.push([px,pz,.8+a*.5])}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(cesped,3));g.computeVertexNormals();
  escena.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:'#586e3c',side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})));
  const o=new THREE.Object3D(),muchos=(geo,color,l,colocar)=>{if(!l.length)return;const m=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color}),l.length);l.forEach((e,i)=>{colocar(e);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.frustumCulled=false;m.castShadow=m.receiveShadow=true;if(color==='#fff1b8')m.material.userData.lampara=true;escena.add(m)};
@@ -25,4 +25,5 @@ export function urbano(THREE,escena,{parques,vias,heightAt,edificios}){
  muchos(new THREE.CylinderGeometry(.07,.11,6,6),'#3c4046',farolas,planta(3.3));
  const brazo=new THREE.BoxGeometry(.08,.08,1.1);brazo.translate(0,0,.5);muchos(brazo,'#3c4046',farolas,planta(6.3));
  const luz=new THREE.BoxGeometry(.28,.14,.5);luz.translate(0,0,1.15);muchos(luz,'#fff1b8',farolas,planta(6.26));
+ return farolas.map(([x,z,,g])=>[x+Math.sin(g)*1.15,heightAt(x,z)+6.1,z+Math.cos(g)*1.15]);
 }

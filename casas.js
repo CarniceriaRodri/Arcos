@@ -88,10 +88,11 @@ export function casasCabildo(buildings,heightAt,omitir,vias){
      if(yb+al>top-.12)continue;
      /* si un saliente de la propia casa o de la vecina tapa el hueco, no se abre */
      if([-1,1].some(m=>{const e=x+m*(an/2+.12),ex=w.a[0]+w.ux*e+w.nx*.14,ez=w.a[1]+w.uz*e+w.nz*.14;return dentro(ex,ez,P)||ocupado(ex,ez,b)}))continue;
-     vano.huecos.push({t:puerta?2:cochera?5:balcon?3:cierro?4:f?1:0,y:yb,an,al,f});
+     /* de noche, una de cada tres ventanas tiene la luz dada: su cristal lleva un tono propio que reconoce el material */
+     const luz=!puerta&&!cochera&&((seed>>>3)+k*37+f*101+(w.len*13|0))%10<(f?4:2);vano.huecos.push({t:puerta?2:cochera?5:balcon?3:cierro?4:f?1:0,y:yb,an,al,f,luz});
      /* versión para verla de lejos: recuadro y hueco; el resto lo pone fachadas.js al acercarse */
      const plano=(an2,y0,al2,s,c)=>{const q=(d,y1)=>[w.a[0]+w.ux*(x+d)+w.nx*s,y1,w.a[1]+w.uz*(x+d)+w.nz*s];quad(c,q(-an2/2,y0),q(an2/2,y0),q(an2/2,y0+al2),q(-an2/2,y0+al2))};
-     if(albero||plaza)plano(an+.3,yb-(puerta?0:.12),al+(puerta?.16:.28),.04,albero?'#d9a63f':'#e8e2d2');plano(an,yb,al,.07,puerta?'#4a2a1a':cochera?'#8d8f8e':'#2b2a28');
+     if(albero||plaza)plano(an+.3,yb-(puerta?0:.12),al+(puerta?.16:.28),.04,albero?'#d9a63f':'#e8e2d2');plano(an,yb,al,.07,puerta?'#4a2a1a':cochera?'#8d8f8e':luz?'#33333f':'#2b2a28');
      if(cierro)caja(w,x,yb-.1,an+.36,al+.2,.2,.1,'#cfd6d8');if(balcon){plano(an+.8,yb,.95,.16,'#3a3a3a');plano(an+.84,yb-.14,.12,.19,'#e4ded0')}
     }
    }

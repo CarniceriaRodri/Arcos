@@ -16,7 +16,7 @@ function texturaRuido(THREE){
 const COMUN=`
 varying vec3 vMundo;varying vec3 vCara;uniform sampler2D tRuido;
 /* cada material deja aquí su altura (metros), su rugosidad (1 mate, 0 espejo) y cuánto cielo refleja */
-float gAlto=0.,gRug=.9,gEspejo=0.,gAgua=0.,gCharco=0.;
+float gAlto=0.,gRug=.9,gEspejo=0.,gAgua=0.,gCharco=0.;vec3 gLuz=vec3(0.);
 ${GLSL_ENTORNO}
 /* n = 0 en la media: la luminosidad general no cambia */
 /* capa de detalle, girada para que su repetición no se alinee con las casas */
@@ -44,6 +44,7 @@ const CUERPO={
    diffuseColor.rgb*=1.+piedra*cerca*(suerte*.22-junta*.34);gAlto+=piedra*(-junta*.02*cerca*cerca*cerca+fina*.02);gRug=mix(gRug,.75+suerte*.12,piedra);}
   /* cristal: tonos azulados oscuros */
   float vidrio=step(base.r*1.25,base.b)*step(tono,.32);gAlto*=1.-vidrio;gRug=mix(gRug,.12+media*.1,vidrio);gEspejo=vidrio;
+  /* ventanas con la luz dada */if(uLuces[12].y>.5&&vidrio>.5&&base.r>base.g*.96)gLuz=mix(vec3(1.,.56,.22),vec3(1.,.74,.46),clamp(.5+grande*1.4,0.,1.))*(.85+media*1.1);
  }else if(alza<.985){/* teja: hiladas por altura y tejas de tono distinto, que se funden con la distancia */
   vec2 lado=normalize(vec2(-cara.z,cara.x));float x=dot(vMundo.xz,lado)/.24,y=vMundo.y/(.34*sqrt(1.-alza*alza));
   float cerca=1.-smoothstep(.25,.9,max(fwidth(x),fwidth(y)));
@@ -94,7 +95,7 @@ CUERPO.tierra=CUERPO.tierra.replace('ROCA',`
 const RELIEVE=`{float lejos=1.-smoothstep(45.,160.,length(vViewPosition));vec3 sx=dFdx(vViewPosition),sy=dFdy(vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);
  vec3 g=sign(det)*(clamp(dFdx(gAlto),-.2,.2)*r1+clamp(dFdy(gAlto),-.2,.2)*r2)*lejos;normal=normalize(abs(det)*normal+g);}`;
 /* brillo del sol según la rugosidad (GGX) y reflejo del cielo en los cristales */
-const BRILLO=`{vec3 V=normalize(vViewPosition);float nv=max(dot(normal,V),.05);
+const BRILLO=`{totalEmissiveRadiance+=gLuz;vec3 V=normalize(vViewPosition);float nv=max(dot(normal,V),.05);
  #if NUM_DIR_LIGHTS>0
  vec3 L=directionalLights[0].direction,H=normalize(L+V);float nl=max(dot(normal,L),0.),nh=max(dot(normal,H),0.),vh=max(dot(V,H),0.),a=gRug*gRug,a2=a*a,q=nh*nh*(a2-1.)+1.,k=a*.5;
  float D=a2/(3.1416*q*q),G=.25/((nl*(1.-k)+k)*(nv*(1.-k)+k)),F=.04+.96*pow(1.-vh,5.);

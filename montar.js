@@ -67,7 +67,7 @@ export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,call
   if(a.puerta){const abre=andando||f<.35?0:f<.5?suave((f-.35)/.15):f<.87?1:1-suave((f-.87)/.13);a.puerta.rotation.y=-a.k*1.15*abre;a.puerta.visible=a.puerta.userData.hueco.visible=abre>.01}
   if(T>=1){anim=null;if(a.puerta){sinPuerta(v.g,a.puerta);alPuerta&&alPuerta()}u.cuerpo.position.y=0;u.cuerpo.rotation.x=0;u.piernas.forEach(e=>e.rotation.z=0);p.visible=false;
    if(a.tipo==='subir'){if(v.con){v.con.visible=true;v.sin.visible=false}vistas()}else soltar(v)}};
- const api={get animando(){return !!anim},get velocidad(){return m?vel:0},get activo(){return !!m},get grupo(){return m&&m.g},get clase(){return m&&m.clase},
+ const api={get animando(){return !!anim},get velocidad(){return m?vel:0},get activo(){return !!m},get grupo(){return m&&m.g},faro:suelo=>m&&m.clase!=='bici'?{x:m.x,y:suelo(m.x,m.z)+.42,z:m.z,ux:Math.sin(m.yaw),uz:Math.cos(m.yaw),largo:m.clase==='coche'?MEDIDAS[m.tipo].L/2:.62,moto:m.clase==='moto',alto:m.clase==='moto'?.88:MEDIDAS[m.tipo].capo-.37,ancho:m.clase==='moto'?0:MEDIDAS[m.tipo].A*.36}:null,get clase(){return m&&m.clase},
   /* vehículos que se han dejado aparcados */
   ocupa(x,z,r){return aparcados.some(v=>Math.hypot(v.x-x,v.z-z)<CLASES[v.clase].radio+r)},
   subir(){if(anim)return false;const h=hallar();if(!h)return false;veh=coches;const desde=[yo.x,yo.z];m=h.usar();vel=0;yo.x=m.x;yo.z=m.z;dentro=false;document.body.classList.add('montado');alSubir(m.yaw);if(actor)empezar('subir',m,desde);else vistas();return true},
