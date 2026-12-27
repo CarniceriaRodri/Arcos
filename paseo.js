@@ -18,7 +18,7 @@ export function paseo(THREE,{escena,camara,heightAt,edificios,boton}){
  const ocupado=(x,z)=>!!huella(x,z);
  /* hasta dónde puede alejarse la cámara desde (ox,oz) hacia (tx,tz) sin meterse en un edificio: 0..1 */
  const libreHasta=(ox,oz,tx,tz)=>{const l=Math.hypot(tx-ox,tz-oz);if(!l||ocupado(ox,oz))return 1;let bien=0;
-  for(let d=.2;;d+=.2){const k=Math.min(1,d/l),x=ox+(tx-ox)*k,z=oz+(tz-oz)*k;if(ocupado(x,z)||ocupado(x+.3,z)||ocupado(x-.3,z)||ocupado(x,z+.3)||ocupado(x,z-.3))return bien;bien=k;if(k===1)return 1}};
+  for(let d=.2;;d+=.2){const k=Math.min(1,d/l),x=ox+(tx-ox)*k,z=oz+(tz-oz)*k;const r=d<.8?.15:.6;if(ocupado(x,z)||ocupado(x+r,z)||ocupado(x-r,z)||ocupado(x,z+r)||ocupado(x,z-r))return bien;bien=k;if(k===1)return 1}};
  const api={yo,LARGO,DUR,
   agachar(t){agachado=t;antes={x:yo.x,z:yo.z}},
   get tipo(){return tipo},

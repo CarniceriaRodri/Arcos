@@ -106,8 +106,11 @@ const roadParts=[];
 function line(points,color,width=2,alto=.35){const c=new THREE.Color(color),hw=width/2,pos=[],col=[],uv=[];
  const v=(x,z)=>{pos.push(x,heightAt(x,z)+alto,z);col.push(c.r,c.g,c.b);uv.push(x/2.4,z/2.4)},tri=(a,b,d)=>{v(...a);v(...b);v(...d)};
  for(let k=0;k<points.length-1;k++){const[x0,z0]=points[k],[x1,z1]=points[k+1],dx=x1-x0,dz=z1-z0,len=Math.hypot(dx,dz);if(len<.05)continue;const n=Math.max(1,Math.ceil(len/4)),nx=-dz/len*hw,nz=dx/len*hw;
-  for(let m=0;m<n;m++){const a=m/n,b=(m+1)/n,p=[x0+dx*a,z0+dz*a],q=[x0+dx*b,z0+dz*b],pi=[p[0]+nx,p[1]+nz],pd=[p[0]-nx,p[1]-nz],qi=[q[0]+nx,q[1]+nz],qd=[q[0]-nx,q[1]-nz];
-   tri(pi,qi,pd);tri(pd,qi,qd)}}
+  for(let m=0;m<n;m++){const punto=(t,l)=>[x0+dx*(m+t)/n+nx*l,z0+dz*(m+t)/n+nz*l];
+   /* si el suelo no es plano bajo este trozo, se parte más fino para que la calzada no tape los pies */
+   let curva=false;for(const[t,l]of[[.5,0],[.5,1],[.5,-1],[0,0],[1,0],[.25,.5],[.75,-.5]]){const q=(tt,ll)=>heightAt(...punto(tt,ll)),llano=(q(0,1)*(1-t)+q(1,1)*t)*(1+l)/2+(q(0,-1)*(1-t)+q(1,-1)*t)*(1-l)/2;if(Math.abs(q(t,l)-llano)>.07){curva=true;break}}
+   const na=curva?4:1,nl=curva?Math.max(2,Math.ceil(width/1.1)):1;
+   for(let u=0;u<na;u++)for(let w=0;w<nl;w++){const l0=1-2*w/nl,l1=1-2*(w+1)/nl,pi=punto(u/na,l0),qi=punto((u+1)/na,l0),pd=punto(u/na,l1),qd=punto((u+1)/na,l1);tri(pi,qi,pd);tri(pd,qi,qd)}}}
  /* juntas redondas para que no queden picos ni huecos en los giros */
  if(width>.5)for(let k=0;k<points.length;k++){const[x,z]=points[k],p=points[k-1],q=points[k+1];
   /* solo en extremos y giros marcados */
@@ -399,7 +402,7 @@ function setWalking(on,punto){
   saved={pos:camera.position.clone(),target:controls.target.clone()};
   walking=true;chosen='';cur=start.i;path=[];walkPitch=0;const a=nodes[cur],b=nodes[a.n[0]];walkYaw=Math.atan2(b.x-a.x,b.z-a.z);
   panel.classList.remove('open');controls.enabled=false;camera.fov=65;muñeco.empezar(a.x,a.z,walkYaw);if(!libreDe&&listaEdificios.length)libreDe=paredes(listaEdificios,nivel);
-  if(!gente&&libreDe){gente=vida(THREE,mergeGeometries,{escena:scene,vias:roadData,heightAt,libre:libreDe,coche:(x,z,r)=>!!moverCoches&&moverCoches.ocupa(x,z,r),anchos:VIAS,parques});if(moverCoches)moverCoches.pito=()=>audio.pito();detalles(THREE,mergeGeometries,{escena:scene,vias:roadData,heightAt,libre:libreDe});
+  if(!gente&&libreDe){gente=vida(THREE,mergeGeometries,{escena:scene,vias:roadData,heightAt,libre:libreDe,coche:(x,z,r)=>!!moverCoches&&moverCoches.ocupa(x,z,r),anchos:VIAS,parques,edificios:listaEdificios,vista:()=>walkYaw+mira});if(moverCoches)moverCoches.pito=()=>audio.pito();detalles(THREE,mergeGeometries,{escena:scene,vias:roadData,heightAt,libre:libreDe});
    monte=montar(THREE,mergeGeometries,{escena:scene,camara:camera,heightAt,coches:gente,calle:moverCoches,libreCoche:paredes(listaEdificios,nivel,.85),dentro:(x,z)=>muñeco.dentro(x,z),limitar:(a,b,c,d)=>muñeco.limitar(a,b,c,d),sentido:sentidoEn,aviso:t=>{document.querySelector('#help').textContent=t},libreMoto:libreDe,yo:muñeco.yo,tipo:()=>muñeco.tipo,activoPaseo:()=>walking,alGolpe:(v,q)=>{audio.golpe(v);temblor=Math.min(.5,v*.05);if(q==='persona'||q==='vehiculo')audio.voz()},actor:()=>muñeco.actor(),alPuerta:()=>audio.golpe(0),
     alSubir:y=>{walkYaw=y;mira=0;marcha=0;path=[];arrows.clear();muñeco.terminar();document.querySelector('#help').textContent='▲ acelerar · ▼ frenar y marcha atrás · ◀▶ girar'},
     alBajar:y=>{walkYaw=y;mira=0;marcha=0;muñeco.empezar(muñeco.yo.x,muñeco.yo.z,y);parar()}});

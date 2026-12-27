@@ -5,7 +5,16 @@ import {aligerar} from './ligero.js';
 import {fisica} from './fisica.js';
 import {rutas} from './rutas.js';
 const CAIDA=3.2;
-export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anchos={},parques=[]}){
+export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anchos={},parques=[],edificios=[],vista}){
+ /* vías grandes y despejadas (más carretera que casas): ni gente, ni motos, ni bicis */
+ const casas=new Map();for(const b of edificios){const P=b.points,x=P.reduce((a,p)=>a+p[0],0)/P.length,z=P.reduce((a,p)=>a+p[1],0)/P.length,k=Math.floor(x/40)+','+Math.floor(z/40);(casas.get(k)||casas.set(k,[]).get(k)).push([x,z])}
+ const cuantas=(x,z)=>{let n=0;const i=Math.floor(x/40),j=Math.floor(z/40);for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++)for(const c of casas.get(a+','+b)||[])if(Math.hypot(c[0]-x,c[1]-z)<38)n++;return n};
+ const marcas=new Map();
+ const despejada=(v,s)=>{if(!edificios.length)return false;let m=marcas.get(v);if(!m)marcas.set(v,m=[]);if(m[s]===undefined){const a=v.points[s],b=v.points[s+1],n=cuantas((a[0]+b[0])/2,(a[1]+b[1])/2);m[s]=/^(primary|secondary)/.test(v.kind)?n<14:/^(tertiary|unclassified)/.test(v.kind)?n<9:n<2&&!/footway|steps|pedestrian/.test(v.kind)}return m[s]};
+ /* callejas del casco: motos y bicis solo bajan */
+ const bajada=v=>{const a=v.points[0],b=v.points[v.points.length-1];if(Math.hypot(a[0]-300,a[1]-500)>700||!/^(residential|living_street|service)$/.test(v.kind))return 0;const d=heightAt(a[0],a[1])-heightAt(b[0],b[1]);return Math.abs(d)<.5?0:d>0?1:-1};
+ /* ¿se vería aparecer ahí? Cerca y delante de la cámara, sí */
+ const seVe=(x,z,px,pz)=>{const dx=px-x,dz=pz-z,d=Math.hypot(dx,dz),r=vista?vista():0;return d<16||(d<55&&(dx*Math.sin(r)+dz*Math.cos(r))/(d||1)>.25)};
  const material=new THREE.MeshLambertMaterial({vertexColors:true}),jolt=fisica(),recast=rutas(THREE);
  /* une las mallas de un grupo (sin las de "fuera") en una sola geometría con color por vértice, respecto a "origen" */
  const cocer=(raiz,fuera=[],origen=null)=>{raiz.updateMatrixWorld(true);const inv=new THREE.Matrix4();if(origen)inv.makeTranslation(-origen.x,-origen.y,-origen.z);const l=[];
@@ -63,13 +72,15 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
   agentes.push(nuevo(g,{vel:1,esc:i%2?.62:.95,lado:-1.25,radio:.3,junto:lider,sep:i%2?.6:.75}))});
  [['#b58252','#6b4526'],['#e8e2d6','#8a7a66']].forEach(([a,b],i)=>{const an=animal(1,a,b,false),g=grupo(an.piezas,1,'animal');agentes.push(nuevo(g,{nombre:'el perrito',vel:1,esc:.95+i*.12,lado:i%2?1:-1,radio:.3}))});
  [['#d88a32','#a35f1a'],['#8d8d92','#4c4c52']].forEach(([a,b],i)=>{const an=animal(1,a,b,true),g=grupo(an.piezas,1,'animal');agentes.push(nuevo(g,{nombre:'el gatito',vel:.5,esc:.7,lado:i?1.6:-1.6,radio:.2}))});
- ['#b3261e','#1f4f8f'].forEach((c,i)=>{const g=grupo([{g:moto(c,i===1?'mujer':'hombre',true),eje:null}],1,'moto');agentes.push(nuevo(g,{vel:5+i,esc:1,lado:1,radio:.4,color:c,rodado:true}))});
- ['#2e7d5b','#c2571d'].forEach((c,i)=>{const g=grupo([{g:bici(c,i%2?'hombre':'mujer',true),eje:null}],1,'bici');agentes.push(nuevo(g,{vel:3+i*.4,esc:1,lado:1,radio:.3,color:c,rodado:true}))});
+ /* una sola moto y una sola bici; la moto a veces aparca y su piloto se da un paseo */
+ const gMoto=grupo([{g:moto('#b3261e','hombre',true),eje:null}],1,'moto'),gSola=grupo([{g:moto('#b3261e','hombre',false),eje:null}],1,'moto'),gPie=grupo(gente('hombre','#2f3b47','#2b2b2f'),1,'gente');
+ const piloto={g:gPie,i:0,fase:0,esc:1,v:true,fuera:true},laMoto=nuevo(gMoto,{vel:5,esc:1,lado:1,radio:.4,color:'#b3261e',rodado:true,marcha:30});agentes.push(laMoto);gSola.lista.push({});gPie.lista.push(piloto);
+ {const g=grupo([{g:bici('#2e7d5b','mujer',true),eje:null}],1,'bici');agentes.push(nuevo(g,{vel:3,esc:1,lado:1,radio:.3,color:'#2e7d5b',rodado:true}))}
 
  /* calles cercanas al muñeco */
  const validas=vias.filter(v=>/^(residential|living_street|pedestrian|tertiary|secondary|unclassified|service|footway|steps)$/.test(v.kind)&&v.points.length>1);
  let cerca=[],centro=null;
- const buscar=(x,z)=>{centro={x,z};cerca=[];for(const v of validas)for(let s=0;s<v.points.length-1;s++){const a=v.points[s],b=v.points[s+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L>.5&&Math.hypot((a[0]+b[0])/2-x,(a[1]+b[1])/2-z)<55+L/2)cerca.push({v,s,L})}};
+ const buscar=(x,z)=>{centro={x,z};cerca=[];for(const v of validas)for(let s=0;s<v.points.length-1;s++){const a=v.points[s],b=v.points[s+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L>.5&&Math.hypot((a[0]+b[0])/2-x,(a[1]+b[1])/2-z)<75+L/2&&!despejada(v,s))cerca.push({v,s,L})}};
  /* parques y jardines cercanos: parte de la gente y los animales pasean por dentro */
  const enPoli=(P,x,z)=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[c,d]=P[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)r=!r}return r};
  const sitio=P=>{const X=P.map(p=>p[0]),Z=P.map(p=>p[1]);for(let k=0;k<30;k++){const x=Math.min(...X)+Math.random()*(Math.max(...X)-Math.min(...X)),z=Math.min(...Z)+Math.random()*(Math.max(...Z)-Math.min(...Z));if(enPoli(P,x,z)&&(!libre||libre(x,z,x,z)))return[x,z]}return null};
@@ -79,11 +90,13 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
  const pasear=(q,dt)=>{if(!q.ruta&&recast.lista)q.ruta=recast.camino(q.zona,[q.x,q.z],q.meta,libre)||[q.meta];
   const m=q.ruta?q.ruta[0]:q.meta,dx=m[0]-q.x,dz=m[1]-q.z,l=Math.hypot(dx,dz);if(l<.6){if(q.ruta&&q.ruta.length>1)q.ruta.shift();else otra(q);return true}const k=Math.min(l,q.vel*.8*dt)/l,x=q.x+dx*k,z=q.z+dz*k;q.yaw=Math.atan2(dx,dz);
   if((libre&&!libre(q.x,q.z,x,z))||(coche&&coche(x,z,q.radio))){otra(q);return false}q.x=x;q.z=z;return true};
- const colocar=(q,x,z)=>{if(alParque(q,x,z))return;for(let k=0;k<14;k++){const t=cerca[Math.floor(Math.random()*cerca.length)];if(!t)return;if(q.rodado&&/footway|steps|pedestrian/.test(t.v.kind))continue;
-   q.v=t.v;q.s=t.s;q.d=Math.random()*t.L;q.dir=(q.rodado&&t.v.oneway)||(Math.random()<.5?1:-1);const a=t.v.points[t.s],b=t.v.points[t.s+1];
-   const px=a[0]+(b[0]-a[0])*q.d/t.L,pz=a[1]+(b[1]-a[1])*q.d/t.L,lejos=Math.hypot(px-x,pz-z);if(k<=10&&((coche&&coche(px,pz,q.radio))||(libre&&!libre(px,pz,px,pz))))continue;q.x=undefined;if(k>10||(q.nombre?lejos>6&&lejos<32:lejos>12))return}q.v=null};
+ /* sitio nuevo, siempre donde no se le vea aparecer; si no lo hay, se queda como estaba */
+ const colocar=(q,x,z,primera)=>{if(primera&&alParque(q,x,z))return true;for(let k=0;k<30;k++){const t=cerca[Math.floor(Math.random()*cerca.length)];if(!t)return;if(q.rodado&&/footway|steps|pedestrian/.test(t.v.kind))continue;
+   const baja=q.rodado?bajada(t.v):0;if(baja&&t.v.oneway&&t.v.oneway!==baja)continue;const d=Math.random()*t.L,dir=(q.rodado&&(baja||t.v.oneway))||(Math.random()<.5?1:-1);const a=t.v.points[t.s],b=t.v.points[t.s+1];
+   const px=a[0]+(b[0]-a[0])*d/t.L,pz=a[1]+(b[1]-a[1])*d/t.L,lejos=Math.hypot(px-x,pz-z);if((coche&&coche(px,pz,q.radio))||(libre&&!libre(px,pz,px,pz)))continue;if(primera?lejos<10:seVe(x,z,px,pz))continue;
+   q.zona=null;q.v=t.v;q.s=t.s;q.d=d;q.dir=dir;q.baja=baja;q.x=undefined;return true}return false};
  const avanzar=(q,dt)=>{const antes={s:q.s,d:q.d};let p=q.v.points,a=p[q.s],b=p[q.s+1],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1;q.d+=q.vel*q.dir*dt;
-  while(q.d>L||q.d<0){const sig=q.s+q.dir;if(sig<0||sig>p.length-2){if(q.rodado&&q.v.oneway){q.v=null;return false}q.dir=-q.dir;q.d=Math.max(0,Math.min(L,q.d));break}const resto=q.d>L?q.d-L:-q.d;q.s=sig;a=p[sig];b=p[sig+1];L=Math.hypot(b[0]-a[0],b[1]-a[1])||1;q.d=q.dir>0?resto:L-resto}
+  while(q.d>L||q.d<0){const sig=q.s+q.dir;if(sig<0||sig>p.length-2||despejada(q.v,sig)){if(q.rodado&&(q.v.oneway||q.baja)){q.parar=true;return false}q.dir=-q.dir;q.d=Math.max(0,Math.min(L,q.d));break}const resto=q.d>L?q.d-L:-q.d;q.s=sig;a=p[sig];b=p[sig+1];L=Math.hypot(b[0]-a[0],b[1]-a[1])||1;q.d=q.dir>0?resto:L-resto}
   const ux=(b[0]-a[0])/L*q.dir,uz=(b[1]-a[1])/L*q.dir,t=q.d/L,cx=a[0]+(b[0]-a[0])*t,cz=a[1]+(b[1]-a[1])*t,w=(anchos[q.v.kind]||[4])[0],s=Math.sign(q.lado);
   /* a pie: por la acera (o el borde si no cabe); en vehículo: por la derecha */
   const carriles=q.rodado?[Math.max(.7,Math.min(1.5,w/2-1.1)),0]:/^(residential|tertiary|secondary|unclassified|living_street)/.test(q.v.kind)?[s*(w/2+.65),-s*(w/2+.65),s*(w/2-.3),-s*(w/2-.3),0]:[q.lado*Math.min(1,w/4),0,-q.lado*Math.min(1,w/4)];
@@ -110,9 +123,22 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
  return{
   moto,bici,
   ocultar(){agentes.forEach(soltar);grupos.forEach(g=>g.mallas.forEach(m=>m.visible=false));centro=null},
-  cuadro(dt,x,z){jolt.paso(dt,libre);if(!centro||Math.hypot(x-centro.x,z-centro.z)>15){const primera=!centro;buscar(x,z);if(primera){agentes.forEach(q=>{q.fuera=false;if(!q.junto)colocar(q,x,z)});grupos.forEach(g=>g.mallas.forEach(m=>m.visible=true))}}
+  cuadro(dt,x,z){jolt.paso(dt,libre);
+   /* parada de la moto: queda aparcada, el piloto va andando y vuelve */
+   {const q=laMoto;if(q.v&&!q.fuera){
+     if(q.aparcada===undefined){q.marcha-=dt;if((q.marcha<=0||q.parar)&&!(q.caida>0)){q.aparcada=0;q.parar=false}}
+     else{q.aparcada+=dt;const t=q.aparcada,ida=Math.min(1,t/6),vuelta=Math.max(0,(t-10)/6),k=Math.max(0,ida-vuelta),dx=Math.sin(q.yaw),dz=Math.cos(q.yaw);
+       const px=q.x+dz*.8+dx*k*5,pz=q.z-dx*.8+dz*k*5,ok=!libre||libre(q.x,q.z,px,pz);if(ok){piloto.x=px;piloto.z=pz}else{piloto.x=q.x;piloto.z=q.z}
+       piloto.yaw=q.yaw+(t>10?Math.PI:0);piloto.quieto=t>6&&t<10;piloto.fase+=piloto.quieto?0:dt*4.5;piloto.fuera=false;
+       if(t>16){q.aparcada=undefined;q.marcha=25+Math.random()*25;piloto.fuera=true;if(q.baja||q.v.oneway){const s=q.v.points,fin=q.dir>0?s.length-2:0;if(q.s===fin)q.marcha=0}else if(Math.random()<.3)q.dir=-q.dir}}}
+    else piloto.fuera=true;
+    const sola=q.aparcada!==undefined&&!q.fuera;gSola.lista[0]=q;gMoto.mallas[0].visible=!sola;gSola.mallas[0].visible=sola;
+    if(sola){o.position.set(q.x,heightAt(q.x,q.z)+.42,q.z);o.rotation.set(0,q.yaw,.12,'YXZ');o.scale.setScalar(1);o.updateMatrix();gSola.mallas[0].setMatrixAt(0,o.matrix)}
+    pintar(piloto)}
+if(!centro||Math.hypot(x-centro.x,z-centro.z)>15){const primera=!centro;buscar(x,z);if(primera){agentes.forEach(q=>{q.fuera=false;if(!q.junto)colocar(q,x,z,true)});grupos.forEach(g=>g.mallas.forEach(m=>m.visible=true))}}
    for(const q of agentes){if(q.junto&&!(q.caida>0)){const l=q.junto;if(!l.v){q.v=null}else{q.v=l.v;q.yaw=l.yaw;const px=l.x+Math.cos(l.yaw)*q.sep,pz=l.z-Math.sin(l.yaw)*q.sep,ok=!libre||libre(l.x,l.z,px,pz);q.x=ok?px:l.x-Math.sin(l.yaw)*q.sep;q.z=ok?pz:l.z-Math.cos(l.yaw)*q.sep;q.quieto=l.quieto}}
-     else{if(!q.v||Math.hypot(q.x-x,q.z-z)>75){q.fuera=false;colocar(q,x,z);if(!q.v){pintar(q);continue}q.d+=0;if(!q.zona)avanzar(q,0);if(!q.v){pintar(q);continue}}
+     else{if(!q.v||(Math.hypot(q.x-x,q.z-z)>90&&!seVe(x,z,q.x,q.z))){if(!q.fuera||!q.rodado){if(colocar(q,x,z)){q.parar=false;q.aparcada=undefined;if(!q.zona)avanzar(q,0)}}else if(colocar(q,x,z))q.fuera=false;if(!q.v){pintar(q);continue}}
+      if(q.aparcada!==undefined||q.parar){q.quieto=true;pintar(q);continue}
       /* se paran si se van a chocar con el muñeco */
       const dx=x-q.x,dz=z-q.z;
       /* un animal se queda quieto y mira a quien se le acerca */

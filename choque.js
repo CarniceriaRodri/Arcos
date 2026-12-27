@@ -8,4 +8,12 @@ export function paredes(edificios,nivel,radio=.38){
    const ux=c-a,uz=d-b,t=Math.max(0,Math.min(1,((x-a)*ux+(z-b)*uz)/(ux*ux+uz*uz||1)));if(Math.hypot(x-a-ux*t,z-b-uz*t)<radio)return true}
   return dentro});
  /* ¿se puede pasar de (x0,z0) a (x,z)? */
- return(x0,z0,x,z)=>{if(!toca(x,z))return true;const d=nivel?nivel.cerca(x,z).d:1e9;return d<.8||(toca(x0,z0)&&d<nivel.cerca(x0,z0).d)}}
+ /* sobre una casa solo se pasa por el eje de la calle cuando no hay forma de rodearla
+    (arco, o calle mal cuadrada con el Catastro) */
+ const sabido=new Map();
+ const rodeable=(x,z,c)=>{const ax=x-c.ux*5,az=z-c.uz*5,bx=x+c.ux*5,bz=z+c.uz*5;if(toca(ax,az)||toca(bx,bz))return false;
+  let px=ax,pz=az;for(let i=0;i<60;i++){if(Math.hypot(bx-px,bz-pz)<.8)return true;const a=Math.atan2(bx-px,bz-pz);
+   if(![0,.45,-.45,.9,-.9,1.35,-1.35].some(g=>{const nx=px+Math.sin(a+g)*.4,nz=pz+Math.cos(a+g)*.4;if(toca(nx,nz))return false;px=nx;pz=nz;return true}))return false}return false};
+ return(x0,z0,x,z)=>{if(!toca(x,z))return true;if(!nivel)return false;const c=nivel.cerca(x,z);
+  if(c.d<.7){const k=Math.round(x)+','+Math.round(z);let r=sabido.get(k);if(r===undefined)sabido.set(k,r=rodeable(x,z,c));if(!r)return true}
+  return toca(x0,z0)&&c.d<nivel.cerca(x0,z0).d}}

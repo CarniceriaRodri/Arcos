@@ -29,9 +29,9 @@ export function afinarTerreno(THREE,escena,malla,nivel,heightAt){
   const x0=P.getX(v[0]),x1=P.getX(v[3]),z0=P.getZ(v[0]),z1=P.getZ(v[3]),mx=(x0+x1)/2,mz=(z0+z1)/2;
   let toca=false;for(const s of[0,.5,1])for(const t of[0,.5,1])if(!toca&&nivel.cerca(x0+(x1-x0)*s,z0+(z1-z0)*t).d<13)toca=true;
   if(!toca){for(let k=0;k<6;k++)quedan.push(I[n+k]);continue}
-  const N=Math.hypot(mx-300,mz-500)<800?5:2,base=pos.length/3;
+  const N=Math.hypot(mx-300,mz-500)<800?6:4,base=pos.length/3;
   for(let q=0;q<=N;q++)for(let p=0;p<=N;p++){const s=p/N,t=q/N,mezcla=f=>(f(v[0])*(1-s)+f(v[1])*s)*(1-t)+(f(v[2])*(1-s)+f(v[3])*s)*t;
-   const x=mezcla(k=>P.getX(k)),z=mezcla(k=>P.getZ(k));pos.push(x,heightAt(x,z),z);uv.push(mezcla(k=>U.getX(k)),mezcla(k=>U.getY(k)))}
+   const x=mezcla(k=>P.getX(k)),z=mezcla(k=>P.getZ(k));/* junto a las calles el terreno queda algo por debajo de la calzada, para que no se trague los pies */const d=nivel.cerca(x,z).d;pos.push(x,heightAt(x,z)-.35*Math.max(0,Math.min(1,(8-d)/3)),z);uv.push(mezcla(k=>U.getX(k)),mezcla(k=>U.getY(k)))}
   for(let q=0;q<N;q++)for(let p=0;p<N;p++){const o=base+q*(N+1)+p;idx.push(o,o+N+1,o+1,o+N+1,o+N+2,o+1)}}
  if(!idx.length)return;
  g.setIndex(quedan);
