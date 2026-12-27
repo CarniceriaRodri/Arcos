@@ -68,7 +68,7 @@ const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,6000);came
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);host.appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=8;controls.zoomToCursor=true;controls.maxDistance=1600;
 let espejos=null;const luz=iluminar(THREE,{escena:scene,renderer,camara:camera,boton:document.querySelector('#day'),vista:()=>({paseando:walking,centro:walking?centroPaseo.set(muñeco.yo.x,heightAt(muñeco.yo.x,muñeco.yo.z),muñeco.yo.z):controls.target}),alCambiar:()=>espejos&&espejos.ensuciar()});
-const centroPaseo=new THREE.Vector3(),rincones=oclusion(THREE,renderer,scene,camera),ojoEspejo=new THREE.Vector3();
+const centroPaseo=new THREE.Vector3(),rincones=oclusion(THREE,renderer,scene,camera,luz),ojoEspejo=new THREE.Vector3();
 espejos=reflejos(THREE,{renderer,escena:scene,cielo:luz.cielo,ocultar:()=>[muñeco.actor(),monte&&monte.grupo,...(moverCoches?moverCoches.moviles:[])]});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(16000,11000),new THREE.MeshStandardMaterial({color:0xb8b99a,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-4;ground.receiveShadow=true;scene.add(ground);
 let terrainMesh=null, orthoTexture=null, terrainGrid=null, terrainMin=0, TW=3558, TD=3330;
