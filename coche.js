@@ -59,8 +59,8 @@ export function modelo(THREE,mergeGeometries,tipo){
  const luces=[faro(-a*.62,y,f-.05,1.7),faro(a*.62,y,f-.05,1.7),caja(.46,.1,.02,0,.46,f-.015),caja(.46,.1,.02,0,.66,-f-.012)];
  const pilotos=[];for(const s of[-1,1])pilotos.push(furgo?caja(.1,.5,.05,s*a*.74,d.maletero-.1,-f+.035):faro(s*a*.62,d.maletero-.22,-f+.035,1.6));
  return[
-  [une([...chapa,techo,...montantes]),null,90],
-  [limpia(cristal),'#1d2f3c',140],
+  [une([...chapa,techo,...montantes]),null,245],
+  [limpia(cristal),'#1d2f3c',1250],
   [une(negro),'#17181a',8],
   [une(gomas),'#111112',4],
   [une(llantas),'#d5dade',110],
