@@ -50,7 +50,7 @@ for i in range(0, len(L), 25):
             if not (video or mime.startswith("image/")) or (video and info.get("size", 0) > 4e8): continue
             datos = abrir(info.get("url") if video else info.get("thumburl") or info.get("url"))
             if not datos: continue
-            n += 1
+            n += 1; print(n, pag["title"])
             ficha = {"n": n, "titulo": pag["title"], "categoria": titulos.get(pag["title"]), "autor": val("Artist")[:120],
                      "licencia": lic, "pagina": info.get("descriptionurl"), "lat": val("GPSLatitude"), "lon": val("GPSLongitude"), "archivos": []}
             if video:
