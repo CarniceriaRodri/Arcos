@@ -101,7 +101,7 @@ const BRILLO=`{vec3 V=normalize(vViewPosition);float nv=max(dot(normal,V),.05);
  dia=min(1.,dot(hemisphereLights[0].skyColor,vec3(.33))*.75);dia*=dia;
  #endif
  if(gEspejo>.01){vec3 R=inverseTransformDirection(reflect(-V,normal),viewMatrix);float cielo=smoothstep(-.1,.6,R.y),fr=.06+.94*pow(1.-nv,5.);
-  totalEmissiveRadiance+=gEspejo*(fr+.10)*mix(vec3(.62,.60,.54),vec3(.24,.42,.68),cielo)*step(-.1,R.y)*dia;}}`;
+  totalEmissiveRadiance+=gEspejo*(fr+.10)*mix(vec3(.62,.60,.54),vec3(.24,.42,.68),cielo)*smoothstep(-.35,.12,R.y)*dia;}}`;
 let tex=null;
 export function rugoso(THREE,mat,tipo){
  if(!mat||mat.userData.ruido||!mat.isMeshLambertMaterial)return mat;mat.userData.ruido=tipo;tex=tex||texturaRuido(THREE);
