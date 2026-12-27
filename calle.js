@@ -93,7 +93,8 @@ const todos=[...moviles];todos.forEach((m,i)=>{m.t=tipoDe(i);m.vel=0;m.parado=0;
  const repartirQuietos=()=>{hecho={x:foco.x,z:foco.z,paseo};quietos.cerca.forEach(vaciar);vaciar(quietos.lejos);ruedasQ.count=0;sombrasQ.count=0;
   for(const c of lista){if(c.quitado)continue;const d=Math.hypot(c.x-foco.x,paseo?0:foco.y*1.2,c.z-foco.z);if(paseo&&d<52&&quietos.cerca[c.t].n<40)poner(quietos.cerca[c.t],c);else if(d<(paseo?300:800))poner(quietos.lejos,c)}
   quietos.cerca.forEach(cerrar);cerrar(quietos.lejos);ruedasQ.instanceMatrix.needsUpdate=sombrasQ.instanceMatrix.needsUpdate=true};
- const actualizar=(dt,yo,otros)=>{if(!foco)return;
+ let reloj=0,calma=8,rumboOido=0;const pita=(m,d,doble)=>{if(!actualizar.pito)return;const dx=m.pos.x-foco.x,dz=m.pos.z-foco.z;actualizar.pito({d,doble,tono:LARGOS(m.t)?.78:m.tono||(m.tono=.92+Math.random()*.18),lado:-(dx*Math.cos(rumboOido)-dz*Math.sin(rumboOido))/Math.max(4,d)})};
+ const actualizar=(dt,yo,otros)=>{if(!foco)return;reloj+=dt;
   if(!hecho||hecho.paseo!==paseo||Math.hypot(foco.x-hecho.x,foco.z-hecho.z)>(paseo?8:80))repartirQuietos();
   andando.cerca.forEach(vaciar);vaciar(andando.lejos);ruedasA.count=0;sombrasA.count=0;
   for(const m of todos){if(!m.r||m.quitado)continue;if(!m.pos)situar(m);
@@ -112,7 +113,9 @@ const todos=[...moviles];todos.forEach((m,i)=>{m.t=tipoDe(i);m.vel=0;m.parado=0;
    if(meta){const u=tramoDe(m.r,Math.max(0,Math.min(m.r.T,m.s+7*m.sentido)));if((u.ux*m.sentido)*ux+(u.uz*m.sentido)*uz<.85)meta=Math.min(meta,3)}
    m.vel+=Math.max(-12*dt,Math.min(2.5*dt,meta-m.vel));
    /* pita si le cortan el paso; y si lleva mucho atascado en vía de doble sentido, da la vuelta */
-   m.parado=libre?0:m.parado+dt;if(porMi&&m.parado>.6&&!m.pitado&&d<14){m.pitado=true;actualizar.pito&&actualizar.pito()}if(libre)m.pitado=false;
+   m.parado=libre?0:m.parado+dt;if(porMi&&m.parado>.6&&!m.pitado&&d<14){m.pitado=true;pita(m,d)}
+   /* parado un buen rato detrás de algo: de vez en cuando alguno se impacienta */
+   if(!porMi&&m.parado>4.5&&d<45&&!m.harto&&Math.random()<dt*.12&&reloj>calma){m.harto=true;calma=reloj+14;pita(m,d,Math.random()<.4)}if(m.vel>3)m.harto=false;if(m.replica>0&&(m.replica-=dt)<=0&&d<45)pita(m,d);if(libre)m.pitado=false;
    if(m.parado>8&&!m.r.ow){m.sentido*=-1;m.parado=0;situar(m)}
    if(m.vel>0){m.s+=m.vel*m.sentido*dt;if(m.s>m.r.T||m.s<0){m.s=Math.max(0,Math.min(m.r.T,m.s));seguir(m)}situar(m)}
    if(paseo&&d<90)rodar(m,dt);else{m.yaw=undefined;m.pos.yaw=undefined}
@@ -120,9 +123,15 @@ const todos=[...moviles];todos.forEach((m,i)=>{m.t=tipoDe(i);m.vel=0;m.parado=0;
   andando.cerca.forEach(cerrar);cerrar(andando.lejos);ruedasA.instanceMatrix.needsUpdate=sombrasA.instanceMatrix.needsUpdate=true};
  /* coche en marcha que alcanza al punto (atropello) y el coche más cercano, para el ruido del motor */
  actualizar.golpe=(x,z)=>{for(const m of todos)if(m.pos&&!m.quitado&&m.vel>1&&m.pos.y!==-500&&pisa(m.pos,x,z,.15))return{ux:m.pos.ux,uz:m.pos.uz,cx:m.pos.x,cz:m.pos.z,v:m.vel,frenar:()=>m.vel=0};return null};
+ actualizar.ruidos=(x,z,rumbo)=>{const l=[];for(const m of todos)if(m.pos&&!m.quitado&&m.vel>.3&&m.pos.y!==-500){const dx=m.pos.x-x,dz=m.pos.z-z,d=Math.hypot(dx,dz);if(d<38)l.push({d,v:m.vel,lado:-(dx*Math.cos(rumbo)-dz*Math.sin(rumbo))/Math.max(4,d),tono:LARGOS(m.t)?.72:m.tono||(m.tono=.92+Math.random()*.18)})}return l.sort((a,b)=>a.d-b.d).slice(0,2)};
+ /* claxon del protagonista: los de delante dejan de ceder y se ponen en marcha; alguno contesta */
+ actualizar.delante=(x,z,ux,uz,l=15)=>todos.filter(m=>{if(!m.pos||m.quitado||m.pos.y===-500)return false;const dx=m.pos.x-x,dz=m.pos.z-z,f=dx*ux+dz*uz;return f>1&&f<l&&Math.abs(dx*uz-dz*ux)<2.6});
+ actualizar.apurar=(x,z,ux,uz)=>{for(const m of actualizar.delante(x,z,ux,uz,18)){if(m.vel<1){m.ceda=4;if(m.r.fija)m.paso=3}if(Math.random()<.3)m.replica=.7+Math.random()}};
+ /* un coche aparcado al azar entre dos distancias */
+ actualizar.aparcado=(x,z,a,b)=>{const l=lista.filter(c=>{const d=Math.hypot(c.x-x,c.z-z);return!c.quitado&&d>a&&d<b});return l[Math.floor(Math.random()*l.length)]};
  actualizar.ruido=(x,z)=>{let d=30,v=0;for(const m of todos)if(m.pos&&!m.quitado){const e=Math.hypot(m.pos.x-x,m.pos.z-z);if(e<d){d=e;v=m.vel}}return{d,v}};
  actualizar.ocupa=ocupa;
- actualizar.ver=(p,andar)=>{foco={x:p.x,y:andar?0:p.y,z:p.z};paseo=!!andar};
+ actualizar.ver=(p,andar,rumbo=0)=>{rumboOido=rumbo;foco={x:p.x,y:andar?0:p.y,z:p.z};paseo=!!andar};
  /* ya no se traen coches a la calle por la que se pasea: aparecían de golpe */
  actualizar.calle=()=>{};
  /* ¿se chocaría al avanzar? "largo" y "medio" son el tamaño de quien se mueve; si ya está encima, se le deja salir */

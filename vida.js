@@ -148,7 +148,7 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
 /* sombra de contacto de cada figura, inclinada como el suelo */
  const S=sombra(THREE),som=new THREE.InstancedMesh(S.geo,S.mat,24),oS=new THREE.Object3D();som.count=0;som.frustumCulled=false;som.layers.set(1);som.renderOrder=1;escena.add(som);
  const asentar=q=>{if(q.sm===undefined){if(som.count>=24)return;q.sm=som.count++}if(q.fuera||!q.v){som.setMatrixAt(q.sm,cero);return}
-  const A=q.rodado?.75:q.nombre?.5:.72,L=q.rodado?2.1:q.nombre?1.05:.62,e=.4,h=heightAt(q.x,q.z);oS.position.set(q.x,h+.45,q.z);oS.rotation.set(-Math.atan2(heightAt(q.x,q.z+e)-heightAt(q.x,q.z-e),e*2),0,Math.atan2(heightAt(q.x+e,q.z)-heightAt(q.x-e,q.z),e*2),'XZY');oS.rotateY(q.yaw||0);oS.scale.set(A*q.esc,1,L*q.esc);oS.updateMatrix();som.setMatrixAt(q.sm,oS.matrix)};
+  const A=q.rodado?.75:q.nombre?.5:.72,L=q.rodado?2.1:q.nombre?1.05:.62,e=.4,cx=q.cuerpo?q.cuerpo.x:q.x,cz=q.cuerpo?q.cuerpo.z:q.z,h=heightAt(cx,cz);oS.position.set(cx,h+.45,cz);oS.rotation.set(-Math.atan2(heightAt(q.x,q.z+e)-heightAt(q.x,q.z-e),e*2),0,Math.atan2(heightAt(q.x+e,q.z)-heightAt(q.x-e,q.z),e*2),'XZY');oS.rotateY(q.yaw||0);oS.scale.set(A*q.esc,1,L*q.esc);oS.updateMatrix();som.setMatrixAt(q.sm,oS.matrix)};
  const ojo={x:0,z:0};let paso=0;
  const pintar=q=>{/* sin sitio válido todavía: se queda oculto y se le busca otro */if(q.v&&!q.fuera&&!(Number.isFinite(q.x)&&Number.isFinite(q.z))){if(q===piloto)q.fuera=true;else q.v=null}asentar(q);const g=q.g,fig=q.figura||q.jinete;if(q.fuera||!q.v){if(fig)fig.grupo.visible=false;g.mallas.forEach(m=>m.setMatrixAt(q.i,cero));return}
   const come=q.mimo&&q.mimo!=='caricia',salta=q.mimo==='caricia'?Math.abs(Math.sin(q.t*7))*.07:0;
@@ -162,7 +162,10 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
   o.updateMatrix();
   if(fig){const G=fig.grupo,lejos=centro?Math.hypot(q.x-ojo.x,q.z-ojo.z):0;G.visible=lejos<95&&!(q.jinete&&q.aparcada!==undefined);G.position.copy(o.position);G.quaternion.copy(o.quaternion);
    /* de lejos se mueven menos veces por segundo, y detrás de la cámara nada */
-   if(q.figura){q.dtf=(q.dtf||0)+paso;fig.charla=!!q.quieto&&(!!q.junto||agentes.some(a=>a.junto===q));if(G.visible&&(lejos<22||(q.vez=(q.vez||0)+1)%3===0)){fig.animar(Math.min(.12,q.dtf),q.quieto||q.caida>0?0:q===piloto?1.3:q.vel*1.15,null);q.dtf=0}g.mallas.forEach(m=>m.setMatrixAt(q.i,cero));return}}
+   if(q.figura){q.dtf=(q.dtf||0)+paso;fig.charla=!!q.quieto&&(!!q.junto||agentes.some(a=>a.junto===q));if(G.visible&&(lejos<22||(q.vez=(q.vez||0)+1)%3===0)){fig.animar(Math.min(.12,q.dtf),q.quieto||q.caida>0?0:q===piloto?1.3:q.vel*1.15,null);q.dtf=0}
+    /* al caer: brazos por delante y piernas encogidas; al levantarse, apoya las manos y se incorpora */
+    if(q.caida>0&&fig.partes){const M=fig.partes,sube=Math.max(0,1-Math.abs(q.caida-.5)*2),k=Math.max(0,tumbado*(1-sube)),l=q.i%2?1:-1;M.brazos.forEach((e,i)=>{e.rotation.x=-1.3*k-.7*sube;e.rotation.z=(i?1:-1)*(.75*k)});M.codos.forEach(e=>e.rotation.x=-.7*k-.3*sube);M.piernas.forEach((e,i)=>e.rotation.x=-(i?.75:.3)*k-(i?1.35:.5)*sube);M.rodillas.forEach((e,i)=>e.rotation.x=(i?1.0:.45)*k+(i?1.5:1.7)*sube);M.cuerpo.rotation.x=.5*sube;M.cuerpo.position.y=-.38*sube}
+    g.mallas.forEach(m=>m.setMatrixAt(q.i,cero));return}}
   g.piezas.forEach((p,k)=>{if(!p.eje){g.mallas[k].setMatrixAt(q.i,o.matrix);return}
    P.copy(o.matrix).multiply(T.makeTranslation(p.eje.x,p.eje.y,p.eje.z)).multiply(R.makeRotationX(p.gira?(q.andado||0)/p.gira%6.28318:Math.sin(q.fase+p.fase)*p.amp*(q.quieto?0:1)));g.mallas[k].setMatrixAt(q.i,P)})};
  return{
@@ -182,16 +185,17 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
     pintar(piloto)}
 if(!centro||Math.hypot(x-centro.x,z-centro.z)>15){const primera=!centro;buscar(x,z);if(primera){agentes.forEach(q=>{q.fuera=false;if(!q.junto)colocar(q,x,z,true)});grupos.forEach(g=>g.mallas.forEach(m=>m.visible=true))}}
    for(const q of agentes){if(q.junto){/* los acompañantes siguen a su pareja; si están en el suelo, se quedan donde cayeron (sin recorrido propio) */const l=q.junto;if(q.caida>0){}else if(!l.v){q.v=null}else{q.v=l.v;q.yaw=l.yaw;const px=l.x+Math.cos(l.yaw)*q.sep,pz=l.z-Math.sin(l.yaw)*q.sep,ok=!libre||libre(l.x,l.z,px,pz);q.x=ok?px:l.x-Math.sin(l.yaw)*q.sep;q.z=ok?pz:l.z-Math.cos(l.yaw)*q.sep;q.quieto=l.quieto}}
-     else{if(!q.v||(Math.hypot(q.x-x,q.z-z)>90&&!seVe(x,z,q.x,q.z))){if(!q.fuera||!q.rodado){if(colocar(q,x,z)){q.parar=false;q.aparcada=undefined;if(!q.zona)avanzar(q,0)}}else if(colocar(q,x,z))q.fuera=false;if(!q.v){pintar(q);continue}}
+     else{if(q.prisa>0){q.calma??=q.vel;q.vel=q.calma*2.1;q.prisa-=dt;if(q.prisa<=0)q.vel=q.calma}
+      if(!q.v||(Math.hypot(q.x-x,q.z-z)>90&&!seVe(x,z,q.x,q.z))){if(!q.fuera||!q.rodado){if(colocar(q,x,z)){q.parar=false;q.aparcada=undefined;if(!q.zona)avanzar(q,0)}}else if(colocar(q,x,z))q.fuera=false;if(!q.v){pintar(q);continue}}
       if(q.aparcada!==undefined||q.parar){q.quieto=true;pintar(q);continue}
       /* se paran si se van a chocar con el muñeco */
       const dx=x-q.x,dz=z-q.z;
       /* un animal se queda quieto y mira a quien se le acerca */
-      if(q.nombre&&(q.mimo||Math.hypot(dx,dz)<2.8)){q.quieto=true;q.yaw=Math.atan2(dx,dz);if(q.mimo){q.t+=dt;if(q.t>q.dura)q.mimo=null}pintar(q);continue}
+      if(q.nombre&&!(q.prisa>0)&&(q.mimo||Math.hypot(dx,dz)<2.8)){q.quieto=true;q.yaw=Math.atan2(dx,dz);if(q.mimo){q.t+=dt;if(q.t>q.dura)q.mimo=null}pintar(q);continue}
       const sy=Math.sin(q.yaw||0),cy=Math.cos(q.yaw||0),largo=q.rodado?1.8:.55;
       /* no se meten dentro de nadie: ni del muñeco ni de otro que tengan delante */
       const delante=(ox,oz,r)=>{const ex=ox-q.x,ez=oz-q.z,f=ex*sy+ez*cy;return f>0&&f<largo+r&&Math.abs(ex*cy-ez*sy)<q.radio+r};
-      q.quieto=delante(x,z,q.rodado?.8:.3)||agentes.some(a=>a!==q&&a.v&&!a.fuera&&a!==q.junto&&a.junto!==q&&delante(a.x,a.z,a.radio))||!!(coche&&coche(q.x+sy*largo,q.z+cy*largo,q.radio*.5)&&!coche(q.x,q.z,q.radio*.5));
+      q.quieto=!(q.prisa>0)&&delante(x,z,q.rodado?.8:.3)||agentes.some(a=>a!==q&&a.v&&!a.fuera&&a!==q.junto&&a.junto!==q&&delante(a.x,a.z,a.radio))||!!(coche&&coche(q.x+sy*largo,q.z+cy*largo,q.radio*.5)&&!coche(q.x,q.z,q.radio*.5));
       /* si está mucho rato bloqueado, se da la vuelta */
       q.espera=q.quieto?(q.espera||0)+dt:0;if(q.espera>3){q.dir=-q.dir;q.espera=0;q.quieto=false}
       if(!q.quieto){if(q.zona)pasear(q,dt);else{const s0=q.s,d0=q.d;if(!avanzar(q,dt)&&q.v){q.s=s0;q.d=d0;if(!q.rodado)q.dir=-q.dir;q.quieto=true}}}}
@@ -205,6 +209,11 @@ if(!centro||Math.hypot(x-centro.x,z-centro.z)>15){const primera=!centro;buscar(x
  /* golpe: personas, motos y bicis caen al suelo y se levantan; los animales se apartan. Devuelve qué era. */
  empujar(x,z,ux,uz){for(const a of agentes){if(!a.v||a.fuera||a.golpe>0||a.caida>0||Math.hypot(a.x-x,a.z-z)>a.radio+.35)continue;a.ex=ux;a.ez=uz;if(a.nombre)a.golpe=.6;else{a.caida=CAIDA;a.lado_caida=((ux*Math.cos(a.yaw)-uz*Math.sin(a.yaw))<0?1:-1);
    a.cuerpo=jolt.lanzar({medio:a.rodado?[.22,.6,.85]:[.24*a.esc,.85*a.esc,.18*a.esc],x:a.x,y:heightAt(a.x,a.z)+.42,z:a.z,q:qf.setFromEuler(eu.set(0,a.yaw,0,'YXZ')),ux,uz})}return a.nombre||(a.rodado?'vehiculo':'persona')}return null},
+ /* quién está delante de un vehículo, y qué hace al oír el claxon: apartarse hacia su lado y aligerar */
+  delante(x,z,ux,uz,l=14){return agentes.filter(q=>{if(!q.v||q.fuera||q.caida>0)return false;const dx=q.x-x,dz=q.z-z,f=dx*ux+dz*uz;return f>.5&&f<l&&Math.abs(dx*uz-dz*ux)<2.4})},
+  apartar(x,z,ux,uz){let n=0;for(const q of this.delante(x,z,ux,uz,17)){if(q.aparcada!==undefined)continue;const lat=(q.x-x)*uz-(q.z-z)*ux||.1,s=Math.sign(lat*(-Math.cos(q.yaw||0)*uz-Math.sin(q.yaw||0)*ux))||1;for(const p of[q,q.junto]){if(!p)continue;if(!p.rodado)p.lado=Math.abs(p.lado)*s;p.prisa=3;p.mimo=null}n++}return n},
+  /* ¿hay alguien a pie cerca de ese punto? */
+  hayCerca(x,z,r){return agentes.some(q=>q.v&&!q.fuera&&!q.nombre&&!q.rodado&&Math.hypot(q.x-x,q.z-z)<r)},
  /* perro o gato al alcance */
   mascota(x,z,r){let m=null,d=r;for(const q of agentes){if(!q.nombre||!q.v)continue;const e=Math.hypot(q.x-x,q.z-z);if(e<d){d=e;m=q}}return m},
   mimar(q,tipo,dura){q.mimo=tipo;q.t=0;q.dura=dura},
