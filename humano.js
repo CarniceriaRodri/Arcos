@@ -86,8 +86,8 @@ export async function humano(THREE,id){const mio=typeof id==='object',[C,M0]=awa
   const an=f.animar;f.animar=(dt,v,s)=>{an(dt,v,s);if(kY!==1){H[0].position.multiplyScalar(kY)}dentro.position.y+=C.suela||0;f.encorva=((C.P.cuerpo&&C.P.cuerpo.postura)||0)*.2+(C.D?C.D.viejo*.2:0);C.cuadro(dt,f.charla||f.hablando)};f.animar(0,0,null)}
  return f}
 /* envoltorio para el protagonista: enseña el muñeco sencillo hasta que llega el humano, sin que nadie más se entere */
-export function figura(THREE,sencillo,tipo){const caja=new THREE.Group();caja.add(sencillo);caja.userData=sencillo.userData;
- humano(THREE,tipo).then(f=>{caja.remove(sencillo);caja.add(f.grupo);caja.userData={partes:f.partes,animar:f.animar,humano:f}}).catch(e=>console.warn('modelo humano',e));return caja}
+export function figura(THREE,sencillo,tipo){const caja=new THREE.Group();/* el muñeco sencillo de los primeros tiempos no se enseña: solo hace de percha hasta que llega la figura de verdad */sencillo.visible=false;caja.add(sencillo);caja.userData=sencillo.userData;
+ const intenta=n=>humano(THREE,tipo).catch(e=>{memo.delete(tipo);if(n>3)throw e;return new Promise(r=>setTimeout(r,900*n)).then(()=>intenta(n+1))});intenta(1).then(f=>{caja.remove(sencillo);caja.add(f.grupo);caja.userData={partes:f.partes,animar:f.animar,humano:f}}).catch(e=>{sencillo.visible=true;console.warn('modelo humano',e)});return caja}
 /* sienta a la figura en una moto o una bici: cadera en la silla, manos en los puños y pies en los estribos. Queda fija en esa postura. */
 export function montada(THREE,f,{silla,puno,pies,inclina}){const H=f.huesos,V=()=>new THREE.Vector3(),pos=b=>V().setFromMatrixPosition(b.matrixWorld),N=f.hueso;f.animar=()=>{};f.fija();
  const poner=()=>f.grupo.updateMatrixWorld(true),d=f.partes.cuerpo;d.rotation.x=inclina;d.position.set(0,0,0);poner();const p=pos(N('Pelvis'));d.position.set(0,silla[0]-p.y,silla[1]-p.z);poner();

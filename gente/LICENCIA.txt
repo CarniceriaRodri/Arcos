@@ -21,3 +21,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 Cuerpos base del creador de personajes (base_m, base_f): Sports_Male_01 y Sports_Female_01 de Microsoft Rocketbox (MIT), con la piel limpiada para poder pintarla y los gestos faciales originales. Andares y gestos (anda_*, gesto_*): animaciones de la misma biblioteca.
+
+Brazadas de crol, espalda, braza y mariposa (nada_f, nada_m): movimiento capturado de nadadores, sujeto 126 («Swimming 2») de la
+base de datos de Carnegie Mellon, mocap.cs.cmu.edu, de uso libre en proyectos de investigación y comerciales; creada con financiación
+NSF EIA-0196217. Conversión BVH de B. Hahne (cgspeed.com). Se ha recortado un ciclo de cada estilo y pasado a estos huesos con scripts/nadadores.py.
