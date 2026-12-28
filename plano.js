@@ -42,9 +42,9 @@ export function vestirPlano({THREE,T,K,h,poner,plan,canales,r}){
   if(q.cama){const s=Math.sin(o.g),c=Math.cos(o.g),k=q.ladoUso||1;o.uso=[o.x+c*(q.ancho/2+.3)*k,o.z-s*(q.ancho/2+.3)*k,o.g-PI/2*k];(h.camas||(h.camas=[])).push(o)}}
  return h}
 /* panorama de fuera: seis fotos del propio pueblo hechas una vez, al entrar */
-export function cielo({THREE,renderer,escena,hu,ojo}){const rt=new THREE.WebGLCubeRenderTarget(832,{type:THREE.HalfFloatType,generateMipmaps:false}),c=new THREE.CubeCamera(.4,2600,rt);c.position.set(...ojo);c.layers.enable(1);const sm=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;escena.add(c);c.update(renderer,escena);escena.remove(c);renderer.shadowMap.autoUpdate=sm;
+export function cielo({THREE,renderer,escena,hu,ojo}){const rt=new THREE.WebGLCubeRenderTarget(832,{type:THREE.HalfFloatType,generateMipmaps:false}),c=new THREE.CubeCamera(.4,2600,rt);c.position.set(...ojo);c.layers.enable(1);const repite=()=>{const sm=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;escena.add(c);c.update(renderer,escena);escena.remove(c);renderer.shadowMap.autoUpdate=sm};repite();
  const u={foto:{value:rt.texture},luzD:{value:1},ux:{value:new THREE.Vector3(hu.ux,0,hu.uz)},nz:{value:new THREE.Vector3(hu.nx,0,hu.nz)}},sh='uniform samplerCube foto;uniform float luzD;uniform vec3 ux,nz;varying vec3 vD;void main(){vec3 d=normalize(vD),w=ux*d.x+nz*d.z+vec3(0.,d.y,0.);gl_FragColor=vec4(textureCube(foto,w).rgb*luzD,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}';
  const domo=new THREE.Mesh(new THREE.SphereGeometry(40,32,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:u,vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:sh}));domo.renderOrder=-5;domo.frustumCulled=false;
  /* el mismo panorama visto a través de un cristal */
  const cristal=()=>new THREE.ShaderMaterial({uniforms:u,vertexShader:'varying vec3 vD;void main(){vec4 p=modelMatrix*vec4(position,1.);vD=p.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*p;}',fragmentShader:sh});
- return{domo,cristal,luz:u.luzD,fuera(){rt.dispose();domo.geometry.dispose();domo.material.dispose()}}}
+ return{domo,cristal,repite,luz:u.luzD,fuera(){rt.dispose();domo.geometry.dispose();domo.material.dispose()}}}

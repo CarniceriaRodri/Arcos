@@ -65,7 +65,7 @@ export function casasCabildo(buildings,heightAt,omitir,vias,tiendas=[],plaza_=tr
   const u0=Math.min(...U),u1=Math.max(...U),v0=Math.min(...V),v1=Math.max(...V),W=u1-u0,D=v1-v0;
   const casco=esCasco(cx,cz);
   const inclinado=!plaza&&Math.abs(area/2)/(W*D)>.84&&Math.min(W,D)<13&&(b.lidar&&b.tejado?b.tejado==='inclinado':r(3)<.42);
-  const anexo=b.floors===0,nave=anexo||!plaza&&lejos&&!b.oficial&&Math.abs(area/2)>650&&h<13;
+  const anexo=b.floors===0,nave=anexo||!plaza&&lejos&&!b.oficial&&!b.hotel&&Math.abs(area/2)>650&&h<13;
   const alero=inclinado?top:top+(nave?.25:b.oficial?.5:b.sinPretil?0:.85);
   /* muros con huecos: los que dan a una calle; si ninguno da, solo el más largo */
   const fachadas=new Set(vias&&vias.length?muros.filter(daACalle):muros);
@@ -146,7 +146,7 @@ export function casasCabildo(buildings,heightAt,omitir,vias,tiendas=[],plaza_=tr
     if(!cortado)Q.splice(0,1)}
    /* castillete de escalera y chimeneas */
    const w={a:[cx,cz],ux:g.ux,uz:g.uz,nx:g.nx,nz:g.nz};
-   if(!nave&&Math.abs(area/2)>45&&dentro(cx,cz,P)){if(r(2)<.65){caja(w,0,top,2.4,2.1,2.2,0,blanco);caja(w,0,top+2.1,2.7,.14,2.5,0,suelo);caja(w,0,top,.8,1.6,.05,1.12,'#3f5f78')}
+   if(!nave&&!b.alas&&!b.trastero&&Math.abs(area/2)>45&&dentro(cx,cz,P)){if(r(2)<.65){caja(w,0,top,2.4,2.1,2.2,0,blanco);caja(w,0,top+2.1,2.7,.14,2.5,0,suelo);caja(w,0,top,.8,1.6,.05,1.12,'#3f5f78')}
     if(!lejos&&r(8)<.5){const aw={a:[cx-g.ux*2,cz-g.uz*2],ux:g.ux,uz:g.uz,nx:g.nx,nz:g.nz};if(dentro(aw.a[0],aw.a[1],P)){caja(aw,0,top,.05,2.3,.05,0,'#55585c');for(let q=0;q<4;q++)caja(aw,0,top+1.5+q*.24,.8-q*.12,.03,.03,0,'#55585c')}}
     const ch=dentro(cx+g.ux*2.6,cz+g.uz*2.6,P);if(ch){caja(w,2.6,top,.55,1.5,.55,0,blanco);caja(w,2.6,top+1.5,.75,.15,.75,0,'#a5583c')}}
   }

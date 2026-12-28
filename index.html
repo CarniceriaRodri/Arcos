@@ -41,7 +41,7 @@ import {reflejos} from './reflejos.js';
 import {luzDeNoche} from './noche.js';
 import {velocidad} from './velocidad.js';
 import {menu} from './menu.js';
-import {casas} from './casa.js';import {conversador} from './dialogo.js';import {GUIA} from './guia.js';import {conciencia} from './conciencia.js';import {cascos} from './cascos.js';
+import {casas} from './casa.js';import {marcaChalets,chalets,aguaPiscinas,letreros} from './chalets.js';import {conversador} from './dialogo.js';import {GUIA} from './guia.js';import {conciencia} from './conciencia.js';import {cascos} from './cascos.js';
 import {tocar} from './tocar.js';
 import {clima} from './clima.js';
 import {ayudante} from './ayudante.js';
@@ -99,8 +99,8 @@ let sectores=[],terrainMesh=null, orthoTexture=null, terrainGrid=null, terrainMi
 let nivel=null,libreDe=null,piso=null,borde=null;
 /* La Playita y su lago: sector propio al este del pueblo, que se carga al acercarse */
 const laguna=lago(THREE,{escena:scene,luz,cielo:luz.cielo,base:(x,z)=>nivel?nivel.altura(x,z):alturaCruda(x,z),ancho:()=>TW,fondo:()=>TD,minimo:()=>terrainMin,alCargar:alLlegarAlLago});
-async function alLlegarAlLago(D,L){const vias=D.vias.filter(v=>v.points.length>1&&v.points.some(p=>L.dentro(p[0],p[1])));roadData.push(...vias);if(nodes){buildGraph();if(walking){path=[];cur=Math.max(0,nearest(muñeco.yo.x,muñeco.yo.z).i)}}
- const casas=D.edificios.filter(b=>b.points&&b.points.length>2&&b.points.every(p=>L.dentro(p[0],p[1])));if(casas.length){const r=casasCabildo(casas,heightAt,()=>false,vias,censo,false);if(r.locales.length)tiendasLago=locales(THREE,{escena:scene,lista:r.locales,luz});levantar(r.capas,r.rangos,laguna.grupo);for(const[k,l]of r.cerca)(murosCerca.get(k)||murosCerca.set(k,[]).get(k)).push(...l);for(const b of casas)byId.set(b.id,b);listaEdificios.push(...casas);muñeco.renovar();if(libreDe){const a=libreDe,b=paredes(casas,nivel);libreDe=(...p)=>a(...p)&&b(...p)}}
+let tapiasV=[];async function alLlegarAlLago(D,L){const vias=D.vias.filter(v=>v.points.length>1&&v.points.some(p=>L.dentro(p[0],p[1])));roadData.push(...vias);if(nodes){buildGraph();if(walking){path=[];cur=Math.max(0,nearest(muñeco.yo.x,muñeco.yo.z).i)}}
+ const casas=D.edificios.filter(b=>b.points&&b.points.length>2&&b.points.every(p=>L.dentro(p[0],p[1])));marcaChalets(casas,D);if(casas.length){const r=casasCabildo(casas,heightAt,()=>false,vias,censo,false);if(r.locales.length)tiendasLago=locales(THREE,{escena:scene,lista:r.locales,luz});levantar(r.capas,r.rangos,laguna.grupo);const ch=chalets({casas,D,vias,heightAt});levantar(ch.capas,ch.rangos,laguna.grupo);{const a=aguaPiscinas(THREE,ch.piscinas);if(a)laguna.grupo.add(a);laguna.grupo.add(letreros(THREE,ch.letreros));sitiosV.push({hechos:{},puestos:ch.puestos,cuadro(){}})}tapiasV=ch.solidos;for(const[k,l]of r.cerca)(murosCerca.get(k)||murosCerca.set(k,[]).get(k)).push(...l);for(const b of casas)byId.set(b.id,b);listaEdificios.push(...casas,...tapiasV);muñeco.renovar();if(libreDe){const a=libreDe,b=paredes(casas.concat(tapiasV),nivel);libreDe=(...p)=>a(...p)&&b(...p)}}
  arbolado.plantar(lejosDeCasas(D.arboles.filter(t=>L.dentro(t[0],t[1])&&L.orilla(t[0],t[1])<-2.5&&L.arena(t[0],t[1])<-1&&!vias.some(v=>v.points.some((a,i)=>{const b=v.points[i+1];if(!b)return false;const dx=b[0]-a[0],dz=b[1]-a[1],k=Math.max(0,Math.min(1,((t[0]-a[0])*dx+(t[1]-a[1])*dz)/(dx*dx+dz*dz||1)));return Math.hypot(t[0]-a[0]-dx*k,t[1]-a[1]-dz*k)<3.4}))),casas));
  const suyos=sitiosLago.filter(q=>L.dentro(q.c[0],q.c[1]));if(suyos.length)sitiosV.push(lugares(THREE,mergeGeometries,{escena:scene,heightAt,arbolado,lista:suyos,plan:{gaso:planLugares.gaso.filter(g=>suyos.includes(g.q))},vias,edificios:casas,luz,noches,laguna}));
  playita.instalar(D);if(playita.solidos.length){listaEdificios.push(...playita.solidos);muñeco.renovar();if(libreDe){const a=libreDe,b=paredes(playita.solidos,nivel);libreDe=(...p)=>a(...p)&&b(...p)}}}
