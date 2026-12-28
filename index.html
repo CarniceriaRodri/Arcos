@@ -71,7 +71,7 @@ import {buscador} from './buscador.js';
 import {sanPedro,esSanPedro} from './sanpedro.js';
 import {paseo} from './paseo.js';
 import {cuesta,esDeLaCuesta,CUESTA} from './cuesta.js';
-import {nivelVias,afinarTerreno,alturaPiso} from './vias.js';
+import {nivelVias,afinarTerreno,alturaPiso,bordeVias,glorietas} from './vias.js';
 import {paredes} from './choque.js';
 import {arcosCallejon} from './arcos_calle.js';
 import {vida} from './vida.js';
@@ -96,7 +96,7 @@ noches=luzDeNoche(THREE,{escena:scene,heightAt});noches.ojo=camera.position;cons
 espejos=reflejos(THREE,{renderer,escena:scene,cielo:luz.cielo,ocultar:()=>[...laguna.laminas,muñeco.actor(),monte&&monte.grupo,...(moverCoches?moverCoches.moviles:[])]});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(16000,11000),new THREE.MeshStandardMaterial({color:0xb8b99a,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-4;ground.receiveShadow=true;scene.add(ground);
 let sectores=[],terrainMesh=null, orthoTexture=null, terrainGrid=null, terrainMin=0, TW=3558, TD=3330;
-let nivel=null,libreDe=null,piso=null;
+let nivel=null,libreDe=null,piso=null,borde=null;
 /* La Playita y su lago: sector propio al este del pueblo, que se carga al acercarse */
 const laguna=lago(THREE,{escena:scene,luz,cielo:luz.cielo,base:(x,z)=>nivel?nivel.altura(x,z):alturaCruda(x,z),ancho:()=>TW,fondo:()=>TD,minimo:()=>terrainMin,alCargar:alLlegarAlLago});
 async function alLlegarAlLago(D,L){const vias=D.vias.filter(v=>v.points.length>1&&v.points.some(p=>L.dentro(p[0],p[1])));roadData.push(...vias);if(nodes){buildGraph();if(walking){path=[];cur=Math.max(0,nearest(muñeco.yo.x,muñeco.yo.z).i)}}
@@ -121,8 +121,8 @@ function applyTerrain(grid){
  geo.computeVertexNormals();
  terrainMesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0x8a9470}));
  terrainMesh.position.y=0;terrainMesh.receiveShadow=true;scene.add(terrainMesh);ground.position.y=-4;
- nivel=nivelVias(roadData,alturaCruda);piso=alturaPiso(roadData,VIAS,nivel);
- sectores=afinarTerreno(THREE,scene,terrainMesh,nivel,heightAt);
+ nivel=nivelVias(roadData,alturaCruda);borde=bordeVias(roadData,VIAS);{const p=alturaPiso(borde),g=glorietas(THREE,scene,roadData,VIAS,heightAt);piso=(x,z)=>g(x,z)??p(x,z);const b0=borde;borde=(x,z)=>g(x,z)===null?b0(x,z):-9}
+ sectores=afinarTerreno(THREE,scene,terrainMesh,nivel,heightAt,borde);
  if(grid.ortho){new THREE.TextureLoader().load(grid.ortho,tex=>{tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();terrainMesh.material.map=tex;terrainMesh.material.color.set(0xffffff);terrainMesh.material.needsUpdate=true;});}
 }
 function applyOrtho(path){
@@ -434,7 +434,7 @@ function setWalking(on,punto){if(!on&&rela.activa)rela.cierra();
     alSubir:y=>{walkYaw=y;mira=0;marcha=0;path=[];arrows.clear();muñeco.terminar();document.querySelector('#help').textContent='Desliza arriba para acelerar, abajo para frenar · a los lados para girar'},
     alBajar:y=>{walkYaw=y;mira=0;marcha=0;muñeco.empezar(muñeco.yo.x,muñeco.yo.z,y);parar()}});
    mimo=mimos(THREE,{escena:scene,gente,heightAt:pisa,libre:libreDe,yo:muñeco.yo,activo:()=>walking&&!monte.activo,
-    alMimar:y=>{const q=gente.mascota(muñeco.yo.x,muñeco.yo.z,4);audio.animal(q&&q.nombre);marcha=0;path=[];arrows.clear();walkYaw=y;mira=1.15;sinMirar=0;walkPitch=-.2;muñeco.agachar(3.8)},decir:t=>document.querySelector('#help').textContent=t})}if(moverCoches)moverCoches.calle(a.name,a.x,a.z);streetName();
+    alMimar:y=>{const q=gente.mascota(muñeco.yo.x,muñeco.yo.z,4);audio.animal(q&&q.nombre);marcha=0;path=[];arrows.clear();walkYaw=y;mira=1.15;sinMirar=0;walkPitch=-.2;muñeco.agachar(3.8)},rumbo:()=>walkYaw,alJugar:(k,q)=>{const h=vPersona();if(k==='lanza'){toca.haz({pose:'lanza',s:1.3});audio.aire&&audio.nota(700,300,.12,.05)}else if(k==='coge')audio.animal(gente.mascota(muñeco.yo.x,muñeco.yo.z,30)?.nombre);else if(q)audio.animal(q.nombre)},decir:t=>document.querySelector('#help').textContent=t})}if(moverCoches)moverCoches.calle(a.name,a.x,a.z);streetName();
  }else{
   walking=false;path=[];arrows.clear();muñeco.terminar();controls.enabled=true;camera.fov=48;camera.position.copy(saved.pos);controls.target.copy(saved.target);
   document.querySelector('#help').textContent='Arrastra para girar · Pellizca para acercar · En ordenador: ratón y rueda';controls.update();

@@ -125,5 +125,5 @@ export function rugoso(THREE,mat,tipo){
  mat.customProgramCacheKey=()=>'ruido-'+tipo;mat.needsUpdate=true;return mat}
 /* aplica el ruido a lo que esté fijo: ni personas, ni vehículos, ni fotos, ni rótulos */
 export function envejecer(THREE,raiz,tipo,hondo=true){
- const ver=o=>{if(o.isMesh&&!o.isInstancedMesh&&o.material&&!Array.isArray(o.material)&&!o.material.transparent&&!o.material.alphaTest&&o.geometry.type!=='PlaneGeometry'){rugoso(THREE,o.material,tipo);o.receiveShadow=true;if(tipo==='casa')o.castShadow=true}if(hondo)for(const h of o.children)ver(h)};
+ const ver=o=>{if(o.isMesh&&!o.isInstancedMesh&&o.material&&!Array.isArray(o.material)&&!o.material.transparent&&!o.material.alphaTest&&o.geometry.type!=='PlaneGeometry'){rugoso(THREE,o.material,o.userData.isleta?'suelo':tipo);o.receiveShadow=true;if(tipo==='casa'&&!o.userData.isleta)o.castShadow=true}if(hondo)for(const h of o.children)ver(h)};
  if(hondo)ver(raiz);else for(const h of raiz.children)ver(h)}
