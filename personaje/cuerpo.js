@@ -10,7 +10,7 @@ export const base=s=>memo[s]||(memo[s]=abrir('base_'+s+'.bin').then(j=>{const n=
  const W=new Float32Array(n*4);for(let i=0;i<n*4;i++)W[i]=j.sw[i]/255;const pesa=(i,...h)=>{let t=0;for(let k=0;k<4;k++)if(h.includes(j.si[i*4+k]))t+=W[i*4+k];return t};
  const J=j.reposo.map(r=>r.slice(0,3)),B={s,j,n,P,N,uv,W,si:j.si,ix:j.ix,parte:j.parte,tipo:j.tipo,J,pesa};
  /* vértices repetidos en las costuras: comparten normal */
- const m=new Map();B.sol=new Uint16Array(n);for(let i=0;i<n;i++){const k=Math.round(P[i*3]*4e3)+','+Math.round(P[i*3+1]*4e3)+','+Math.round(P[i*3+2]*4e3)+','+j.tipo[i];if(!m.has(k))m.set(k,i);B.sol[i]=m.get(k)}
+ const m=new Map();B.sol=new Uint16Array(n);for(let i=0;i<n;i++){const k=Math.round(P[i*3]*4e3)+','+Math.round(P[i*3+1]*4e3)+','+Math.round(P[i*3+2]*4e3)+','+(j.tipo[i]===3?0:j.tipo[i]);if(!m.has(k))m.set(k,i);B.sol[i]=m.get(k)}
  B.wCab=new Float32Array(n);B.wTor=new Float32Array(n);B.wBra=new Float32Array(n);B.wPie=new Float32Array(n);for(let i=0;i<n;i++){B.wCab[i]=pesa(i,5,6);B.wTor[i]=pesa(i,0,1,2,3,4)+.6*pesa(i,7,15);B.wBra[i]=pesa(i,8,9,10,16,17,18);B.wPie[i]=pesa(i,11,12,13,14,19,20,21,22)}
  /* a lo largo del brazo: 0 hombro, 1 codo, 2 muñeca; de la pierna: 0 ingle, 1 rodilla, 2 tobillo */
  B.tBra=new Float32Array(n).fill(-1);B.tPie=new Float32Array(n).fill(-1);const lo=(i,a,b)=>{const A=J[a],E=J[b],d=[0,1,2].map(k=>E[k]-A[k]);return((P[i*3]-A[0])*d[0]+(P[i*3+1]-A[1])*d[1]+(P[i*3+2]-A[2])*d[2])/(d[0]*d[0]+d[1]*d[1]+d[2]*d[2])};

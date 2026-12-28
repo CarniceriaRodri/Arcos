@@ -47,6 +47,7 @@ import {estaciones} from './estaciones.js';
 import {arboles} from './arboles.js';
 import {caida,traspie} from './caida.js';
 import {humano} from './humano.js';
+import {relaciones} from './relaciones.js';
 import {LUCES} from './noche.js';
 import {visor} from './visor.js';
 import {calidad} from './calidad.js';
@@ -413,7 +414,7 @@ function calleActual(dt){if(!walking){if(rotuloAntes!==null){status.textContent=
  const{x,z}=muñeco.yo;let nombre='',mejor=12;for(const r of roadData){if(!r.name)continue;const P=r.points;for(let s=0;s<P.length-1;s++){const[a,b]=P[s],[c,d]=P[s+1],dx=c-a,dz=d-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1))),e=Math.hypot(x-a-dx*t,z-b-dz*t);if(e<mejor){mejor=e;nombre=r.name}}}
  const texto='📍 '+(nombre||(laguna.listo&&laguna.dentro(x,z)?'La Playita · Lago de Arcos':'Calle sin nombre'));if(status.textContent!==texto)status.textContent=texto}
 function go(list){if(!list.length)return;if(typeof list[0]==='number')chosen='';path=list;arrows.clear()}
-function setWalking(on,punto){
+function setWalking(on,punto){if(!on&&rela.activa)rela.cierra();
  if(on===walking)return;
  if(!on&&monte)monte.bajar(true);if(!on&&gente)gente.ocultar();mira=0;walkPitch=0;
  camera.far=on?1200:6000;scene.fog.near=on?300:1400;scene.fog.far=on?1150:4200;
@@ -583,22 +584,27 @@ volar=buscador(THREE,{escena:scene,camara:camera,controles:controls,heightAt,fig
  mirar:yaw=>{walkYaw=yaw;showArrows()}});
 /* entrar en las casas: aparece el botón cuando hay una fachada delante */
 const tipoYo=Object.assign(()=>muñeco.quien(),{cambia(){const t=muñeco.tipo==='hombre'?'mujer':'hombre';muñeco.elegir(t);return t},armario(){if(muñeco.tipo!=='mio')return false;creador(null,'ropa');return true}});
+/* relaciones con los vecinos que pasean */
+const rela=relaciones(THREE,{escena:scene,gente:()=>gente,yo:()=>muñeco.yo,audio,ficha:()=>muñeco.ficha(),propio:()=>muñeco.tipo==='mio'||muñeco.tipo==='bmio',actor:{humano:vPersona,tipo:()=>muñeco.tipo.replace(/^b1$/,'hombre').replace(/^b2$/,'mujer')},heightAt:(x,z)=>pisa(x,z),libreHasta:(...p)=>muñeco.limitar(...p),alEmpezar(y){marcha=0;giro=0;path=[];arrows.clear();walkYaw=y;mira=0},invitarACasa(q){casa.trae=q;aMiCasa()},decir:t=>{document.querySelector('#help').textContent=t}});
 /* creador de personajes: se descarga solo cuando se abre */
 let crea=null,creando=null;const creador=(p,donde)=>(creando||(creando=import('./personaje/editor.js'))).then(m=>{crea=crea||m.editor({THREE,renderer,audio,alCerrar(){luz.ensuciar()},alGuardar(){muñeco.renueva();muñeco.elegir('mio');if(casa.dentro)casa.renuevaYo();luz.ensuciar()}});crea.abrir(p,donde)}).catch(e=>{creando=null;console.error('creador',e);document.querySelector('#help').textContent='No se ha podido abrir el creador: revisa la conexión'});
-const casa=casas({THREE,renderer,escena:scene,camara:camera,altura:pisa,luz,LUCES,audio,humano,tipo:tipoYo,ocupado:(x,z)=>muñeco.dentro(x,z),edificios:()=>listaEdificios,alSalir:p=>{if(!p)return;const yo=muñeco.yo;/* sale unos pasos a la calle, de espaldas a la puerta */let k=2.6;while(k>.2&&[.35,.7,1].some(f=>muñeco.dentro(p.x+Math.sin(p.yaw)*k*f,p.z+Math.cos(p.yaw)*k*f)))k-=.3;yo.x=p.x+Math.sin(p.yaw)*k;yo.z=p.z+Math.cos(p.yaw)*k;walkYaw=p.yaw;mira=0;luz.ensuciar()}});window.casa=casa;
+/* enlace «#personaje=…» de otra persona: se abre en el creador y solo se guarda si se quiere */
+const recibe=()=>{const h=location.hash;if(!/personaje=/.test(h))return;try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}import('./personaje/datos.js').then(D=>{const p=D.lee(h);if(p)creador(p);else document.querySelector('#help').textContent='Ese enlace de personaje está incompleto o no es válido'}).catch(()=>{})};
+addEventListener('hashchange',recibe);if(/personaje=/.test(location.hash)){const t=setInterval(()=>{if(!document.querySelector('#carga')){clearInterval(t);recibe()}},300)}
+const casa=casas({THREE,renderer,escena:scene,camara:camera,altura:pisa,luz,LUCES,audio,humano,tipo:tipoYo,ocupado:(x,z)=>muñeco.dentro(x,z),edificios:()=>listaEdificios,relaciones:()=>rela,alSalir:p=>{if(!p)return;const yo=muñeco.yo;/* sale unos pasos a la calle, de espaldas a la puerta */let k=2.6;while(k>.2&&[.35,.7,1].some(f=>muñeco.dentro(p.x+Math.sin(p.yaw)*k*f,p.z+Math.cos(p.yaw)*k*f)))k-=.3;yo.x=p.x+Math.sin(p.yaw)*k;yo.z=p.z+Math.cos(p.yaw)*k;walkYaw=p.yaw;mira=0;luz.ensuciar()}});window.casa=casa;
 const estacion=estaciones(THREE,{escena:scene,arbolado});
 const agua=lluvia(THREE,{escena:scene,luz,audio,destello:k=>{luz.destello(k);casa.destello(k)}});
 const playita=playa(THREE,mergeGeometries,{escena:scene,lago:laguna,luz,estacion,humano,audio,yo:()=>muñeco.yo,personaje:muñeco});muñeco.postura=playita.postura;muñeco.sinPaso=()=>playita.nadando||!!playita.haciendo;
 const bAccion=document.createElement('button');bAccion.id='accion';document.body.append(bAccion);let accionQ=null;bAccion.onclick=()=>{if(accionQ){marcha=0;accionQ.f();accionQ=null;puertaT=0}};
 const irALaPlayita=()=>laguna.cargar().then(()=>{const c=playita.centro;if(!c)return{};const g=Math.atan2(laguna.orilla(c.x+3,c.z)-laguna.orilla(c.x-3,c.z),laguna.orilla(c.x,c.z+3)-laguna.orilla(c.x,c.z-3)),x=c.x-Math.sin(g)*13,z=c.z-Math.cos(g)*13;return{x,z,yaw:g,exacto(){muñeco.yo.x=x;muñeco.yo.z=z;walkYaw=g;cur=Math.max(0,nearest(x,z).i)}}});
 const bEntrar=document.createElement('button');bEntrar.id='entrar';bEntrar.textContent='🚪 Entrar';document.body.append(bEntrar);let puertaT=0,puertaQ=null;
-function puertas(dt){puertaT-=dt;if(puertaT>0)return;puertaT=.25;const yo=muñeco.yo;puertaQ=monte&&monte.activo?null:casa.delante(yo.x,yo.z,walkYaw);bEntrar.classList.toggle('hay',!!puertaQ);accionQ=puertaQ||(monte&&monte.activo)?null:playita.accion();if(accionQ)bAccion.textContent=accionQ.t;bAccion.classList.toggle('hay',!!accionQ)}
+function puertas(dt){puertaT-=dt;if(puertaT>0)return;puertaT=.25;const yo=muñeco.yo;puertaQ=monte&&monte.activo?null:casa.delante(yo.x,yo.z,walkYaw);bEntrar.classList.toggle('hay',!!puertaQ);accionQ=puertaQ||(monte&&monte.activo)?null:playita.accion()||(gente?rela.cerca(yo,walkYaw):null);if(rela.activa&&(marcha||path.length))rela.adios();if(accionQ)bAccion.textContent=accionQ.t;bAccion.classList.toggle('hay',!!accionQ)}
 bEntrar.onclick=()=>{if(puertaQ&&!casa.dentro)casa.entrar(puertaQ,{x:muñeco.yo.x,z:muñeco.yo.z,yaw:walkYaw})};
 /* volver a la casa propia desde cualquier sitio; si aún no hay, a una del casco */
 function aMiCasa(){if(casa.dentro)casa.salir();const c=casa.datos.casa;let b=c&&listaEdificios.find(e=>String(e.id)===c.id),x,z,yaw,q=null;if(b){x=c.x;z=c.z;yaw=c.yaw;q=casa.delante(x,z,yaw)}
  if(!q)busca:for(let r=0;r<160;r+=6)for(let k=0;k<12;k++){const a=k*Math.PI/6,px=235+Math.sin(a)*r,pz=470+Math.cos(a)*r;if(muñeco.dentro(px,pz))continue;for(let g=0;g<6.2;g+=.8){q=casa.delante(px,pz,g);if(q&&(q.b.floors||1)<=3){x=px;z=pz;yaw=g;break busca}q=null}}
  if(!q)return;const va=()=>{muñeco.yo.x=x;muñeco.yo.z=z;walkYaw=yaw;casa.entrar(q,{x,z,yaw})};if(!walking){controls.target.set(x,heightAt(x,z),z);setWalking(true);setTimeout(va,60)}else va()}
-menu({crear:creador,crea:()=>crea,ficha:()=>muñeco.ficha(),usa(id){try{const m=JSON.parse(localStorage.getItem('arcos-personajes'));m.actual=id;localStorage.setItem('arcos-personajes',JSON.stringify(m))}catch(e){}muñeco.renueva();muñeco.elegir('mio');if(casa.dentro)casa.renuevaYo()},miCasa:aMiCasa,casa,luz,estacion,horas:luz.horas,audio,personaje:()=>muñeco.tipo,elegir:t=>{muñeco.elegir(t);if(casa.dentro)casa.renuevaYo()},paseando:()=>walking,salirPaseo:()=>setWalking(false),calidad:ajuste,recuperar:()=>document.querySelector('#recupera').click(),estado:()=>rotuloAntes||status.textContent});
+menu({hablando:()=>rela.activa,finCharla:()=>rela.adios(),crear:creador,crea:()=>crea,ficha:()=>muñeco.ficha(),usa(id){try{const m=JSON.parse(localStorage.getItem('arcos-personajes'));m.actual=id;localStorage.setItem('arcos-personajes',JSON.stringify(m))}catch(e){}muñeco.renueva();muñeco.elegir('mio');if(casa.dentro)casa.renuevaYo()},miCasa:aMiCasa,casa,luz,estacion,horas:luz.horas,audio,personaje:()=>muñeco.tipo,elegir:t=>{muñeco.elegir(t);if(casa.dentro)casa.renuevaYo()},paseando:()=>walking,salirPaseo:()=>setWalking(false),calidad:ajuste,recuperar:()=>document.querySelector('#recupera').click(),estado:()=>rotuloAntes||status.textContent});
 document.querySelector('#photos').onclick=()=>panel.classList.toggle('open');
 document.querySelector('#closePhotos').onclick=()=>panel.classList.remove('open');
 fetch('./data/photos.json').then(r=>{if(!r.ok)throw Error('Catálogo aún no publicado');return r.json()}).then(data=>{
@@ -638,7 +644,7 @@ function animate(t=0){requestAnimationFrame(animate);if(document.body.classList.
  if(!(monte&&monte.activo))fisicas(dt);
  if(gente)try{gente.cuadro(dt,yo.x,yo.z)}catch(e){console.error('vida',e)}
  if(monte&&monte.activo)monte.camara(walkYaw,walkPitch,mira);else if(mira){muñeco.cuadro(dt,walkYaw+mira,walkPitch,libre,walkYaw)}else walkYaw=muñeco.cuadro(dt,walkYaw,walkPitch,libre);if(!(monte&&monte.activo))caidas(dt);{const h=vPersona();if(h&&!h.alPisar)h.alPisar=()=>{const y=muñeco.yo;if(!marcha&&!path.length||muñeco.enAire||playita.nadando||playita.haciendo||laguna.agua(y.x,y.z)>.03||(monte&&monte.activo))return;audio.paso(marcha===3?3:marcha===2?2:1,!!piso&&piso(y.x,y.z)<.2,luz.hora==='lluvia')};if(h)h.suelo=muñeco.enAire||playita.nadando||playita.haciendo||(monte&&monte.activo)?null:sueloPies}
- if(monte)monte.cuadro();if(mimo)mimo.cuadro(dt);sonar(dt);puertas(dt);
+ if(monte)monte.cuadro();if(mimo)mimo.cuadro(dt);if(gente){rela.cuadro(dt,camera);rela.camara(camera,dt)}sonar(dt);puertas(dt);
  }else{controls.update();const gh=heightAt(camera.position.x,camera.position.z)+4;if(camera.position.y<gh)camera.position.y=gh;const tj=muñeco.techo(camera.position.x,camera.position.z);if(tj!==null&&camera.position.y<tj+2)camera.position.y=tj+2;const th=heightAt(controls.target.x,controls.target.z);if(controls.target.y<th)controls.target.y=th;}
  luz.pies(yo&&!(monte&&monte.activo)?yo:null,pisa);if(walking)espejos.cuadro(t,dt,ojoEspejo.set(yo.x,pisa(yo.x,yo.z)+.42+1.7,yo.z));else if(espejos.listo)espejos.apagar();noches.cuadro(t,yo,yo&&moverCoches&&(luz.noche||luz.hora==='lluvia')?moverCoches.faros():[],monte&&monte.activo?monte.faro(pisa):null);mirador.cuadro(t,camera.position,walking,ajuste.nivel===0);{const q=walking?yo:controls.target;laguna.cuadro(dt,q.x,q.z,ajuste.nivel);for(const s of sitiosV)s.cuadro(dt);playita.cuadro(dt,walking)}agua.cuadro(dt,camera,!walking?0:monte&&monte.activo&&monte.dentro&&monte.clase==='coche'?2:1,ajuste.nivel);arbolado.cuadro(dt,camera);estacion.cuadro(dt,camera,walking&&!(monte&&monte.activo&&monte.dentro&&monte.clase==='coche'),luz.noche?.3:luz.hora==='lluvia'?.6:1);renderer.render(scene,camera);if(walking){rincones.pintar(t);if(rincones.activa)estela.pintar(dt,monte&&monte.activo?monte.velocidad:0)}}animate();
 </script></body></html>

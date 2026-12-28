@@ -108,7 +108,7 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
  /* personas de verdad: llegan de una en una después de empezar y sustituyen a los muñecos sencillos */
  const cambiarMalla=(g,otra)=>g.mallas.forEach((m,k)=>{m.geometry=otra[k].g});
  (async()=>{const peatones=agentes.filter(a=>a.g.clase==='gente'),ids=['h1','h3','m2','m3','m1','n1','h2','h4','n2'];
-  const traer=async(q,id)=>{try{const f=await humano(THREE,id);f.grupo.visible=false;escena.add(f.grupo);q.figura=f;q.talla=1}catch(e){console.warn('persona',id,e)}await new Promise(r=>setTimeout(r,120))};
+  const traer=async(q,id)=>{try{const f=await humano(THREE,id);f.grupo.visible=false;escena.add(f.grupo);q.figura=f;q.persona=id;q.talla=1}catch(e){console.warn('persona',id,e)}await new Promise(r=>setTimeout(r,120))};
   for(const[i,q]of peatones.entries())await traer(q,ids[i%ids.length]);await traer(piloto,'h5');
   for(const[i,q]of agentes.filter(a=>a.nombre==='el perrito').entries())try{const f=await perro(THREE,'p'+(i+1));f.grupo.visible=false;escena.add(f.grupo);q.figura=f;q.talla=1}catch(e){console.warn('perro',e)}
   for(const[q,id,clase,sola]of[[laMoto,'h5','moto',gSola.piezas],[laBici,'m4','bici',bici('#2e7d5b','mujer',false)]])try{const f=await jineteReal(THREE,id,clase,q.color);f.grupo.visible=false;escena.add(f.grupo);cambiarMalla(q.g,sola);q.jinete=f}catch(e){console.warn('jinete',e)}
@@ -162,7 +162,7 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
   o.updateMatrix();
   if(fig){const G=fig.grupo,lejos=centro?Math.hypot(q.x-ojo.x,q.z-ojo.z):0;G.visible=lejos<95&&!(q.jinete&&q.aparcada!==undefined);G.position.copy(o.position);G.quaternion.copy(o.quaternion);
    /* de lejos se mueven menos veces por segundo, y detrás de la cámara nada */
-   if(q.figura){q.dtf=(q.dtf||0)+paso;fig.suelo=lejos<16&&!q.nombre?suelo:null;fig.charla=!!q.quieto&&(!!q.junto||agentes.some(a=>a.junto===q));if(G.visible&&(lejos<22||T_||(q.vez=(q.vez||0)+1)%3===0)){fig.animar(Math.min(.12,q.dtf),q.quieto||q.caida>0?0:q===piloto?1.3:q.vel*1.15,null);q.dtf=0}
+   if(q.figura){q.dtf=(q.dtf||0)+paso;fig.suelo=lejos<16&&!q.nombre?suelo:null;fig.charla=q.hablando?!!q.hablando.voz:!!q.quieto&&(!!q.junto||agentes.some(a=>a.junto===q));if(G.visible&&(lejos<22||T_||(q.vez=(q.vez||0)+1)%3===0)){fig.animar(Math.min(.12,q.dtf),q.quieto||q.caida>0?0:q===piloto?1.3:q.vel*1.15,null);q.dtf=0}
     /* al caer: brazos por delante y piernas encogidas; al levantarse, apoya las manos y se incorpora */
     if(q.tapa>0){q.tapa-=paso;const M=fig.manos;M.R=(q.vm||(q.vm=new THREE.Vector3())).set(-.03,1.6*(fig.alto/1.75),.24);fig.cabeceo=.35;if(q.tapa<=0){M.R=null;fig.cabeceo=0}}if(q.paso_>0&&fig.partes)traspie(fig.partes,1-Math.max(0,q.paso_),q.ex,q.ez,q.yaw,q.i);if(q.caida>0&&!T_&&fig.partes){const M=fig.partes,sube=Math.max(0,1-Math.abs(q.caida-.5)*2),k=Math.max(0,tumbado*(1-sube)),l=q.i%2?1:-1;M.brazos.forEach((e,i)=>{e.rotation.x=-1.3*k-.7*sube;e.rotation.z=(i?1:-1)*(.75*k)});M.codos.forEach(e=>e.rotation.x=-.7*k-.3*sube);M.piernas.forEach((e,i)=>e.rotation.x=-(i?.75:.3)*k-(i?1.35:.5)*sube);M.rodillas.forEach((e,i)=>e.rotation.x=(i?1.0:.45)*k+(i?1.5:1.7)*sube);M.cuerpo.rotation.x=.5*sube;M.cuerpo.position.y=-.38*sube}
     g.mallas.forEach(m=>m.setMatrixAt(q.i,cero));return}}
@@ -190,6 +190,8 @@ if(!centro||Math.hypot(x-centro.x,z-centro.z)>15){const primera=!centro;buscar(x
      /* caído: manda el cuerpo articulado hasta que se pone de pie; luego se sacude y vuelve poco a poco a su camino */
      if(q.trapo&&q.trapo.activa){if(q.fuera||!q.figura){q.trapo.parar();q.caida=0}else{const fin=q.trapo.cuadro(dt);q.x=q.trapo.x;q.z=q.trapo.z;q.quieto=true;if(q.trapo.fase!=='cae')q.yaw=q.trapo.yaw;if(fin){q.caida=0;q.sacude=1.7;q.vuelve=[q.x,q.z]}pintar(q);continue}}
      if(q.sacude>0){q.sacude-=dt;const M=q.figura.manos,s=Math.sin(q.sacude*17)*.07;M.R=(Vr[0]||=new THREE.Vector3()).set(-.17,.78+s,.17);M.L=(Vr[1]||=new THREE.Vector3()).set(.17,.78-s,.17);q.figura.cabeceo=.5;if(q.sacude<=0){M.R=M.L=null;q.figura.cabeceo=0}q.quieto=true;q.x=q.vuelve[0];q.z=q.vuelve[1];pintar(q);continue}
+     /* parado hablando: mira a quien tiene delante */
+     if(q.hablando&&q.v&&!(q.caida>0)&&!(q.prisa>0)&&!(q.paso_>0)&&!(q.golpe>0)){const c=q.hablando.con,ox=c==='yo'?x:c.x,oz=c==='yo'?z:c.z,d=Math.atan2(ox-q.x,oz-q.z)-(q.yaw||0);q.yaw=(q.yaw||0)+Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*5);q.quieto=true;q.espera=0;pintar(q);continue}
      if(q.junto){/* los acompañantes siguen a su pareja; si están en el suelo, se quedan donde cayeron (sin recorrido propio) */const l=q.junto;if(q.caida>0){}else if(!l.v){q.v=null}else{q.v=l.v;q.yaw=l.yaw;const px=l.x+Math.cos(l.yaw)*q.sep,pz=l.z-Math.sin(l.yaw)*q.sep,ok=!libre||libre(l.x,l.z,px,pz);q.x=ok?px:l.x-Math.sin(l.yaw)*q.sep;q.z=ok?pz:l.z-Math.cos(l.yaw)*q.sep;q.quieto=l.quieto}}
      else{if(q.prisa>0){q.calma??=q.vel;q.vel=q.calma*2.1;q.prisa-=dt;if(q.prisa<=0)q.vel=q.calma}
       if(!q.v||(Math.hypot(q.x-x,q.z-z)>90&&!seVe(x,z,q.x,q.z))){if(!q.fuera||!q.rodado){if(colocar(q,x,z)){q.parar=false;q.aparcada=undefined;if(!q.zona)avanzar(q,0)}}else if(colocar(q,x,z))q.fuera=false;if(!q.v){pintar(q);continue}}
@@ -223,6 +225,7 @@ if(!centro||Math.hypot(x-centro.x,z-centro.z)>15){const primera=!centro;buscar(x
   apartar(x,z,ux,uz){let n=0;for(const q of this.delante(x,z,ux,uz,17)){if(q.aparcada!==undefined)continue;const lat=(q.x-x)*uz-(q.z-z)*ux||.1,s=Math.sign(lat*(-Math.cos(q.yaw||0)*uz-Math.sin(q.yaw||0)*ux))||1;for(const p of[q,q.junto]){if(!p)continue;if(!p.rodado)p.lado=Math.abs(p.lado)*s;p.prisa=3;p.mimo=null}n++}return n},
   /* luces largas o ráfagas: quien viene de frente se tapa los ojos; quien va de espaldas se vuelve a mirar */
   deslumbrar(x,z,ux,uz){let n=0;for(const q of this.delante(x,z,ux,uz,20)){if(!q.figura||q.nombre||q.rodado||q.tapa>0)continue;if(Math.sin(q.yaw)*ux+Math.cos(q.yaw)*uz<.35){q.tapa=1.8;n++}}return n},
+  /* vecinos a pie con nombre propio */personas(){return agentes.filter(q=>q.persona&&q.v&&!q.fuera&&!q.rodado)},
   /* ¿hay alguien a pie cerca de ese punto? */
   hayCerca(x,z,r){return agentes.some(q=>q.v&&!q.fuera&&!q.nombre&&!q.rodado&&Math.hypot(q.x-x,q.z-z)<r)},
  /* perro o gato al alcance */
