@@ -48,6 +48,12 @@ jobs:
         run: |
           pip install pillow
           python scripts/colores.py data/map.json
+      - name: Sector de la Playita
+        continue-on-error: true
+        run: python scripts/lago.py
+      - name: Situar los comercios del censo
+        continue-on-error: true
+        run: python scripts/comercios.py
       - name: Crear catálogo fotográfico
         run: python scripts/photos.py
       - name: Preparar sitio
@@ -66,6 +72,7 @@ jobs:
           cp data/facades.json public/data/facades.json
           cp data/fachadas_foto.json public/data/fachadas_foto.json
           cp -r data/texturas public/data/texturas
+          for f in lago.json lago_ficha.json lago.jpg playita.jpg comercios.json; do if [ -f data/$f ]; then cp data/$f public/data/$f; fi; done
           if [ -f data/ortho.jpg ]; then cp data/ortho.jpg public/data/ortho.jpg; fi
           cp README.md public/README.md
       - uses: actions/upload-pages-artifact@v3
