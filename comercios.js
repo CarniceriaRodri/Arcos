@@ -15,6 +15,7 @@ const MARCAS=[
 const FIJOS=[{name:'Mercadona',x:-1202,z:388},{name:'Mercadona',x:1386,z:1127},{name:'Burger King',x:-1116,z:512}];
 /* marquesinas de aparcamiento vistas en sus capturas: centro, largo, ancho y giro */
 const MARQUESINAS=[[-1130,399,56,7,.33],[-1135,423,52,8,.31],[-1115,496,12,5,.3]];
+export const esMarca=n=>MARCAS.some(m=>m.re.test(n));
 export function comercios(THREE,escena,{pois,edificios,vias,heightAt}){
  const lista=(pois||[]).filter(p=>MARCAS.some(m=>m.re.test(p.name))&&!/mercadona|burger\s*king/i.test(p.name)).map(p=>({name:p.name,x:p.x,z:p.z}));
  lista.push(...FIJOS);

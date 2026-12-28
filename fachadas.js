@@ -28,11 +28,12 @@ export function fachadas(THREE,{escena,muros,material,alTerminar}){
      for(const h of H){frente(xi,xd,y,h.y,PIEL,blanco);const a=v.x-h.an/2,b=v.x+h.an/2,t=h.y+h.al;if(h.an<an-.01){frente(xi,a,h.y,t,PIEL,blanco);frente(b,xd,h.y,t,PIEL,blanco)}y=t}
      frente(xi,xd,y,y1,PIEL,blanco)}
     /* zócalo, interrumpido en las puertas */
-    if(zoc){const pu=H.find(h=>h.t===2||h.t===5),z1=v.base+.85,q=PIEL+.025;const zo=(m,n)=>{frente(m,n,w.low,z1,q,zoc);cara(p(m,z1,q),p(n,z1,q),p(n,z1,PIEL),p(m,z1,PIEL),U,zoc)};if(pu){zo(X0,v.x-pu.an/2-(conRecerco?.15:0));zo(v.x+pu.an/2+(conRecerco?.15:0),X1)}else{zo(X0,X1)}}
+    if(zoc){const pu=H.find(h=>h.t===2||h.t===5||h.t===6),z1=v.base+.85,q=PIEL+.025;const zo=(m,n)=>{frente(m,n,w.low,z1,q,zoc);cara(p(m,z1,q),p(n,z1,q),p(n,z1,PIEL),p(m,z1,PIEL),U,zoc)};if(pu){zo(X0,v.x-pu.an/2-(conRecerco?.15:0));zo(v.x+pu.an/2+(conRecerco?.15:0),X1)}else{zo(X0,X1)}}
     for(const h of H){const a=v.x-h.an/2,b=v.x+h.an/2,y0=h.y,t=y0+h.al,m=v.x,z=(s+i*7+h.f*13)%31,FO=.085;
      /* mochetas, dintel y vierteaguas: el grosor del muro */
      cara(p(a,y0,PIEL),p(a,y0,0),p(a,t,0),p(a,t,PIEL),D,blanco);cara(p(b,y0,0),p(b,y0,PIEL),p(b,t,PIEL),p(b,t,0),I,blanco);cara(p(a,t,0),p(b,t,0),p(b,t,PIEL),p(a,t,PIEL),B,blanco);cara(p(a,y0,PIEL),p(b,y0,PIEL),p(b,y0,0),p(a,y0,0),U,alf);
-     if(conRecerco){const q=PIEL+.03;caja(a-.15,a,y0-(h.t===2||h.t===5?0:.02),t+.15,PIEL,q,recerco,false);caja(b,b+.15,y0-(h.t===2||h.t===5?0:.02),t+.15,PIEL,q,recerco,false);caja(a,b,t,t+.15,PIEL,q,recerco);if(casco&&h.t!==5)caja(a-.2,b+.2,t+.15,t+.21,PIEL,PIEL+.09,recerco)}
+     if(conRecerco){const q=PIEL+.03;caja(a-.15,a,y0-(h.t===2||h.t>4?0:.02),t+.15,PIEL,q,recerco,false);caja(b,b+.15,y0-(h.t===2||h.t>4?0:.02),t+.15,PIEL,q,recerco,false);caja(a,b,t,t+.15,PIEL,q,recerco);if(casco&&h.t<5)caja(a-.2,b+.2,t+.15,t+.21,PIEL,PIEL+.09,recerco)}
+     /* local comercial: el escaparate lo pone locales.js */if(h.t===6){frente(a,b,y0,t,.02,col('#20262b'));continue}
      if(h.t===2){/* puerta de tablero con cuarterones, montante y llamador */
       const ct=al2=>y0+al2*h.al,dos=h.an>1.05,g=.045;frente(a,b,y0,t,FO,madera);
       for(const x of[a+g,b-g])caja(x-g,x+g,y0,t,FO,FO+.05,madera,false);caja(a,b,t-.08,t,FO,FO+.05,madera);

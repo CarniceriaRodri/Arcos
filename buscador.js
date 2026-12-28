@@ -1,9 +1,9 @@
 /* Buscador de calles. Al elegir una, un muñeco vuela hasta allí y empieza el paseo a pie. */
-export function buscador(THREE,{escena,camara,controles,heightAt,figura,vias,pasear,paseando,mirar}){
+export function buscador(THREE,{escena,camara,controles,heightAt,figura,vias,comercios,pasear,paseando,mirar}){
  const limpio=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
- const boton=document.createElement('button');boton.id='buscar';boton.textContent='🔎 Buscar calle';boton.style.cssText='position:absolute;left:12px;top:76px;z-index:6';
+ const boton=document.createElement('button');boton.id='buscar';boton.textContent='🔎 Buscar';boton.style.cssText='position:absolute;left:12px;top:76px;z-index:6';
  const panel=document.createElement('div');panel.style.cssText='position:absolute;left:12px;top:172px;width:min(320px,calc(100vw - 24px));max-height:45vh;display:none;flex-direction:column;gap:6px;z-index:7;background:#102635f2;border:1px solid #ffffff44;border-radius:12px;padding:8px';
- const campo=document.createElement('input');campo.type='search';campo.placeholder='Nombre de la calle';campo.style.cssText='font-size:16px;padding:9px;border-radius:8px;border:0;width:100%';
+ const campo=document.createElement('input');campo.type='search';campo.placeholder='Calle o comercio';campo.style.cssText='font-size:16px;padding:9px;border-radius:8px;border:0;width:100%';
  const lista=document.createElement('div');lista.style.cssText='overflow:auto;display:flex;flex-direction:column;gap:4px';
  const cabecera=document.createElement('div');cabecera.style.cssText='display:flex;gap:6px';const cerrar=document.createElement('button');cerrar.textContent='✕';cerrar.title='Cerrar';cerrar.onclick=()=>{panel.style.display='none';campo.blur()};cabecera.append(campo,cerrar);
  panel.append(cabecera,lista);document.body.append(boton,panel);
@@ -14,11 +14,11 @@ export function buscador(THREE,{escena,camara,controles,heightAt,figura,vias,pas
    let resto=L/2,x=v.points[0][0],z=v.points[0][1],yaw=0;for(let i=1;i<v.points.length;i++){const a=v.points[i-1],b=v.points[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
     if(l>=resto&&l>0){x=a[0]+(b[0]-a[0])*resto/l;z=a[1]+(b[1]-a[1])*resto/l;yaw=Math.atan2(b[0]-a[0],b[1]-a[1]);break}resto-=l}
    m.set(v.name,{nombre:v.name,L,x,z,yaw})}
-  return[...m.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'))};
+  const orden=(a,b)=>a.nombre.localeCompare(b.nombre,'es');return[...[...m.values()].sort(orden),...(comercios?comercios():[]).sort(orden)]};
  const filtrar=()=>{if(!calles||!calles.length)calles=indice();const t=limpio(campo.value.trim());lista.textContent='';
-  const hay=calles.filter(c=>limpio(c.nombre).includes(t)).slice(0,40);
-  if(!hay.length){lista.textContent=calles.length?'No encuentro esa calle':'El mapa aún se está cargando';lista.style.color='#fff';return}
-  for(const c of hay){const b=document.createElement('button');b.textContent=c.nombre;b.style.textAlign='left';b.onclick=()=>despegar(c);lista.append(b)}};
+  const hay=calles.filter(c=>limpio(c.nombre+' '+(c.mas||'')).includes(t)).slice(0,40);
+  if(!hay.length){lista.textContent=calles.length?'No encuentro ninguna calle ni comercio con ese nombre':'El mapa aún se está cargando';lista.style.color='#fff';return}
+  for(const c of hay){const b=document.createElement('button');b.textContent=c.mas?'🛍 '+c.nombre+' · '+c.mas:c.nombre;b.style.textAlign='left';b.onclick=()=>despegar(c);lista.append(b)}};
  boton.onclick=()=>{const abrir=panel.style.display==='none';panel.style.display=abrir?'flex':'none';if(abrir){filtrar();campo.focus()}};
  campo.addEventListener('input',filtrar);
  campo.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&lista.firstChild&&lista.firstChild.click)lista.firstChild.click()});

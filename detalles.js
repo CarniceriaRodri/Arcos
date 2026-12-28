@@ -1,5 +1,5 @@
 /* Faroles de forja y macetas con geranios en las fachadas del casco antiguo (decorativos, colocados por código). */
-export function detalles(THREE,mergeGeometries,{escena,vias,heightAt,libre}){
+export function detalles(THREE,mergeGeometries,{escena,vias,heightAt,libre,evita=()=>false}){
  const pieza=(geo,color,x,y,z)=>{let g=geo.index?geo.toNonIndexed():geo;g.translate(x,y,z);const n=g.attributes.position.count,c=new THREE.Color(color),a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b}g.deleteAttribute('uv');g.setAttribute('color',new THREE.BufferAttribute(a,3));return g};
  const caja=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
  /* miran hacia +z (fuera de la pared) */
@@ -14,7 +14,7 @@ export function detalles(THREE,mergeGeometries,{escena,vias,heightAt,libre}){
     /* busca la pared hacia ese lado */
     let w=0;for(let q=1;q<=6;q+=.1)if(!libre(cx+nx*2e3,cz+nz*2e3,cx+nx*q,cz+nz*q)){w=q;break}
     if(!w)continue;const x=cx+nx*(w+.36),z=cz+nz*(w+.36),y=heightAt(cx,cz)+.42,yaw=Math.atan2(-nx,-nz);
-    (n%3===0?faroles:macetas).push([x,n%3===0?y+2.7:y,z,yaw])}}}
+    if(n%3&&evita(x,z))continue;(n%3===0?faroles:macetas).push([x,n%3===0?y+2.7:y,z,yaw])}}}
  const o=new THREE.Object3D(),mat=new THREE.MeshLambertMaterial({vertexColors:true});
  /* por manzanas, para no dibujar lo que no se ve */
  for(const[geo,lista]of[[FAROL,faroles],[MACETA,macetas]]){const zonas=new Map();for(const p of lista){const k=Math.floor(p[0]/150)+','+Math.floor(p[2]/150);(zonas.get(k)||zonas.set(k,[]).get(k)).push(p)}

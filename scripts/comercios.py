@@ -121,6 +121,8 @@ def main():
             usados.add(o[4]); x, z = xy(o[2], o[3])
             if "x" not in c or c["estado"] != "CONFIRMADO":
                 c["x"], c["z"] = x, z; c["estado"] = "CONFIRMADO" if c["via"] else "UBICACIÓN PROBABLE"; c["situado"] = "OpenStreetMap " + o[4]
+        if c.pop("verificar", False) and not o and c.get("x") is not None:
+            c["estado"] = "POR CONFIRMAR"  # solo consta en directorios: se sabe dónde, no si sigue abierto
         lista.append(c)
     for k, t, la, lo, i in puntos:
         if i in usados or k in fuera or any(clave(c["nombre"]) == k for c in lista):
