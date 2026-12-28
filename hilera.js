@@ -1,5 +1,5 @@
 /* Calle Bulería: la hilera del número 14 (blanca, con balcones de forja y tejas) y la de enfrente (crema, con recercados achaflanados).
-   Modeladas a partir de la descripción y los vídeos del propio vecino; ninguna imagen se usa como textura. Medidas aproximadas. */
+   Modeladas a mano a partir de una descripción; ninguna imagen se usa como textura. Medidas aproximadas. */
 const ID='ES.SDGC.BU.',B='blanca',C='crema';
 /* [edificio, estilo, línea de fachada de izquierda a derecha vista desde la calle o al revés: se ordena sola] */
 const FACHADAS=[
