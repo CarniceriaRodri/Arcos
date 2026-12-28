@@ -31,7 +31,7 @@ const llano=s=>(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g
 export const familia=t=>{const a=llano(t.actividad);return FAMILIAS.find(f=>f[0].test(a))||FAMILIAS.find(f=>f[0].test(llano(t.nombre)))||DEFECTO};
 const RELOJ={amanecer:8.3,mediodia:12.8,lluvia:18,tarde:19.2,noche:22.4};
 /* horario: el suyo si consta en OpenStreetMap; si no, el corriente de su ramo */
-export function abierto(t,hora){const h=RELOJ[hora]||12,m=[...((t.horario||'').split(';')[0]).matchAll(/(\d\d?):(\d\d)\s*-\s*(\d\d?):(\d\d)/g)].map(q=>[+q[1]+q[2]/60,(+q[3]+q[4]/60)||24]).map(([a,b])=>[a,b<=a?b+24:b]);return(m.length?m:/24\/7/.test(t.horario||'')?[[0,25]]:familia(t)[4]).some(([a,b])=>h>=a&&h<b)}
+export function abierto(t,hora){const h=RELOJ[hora]||12,m=[...((t.horario||'').split(';')[0]).matchAll(/(\d\d?):(\d\d)\s*[-–]\s*(\d\d?):(\d\d)/g)].map(q=>[+q[1]+q[2]/60,(+q[3]+q[4]/60)||24]).map(([a,b])=>[a,b<=a?b+24:b]);return(m.length?m:/24\/7/.test(t.horario||'')?[[0,25]]:familia(t)[4]).some(([a,b])=>h>=a&&h<b)}
 const claro=h=>{const n=parseInt(h.slice(1),16);return(n>>16&255)*.3+(n>>8&255)*.59+(n&255)*.11>140};
 const semilla=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)>>>1;
 /* 16 viñetas de 256 px: la puerta de cristal y quince escaparates */

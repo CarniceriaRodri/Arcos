@@ -135,6 +135,8 @@ def main():
         if i in usados or k in fuera or any(clave(c["nombre"]) == k for c in lista):
             continue
         x, z = xy(la, lo); act = next((t[q] for q in ("shop", "craft", "healthcare", "amenity", "tourism", "leisure", "office") if t.get(q)), "")
+        if act in ("pharmacy", "chemist") and any("x" in c and c["actividad"] == "farmacia" and math.hypot(c["x"] - x, c["z"] - z) < 45 for c in lista):
+            continue  # la misma farmacia, con otro nombre en el mapa
         cerrado = any(q.startswith(("disused", "abandoned", "was:")) for q in t)
         lista.append(dict(id="osm-" + i.replace("/", "-"), nombre=t["name"], actividad=act, via=t.get("addr:street", ""), numero=t.get("addr:housenumber", ""), zona="", fuente="OpenStreetMap",
                           fuente_direccion="OpenStreetMap", estado="POSIBLEMENTE CERRADO" if cerrado else "UBICACIÓN PROBABLE", situado="OpenStreetMap " + i, x=x, z=z, horario=t.get("opening_hours", "")))

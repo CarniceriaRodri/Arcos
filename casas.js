@@ -65,8 +65,8 @@ export function casasCabildo(buildings,heightAt,omitir,vias,tiendas=[],plaza_=tr
   const u0=Math.min(...U),u1=Math.max(...U),v0=Math.min(...V),v1=Math.max(...V),W=u1-u0,D=v1-v0;
   const casco=esCasco(cx,cz);
   const inclinado=!plaza&&Math.abs(area/2)/(W*D)>.84&&Math.min(W,D)<13&&(b.lidar&&b.tejado?b.tejado==='inclinado':r(3)<.42);
-  const anexo=b.floors===0,nave=anexo||!plaza&&lejos&&Math.abs(area/2)>650&&h<13;
-  const alero=inclinado?top:top+(nave?.25:.85);
+  const anexo=b.floors===0,nave=anexo||!plaza&&lejos&&!b.oficial&&Math.abs(area/2)>650&&h<13;
+  const alero=inclinado?top:top+(nave?.25:b.oficial?.5:.85);
   /* muros con huecos: los que dan a una calle; si ninguno da, solo el más largo */
   const fachadas=new Set(vias&&vias.length?muros.filter(daACalle):muros);
   if(!fachadas.size)fachadas.add(g);
