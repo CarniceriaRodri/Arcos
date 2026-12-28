@@ -16,7 +16,7 @@ export function mimos(THREE,{escena,gente,heightAt,libre,yo,activo,alMimar,decir
   let dx=q.x-yo.x,dz=q.z-yo.z,l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
   /* el muñeco se arrima hasta un metro del animal y se agacha */
   const x=q.x-dx*1.05,z=q.z-dz*1.05;if(!libre||libre(yo.x,yo.z,x,z)){yo.x=x;yo.z=z}
-  alMimar(Math.atan2(dx,dz));gente.mimar(q,tipo,4);ocupado=4;panel.style.display='none';
+  alMimar(Math.atan2(dx,dz),tipo);gente.mimar(q,tipo,4);ocupado=4;panel.style.display='none';
   const y=heightAt(q.x,q.z)+.42;
   if(tipo!=='caricia'){const c=cuenco(tipo);c.position.set(q.x-dx*.45*q.esc,y,q.z-dz*.45*q.esc);escena.add(c);efectos.push({o:c,t:0,dura:8})}
   for(let k=0;k<5;k++){const s=icono(dibujo);s.visible=false;escena.add(s);efectos.push({o:s,t:-k*.5,dura:1.8,x:q.x+(k%2?.18:-.18),y:y+.8,z:q.z,sube:.55})}

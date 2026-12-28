@@ -180,11 +180,12 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
    else if(J.fase===3){/* el gato la zarandea */q.quieto=true;if(f)f.gesto='zarpa';const s=Math.sin(q.yaw),c=Math.cos(q.yaw),g=Math.sin(J.t*8)*.09;b.position.set(q.x+s*.3+c*g,suelo(q.x,q.z)+.05,q.z+c*.3-s*g);if(J.t>2.6){J.fase=4;J.t=0;J.r+=Math.random()*1.6-.8}}
    else{mira();if(f)f.gesto=J.gato?'sienta':null;b.position.set(q.x+Math.sin(q.yaw)*.45,suelo(q.x,q.z)+.05,q.z+Math.cos(q.yaw)*.45);if(J.t>1.1){if(--J.veces<=0)fin(q);else{J.fase=0;J.t=0}}}}
   else if(J.modo==='sienta'||J.modo==='rueda'||J.modo==='zarpa'){mira();if(f)f.gesto=J.modo;if(J.t>J.dur)fin(q)}
+  else if(J.modo==='huye'){if(f)f.gesto=null;const l=d||1;let hecho=false;for(const g of[0,.7,-.7,1.4,-1.4]){const a=Math.atan2(-dx/l,-dz/l)+g,ox=q.x,oz=q.z;corre(q,q.x+Math.sin(a)*2,q.z+Math.cos(a)*2,3.8,dt);if(Math.hypot(q.x-ox,q.z-oz)>.01){hecho=true;break}}if(J.t>J.dur||d>12||!hecho)fin(q)}
   else if(J.modo==='sigue'){if(f)f.gesto=null;if(d>1.5)corre(q,x-dx/d*1.1,z-dz/d*1.1,Math.min(5,1+d*1.1),dt);else{mira();if(f)f.gesto=J.t%9>5?'sienta':null}if(J.t>J.dur||d>30)fin(q)}
   q.v=q.v||{points:[[q.x,q.z],[q.x+1,q.z]],kind:'footway'}};
  const fin=q=>{if(q.figura)q.figura.gesto=null;q.vel=q.calma;q.juego=null;if(bolaJ)bolaJ.visible=false;q.quieto=true;/* vuelve a su camino desde donde está */q.vuelve=[q.x,q.z]};
  return{
-  /* jugar con un perro o un gato */jugar(q,modo,r,pii){if(q.juego)fin(q);q.mimo=null;q.pausa=null;q.juego={modo:modo==='ovillo'?'pelota':modo,gato:q.nombre==='el gatito',fase:0,t:0,veces:3,dur:modo==='sigue'?75:modo==='rueda'?5:6,r,pii}},
+  /* jugar con un perro o un gato */jugar(q,modo,r,pii,cuanto){if(q.juego)fin(q);q.mimo=null;q.pausa=null;q.juego={modo:modo==='ovillo'?'pelota':modo,gato:q.nombre==='el gatito',fase:0,t:0,veces:3,dur:cuanto||(modo==='sigue'?75:modo==='rueda'?5:6),r,pii}},
   moto,bici,jinete:jineteReal,
   /* la moto que circula: distancia, velocidad y lado, para oírla */
   motoCerca(x,z,rumbo){const q=laMoto;if(!q.v||q.fuera||q.aparcada!==undefined||q.x===undefined)return null;const dx=q.x-x,dz=q.z-z,d=Math.hypot(dx,dz);return{d,v:q.quieto?0:q.vel,lado:-(dx*Math.cos(rumbo)-dz*Math.sin(rumbo))/Math.max(4,d)}},
@@ -229,7 +230,7 @@ if(!centro||Math.hypot(x-centro.x,z-centro.z)>15){const primera=!centro;buscar(x
     /* en el suelo: un empujón al principio, quieto y después se levanta */
     if(q.caida>0){q.caida-=dt;q.quieto=true;if(q.cuerpo)q.cuerpo.paso(dt);if(q.caida<=0||q.fuera)soltar(q);if(!q.cuerpo&&q.caida>CAIDA-.35){const nx=q.x+q.ex*dt*2.2,nz=q.z+q.ez*dt*2.2;if(!libre||libre(q.x,q.z,nx,nz)){q.x=nx;q.z=nz}}pintar(q);continue}
     if(q.paso_>0){q.paso_-=dt*1.5;const k=dt*1.1*Math.max(0,q.paso_),nx=q.x+q.ex*k,nz=q.z+q.ez*k;if(!libre||libre(q.x,q.z,nx,nz)){q.x=nx;q.z=nz}q.quieto=true;q.vuelve=[q.x,q.z];pintar(q);continue}
-    if(q.vuelve){q.lejos_=[q.vuelve[0]-q.x,q.vuelve[1]-q.z];q.vuelve=null;if(Math.hypot(...q.lejos_)>12)q.lejos_=null}
+    if(q.vuelve){q.lejos_=[q.vuelve[0]-q.x,q.vuelve[1]-q.z];q.vuelve=null;if(Math.hypot(...q.lejos_)>(q.nombre?45:12))q.lejos_=null}
     if(q.lejos_){const l=Math.hypot(...q.lejos_),k=Math.max(0,l-dt*1.1)/(l||1);q.lejos_=q.lejos_.map(e=>e*k);if(l<.05)q.lejos_=null;else{const[ox,oz]=q.lejos_;q.x+=ox;q.z+=oz;q.fase+=dt*q.vel*4.5;pintar(q);q.x-=ox;q.z-=oz;continue}}
     /* tambaleo después de un golpe */
     if(q.golpe>0){q.golpe-=dt;const nx=q.x+q.ex*dt*2,nz=q.z+q.ez*dt*2;if(!libre||libre(q.x,q.z,nx,nz)){q.x=nx;q.z=nz}}
@@ -237,17 +238,18 @@ if(!centro||Math.hypot(x-centro.x,z-centro.z)>15){const primera=!centro;buscar(x
    grupos.forEach(g=>g.mallas.forEach(m=>m.instanceMatrix.needsUpdate=true));som.visible=true;som.instanceMatrix.needsUpdate=true},
   ocupa(x,z,r){return agentes.some(a=>a.v&&!a.fuera&&!(a.caida>0)&&Math.hypot(a.x-x,a.z-z)<a.radio+r)},
  /* golpe: personas, motos y bicis caen al suelo y se levantan; los animales se apartan. Devuelve qué era. */
- empujar(x,z,ux,uz,v=4,alto=.5){for(const a of agentes){if(!a.v||a.fuera||a.golpe>0||a.caida>0||Math.hypot(a.x-x,a.z-z)>a.radio+.35)continue;a.ex=ux;a.ez=uz;if(a.nombre)a.golpe=.6;else if(!a.rodado&&v<3.5&&a.figura){a.paso_=1}else if(!a.rodado&&a.figura){pintar(a);a.caida=99;(a.trapo||(a.trapo=caida(THREE,a.figura,{suelo,libre:(...p)=>!libre||libre(...p)}))).tirar({ux,uz,fuerza:Math.min(8,1.4+v*.5),alto,arriba:v>5?1.4:.35,vx:a.quieto?0:Math.sin(a.yaw)*a.vel,vz:a.quieto?0:Math.cos(a.yaw)*a.vel})}else{a.caida=CAIDA;a.lado_caida=((ux*Math.cos(a.yaw)-uz*Math.sin(a.yaw))<0?1:-1);
+ empujar(x,z,ux,uz,v=4,alto=.5){for(const a of agentes){if(!a.v||a.fuera||a.golpe>0||a.caida>0||Math.hypot(a.x-x,a.z-z)>a.radio+.35)continue;if(this.alMal)this.alMal(a,alto<.5?'atropello':'empujon');a.ex=ux;a.ez=uz;if(a.nombre)a.golpe=.6;else if(!a.rodado&&v<3.5&&a.figura){a.paso_=1}else if(!a.rodado&&a.figura){pintar(a);a.caida=99;(a.trapo||(a.trapo=caida(THREE,a.figura,{suelo,libre:(...p)=>!libre||libre(...p)}))).tirar({ux,uz,fuerza:Math.min(8,1.4+v*.5),alto,arriba:v>5?1.4:.35,vx:a.quieto?0:Math.sin(a.yaw)*a.vel,vz:a.quieto?0:Math.cos(a.yaw)*a.vel})}else{a.caida=CAIDA;a.lado_caida=((ux*Math.cos(a.yaw)-uz*Math.sin(a.yaw))<0?1:-1);
    a.cuerpo=bulto({medio:a.rodado?[.22,.6,.85]:[.24*a.esc,.85*a.esc,.18*a.esc],x:a.x,y:suelo(a.x,a.z),z:a.z,yaw:a.yaw,ux,uz,fuerza:Math.min(7,1.5+v*.45),suelo,libre})}return a.nombre||(a.rodado?'vehiculo':'persona')}return null},
  /* quién está delante de un vehículo, y qué hace al oír el claxon: apartarse hacia su lado y aligerar */
   delante(x,z,ux,uz,l=14){return agentes.filter(q=>{if(!q.v||q.fuera||q.caida>0)return false;const dx=q.x-x,dz=q.z-z,f=dx*ux+dz*uz;return f>.5&&f<l&&Math.abs(dx*uz-dz*ux)<2.4})},
-  apartar(x,z,ux,uz){let n=0;for(const q of this.delante(x,z,ux,uz,17)){if(q.aparcada!==undefined)continue;const lat=(q.x-x)*uz-(q.z-z)*ux||.1,s=Math.sign(lat*(-Math.cos(q.yaw||0)*uz-Math.sin(q.yaw||0)*ux))||1;for(const p of[q,q.junto]){if(!p)continue;if(!p.rodado)p.lado=Math.abs(p.lado)*s;p.prisa=3;p.mimo=null}n++}return n},
+  apartar(x,z,ux,uz){let n=0;for(const q of this.delante(x,z,ux,uz,17)){if(q.aparcada!==undefined)continue;const lat=(q.x-x)*uz-(q.z-z)*ux||.1,s=Math.sign(lat*(-Math.cos(q.yaw||0)*uz-Math.sin(q.yaw||0)*ux))||1;for(const p of[q,q.junto]){if(!p)continue;if(!p.rodado)p.lado=Math.abs(p.lado)*s;p.prisa=3;p.mimo=null;if(this.alMal&&!(p.oyo>performance.now())){p.oyo=performance.now()+2500;this.alMal(p,'pita')}}n++}return n},
   /* luces largas o ráfagas: quien viene de frente se tapa los ojos; quien va de espaldas se vuelve a mirar */
-  deslumbrar(x,z,ux,uz){let n=0;for(const q of this.delante(x,z,ux,uz,20)){if(!q.figura||q.nombre||q.rodado||q.tapa>0)continue;if(Math.sin(q.yaw)*ux+Math.cos(q.yaw)*uz<.35){q.tapa=1.8;n++}}return n},
+  deslumbrar(x,z,ux,uz){let n=0;for(const q of this.delante(x,z,ux,uz,20)){if(!q.figura||q.nombre||q.rodado||q.tapa>0)continue;if(Math.sin(q.yaw)*ux+Math.cos(q.yaw)*uz<.35){q.tapa=1.8;n++;if(this.alMal&&!(q.oyo>performance.now())){q.oyo=performance.now()+9000;this.alMal(q,'luces')}}}return n},
   /* vecinos a pie con nombre propio */personas(){return agentes.filter(q=>q.persona&&q.v&&!q.fuera&&!q.rodado)},
   /* ¿hay alguien a pie cerca de ese punto? */
   hayCerca(x,z,r){return agentes.some(q=>q.v&&!q.fuera&&!q.nombre&&!q.rodado&&Math.hypot(q.x-x,q.z-z)<r)},
  /* perro o gato al alcance */
+  animales(){return agentes.filter(q=>q.nombre&&q.v)},/* sale corriendo en dirección contraria */huir(q,s=3){if(q.juego)fin(q);q.mimo=null;q.pausa=null;q.juego={modo:'huye',fase:0,t:0,veces:1,dur:s}},
   mascota(x,z,r){let m=null,d=r;for(const q of agentes){if(!q.nombre||!q.v)continue;const e=Math.hypot(q.x-x,q.z-z);if(e<d){d=e;m=q}}return m},
   mimar(q,tipo,dura){q.mimo=tipo;q.t=0;q.dura=dura},
   /* moto o bici que circula junto al punto: se la puede coger */
