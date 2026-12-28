@@ -380,7 +380,10 @@ def get_terrain():
         return None
 
 osm_buildings, roads = osm_data()
-cat_buildings = catastro_buildings()
+import sys; sys.path.insert(0, str(Path(__file__).parent))
+from comun import responde
+# sin Catastro a mano se va directo a la copia guardada en data/base (misma fuente)
+cat_buildings = catastro_buildings() if (OUT / "cache" / "catastro.zip").exists() or responde("www.catastro.hacienda.gob.es") else []
 # Catastro prevalece: completa los volúmenes; OSM conserva edificios ausentes en el WFS.
 buildings = cat_buildings if cat_buildings else osm_buildings
 if cat_buildings:

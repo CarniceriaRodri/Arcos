@@ -3,6 +3,8 @@
 Fuentes: IGN MDT05 y PNOA (CC BY 4.0), OpenStreetMap (ODbL), Catastro. Salida: data/lago.json, data/lago.jpg y data/playita.jpg."""
 import json, math, sys, time, urllib.parse, urllib.request
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent))
+from comun import overpass
 LAT0, LON0 = 36.753, -5.810
 K = 111000 * math.cos(math.radians(LAT0))
 W, S, E, N = -5.7905, 36.7540, -5.7770, 36.7740
@@ -43,14 +45,7 @@ def osm():
     B = f"({S},{W},{N},{E})"
     q = (f'[out:json][timeout:150];(nwr[natural~"^(water|beach|sand|tree|wood|scrub|wetland|reef|shoreline)$"]{B};nwr[leisure]{B};nwr[sport]{B};nwr[man_made]{B};'
          f'nwr[amenity]{B};nwr[tourism]{B};nwr[shop]{B};nwr[highway]{B};nwr[building]{B};nwr[landuse]{B};nwr[emergency]{B};);out body geom;')
-    for ep in ("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter") * 2:
-        try:
-            r = json.loads(baja(ep, 170, urllib.parse.urlencode({"data": q}).encode()))["elements"]
-            if r:
-                return r
-        except Exception as e:
-            print("Overpass:", str(e)[:120]); time.sleep(6)
-    return []
+    return overpass(q, "lago")
 
 def lee(f):
     p = OUT / f

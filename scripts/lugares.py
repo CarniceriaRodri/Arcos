@@ -5,6 +5,7 @@ import json, math, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from lago import anillos, xy
+from comun import overpass
 UA = {"User-Agent": "Arcos3D/2.0 (public geographic data viewer)", "Accept": "*/*"}
 B = "(36.7380,-5.8300,36.7740,-5.7770)"
 UTILES = ("name", "brand", "operator", "sport", "surface", "religion", "building", "building:levels", "height", "material", "roof:shape", "historic", "memorial", "artwork_type",
@@ -14,15 +15,7 @@ def baja():
     q = (f'[out:json][timeout:170];(nwr[amenity~"^(fuel|grave_yard|fountain|parking|bus_station|school|hospital|clinic|place_of_worship|townhall|theatre|marketplace|shelter|police|fire_station|community_centre|kindergarten|library|recycling|car_wash)$"]{B};'
          f'nwr[landuse~"^(cemetery|recreation_ground|allotments|greenhouse_horticulture)$"]{B};nwr[leisure]{B};nwr[historic]{B};nwr[man_made]{B};nwr[tourism~"^(artwork|viewpoint|museum|attraction|camp_site)$"]{B};'
          f'nwr[building~"^(roof|church|chapel|stadium|greenhouse|canopy|grandstand|castle|hospital|school|industrial|service)$"]{B};nwr[barrier~"^(city_wall|wall|retaining_wall)$"]{B};nwr[highway=bus_stop]{B};nwr[natural~"^(water|cliff)$"]{B};nwr[waterway]{B};nwr[power~"^(tower|substation)$"]{B};);out body geom;')
-    for ep in ("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter") * 2:
-        try:
-            r = urllib.request.urlopen(urllib.request.Request(ep, headers=UA, data=urllib.parse.urlencode({"data": q}).encode()), timeout=190).read()
-            e = json.loads(r)["elements"]
-            if e:
-                return e
-        except Exception as x:
-            print("Overpass:", str(x)[:120]); time.sleep(8)
-    return []
+    return overpass(q, "lugares")
 
 def main():
     L = []

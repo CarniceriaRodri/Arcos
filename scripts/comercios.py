@@ -4,6 +4,8 @@ Salida: data/comercios.json. Nada se coloca a ojo: sin portal o punto fiable, qu
 import difflib, io, json, math, re, sys, time, unicodedata, urllib.parse, urllib.request, zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent))
+from comun import overpass, responde
 LAT0, LON0 = 36.753, -5.810
 K = 111000 * math.cos(math.radians(LAT0))
 UA = {"User-Agent": "Arcos3D/2.0 (public geographic data viewer)", "Accept": "*/*"}
@@ -25,11 +27,11 @@ def portales():
     cache = OUT / "cache" / "direcciones.zip"
     crudo = cache.read_bytes() if cache.exists() else b""
     base = "https://www.catastro.hacienda.gob.es/INSPIRE/Addresses/53/" + urllib.parse.quote("53006-ARCOS DE LA FRONTERA") + "/A.ES.SDGC.AD.53006.zip"
-    for i in range(4):
+    for i in range(2 if crudo[:2] == b"PK" or responde("www.catastro.hacienda.gob.es") else 0):
         if crudo[:2] == b"PK":
             break
         try:
-            crudo = baja(base, 240)
+            crudo = baja(base, 75)
         except Exception as e:
             print("Direcciones del Catastro:", str(e)[:120]); time.sleep(10 * (i + 1))
     if crudo[:2] != b"PK":
@@ -66,33 +68,33 @@ def portales():
 def cartociudad(via, numero):
     """Portal de CartoCiudad (IGN): devuelve (número hallado, lat, lon) o nada."""
     q = f"{via} {numero}, Arcos de la Frontera, Cádiz"
+    if q in SITUADOS:
+        return SITUADOS[q]
+    if CAIDA[0] >= 3:                      # el servicio no responde: no se insiste
+        return None
     try:
-        r = baja("https://www.cartociudad.es/geocoder/api/geocoder/findJsonp?" + urllib.parse.urlencode({"q": q, "type": "portal"}), 40).decode("utf-8")
+        r = baja("https://www.cartociudad.es/geocoder/api/geocoder/findJsonp?" + urllib.parse.urlencode({"q": q, "type": "portal"}), 15).decode("utf-8")
         d = json.loads(r[r.index("(") + 1:r.rindex(")")] if r.lstrip()[:1] not in "{[" else r)
         d = d[0] if isinstance(d, list) else d
         if d and "arcos de la frontera" in llano(d.get("muni", "")) and d.get("lat"):
             a, b = clave(d.get("address", "")), clave(via)
             if b and (set(b.split()) & set(a.split())) and difflib.SequenceMatcher(None, re.sub(r"\d+", "", a).strip(), b).ratio() > .6:
-                return int(d.get("portalNumber") or 0), float(d["lat"]), float(d["lng"])
+                SITUADOS[q] = (int(d.get("portalNumber") or 0), float(d["lat"]), float(d["lng"])); CAIDA[0] = 0
+                return SITUADOS[q]
         FALLOS.append(f"{q}: {str(d)[:90]}")
     except Exception as e:
         FALLOS.append(f"{q}: {str(e)[:90]}")
+        CAIDA[0] += "timed out" in str(e) or "urlopen" in str(e) or "HTTP Error 5" in str(e)
     return None
-FALLOS = []
+FALLOS, CAIDA, MEMORIA = [], [0], OUT / "cache" / "portales.json"   # lo ya situado no se vuelve a preguntar
+SITUADOS = {k: tuple(v) for k, v in json.load(open(MEMORIA)).items()} if MEMORIA.exists() else {}
 
 def osm():
     B = "(area.a)"
     q = (f'[out:json][timeout:150];area["name"="Arcos de la Frontera"]["admin_level"="8"]->.a;(nwr[shop][name]{B};nwr[craft][name]{B};nwr[office][name]{B};nwr[healthcare][name]{B};'
          f'nwr[amenity~"^(restaurant|bar|cafe|fast_food|pub|ice_cream|pharmacy|bank|fuel|car_wash|dentist|clinic|veterinary|driving_school|cinema|marketplace)$"][name]{B};'
          f'nwr[tourism~"^(hotel|guest_house|hostel|apartment|camp_site)$"][name]{B};nwr[leisure~"^(sports_centre|fitness_centre)$"][name]{B};);out center tags;')
-    for ep in ("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter") * 2:
-        try:
-            r = json.loads(baja(ep, 170, urllib.parse.urlencode({"data": q}).encode()))["elements"]
-            if r:
-                return r
-        except Exception as e:
-            print("Overpass:", str(e)[:120]); time.sleep(6)
-    return []
+    return overpass(q, "comercios")
 
 def main():
     censo = json.load(open(OUT / "comercios" / "censo.json", encoding="utf-8"))
@@ -131,6 +133,7 @@ def main():
         cerrado = any(q.startswith(("disused", "abandoned", "was:")) for q in t)
         lista.append(dict(id="osm-" + i.replace("/", "-"), nombre=t["name"], actividad=act, via=t.get("addr:street", ""), numero=t.get("addr:housenumber", ""), zona="", fuente="OpenStreetMap",
                           fuente_direccion="OpenStreetMap", estado="POSIBLEMENTE CERRADO" if cerrado else "UBICACIÓN PROBABLE", situado="OpenStreetMap " + i, x=x, z=z, horario=t.get("opening_hours", "")))
+    MEMORIA.parent.mkdir(parents=True, exist_ok=True); json.dump(SITUADOS, open(MEMORIA, "w"), ensure_ascii=False)
     cuenta = {}
     for c in lista:
         cuenta[c["estado"]] = cuenta.get(c["estado"], 0) + 1
