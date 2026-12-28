@@ -461,6 +461,13 @@ renderer.domElement.addEventListener('pointerdown',e=>{if(!walking)return;finger
 renderer.domElement.addEventListener('pointermove',e=>{if(!walking||!down||down.id!==e.pointerId)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down.x=e.clientX;down.y=e.clientY;down.moved+=Math.abs(dx)+Math.abs(dy);if(down.andar)return;mira=Math.atan2(Math.sin(mira+dx*.006),Math.cos(mira+dx*.006));sinMirar=0;walkPitch=Math.max(-1.15,Math.min(1.15,walkPitch+dy*.005))});
 renderer.domElement.addEventListener('pointerup',e=>{if(!down||down.id!==e.pointerId)return;const t=down.moved<10,largo=e.timeStamp-down.t>430;down=null;if(walking&&t){marcha=0;tap(e,largo)}});
 renderer.domElement.addEventListener('pointercancel',()=>{down=null});
+/* dedos que de verdad están en la pantalla. Si se entra en una casa, se abre una ventana o se cambia de aplicación con el dedo puesto, el «levantar» no llega aquí: sin esto el muñeco se quedaba girando sin hacer caso */
+const tocan=new Set();for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{tocan.delete(e.pointerId);queueMicrotask(()=>setTimeout(()=>{if(down&&!tocan.has(down.id)){down=null;fingers.clear()}},0))},true);
+addEventListener('pointerdown',e=>{if(e.isPrimary){tocan.clear();fingers.clear();down=null}tocan.add(e.pointerId)},true);
+function soltarMandos(){down=null;fingers.clear();pinch=0;giro=0;marcha=0;path=[];arrows.clear();soltarAdelante()}
+addEventListener('blur',()=>{down=null;fingers.clear();giro=0});document.addEventListener('visibilitychange',()=>{if(document.hidden){tocan.clear();soltarMandos()}});
+/* vigilante: si da más de una vuelta sin avanzar, o anda sin llegar a ningún sitio, y nadie lo está tocando, se para solo */
+const vigila=(()=>{let vuelta=0,ant=0,px=0,pz=0,quieto=0,t=0;return dt=>{const y=muñeco.yo,d=Math.atan2(Math.sin(walkYaw-ant),Math.cos(walkYaw-ant)),m=Math.hypot(y.x-px,y.z-pz);ant=walkYaw;if(tocan.size||(monte&&monte.animando)){vuelta=quieto=t=0;px=y.x;pz=y.z;return}t+=dt;vuelta+=d;if(path.length||marcha)quieto+=dt;if(m>1.2){px=y.x;pz=y.z;vuelta=quieto=t=0}if(Math.abs(vuelta)>7&&!giro||quieto>5){soltarMandos();const n=nearest(y.x,y.z);if(n.i>=0)cur=n.i;vuelta=quieto=0}else if(t>12){t=0;vuelta=0}}})();
 /* controles de videojuego: el muñeco sigue andando hasta que se le frena; izquierda y derecha lo giran */
 let marcha=0,giro=0,refresco=0,guiando=0,ladoFijo=1,ladoT=0,ladoN=false;
 const ayuda=t=>document.querySelector('#help').textContent=t;
@@ -480,7 +487,7 @@ function soltarAdelante(){clearTimeout(mantenido);mantenido=null}
 let gente=null,monte=null,mimo=null,mira=0,sinMirar=0,lento=0,escalaPx=1;
 /* escalones de calidad: 0 fluida, 1 media, 2 bonita */
 const movil=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),ajuste=calidad({movil,aplicar:n=>{escalaPx=Math.min(devicePixelRatio,[.8,1,1.25][n]);renderer.setPixelRatio(escalaPx);if(n===2)rincones.encender();else rincones.apagar();espejos.ahorrar(n<2);arbolado.calidad(n)}}),mirador=visor(THREE,{escena:scene,grupos:[buildings,roads],terreno:()=>sectores});
-function conducir(dt){let g=giro;
+function conducir(dt){vigila(dt);let g=giro;
  if(down&&down.andar&&fingers.size<2){const dx=down.x-down.ox,dy=down.y-down.oy;
   /* un deslizamiento sube o baja una velocidad; volviendo el dedo atrás sin levantarlo, también */
   const sent=dy<-35?-1:dy>35?1:0;
@@ -605,7 +612,7 @@ const hola=bienvenida({tiene:()=>!!muñeco.ficha(),elegir:t=>muñeco.elegir(t),c
 const recibe=()=>{const h=location.hash;if(!/personaje=/.test(h))return;try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}import('./personaje/datos.js').then(D=>{const p=D.lee(h);if(p)creador(p);else document.querySelector('#help').textContent='Ese enlace de personaje está incompleto o no es válido'}).catch(()=>{})};
 addEventListener('hashchange',recibe);if(/personaje=/.test(location.hash)){const t=setInterval(()=>{if(!document.querySelector('#carga')){clearInterval(t);recibe()}},300)}
 const auris=cascos(THREE,{figura:()=>casa.dentro?casa.yo&&casa.yo.f:vPersona(),aire,audio,ayuda:t=>{document.querySelector('#help').textContent=t}});auris.sig=()=>aire.cambia();
-const casa=casas({THREE,renderer,escena:scene,camara:camera,altura:pisa,luz,LUCES,audio,humano,tipo:tipoYo,ocupado:(x,z)=>muñeco.dentro(x,z),edificios:()=>listaEdificios,relaciones:()=>rela,aire,fuera:{llama:id=>llamada(id),invita:q=>{casa.trae=q;aMiCasa()},casa:()=>aMiCasa(),cascos:()=>auris.puestos,auriculares:()=>auris.puestos?auris.quita():auris.pon()},alSalir:p=>{if(!p)return;const yo=muñeco.yo;/* sale unos pasos a la calle, de espaldas a la puerta */let k=2.6;while(k>.2&&[.35,.7,1].some(f=>muñeco.dentro(p.x+Math.sin(p.yaw)*k*f,p.z+Math.cos(p.yaw)*k*f)))k-=.3;yo.x=p.x+Math.sin(p.yaw)*k;yo.z=p.z+Math.cos(p.yaw)*k;walkYaw=p.yaw;mira=0;luz.ensuciar()}});window.casa=casa;
+const casa=casas({THREE,renderer,escena:scene,camara:camera,altura:pisa,luz,LUCES,audio,humano,tipo:tipoYo,ocupado:(x,z)=>muñeco.dentro(x,z),edificios:()=>listaEdificios,relaciones:()=>rela,aire,fuera:{llama:id=>llamada(id),invita:q=>{casa.trae=q;aMiCasa()},casa:()=>aMiCasa(),cascos:()=>auris.puestos,auriculares:()=>auris.puestos?auris.quita():auris.pon()},alSalir:p=>{soltarMandos();if(!p)return;const yo=muñeco.yo;/* sale unos pasos a la calle, de espaldas a la puerta */let k=2.6;while(k>.2&&[.35,.7,1].some(f=>muñeco.dentro(p.x+Math.sin(p.yaw)*k*f,p.z+Math.cos(p.yaw)*k*f)))k-=.3;yo.x=p.x+Math.sin(p.yaw)*k;yo.z=p.z+Math.cos(p.yaw)*k;walkYaw=p.yaw;mira=0;luz.ensuciar()}});window.casa=casa;
 const estacion=estaciones(THREE,{escena:scene,arbolado});
 const agua=lluvia(THREE,{escena:scene,luz,audio,destello:k=>{luz.destello(k);casa.destello(k)}});
 const playita=playa(THREE,mergeGeometries,{escena:scene,lago:laguna,luz,estacion,humano,audio,yo:()=>muñeco.yo,personaje:muñeco});muñeco.postura=(p,dt,v)=>{const a=toca.postura(p,dt,v);return typeof a==='number'?a:playita.postura(p,dt,v)};muñeco.sinPaso=()=>playita.nadando||!!playita.haciendo;
