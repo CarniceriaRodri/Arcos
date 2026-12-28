@@ -49,6 +49,7 @@ export function paseo(THREE,{escena,camara,heightAt,edificios,boton}){
    if(agachado>0){agachado-=dt;if(v>.3)agachado=0;else{const u=p.userData.partes,k=Math.min(1,agachado*3);u.piernas.forEach((e,i)=>{e.rotation.x=(i?-1.5:-.5)*k;u.rodillas[i].rotation.x=(i?1.6:2.1)*k});u.brazos[1].rotation.x=-(1+Math.sin(agachado*9)*.18)*k;u.codos[1].rotation.x=-.3*k;u.cuerpo.rotation.x=.38*k;u.cuerpo.position.y=-.42*k}}
    /* en la playa: nadar, remar, tumbarse… la figura va a otra altura */if(api.postura){const y=api.postura(p,dt,v);if(typeof y==='number')yo.y=y}
    const sx=Math.sin(yaw),sz=Math.cos(yaw),atras=4.4*Math.cos(Math.min(.9,Math.abs(pitch))),libre=atras*libreHasta(yo.x,yo.z,yo.x-sx*atras,yo.z-sz*atras);
+   if(api.orbita){/* alrededor del personaje: siempre a la misma distancia; con una pared detrás, la cámara sube */const o=api.orbita,ox=Math.sin(o.a),oz=Math.cos(o.a),al=yo.y+.42+(o.d<3?.98+(3-o.d)*.28:.98),h=o.d*Math.cos(o.e),q=h*libreHasta(yo.x,yo.z,yo.x+ox*h,yo.z+oz*h);o.h=o.h===undefined||q<o.h?q:o.h+(q-o.h)*Math.min(1,dt*4);const x=yo.x+ox*o.h,z=yo.z+oz*o.h,y=o.h<h-.05?Math.sqrt(Math.max(0,o.d*o.d-o.h*o.h)):o.d*Math.sin(o.e);camara.position.set(x,Math.max(heightAt(x,z)+.55,al+y),z);camara.lookAt(yo.x,al,yo.z);return yaw}
    dist=libre<dist?libre:dist+(libre-dist)*Math.min(1,dt*3);
    const cx=yo.x-sx*dist,cz=yo.z-sz*dist,cy=Math.max(heightAt(cx,cz)+.6,yo.y+2.9+sube*.35+(4.4-dist)*.35-pitch*5,dist<1.6?yo.y+4.2-dist*.4:-1e9);
    camara.position.set(cx,cy,cz);camara.lookAt(yo.x+sx*2.5,yo.y+1.75+sube*.5+pitch*4.5,yo.z+sz*2.5);return yaw}};

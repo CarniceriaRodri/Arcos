@@ -1,0 +1,13 @@
+/* Verse por todos lados: la cámara da la vuelta entera alrededor del personaje con el dedo. De un lado a otro de la pantalla son 360 grados;
+   arriba y abajo cambia la altura y pellizcando se acerca. Si hay una pared cerca, la cámara sube en vez de meterse en ella. */
+export function rodea({lienzo,muñeco,para,puede,ayuda}){const b=document.createElement('button');b.id='verX';b.textContent='✕ Listo';b.setAttribute('aria-label','Dejar de girar alrededor');
+ const st=document.createElement('style');st.textContent='#verX{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(28px + env(safe-area-inset-bottom));z-index:8;height:52px;padding:0 26px;border-radius:26px;font-size:17px;font-weight:650;background:rgba(17,30,42,.92);color:#fff;border:1px solid #ffffff55}body.verme #verX{display:block}body.verme #saltar,body.verme #recupera,body.verme #mimo{display:none!important}';document.head.append(st);document.body.append(b);
+ let on=false,auto=0,pinza=0,x0=0,z0=0;const o={a:0,e:.1,d:3.1},dedos=new Map(),fin=()=>{if(!on)return false;on=false;muñeco.orbita=null;dedos.clear();document.body.classList.remove('verme');return true};b.onclick=fin;
+ const abajo=e=>{if(!on)return;e.stopImmediatePropagation();dedos.set(e.pointerId,[e.clientX,e.clientY]);auto=0;pinza=0;try{lienzo.setPointerCapture(e.pointerId)}catch(q){}},
+  mueve=e=>{if(!on)return;e.stopImmediatePropagation();const p=dedos.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];dedos.set(e.pointerId,[e.clientX,e.clientY]);if(dedos.size>1){const[m,n]=[...dedos.values()],d=Math.hypot(m[0]-n[0],m[1]-n[1]);if(pinza&&d)o.d=Math.max(1.1,Math.min(6,o.d*pinza/d));pinza=d;return}o.a-=dx*Math.PI*2/innerWidth;o.e=Math.max(-.12,Math.min(1.25,o.e+dy*.005))},
+  sube=e=>{if(!on)return;e.stopImmediatePropagation();dedos.delete(e.pointerId);pinza=0};
+ lienzo.addEventListener('pointerdown',abajo,true);lienzo.addEventListener('pointermove',mueve,true);lienzo.addEventListener('pointerup',sube,true);lienzo.addEventListener('pointercancel',sube,true);
+ lienzo.addEventListener('wheel',e=>{if(on){e.stopImmediatePropagation();e.preventDefault();o.d=Math.max(1.1,Math.min(6,o.d*(1+e.deltaY*.001)))}},{capture:true,passive:false});
+ return{get activo(){return on},o,atras:fin,
+  /* empieza por delante y da una vuelta entera ella sola, hasta que se toque la pantalla */empieza(yaw){para();on=true;auto=Math.PI*2;o.a=yaw;o.e=.1;o.d=3.1;x0=muñeco.yo.x;z0=muñeco.yo.z;muñeco.orbita=o;document.body.classList.add('verme');ayuda('Arrastra para dar la vuelta entera · pellizca para acercarte')},
+  cuadro(dt){if(!on)return;if(!puede()||Math.hypot(muñeco.yo.x-x0,muñeco.yo.z-z0)>1.2)return fin();if(auto>0){const k=Math.min(auto,dt*1.15);o.a+=k;auto-=k}}}}
