@@ -14,17 +14,17 @@ export function buscador(THREE,{escena,camara,controles,heightAt,figura,vias,com
    let resto=L/2,x=v.points[0][0],z=v.points[0][1],yaw=0;for(let i=1;i<v.points.length;i++){const a=v.points[i-1],b=v.points[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
     if(l>=resto&&l>0){x=a[0]+(b[0]-a[0])*resto/l;z=a[1]+(b[1]-a[1])*resto/l;yaw=Math.atan2(b[0]-a[0],b[1]-a[1]);break}resto-=l}
    m.set(v.name,{nombre:v.name,L,x,z,yaw})}
-  const orden=(a,b)=>a.nombre.localeCompare(b.nombre,'es');return[...[...m.values()].sort(orden),...(comercios?comercios():[]).sort(orden)]};
+  const orden=(a,b)=>a.nombre.localeCompare(b.nombre,'es');const C=comercios?comercios():[];return[...C.filter(c=>c.icono),...[...m.values()].sort(orden),...C.filter(c=>!c.icono).sort(orden)]};
  const filtrar=()=>{if(!calles||!calles.length)calles=indice();const t=limpio(campo.value.trim());lista.textContent='';
   const hay=calles.filter(c=>limpio(c.nombre+' '+(c.mas||'')).includes(t)).slice(0,40);
   if(!hay.length){lista.textContent=calles.length?'No encuentro ninguna calle ni comercio con ese nombre':'El mapa aún se está cargando';lista.style.color='#fff';return}
-  for(const c of hay){const b=document.createElement('button');b.textContent=c.mas?'🛍 '+c.nombre+' · '+c.mas:c.nombre;b.style.textAlign='left';b.onclick=()=>despegar(c);lista.append(b)}};
+  for(const c of hay){const b=document.createElement('button');b.textContent=c.mas?(c.icono||'🛍')+' '+c.nombre+' · '+c.mas:c.nombre;b.style.textAlign='left';b.onclick=()=>despegar(c);lista.append(b)}};
  boton.onclick=()=>{const abrir=panel.style.display==='none';panel.style.display=abrir?'flex':'none';if(abrir){filtrar();campo.focus()}};
  campo.addEventListener('input',filtrar);
  campo.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&lista.firstChild&&lista.firstChild.click)lista.firstChild.click()});
  /* vuela el mismo muñeco (hombre o mujer) con el que se pasea */
  const muneco=new THREE.Group();muneco.rotation.order='YXZ';muneco.visible=false;escena.add(muneco);let cuerpo=null;
- function despegar(c){panel.style.display='none';campo.blur();
+ async function despegar(c){panel.style.display='none';campo.blur();if(c.antes){document.querySelector('#help').textContent='Preparando '+c.nombre+'…';Object.assign(c,await c.antes())}
   const desde=paseando()?camara.position.clone():controles.target.clone();if(paseando())pasear(false);
   const hasta=new THREE.Vector3(c.x,heightAt(c.x,c.z),c.z),d=desde.distanceTo(hasta),dir=hasta.clone().sub(desde).setY(0);if(dir.lengthSq()<1)dir.set(0,0,1);dir.normalize();
   controles.enabled=false;muneco.clear();cuerpo=figura();cuerpo.position.y=-.9;muneco.add(cuerpo);muneco.visible=true;vuelo={t:0,dur:Math.min(5,2+d/400),desde,hasta,dir,alto:Math.min(220,40+d*.2),cam:camara.position.clone(),c};
@@ -33,5 +33,5 @@ export function buscador(THREE,{escena,camara,controles,heightAt,figura,vias,com
   muneco.position.lerpVectors(v.desde,v.hasta,s);muneco.position.y+=Math.sin(Math.PI*s)*v.alto;muneco.rotation.set(Math.sin(Math.PI*s)*1.2,Math.atan2(v.dir.x,v.dir.z),0);cuerpo.userData.animar(dt,0,.5);muneco.scale.setScalar(1+Math.sin(Math.PI*s)*5);
   const atras=16+Math.sin(Math.PI*s)*60,meta=muneco.position.clone().addScaledVector(v.dir,-atras);meta.y+=8+Math.sin(Math.PI*s)*25;
   camara.position.lerpVectors(v.cam,meta,Math.min(1,v.t*4));camara.lookAt(muneco.position);
-  if(v.t>=1){vuelo=null;muneco.visible=false;controles.enabled=true;controles.target.copy(v.hasta);camara.position.copy(v.hasta).addScaledVector(v.dir,-45);camara.position.y+=35;controles.update();pasear(true);mirar(v.c.yaw)}
+  if(v.t>=1){vuelo=null;muneco.visible=false;controles.enabled=true;controles.target.copy(v.hasta);camara.position.copy(v.hasta).addScaledVector(v.dir,-45);camara.position.y+=35;controles.update();pasear(true);mirar(v.c.yaw);if(v.c.exacto)v.c.exacto()}
   return true}}

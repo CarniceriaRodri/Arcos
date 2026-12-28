@@ -23,7 +23,7 @@ export function paseo(THREE,{escena,camara,heightAt,edificios,boton}){
  const api={yo,LARGO,DUR,
   agachar(t){agachado=t;antes={x:yo.x,z:yo.z}},
   get tipo(){return tipo},
-  elegir(t){activo().visible=false;tipo=t;try{localStorage.setItem('muneco',t)}catch(e){}marcar()},
+  elegir(t,prestado){activo().visible=false;tipo=t;if(!prestado)try{localStorage.setItem('muneco',t)}catch(e){}marcar()},renovar(){celdas=null},
   actor:()=>activo(),
   figura:()=>figura(THREE,persona(THREE,tipo),tipo),
   dentro:(x,z)=>ocupado(x,z),
@@ -40,9 +40,10 @@ export function paseo(THREE,{escena,camara,heightAt,edificios,boton}){
    const cara=frente===undefined?yaw:frente;
    if(fijo||frente!==undefined)rumbo+=Math.atan2(Math.sin(cara-rumbo),Math.cos(cara-rumbo))*Math.min(1,dt*10);else if(v>.3){rumbo=Math.atan2(dx,dz);const d=Math.atan2(Math.sin(rumbo-yaw),Math.cos(rumbo-yaw));if(Math.abs(d)<1.9)yaw+=d*Math.min(1,dt*2.5)}else rumbo+=Math.atan2(Math.sin(yaw-rumbo),Math.cos(yaw-rumbo))*Math.min(1,dt*8);
    if(salto!==null){salto+=dt/(grande?DUR:DUR_C);if(salto>=1)salto=null}
-   const sube=salto===null?0:4*(grande?ALTO:ALTO_C)*salto*(1-salto);yo.y=heightAt(yo.x,yo.z);
-   const p=activo();p.visible=true;p.position.set(yo.x,yo.y+.42+sube,yo.z);p.rotation.y=rumbo;p.userData.animar(dt,v,salto);/* al correr se inclina, salvo con una pared delante: metería el pecho en ella */if(v>8&&![.5,.9].some(k=>ocupado(yo.x+Math.sin(rumbo)*k,yo.z+Math.cos(rumbo)*k)))p.userData.partes.cuerpo.rotation.x=.25;else if(salto===null&&!p.userData.humano)p.userData.partes.cuerpo.rotation.x=0;
+   const sube=salto===null?0:4*(grande?ALTO:ALTO_C)*salto*(1-salto);yo.y=heightAt(yo.x,yo.z);const enAgua=!!api.sinPaso&&api.sinPaso();
+   const p=activo();p.visible=true;p.position.set(yo.x,yo.y+.42+sube,yo.z);p.rotation.y=rumbo;p.userData.animar(dt,enAgua?0:v,enAgua?null:salto);/* al correr se inclina, salvo con una pared delante: metería el pecho en ella */if(v>8&&![.5,.9].some(k=>ocupado(yo.x+Math.sin(rumbo)*k,yo.z+Math.cos(rumbo)*k)))p.userData.partes.cuerpo.rotation.x=.25;else if(salto===null&&!p.userData.humano)p.userData.partes.cuerpo.rotation.x=0;
    if(agachado>0){agachado-=dt;if(v>.3)agachado=0;else{const u=p.userData.partes,k=Math.min(1,agachado*3);u.piernas.forEach((e,i)=>{e.rotation.x=(i?-1.5:-.5)*k;u.rodillas[i].rotation.x=(i?1.6:2.1)*k});u.brazos[1].rotation.x=-(1+Math.sin(agachado*9)*.18)*k;u.codos[1].rotation.x=-.3*k;u.cuerpo.rotation.x=.38*k;u.cuerpo.position.y=-.42*k}}
+   /* en la playa: nadar, remar, tumbarse… la figura va a otra altura */if(api.postura){const y=api.postura(p,dt,v);if(typeof y==='number')yo.y=y}
    const sx=Math.sin(yaw),sz=Math.cos(yaw),atras=4.4*Math.cos(Math.min(.9,Math.abs(pitch))),libre=atras*libreHasta(yo.x,yo.z,yo.x-sx*atras,yo.z-sz*atras);
    dist=libre<dist?libre:dist+(libre-dist)*Math.min(1,dt*3);
    const cx=yo.x-sx*dist,cz=yo.z-sz*dist,cy=Math.max(heightAt(cx,cz)+.6,yo.y+2.9+sube*.35+(4.4-dist)*.35-pitch*5,dist<1.6?yo.y+4.2-dist*.4:-1e9);

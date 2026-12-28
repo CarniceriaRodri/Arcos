@@ -3,6 +3,7 @@ Sonidos aportados por Carnicería Rodri, recortados y adaptados. Los identificad
 - cabina.ogg: "Inside Car Noise While Driving", freesound_community (Pixabay)
 - fuera_*.ogg (motor del coche por fuera), arranque.ogg, bocina.ogg, puerta_abre.ogg, puerta_cierra.ogg
 - moto_*.ogg, arranque_moto.ogg, claxon_moto.ogg
-- pajaros.ogg: "Birds Singing Spring Morning", freesound_community (Pixabay)
 
 Lluvia en la calle, lluvia dentro del coche y truenos: grabaciones aportadas por el autor del proyecto (Pixabay).
+
+ambiente.ogg, campo.ogg, pajaros_campo.ogg, pasos.ogg, casa_abre.ogg y casa_cierra.ogg: grabaciones aportadas por el autor del proyecto el 28-12-2026, limpiadas, igualadas de volumen y recortadas. Falta anotar de qué página procede cada una.

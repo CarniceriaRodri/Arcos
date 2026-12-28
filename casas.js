@@ -4,7 +4,7 @@
 import {celdaDe} from './fachadas.js';
 import {esCasco} from './asfalto.js';
 import {visible,familia} from './locales.js';
-export function casasCabildo(buildings,heightAt,omitir,vias,tiendas=[]){
+export function casasCabildo(buildings,heightAt,omitir,vias,tiendas=[],plaza_=true){
  const C=[320,565],RADIO=170,out={};
  let sector='',tocadas=new Set();
  const tri=(c,...p)=>{const k=c+'|'+sector,o=out[k]||(out[k]=[]);tocadas.add(k);for(const v of p)o.push(v[0],v[1],v[2])};
@@ -153,7 +153,7 @@ export function casasCabildo(buildings,heightAt,omitir,vias,tiendas=[]){
  }
  /* naranjos en los bordes de la plaza */
  sector='plaza';
- for(const [a,d] of [[[281,564],[299,534]],[[333,554],[311,579]]])for(let k=0;k<=5;k++){
+ if(plaza_)for(const [a,d] of [[[281,564],[299,534]],[[333,554],[311,579]]])for(let k=0;k<=5;k++){
   const x=a[0]+(d[0]-a[0])*k/5,z=a[1]+(d[1]-a[1])*k/5,y=heightAt(x,z),w={a:[x,z],ux:1,uz:0,nx:0,nz:1};
   caja(w,0,y,.3,1.8,.3,0,'#6b4c33');
   const anillo=(rad,h)=>Array.from({length:8},(_,i)=>[x+Math.cos(i*Math.PI/4)*rad,y+h,z+Math.sin(i*Math.PI/4)*rad]);
