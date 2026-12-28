@@ -63,6 +63,23 @@ def portales():
     print(f"Portales del Catastro: {sum(map(len, sal.values()))} en {len(sal)} vías")
     return sal
 
+def cartociudad(via, numero):
+    """Portal de CartoCiudad (IGN): devuelve (número hallado, lat, lon) o nada."""
+    q = f"{via} {numero}, Arcos de la Frontera, Cádiz"
+    try:
+        r = baja("https://www.cartociudad.es/geocoder/api/geocoder/findJsonp?" + urllib.parse.urlencode({"q": q, "type": "portal"}), 40).decode("utf-8")
+        d = json.loads(r[r.index("(") + 1:r.rindex(")")] if r.lstrip()[:1] not in "{[" else r)
+        d = d[0] if isinstance(d, list) else d
+        if d and "arcos de la frontera" in llano(d.get("muni", "")) and d.get("lat"):
+            a, b = clave(d.get("address", "")), clave(via)
+            if b and (set(b.split()) & set(a.split())) and difflib.SequenceMatcher(None, re.sub(r"\d+", "", a).strip(), b).ratio() > .6:
+                return int(d.get("portalNumber") or 0), float(d["lat"]), float(d["lng"])
+        FALLOS.append(f"{q}: {str(d)[:90]}")
+    except Exception as e:
+        FALLOS.append(f"{q}: {str(e)[:90]}")
+    return None
+FALLOS = []
+
 def osm():
     B = "(area.a)"
     q = (f'[out:json][timeout:150];area["name"="Arcos de la Frontera"]["admin_level"="8"]->.a;(nwr[shop][name]{B};nwr[craft][name]{B};nwr[office][name]{B};nwr[healthcare][name]{B};'
@@ -96,6 +113,10 @@ def main():
         if hall and c["numero"]:
             n = int(re.match(r"\d+", c["numero"]).group()); m = min(hall, key=lambda h: (abs(h[0] - n) + (50 if (h[0] - n) % 2 else 0)))
             c["x"], c["z"] = xy(m[1], m[2]); c["estado"] = "CONFIRMADO" if m[0] == n else ("UBICACIÓN PROBABLE" if abs(m[0] - n) <= 4 else "POR CONFIRMAR"); c["situado"] = f"Catastro, portal {m[0]}"
+        if "x" not in c and c["via"] and c["numero"] and not re.search(r"\bkm\b", c["via"]):
+            g = cartociudad(c["via"], c["numero"]); n = int(re.match(r"\d+", c["numero"]).group())
+            if g:
+                c["x"], c["z"] = xy(g[1], g[2]); c["estado"] = "CONFIRMADO" if g[0] == n else ("UBICACIÓN PROBABLE" if abs(g[0] - n) <= 4 else "POR CONFIRMAR"); c["situado"] = f"CartoCiudad, portal {g[0]}"
         if o:
             usados.add(o[4]); x, z = xy(o[2], o[3])
             if "x" not in c or c["estado"] != "CONFIRMADO":
@@ -112,6 +133,10 @@ def main():
     for c in lista:
         cuenta[c["estado"]] = cuenta.get(c["estado"], 0) + 1
     json.dump({"cuenta": cuenta, "comercios": lista}, open(OUT / "comercios.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    if FALLOS:
+        print(f"::warning title=Portales sin situar::{len(FALLOS)}: " + " | ".join(FALLOS[:12]))
+    print("::notice title=Comercios situados::" + "; ".join(f"{c['nombre']} [{c['estado'][:5]}] {c['x']:.0f},{c['z']:.0f}" for c in lista if "x" in c and not c["id"].startswith("osm"))[:3500])
+    print("::notice title=Comercios de OSM::" + "; ".join(f"{c['nombre']}/{c['actividad']}" for c in lista if c["id"].startswith("osm"))[:3500])
     print(f"::notice title=Comercios::{len(lista)} en total: {cuenta}")
 if __name__ == "__main__":
     main()

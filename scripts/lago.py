@@ -83,7 +83,11 @@ def main():
     except Exception as e:
         print("MDT del lago:", str(e)[:200])
     d["agua"], d["arena"], d["vias"], d["sitios"], d["verde"] = [], [], [], [], []
+    casas_osm = []
     for e in osm():
+        if "building" in e.get("tags", {}) and e["type"] == "way" and len(e.get("geometry", [])) > 3:
+            q = e["tags"]; niv = float(q["building:levels"]) if q.get("building:levels", "").isdigit() else 1
+            casas_osm.append({"id": "osm" + str(e["id"]), "points": anillos(e)[0][:-1], "floors": niv, "height": niv * 3.1 + .4, "tipo": q["building"], "name": q.get("name", "")})
         t = e.get("tags", {}); c = e.get("bounds")
         pto = xy(e["lat"], e["lon"]) if "lat" in e else (xy((c["minlat"] + c["maxlat"]) / 2, (c["minlon"] + c["maxlon"]) / 2) if c else None)
         if t.get("natural") == "water" or t.get("water"):
@@ -98,6 +102,9 @@ def main():
             d["sitios"].append({"tipo": next(t[k] for k in ("leisure", "amenity", "tourism", "man_made", "shop", "emergency", "sport") if k in t), "deporte": t.get("sport", ""), "nombre": t.get("name", ""), "c": pto,
                                 "p": anillos(e)[0] if e["type"] == "way" else []})
     d["edificios"], d["arboles"] = lee("lago_edificios.json"), lee("lago_arboles.json")
+    centro = lambda b: (sum(p[0] for p in b["points"]) / len(b["points"]), sum(p[1] for p in b["points"]) / len(b["points"]))
+    ya = [centro(b) for b in d["edificios"]]
+    d["edificios"] += [b for b in casas_osm if all(math.dist(centro(b), q) > 8 for q in ya)]
     d["info"]["foto"] = foto((W, S, E, N), 1400, 2590, "lago.jpg")
     la, lo = PLAYA
     d["foto_playa"] = [lo - 350 / K, la - 300 / 111000, lo + 350 / K, la + 300 / 111000]
@@ -107,6 +114,9 @@ def main():
     # ficha corta para comprobar a simple vista que el sector ha salido bien
     json.dump({"nivel": d.get("nivel"), "info": d["info"], "cuenta": r, "arena": d["arena"], "sitios": [{k: s[k] for k in ("tipo", "deporte", "nombre", "c")} for s in d["sitios"]]},
               open(OUT / "lago_ficha.json", "w", encoding="utf-8"), ensure_ascii=False)
+    caja = lambda P: [round(min(p[0] for p in P)), round(min(p[1] for p in P)), round(max(p[0] for p in P)), round(max(p[1] for p in P)), len(P)]
+    print("::notice title=Orilla::" + json.dumps({"agua": [caja(a) for a in d["agua"]], "arena": [[a["nombre"], a["tipo"], caja(a["p"])] for a in d["arena"]]}, ensure_ascii=False))
+    print("::notice title=Instalaciones::" + "; ".join(f"{s['tipo']} {s['deporte']} {s['nombre']} {s['c'][0]:.0f},{s['c'][1]:.0f}" for s in d["sitios"]))
     print(f"::notice title=Playita::nivel {d.get('nivel')}, {r}, {d['info']}")
 if __name__ == "__main__":
     main()

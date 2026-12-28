@@ -45,6 +45,7 @@ import {casas} from './casa.js';
 import {lluvia} from './lluvia.js';
 import {estaciones} from './estaciones.js';
 import {arboles} from './arboles.js';
+import {caida,traspie} from './caida.js';
 import {humano} from './humano.js';
 import {LUCES} from './noche.js';
 import {visor} from './visor.js';
@@ -467,6 +468,7 @@ function conducir(dt){let g=giro;
   if(Math.abs(dx)>18)g=Math.max(-1,Math.min(1,(dx-Math.sign(dx)*18)/70))}
  /* al andar, la mirada vuelve sola al frente tras un momento sin tocar */
  sinMirar+=dt;if(marcha&&sinMirar>2.5&&!(down&&!down.andar))mira-=mira*Math.min(1,dt*2);
+ if(trapo&&trapo.activa)return false;
  if(monte&&monte.activo){const antes=walkYaw;walkYaw=monte.mover(dt,marcha,g,walkYaw);
   if(!g&&marcha>0&&nivel){const c=nivel.cerca(muñeco.yo.x,muñeco.yo.z);if(c.d<5){const k=c.ux*Math.sin(walkYaw)+c.uz*Math.cos(walkYaw)<0?-1:1,o=Math.atan2(c.ux*k,c.uz*k),d=Math.atan2(Math.sin(o-walkYaw),Math.cos(o-walkYaw));if(Math.abs(d)<.7)walkYaw+=d*Math.min(1,dt*2)}}
   refresco-=dt;if(refresco<=0){refresco=.7;const n=nearest(muñeco.yo.x,muñeco.yo.z);if(n.i>=0){cur=n.i;if(moverCoches&&nodes[cur].name)moverCoches.calle(nodes[cur].name,muñeco.yo.x,muñeco.yo.z)}}
@@ -492,13 +494,23 @@ function brincar(){if(!walking||(monte&&monte.activo))return;
  if(!muñeco.saltar(coche))return;audio.salto();if(coche&&!path.length&&!marcha)go(ahead(walkYaw,muñeco.LARGO))}
 /* personas, animales y vehículos parados son sólidos; si ya se está encima, se deja salir */
 let temblor=0,aturdido=0,descanso=0;
-function choque(ux,uz){if(descanso>0)return;const quien=gente&&gente.empujar(muñeco.yo.x+ux*.5,muñeco.yo.z+uz*.5,ux,uz);if(!quien)return;descanso=1;
+/* el protagonista también se cae: corriendo a tope contra alguien o si lo alcanza un coche; más despacio, solo un traspié */
+let trapo=null,sacudida=0,tras=0,trasX=0,trasZ=0;
+const vPersona=()=>muñeco.actor().userData.humano;
+function caerse(o){const h=vPersona();if(!h||(trapo&&trapo.activa))return false;if(!trapo||trapo.de!==h){trapo=caida(THREE,h,{suelo:(x,z)=>pisa(x,z)+.42,libre:(...p)=>!libreDe||libreDe(...p)});trapo.de=h}marcha=0;giro=0;path.length=0;trapo.tirar(o);return true}
+const sueloPies=(x,z)=>pisa(x,z)+.42;
+function trompicon(ux,uz){tras=1;trasX=ux;trasZ=uz}
+function caidas(dt){const h=vPersona();if(trapo&&trapo.activa){const antes=trapo.fase;marcha=0;const fin=trapo.cuadro(dt);muñeco.yo.x=trapo.x;muñeco.yo.z=trapo.z;
+  if(antes==='cae'&&trapo.fase==='posa'){/* al levantarse mira hacia donde cayó; la cámara no pega un tirón */const d=Math.atan2(Math.sin(trapo.yaw-walkYaw),Math.cos(trapo.yaw-walkYaw));walkYaw+=d;mira-=d}if(fin)sacudida=1.6;return}
+ if(!h)return;if(sacudida>0){sacudida-=dt;if(marcha)sacudida=Math.min(sacudida,.05);const s=Math.sin(sacudida*17)*.07;h.manos.R=new THREE.Vector3(-.17,.78+s,.17);h.manos.L=new THREE.Vector3(.17,.78-s,.17);h.cabeceo=.5;if(sacudida<=0){h.manos.R=h.manos.L=null;h.cabeceo=0}}
+ if(tras>0){traspie(h.partes,1-tras,trasX,trasZ,walkYaw);tras=Math.max(0,tras-dt*1.6)}}
+function choque(ux,uz){if(descanso>0)return;const vel=marcha===3?7.5:marcha===2?4.4:2.4,quien=gente&&gente.empujar(muñeco.yo.x+ux*.5,muñeco.yo.z+uz*.5,ux,uz,vel,.68);if(!quien)return;descanso=1;if(marcha===3&&!quien.startsWith('el '))caerse({ux,uz,vx:ux*3.2,vz:uz*3.2,fuerza:1.6,alto:.75,arriba:.6});else trompicon(-ux,-uz);
  audio.golpe(marcha);temblor=.04*marcha;if(quien==='persona'||quien==='vehiculo')audio.voz();else if(quien.startsWith('el '))audio.animal(quien)}
 /* un coche en marcha que te alcanza te aparta */
 function atropello(){const g=moverCoches&&!muñeco.enAire&&moverCoches.golpe(muñeco.yo.x,muñeco.yo.z);if(!g||aturdido>0)return;g.frenar();aturdido=.5;temblor=.35;audio.golpe(g.v);audio.pito();
- const k=((muñeco.yo.x-g.cx)*-g.uz+(muñeco.yo.z-g.cz)*g.ux)<0?-1:1;aturdidoX=-g.uz*k;aturdidoZ=g.ux*k;marcha=0}
+ const k=((muñeco.yo.x-g.cx)*-g.uz+(muñeco.yo.z-g.cz)*g.ux)<0?-1:1;if(g.v>2.2&&caerse({ux:g.ux-g.uz*k*.45,uz:g.uz+g.ux*k*.45,fuerza:Math.min(8,2+g.v*.7),alto:.3,arriba:1.5})){aturdido=.01;audio.voz()}aturdidoX=-g.uz*k;aturdidoZ=g.ux*k;marcha=0}
 let aturdidoX=0,aturdidoZ=0;
-function fisicas(dt){descanso-=dt;atropello();if(aturdido>0){aturdido-=dt;const x=muñeco.yo.x+aturdidoX*dt*3,z=muñeco.yo.z+aturdidoZ*dt*3;if(!libreDe||libreDe(muñeco.yo.x,muñeco.yo.z,x,z)){muñeco.yo.x=x;muñeco.yo.z=z}}}
+function fisicas(dt){descanso-=dt;if(!(trapo&&trapo.activa))atropello();if(aturdido>0){aturdido-=dt;const x=muñeco.yo.x+aturdidoX*dt*3,z=muñeco.yo.z+aturdidoZ*dt*3;if(!libreDe||libreDe(muñeco.yo.x,muñeco.yo.z,x,z)){muñeco.yo.x=x;muñeco.yo.z=z}}}
 /* recuperar la vista: la cámara vuelve detrás del personaje. El botón aparece cuando se ha girado la mirada */
 const recupera=(()=>{const b=document.createElement('button');b.id='recupera';b.innerHTML='🎯';b.title='Volver a ver al personaje';document.body.append(b);let vuelve=0;b.onclick=()=>{vuelve=1;sinMirar=9};
  return dt=>{if(vuelve>0){vuelve-=dt;const k=Math.min(1,dt*7);mira=Math.atan2(Math.sin(mira),Math.cos(mira));mira-=mira*k;walkPitch-=walkPitch*k;if(Math.abs(mira)<.01&&Math.abs(walkPitch)<.01){mira=walkPitch=0;vuelve=0}}b.classList.toggle('hay',walking&&(Math.abs(mira)>.25||Math.abs(walkPitch)>.28))}})();
@@ -598,7 +610,7 @@ function animate(t=0){requestAnimationFrame(animate);if(document.body.classList.
   else{yo.x+=dx/l*step;yo.z+=dz/l*step;step=0}}
  if(!(monte&&monte.activo))fisicas(dt);
  if(gente)try{gente.cuadro(dt,yo.x,yo.z)}catch(e){console.error('vida',e)}
- if(monte&&monte.activo)monte.camara(walkYaw,walkPitch,mira);else if(mira){muñeco.cuadro(dt,walkYaw+mira,walkPitch,libre,walkYaw)}else walkYaw=muñeco.cuadro(dt,walkYaw,walkPitch,libre);
+ if(monte&&monte.activo)monte.camara(walkYaw,walkPitch,mira);else if(mira){muñeco.cuadro(dt,walkYaw+mira,walkPitch,libre,walkYaw)}else walkYaw=muñeco.cuadro(dt,walkYaw,walkPitch,libre);if(!(monte&&monte.activo))caidas(dt);{const h=vPersona();if(h)h.suelo=muñeco.enAire||(monte&&monte.activo)?null:sueloPies}
  if(monte)monte.cuadro();if(mimo)mimo.cuadro(dt);sonar(dt);puertas(dt);
  }else{controls.update();const gh=heightAt(camera.position.x,camera.position.z)+4;if(camera.position.y<gh)camera.position.y=gh;const tj=muñeco.techo(camera.position.x,camera.position.z);if(tj!==null&&camera.position.y<tj+2)camera.position.y=tj+2;const th=heightAt(controls.target.x,controls.target.z);if(controls.target.y<th)controls.target.y=th;}
  luz.pies(yo&&!(monte&&monte.activo)?yo:null,pisa);if(walking)espejos.cuadro(t,dt,ojoEspejo.set(yo.x,pisa(yo.x,yo.z)+.42+1.7,yo.z));else if(espejos.listo)espejos.apagar();noches.cuadro(t,yo,yo&&moverCoches&&luz.noche?moverCoches.faros():[],monte&&monte.activo?monte.faro(pisa):null);mirador.cuadro(t,camera.position,walking,ajuste.nivel===0);agua.cuadro(dt,camera,!walking?0:monte&&monte.activo&&monte.dentro&&monte.clase==='coche'?2:1,ajuste.nivel);arbolado.cuadro(dt,camera);estacion.cuadro(dt,camera,walking&&!(monte&&monte.activo&&monte.dentro&&monte.clase==='coche'),luz.noche?.3:luz.hora==='lluvia'?.6:1);renderer.render(scene,camera);if(walking){rincones.pintar(t);if(rincones.activa)estela.pintar(dt,monte&&monte.activo?monte.velocidad:0)}}animate();

@@ -1,5 +1,4 @@
 n@1.0.0 /tmp/n
-├── jolt-physics@1.1.2
 ├── meshoptimizer@0.25.0
 └─┬ recast-navigation@0.43.1
   ├── @recast-navigation/core@0.43.1
