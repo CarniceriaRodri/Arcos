@@ -1,0 +1,103 @@
+{
+  "dataset": "PNOA 2024 Andalucía",
+  "source": "GitHub Release Lidar",
+  "crs": "EPSG:25830",
+  "status": "headers-inspected",
+  "totalPoints": 24424534,
+  "tiles": [
+    {
+      "id": "246-4072",
+      "file": "PNOA_2024_AND_246-4072_H30_NPC02.LAZ",
+      "pointCount": 9782593,
+      "densityApproxPointsPerM2": 9.78,
+      "bounds": {
+        "min": [
+          246000,
+          4071000,
+          99.185
+        ],
+        "max": [
+          246999.999,
+          4071999.999,
+          240.826
+        ]
+      }
+    },
+    {
+      "id": "248-4072",
+      "file": "PNOA_2024_AND_248-4072_H30_NPC02.LAZ",
+      "pointCount": 5627767,
+      "densityApproxPointsPerM2": 5.63,
+      "bounds": {
+        "min": [
+          248000,
+          4071000,
+          127.762
+        ],
+        "max": [
+          248999.999,
+          4071999.999,
+          230.435
+        ]
+      }
+    },
+    {
+      "id": "248-4074",
+      "file": "PNOA_2024_AND_248-4074_H30_NPC02.LAZ",
+      "pointCount": 6219659,
+      "densityApproxPointsPerM2": 6.22,
+      "bounds": {
+        "min": [
+          248000,
+          4073000,
+          65.296
+        ],
+        "max": [
+          248999.999,
+          4073999.999,
+          121.568
+        ]
+      }
+    },
+    {
+      "id": "250-4072",
+      "file": "PNOA_2024_AND_250-4072_H30_NPC02.LAZ",
+      "pointCount": 2794515,
+      "densityApproxPointsPerM2": 2.79,
+      "bounds": {
+        "min": [
+          250000,
+          4071000,
+          65.815
+        ],
+        "max": [
+          250999.999,
+          4071999.994,
+          131.552
+        ]
+      }
+    }
+  ],
+  "targetCheck": {
+    "name": "Calle Bulería, Arcos de la Frontera",
+    "referenceWgs84": {
+      "lat": 36.7515551143,
+      "lon": -5.8221615429
+    },
+    "referenceUtm25830": {
+      "easting": 248051.366,
+      "northing": 4071026.614
+    },
+    "matchingTile": "248-4072",
+    "result": "El punto de referencia publicado para Calle Bulería cae dentro de la tesela 248-4072.",
+    "limitation": "Esto confirma cobertura del punto de referencia, no de los 346 m completos de la calle ni de la urbanización semicircular. Hace falta cruzar la geometría completa de la calle con los límites de la tesela y revisar puntos reales.",
+    "sourceUrl": "https://callejear.com/cadiz/arcos-de-la-frontera/calle-buleria/"
+  },
+  "nextProcessing": [
+    "descargar puntos de la tesela 248-4072",
+    "recortar un área de trabajo alrededor de Calle Bulería",
+    "calcular densidad y clases de puntos",
+    "generar DTM/DSM y una primera vista de nube de puntos"
+  ],
+  "originalsPreserved": true
+}

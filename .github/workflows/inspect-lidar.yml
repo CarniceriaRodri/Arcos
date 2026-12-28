@@ -1,0 +1,32 @@
+name: Inspeccionar y generar vista LiDAR de Bulería
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/inspect_lidar.py"
+      - "scripts/generate_buleria_preview.py"
+      - ".github/workflows/inspect-lidar.yml"
+permissions:
+  contents: read
+jobs:
+  inspect-and-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar herramientas LiDAR y geometría 3D
+        run: pip install "laspy[lazrs]" pyproj numpy scipy trimesh matplotlib
+      - name: Descargar e inspeccionar teselas PNOA
+        run: python scripts/inspect_lidar.py
+      - name: Generar nube de puntos y superficie preliminar
+        run: python scripts/generate_buleria_preview.py
+      - name: Publicar resultados 3D
+        uses: actions/upload-artifact@v4
+        with:
+          name: arcos3d-buleria-preview
+          path: |
+            data/lidar/inspection.json
+            data/lidar/preview-buleria/
+          retention-days: 30
