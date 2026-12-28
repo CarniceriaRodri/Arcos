@@ -16,7 +16,14 @@ export const sinArbol=(x,z,L)=>L.some(q=>Math.abs(q.c[0]-x)<75&&Math.abs(q.c[1]-
 const ESTADIO=[[-78,-959],[-15,-976],[10,-882],[-54,-865]],GRADA=[[-98,-951],[-79,-956],[-55,-861],[-74,-856]];
 export const esGasolinera=q=>q.t.amenity==='fuel';
 /* antes de levantar las casas: qué edificios del Catastro sustituye cada sitio, y qué sólidos nuevos hay */
-export function prepararLugares(lista,edificios){const quita=new Set(),L={gaso:[],propios:solidosCementerio(),extra:[{id:'estadio',t:{leisure:'pitch',sport:'soccer',surface:'artificial_turf'},c:[-34,-920],p:ESTADIO,cerrado:true,sinGrada:true}]};
+const ESTADIO_Q={id:'estadio',t:{leisure:'pitch',sport:'soccer',surface:'artificial_turf'},c:[-34,-920],p:ESTADIO,cerrado:true,sinGrada:true};
+/* los campos grandes son llanos de verdad: la malla del terreno (celdas de 14 m) se ajusta ahí a un plano casi horizontal, para que no asome tierra por el césped */
+export function allanar(rejilla,lista,ancho,fondo){if(!rejilla||!rejilla.values)return;const V=rejilla.values,nf=V.length,nc=V[0].length,px=ancho/(nc-1),pz=fondo/(nf-1);
+ for(const q of[...lista.filter(q=>q.t.leisure==='pitch'&&q.p.length>2),ESTADIO_Q]){const m=marco(q.p);if(!m||m.L<60||m.L>140)continue;const N=[],R=Math.hypot(m.L,m.A)/2+px*1.5;let sx=0,sz=0,sy=0,n=0;
+  for(let j=0;j<nf;j++){const z=j*pz-fondo/2;if(Math.abs(z-m.z)>R)continue;for(let i=0;i<nc;i++){const x=i*px-ancho/2;if(Math.abs(x-m.x)>R||!Number.isFinite(V[j][i]))continue;const u=(x-m.x)*m.ux+(z-m.z)*m.uz,v=-(x-m.x)*m.uz+(z-m.z)*m.ux;if(Math.abs(u)>m.L/2+px||Math.abs(v)>m.A/2+pz)continue;const d=Math.abs(u)<=m.L/2&&Math.abs(v)<=m.A/2;N.push([j,i,x-m.x,z-m.z,d]);if(d){n++;sx+=x-m.x;sz+=z-m.z;sy+=V[j][i]}}}
+  if(n<6)continue;sx/=n;sz/=n;sy/=n;let xx=0,zz=0,xz=0,xy=0,zy=0;for(const[j,i,x,z,d]of N)if(d){const a=x-sx,b=z-sz,y=V[j][i]-sy;xx+=a*a;zz+=b*b;xz+=a*b;xy+=a*y;zy+=b*y}
+  const D=xx*zz-xz*xz||1;let a=(xy*zz-zy*xz)/D,b=(zy*xx-xy*xz)/D;const s=Math.hypot(a,b);if(s>.012){a*=.012/s;b*=.012/s}for(const[j,i,x,z]of N)V[j][i]=sy+a*(x-sx)+b*(z-sz)}}
+export function prepararLugares(lista,edificios){const quita=new Set(),L={gaso:[],propios:solidosCementerio(),extra:[ESTADIO_Q]};
  for(const b of edificios){const[x,z]=medio(b.points);if(dentroDe(x,z,[[-104,-954],[-12,-982],[16,-880],[-66,-850]]))quita.add(b)}
  /* el Catastro dibuja algunas pistas como si fueran edificios bajos */for(const q of lista)if(q.t.leisure==='pitch'&&q.p.length>2){const s=area(q.p);for(const b of edificios){const[x,z]=medio(b.points);if(Math.abs(x-q.c[0])<60&&Math.abs(z-q.c[1])<60&&(b.floors||0)<=1&&area(b.points)>s*.4&&dentroDe(x,z,q.p)&&area(b.points)<s*1.7)quita.add(b)}}
  for(const b of edificios){const[x,z]=medio(b.points);if(enCementerio(x,z))quita.add(b)}
