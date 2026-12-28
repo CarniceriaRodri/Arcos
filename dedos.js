@@ -1,0 +1,24 @@
+/* Dedos: los modelos traen la mano de una pieza. Aquí se le añaden índice, resto de dedos y pulgar (dos falanges cada uno)
+   para que las manos agarren las cosas de verdad. Los ejes de la mano son: hacia los dedos, hacia el pulgar y hacia donde mira la palma. */
+const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)},EJE=[.39,-.845,.365],PAL=[-.92,-.37,.13];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],uni=a=>{const l=Math.hypot(...a);return a.map(v=>v/l)},cru=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+/* ejes en reposo: dedos, pulgar, palma */const ejes=s=>{const U=uni([EJE[0]*s,EJE[1],EJE[2]]),p=[PAL[0]*s,PAL[1],PAL[2]],d=dot(p,U),P=uni(p.map((v,i)=>v-U[i]*d)),T=cru(P,U).map(v=>v*s);return[U,T,P]};
+/* nudillos: a cuánto quedan de la muñeca, en metros */const NUDO=[[.078,.018,-.012],[.118,.018,-.009],[.076,-.012,-.016],[.114,-.012,-.014],[.045,.02,.012],[.088,.027,.015]];
+export const LADOS=['L','R'],mano=(j,l)=>j.huesos.indexOf('Bip01_'+l+'_Hand');
+/* reparte los vértices de la mano entre los dedos: solo una vez por modelo */
+export function reparte(j,P,si0,sw0){const n=si0.length/4,si=new Uint8Array(si0),sw=new Uint8Array(sw0),N=j.huesos.length;let k=0;const W=j.reposo[mano(j,'L')],E=ejes(1);for(let i=0;i<n;i++)for(let q=0;q<4;q++)if(si[i*4+q]===mano(j,'L')&&sw[i*4+q]>200)k=Math.max(k,dot([P[i*3]-W[0],P[i*3+1]-W[1],P[i*3+2]-W[2]],E[0]));k=k/.176||1;
+ LADOS.forEach((l,lado)=>{const h=mano(j,l),W=j.reposo[h],[U,T,A]=ejes(lado?-1:1),b=N+lado*6;for(let i=0;i<n;i++){let w=0;for(let q=0;q<4;q++)if(si0[i*4+q]===h)w+=sw0[i*4+q];if(!w)continue;const d=[P[i*3]-W[0],P[i*3+1]-W[1],P[i*3+2]-W[2]].map(v=>v/k),u=dot(d,U),t=dot(d,T),p=dot(d,A),pul=(u>.121?0:1)*ss(.026,.055,u)*ss(.004,.011,p)*ss(.008,.016,t),L=[];
+  if(pul>0){const g=ss(.08,.096,u);L.push([h,1-pul],[b+4,pul*(1-g)],[b+5,pul*g])}else{const m=.078-Math.max(0,-t-.01)*.4,r=(t>.009?.118:.122)-Math.max(0,-t)*.55,f=ss(m-.012,m+.012,u),g=ss(r-.009,r+.009,u),e=b+(t>.009?0:2);L.push([h,1-f],[e,f*(1-g)],[e+1,f*g])}
+  const S=L.map(([a,v])=>[a,v*w]);for(let q=0;q<4;q++)if(si0[i*4+q]!==h&&sw0[i*4+q])S.push([si0[i*4+q],sw0[i*4+q]]);S.sort((a,b)=>b[1]-a[1]);S.length=Math.min(4,S.length);const s=S.reduce((a,v)=>a+v[1],0);let r=255;for(let q=0;q<4;q++){const v=S[q]?Math.round(S[q][1]/s*255):0;si[i*4+q]=S[q]?S[q][0]:0;sw[i*4+q]=v;r-=v}sw[i*4]+=r}});
+ j.talMano=k;return{si,sw}}
+/* huesos nuevos colgados de cada mano y una «palma» donde se enganchan los objetos */
+export function dedos(THREE,j,H,inv){const palma={},D={},M4=()=>new THREE.Matrix4(),base=lado=>{const[U,T,A]=ejes(lado?-1:1),y=lado?T.map(v=>-v):T;return M4().makeBasis(new THREE.Vector3(...U),new THREE.Vector3(...y),new THREE.Vector3(...A))};
+ const N=j.huesos.length,qF=LADOS.map((_,i)=>new THREE.Quaternion().setFromRotationMatrix(base(i))),qH=LADOS.map(()=>new THREE.Quaternion());
+ LADOS.forEach((l,lado)=>{palma[l]=new THREE.Group();H[mano(j,l)].add(palma[l]);D[l]=[];for(let i=0;i<6;i++){const b=new THREE.Bone();b.name='d'+l+i;H.push(b);inv.push(M4());(i%2?D[l][i-1]:H[mano(j,l)]).add(b);D[l].push(b)}});
+ const rep={};/* con otra talla u otra forma de cuerpo se vuelven a colocar */
+ const coloca=(j,k)=>LADOS.forEach((l,lado)=>{const r=j.reposo[mano(j,l)],W=new THREE.Vector3(r[0],r[1],r[2]);qH[lado].set(r[3],r[4],r[5],r[6]);const hi=M4().compose(W,qH[lado],new THREE.Vector3(1,1,1)).invert(),B=base(lado),mu=NUDO.map(([u,t,p])=>B.clone().setPosition(new THREE.Vector3(u,lado?-t:t,p).multiplyScalar(k).applyMatrix4(B).add(W)));mu.forEach((m,i)=>{inv[N+lado*6+i].copy(m).invert();const x=(i%2?inv[N+lado*6+i-1]:hi).clone().multiply(m);x.decompose(D[l][i].position,D[l][i].quaternion,D[l][i].scale);rep[l+i]=D[l][i].quaternion.clone()});
+  B.clone().setPosition(W).premultiply(hi).decompose(palma[l].position,palma[l].quaternion,palma[l].scale);palma[l].scale.setScalar(1)});
+ coloca(j,j.talMano||1);const e=new THREE.Euler(),q=new THREE.Quaternion();
+ return{palma,coloca,/* giro que hay que dar al hueso de la mano para que sus ejes sean los pedidos */hueso:(l,q)=>{const i=l==='R'?1:0;return q.multiply(qF[i].clone().invert()).multiply(qH[i])},
+  /* a: [índice, índice 2, dedos, dedos 2, pulgar, pulgar hacia dentro, pulgar 2, pulgar gira] */dobla(l,a){const s=l==='R'?-1:1;for(let i=0;i<4;i++)D[l][i].quaternion.copy(rep[l+i]).multiply(q.setFromEuler(e.set(0,-a[i],0)));D[l][4].quaternion.copy(rep[l+4]).multiply(q.setFromEuler(e.set((a[7]||0)*s,-a[4],-a[5]*s,'ZYX')));D[l][5].quaternion.copy(rep[l+5]).multiply(q.setFromEuler(e.set(0,-a[6],0)))}}}
+export const AGARRE={suelta:[.16,.22,.22,.3,.05,0,.05,0],abierta:[0,.04,.02,.05,-.1,-.15,0,0],lapiz:[.8,.75,1.05,1.15,.55,.15,.25,0],puno:[1.25,1.35,1.3,1.4,.7,.6,.5,0],vaso:[.62,.7,.7,.75,.55,.1,.2,0],plato:[.3,.45,.3,.45,.75,.1,.1,0],libro:[.12,.2,.15,.25,.6,.1,.1,0],pellizco:[.62,.6,.4,.5,.6,.2,.2,0],toca:[.35,.25,1.1,1.2,.5,.5,.4,0],movil:[.55,.75,.6,.85,.45,-.1,.1,0]};

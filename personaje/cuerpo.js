@@ -1,6 +1,7 @@
 /* Cuerpo del creador de personajes: dos bases adultas de Microsoft Rocketbox (MIT) que se deforman de verdad.
    Cada deslizador mueve vértices y huesos; nada de estirar la textura. Todo se calcula en el móvil al soltar o arrastrar. */
 import {abrir} from '../humano.js';
+import {reparte} from '../dedos.js';
 const memo={};
 export const H={PELVIS:1,ESP:2,ESP1:3,ESP2:4,CUE:5,CAB:6,I:{CLA:7,BRA:8,ANT:9,MAN:10,MUS:11,PAN:12,PIE:13,DED:14},D:{CLA:15,BRA:16,ANT:17,MAN:18,MUS:19,PAN:20,PIE:21,DED:22}};
 const suave=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
@@ -22,6 +23,7 @@ export const base=s=>memo[s]||(memo[s]=abrir('base_'+s+'.bin').then(j=>{const n=
  B.C={ojo:oj,punta:c(.5,.34),puente:c(.5,.29),menton:c(.5,.468),boca:c(.5,.404),comis:c(.553,.405),pomulo:c(.625,.318),mejilla:c(.632,.385),mandi:c(.665,.452),frente:c(.5,.19),sien:c(.645,.22),oreja:c(.753,.36),papada:c(.5,.54),ceja:c(.57,.25),coron:c(.5,.02)};
  for(const k in B.C)B.C[k][0]=Math.abs(B.C[k][0]);
  B.oreja=new Float32Array(n);for(let i=0;i<n;i++)if(j.parte[i]&&!j.tipo[i]){const u=Math.abs(uv[i*2]-.5),v=uv[i*2+1],d=((u-.253)/.036)**2+((v-.362)/.07)**2;B.oreja[i]=d<1?Math.min(1,(1-d)*2.2):0}
+ {const r=reparte(j,P,j.si,j.sw);B.siD=r.si;B.swD=r.sw;B.talMano=j.talMano}
  B.morf=[];{let o=0;for(const[nom,c]of j.morf){B.morf.push({nom,i:j.mi.subarray(o,o+c),d:j.md.subarray(o*3,(o+c)*3)});o+=c}}B.gesto=Object.fromEntries(B.morf.map((m,i)=>[m.nom.slice(3),i]));
  return B}));
 

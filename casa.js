@@ -5,7 +5,8 @@ import {hora} from './ahora.js';
 import {taller,COLORES} from './muebles.js';
 import {interfaz} from './casa_ui.js';
 import {despensa,RECETAS} from './comida.js';
-import {GESTOS,bocadillos} from './gestos.js';
+import {bocadillos} from './gestos.js';
+import {manitas,suelta as sueltaManos} from './manos.js';
 import {CARTA,plantaLocal,vestir,ambiente,piedra} from './hosteleria.js';import {vestirFarmacia} from './farmacia.js';
 import {copia,huecoPropio,unidas,vestirPlano,cielo} from './plano.js';
 import {RoomEnvironment} from './lib/three/jsm/environments/RoomEnvironment.js';
@@ -171,12 +172,10 @@ export function casas({THREE,renderer,escena,camara,altura,luz,LUCES,audio,human
    if(q.meta){q.hacia=undefined;const m=q.meta,k=Math.min(1,dt*4.5);q.x+=(m.x-q.x)*k;q.z+=(m.z-q.z)*k;q.y+=(m.y-q.y)*k;const d=Math.atan2(Math.sin(m.g-q.yaw),Math.cos(m.g-q.yaw));q.yaw+=d*k}else q.y+=(0-q.y)*Math.min(1,dt*8);
    q.v+=(v-q.v)*Math.min(1,dt*8);q.caj.position.set(q.x,q.y,q.z);q.caj.rotation.set(0,q.yaw,0);if(q.f){const t=q.tumbado?1:0;q.tk=(q.tk||0)+(t-(q.tk||0))*Math.min(1,dt*3.5);q.f.grupo.rotation.x=-Math.PI/2*q.tk;q.f.animar(dt,q.v,null);manos(q,dt)}};
   /* gesto de manos: nombre y utensilio que lleva */
-  q.poner=(n,o={})=>{if(q.util){q.util.removeFromParent();q.util=null}if(q.libro){q.libro.removeFromParent();q.libro=null}q.gm=n?{n,t:0,...o}:null;q.taza=o.taza;q.cuchara=o.cuchara;if(!n&&q.f){q.f.manos.R=q.f.manos.L=null;q.f.cabeceo=0}};
+  q.poner=(n,o={})=>{sueltaManos(q);q.gm=n?{n,t:0,...o}:null;q.taza=o.taza;q.cuchara=o.cuchara};
   return q}
  const v3=new THREE.Vector3();
- function manos(q,dt){const g=q.gm;/* la boca, para comer y beber */{const h=q.f.hueso('Head');if(h&&g){h.getWorldPosition(v3);q.caj.worldToLocal(v3);q.boca=[v3.x,v3.y-.02*q.talla,v3.z+.09*q.talla]}}if(!g)return;g.t+=dt*Math.min(2,vel||0);const o=GESTOS[g.n](g.t,q),e=q.sent?1:q.talla,a=(k,p)=>{q.f.manos[k]=p?(q['m'+k]||(q['m'+k]=new THREE.Vector3())).set(p[0],p[1]*e,p[2]):null};a('R',o.R);a('L',o.L);q.f.cabeceo=o.cab??({comer:.25,beber:.05,morder:.1,dientes:.08,pelo:0,servir:.1,llevar:-.04,nevera:.1}[g.n]??.5);
-  if(o.util){if(!q.util||q.util.userData.k!==o.util){if(q.util)q.util.removeFromParent();q.util=K.util(o.util);q.util.userData.k=o.util;q.caj.add(q.util)}const f=q.f.wm?1:1;q.util.position.set(o.R[0],o.R[1]*e+.012,o.R[2]+.03);q.util.rotation.set(o.giro[0],o.giro[1],o.giro[2]);q.util.visible=g.t>.35;const b=q.util.userData.bocado;if(b)b.visible=!!o.bocado}
-  if(o.libro){if(!q.libro){q.libro=K.util('libro');q.caj.add(q.libro)}q.libro.position.set(o.libro[0],o.libro[1]*e,o.libro[2]);q.libro.rotation.set(o.libro[3],Math.PI,0)}g.sale=o}
+ const manos=(q,dt)=>{if(!manos.M||manos.K!==K){manos.K=K;manos.M=manitas(THREE,K)}manos.M.mueve(q,dt*Math.min(2,vel||0))};
  /* lo que aparece mientras se hace algo (tabla, olla, plato, nevera abierta…); devuelve cómo recogerlo */
  function escenario(q,p){const fin=[],tic=[];const en=(it,o,x,y,z)=>{o.position.set(x,y,z);it.o.add(o);fin.push(()=>o.removeFromParent());return o};
   if(p.h){q.poner(p.h,p);fin.push(()=>q.poner(null))}
@@ -198,9 +197,9 @@ export function casas({THREE,renderer,escena,camara,altura,luz,LUCES,audio,human
  let yo=null,vec=null,gente=[],cola=[],hace=null,paso=null,pt=0,efectos=[],ocio=0,relT=0;
  const da=(k,n)=>{P.nec[k]=Math.max(0,Math.min(100,P.nec[k]+n))};
  const buscar=(f,cerca=true)=>{const l=C.items.filter(f);if(!l.length)return null;return cerca?l.slice().sort((a,b)=>Math.hypot(a.x-yo.x,a.z-yo.z)-Math.hypot(b.x-yo.x,b.z-yo.z))[0]:l[0]};
- /* en la ducha, la bañera y el váter: siempre en bikini o bermudas. En el váter, además, el pantalón queda a media pierna */
+ /* en la ducha, la bañera y el váter: en la ducha y la bañera, en bikini o bermudas. En el váter se queda la ropa de arriba y el pantalón baja a media pierna */
  let bano=null;const cambiaF=(q,f)=>{const a=q.f;f.gesto=a&&a.gesto||null;if(a)q.caj.remove(a.grupo);q.f=f;q.caj.add(f.grupo)};
- function deBano(n){if(!yo||!fuera.banador)return;if(n===1){if(bano)return;const b=bano={q:yo,ropa:null,f:null,pon:false};humano(THREE,fuera.banador()).then(f=>{if(bano!==b){f.propio&&f.propio.tira&&f.propio.tira();return}f.traer();const m=f.malla.material;if(f.propio)for(const x of[m,...f.propio.extras.map(e=>e.mat)])x.color.setScalar(1.22);else if(!m.emissiveMap){m.emissiveMap=m.map;m.emissive.setScalar(.17);m.needsUpdate=true}b.f=f;if(b.pon)deBano(2)}).catch(()=>{});return}
+ function deBano(n,vater){if(!yo||!fuera.banador)return;if(n===1){if(bano)return;const b=bano={q:yo,ropa:null,f:null,pon:false};humano(THREE,vater?fuera.vater():fuera.banador()).then(f=>{if(bano!==b){f.propio&&f.propio.tira&&f.propio.tira();return}f.traer();const m=f.malla.material;if(f.propio)for(const x of[m,...f.propio.extras.map(e=>e.mat)])x.color.setScalar(1.22);else if(!m.emissiveMap){m.emissiveMap=m.map;m.emissive.setScalar(.17);m.needsUpdate=true}b.f=f;if(b.pon)deBano(2)}).catch(()=>{});return}
   if(!bano||bano.q!==yo)return;if(n===2){bano.pon=true;if(!bano.f||bano.ropa||!yo.f)return;bano.ropa=yo.f;cambiaF(yo,bano.f);if(bano.baja)deBano(3);return}
   bano.baja=true;if(bano.pant||!bano.ropa)return;const g=bano.pant=new THREE.Group(),m=T.mat(fuera.pantalon?fuera.pantalon():'#3b4c66',{roughness:.95,side:THREE.DoubleSide});g.visible=false;yo.caj.add(g);
   /* dos perneras arrugadas y la cintura que las une */const per=()=>{const h=new THREE.LatheGeometry(Array.from({length:15},(_,i)=>new THREE.Vector2(.066+.012*Math.sin(i*2.1)+.02*i/14,-.11+i*.0145)),18);const p=h.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getX(i),p.getZ(i)),k=1+.06*Math.sin(a*5+p.getY(i)*70);p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}h.computeVertexNormals();return new THREE.Mesh(h,m)};const A=per(),B=per(),C2=new THREE.Mesh(new THREE.TorusGeometry(.1,.026,8,30).rotateX(Math.PI/2),m);C2.scale.set(1.75,1.25,1);g.add(A,B,C2);bano.per=[A,B,C2]}
@@ -254,7 +253,7 @@ export function casas({THREE,renderer,escena,camara,altura,luz,LUCES,audio,human
   leer:{t:'Leer',i:'📖',p:it=>{const s=it.asiento&&cabe(it)?it:it.asiento||it.cama?null:buscar(i=>(i.n==='Sillón'||i.sofa)&&cabe(i));return[ir(it),...(s?[...(s===it?[]:[{ir:s.uso}]),{sienta:s},con('leer',18,{diversion:24,energia:3},{nube:'📖'})]:[con('leer',14,{diversion:22},{nube:'📖'})]),{fin:()=>{P.hab.lectura++}}]}},
   ducharse:{t:'Ducharse',i:'🚿',p:it=>[{fin:()=>deBano(1)},ir(it),{fin:()=>deBano(2)},{entra:it},haz('estira',11,{higiene:92,energia:3},{agua:it,son:()=>audio.seguido(3200,.5,.09)}),{sale:it}]},banarse:{t:'Darse un baño',i:'🛁',p:it=>[{fin:()=>deBano(1)},ir(it),{fin:()=>deBano(2)},{entra:it},haz('silla',16,{higiene:95,diversion:14,energia:6},{agua:it,son:()=>audio.seguido(2200,.5,.06)}),{sale:it}]},
   manos:{t:'Lavarse las manos',i:'🧼',p:it=>[ir(it),con('manos',4,{higiene:14},{son:()=>audio.seguido(2600,.6,.05)})]},dientes:{t:'Lavarse los dientes',i:'🪥',p:it=>[ir(it),con('dientes',7,{higiene:20})]},arreglarse:{t:'Mirarse al espejo',i:'🪞',p:it=>[ir(it),con('pelo',5,{higiene:4,diversion:4})]},
-  vater:{t:'Usar el váter',i:'🚽',p:it=>[{fin:()=>deBano(1)},ir(it),{fin:()=>deBano(2)},{sienta:it,g:'silla'},{fin:()=>deBano(3)},haz('silla',7,{vejiga:100}),{fin:()=>{audio.nota(240,90,1.6,.07,'sawtooth');const p=audio.seguido(900,.4,.12,'lowpass');setTimeout(p,1900)}}]},
+  vater:{t:'Usar el váter',i:'🚽',p:it=>[{fin:()=>deBano(1,true)},ir(it),{fin:()=>deBano(2)},{sienta:it,g:'silla'},{fin:()=>deBano(3)},haz('silla',7,{vejiga:100}),{fin:()=>{audio.nota(240,90,1.6,.07,'sawtooth');const p=audio.seguido(900,.4,.12,'lowpass');setTimeout(p,1900)}}]},
   jugar:{t:'Jugar en el ordenador',i:'🎮',p:it=>{const s=libreS(it.sillas);return[...(s?[{ir:s.uso},{sienta:s,g:'mesa'}]:[ir(it)]),con('teclear',18,{diversion:42,energia:-4},{nube:'🎮'})]}},
   teletrabajar:{t:'Trabajar a distancia (+30 €)',i:'💻',si:()=>P.nec.energia>15||'Demasiado cansancio para trabajar',p:it=>{const s=libreS(it.sillas);return[...(s?[{ir:s.uso},{sienta:s,g:'mesa'}]:[ir(it)]),con('teclear',22,{diversion:-14,energia:-12},{rapido:5,nube:'💼'}),{fin:()=>{P.dinero+=30;ui.aviso('💶 +30 € por el trabajo')}}]}},
   radio:{t:'Escuchar la radio',i:'📻',p:it=>{const s=buscar(i=>i.sofa&&cabe(i))||buscar(i=>i.asiento&&cabe(i));return[ir(it),con('manos',1.2),{fin:()=>enVivo('fm',hace&&hace.quien!=='solo')},...(s?[{ir:s.uso},{sienta:s}]:[]),haz(s?s.asiento.g:null,45,{diversion:75,energia:4},{hasta:'diversion',nube:'📻',son:()=>aire&&(aire.tipo==='fm'||aire.permiso!==0)?()=>{}:musica()})]}},

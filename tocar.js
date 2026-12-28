@@ -1,6 +1,7 @@
 /* Tocar las cosas: cada persona, objeto o sitio ofrece lo que se puede hacer con él. Tocándose a uno mismo salen las acciones propias.
    Un toque en el suelo sigue sirviendo para andar; si se deja el dedo puesto, salen sus opciones. */
 import {POSTURAS,suelta as endereza} from './nado.js';
+import {firme} from './firme.js';
 import {ASIENTOS} from './objetos.js';
 import {deSitio,deVia,fotos} from './guia.js';
 const CSS=`#toca{position:fixed;z-index:12;display:none;color:#fff;font:600 11.5px/1.15 system-ui,Arial;padding:9px 8px 8px;border-radius:22px;background:rgba(14,22,32,.86);border:1px solid #ffffff26;box-shadow:0 8px 30px #0007;max-width:330px;-webkit-user-select:none;user-select:none}#toca.on{display:block;animation:tocaA .16s ease-out}@keyframes tocaA{from{transform:scale(.86);opacity:0}}
@@ -12,7 +13,7 @@ export function tocar(THREE,X){const D=document,st=D.createElement('style');st.t
  const yo=()=>X.muñeco.yo,h=()=>X.humano();let cx=0,cy=0;
  const cierra=()=>{M.classList.remove('on');L.classList.remove('on')};
  /* op: [icono, texto, función o lista] */
- let sobre=null;function abre(titulo,ops,x=cx,y=cy,atras){cx=x;cy=y;ops=ops.filter(Boolean);if(!atras&&X.nota&&!ops.some(o=>o[0]==='✏️')){const q=sobre;ops.push(['✏️','Cambiar esto',()=>X.nota(titulo,q)])}M.innerHTML='';const t=D.createElement('h3'),c=D.createElement('button'),g=D.createElement('div');t.textContent=titulo;c.className='c';c.textContent=atras?'‹':'✕';c.setAttribute('aria-label',atras?'Volver':'Cerrar');c.onclick=atras||cierra;
+ const nuevo=firme(M);let sobre=null;function abre(titulo,ops,x=cx,y=cy,atras){if(!atras)nuevo();cx=x;cy=y;ops=ops.filter(Boolean);if(!atras&&X.nota&&!ops.some(o=>o[0]==='✏️')){const q=sobre;ops.push(['✏️','Cambiar esto',()=>X.nota(titulo,q)])}M.innerHTML='';const t=D.createElement('h3'),c=D.createElement('button'),g=D.createElement('div');t.textContent=titulo;c.className='c';c.textContent=atras?'‹':'✕';c.setAttribute('aria-label',atras?'Volver':'Cerrar');c.onclick=atras||cierra;
   for(const[i,n,f]of ops){const b=D.createElement('button'),z=D.createElement('b');z.textContent=i;b.append(z,n);b.onclick=()=>{if(Array.isArray(f))abre(n,f,x,y,()=>abre(titulo,ops,x,y,atras));else{cierra();f()}};g.append(b)}
   g.style.gridTemplateColumns=`repeat(${Math.min(4,ops.length)},74px)`;M.append(t,c,g);M.classList.remove('on');void M.offsetWidth;M.classList.add('on');const w=M.offsetWidth,al=M.offsetHeight;/* encima del dedo, sin tapar lo que se ha tocado */let ty=y-al-46;if(ty<96)ty=Math.min(innerHeight-al-150,y+54);M.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';M.style.top=Math.max(76,ty)+'px'}
  let nLee=0;const enlace=(t,h,fuera)=>{const a=D.createElement('a');a.textContent=t;a.href=h;if(fuera){a.target='_blank';a.rel='noopener noreferrer'}return a};
