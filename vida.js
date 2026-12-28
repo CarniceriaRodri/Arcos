@@ -164,7 +164,7 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
    /* de lejos se mueven menos veces por segundo, y detrás de la cámara nada */
    if(q.figura){q.dtf=(q.dtf||0)+paso;fig.suelo=lejos<16&&!q.nombre?suelo:null;fig.charla=!!q.quieto&&(!!q.junto||agentes.some(a=>a.junto===q));if(G.visible&&(lejos<22||T_||(q.vez=(q.vez||0)+1)%3===0)){fig.animar(Math.min(.12,q.dtf),q.quieto||q.caida>0?0:q===piloto?1.3:q.vel*1.15,null);q.dtf=0}
     /* al caer: brazos por delante y piernas encogidas; al levantarse, apoya las manos y se incorpora */
-    if(q.paso_>0&&fig.partes)traspie(fig.partes,1-Math.max(0,q.paso_),q.ex,q.ez,q.yaw,q.i);if(q.caida>0&&!T_&&fig.partes){const M=fig.partes,sube=Math.max(0,1-Math.abs(q.caida-.5)*2),k=Math.max(0,tumbado*(1-sube)),l=q.i%2?1:-1;M.brazos.forEach((e,i)=>{e.rotation.x=-1.3*k-.7*sube;e.rotation.z=(i?1:-1)*(.75*k)});M.codos.forEach(e=>e.rotation.x=-.7*k-.3*sube);M.piernas.forEach((e,i)=>e.rotation.x=-(i?.75:.3)*k-(i?1.35:.5)*sube);M.rodillas.forEach((e,i)=>e.rotation.x=(i?1.0:.45)*k+(i?1.5:1.7)*sube);M.cuerpo.rotation.x=.5*sube;M.cuerpo.position.y=-.38*sube}
+    if(q.tapa>0){q.tapa-=paso;const M=fig.manos;M.R=(q.vm||(q.vm=new THREE.Vector3())).set(-.03,1.6*(fig.alto/1.75),.24);fig.cabeceo=.35;if(q.tapa<=0){M.R=null;fig.cabeceo=0}}if(q.paso_>0&&fig.partes)traspie(fig.partes,1-Math.max(0,q.paso_),q.ex,q.ez,q.yaw,q.i);if(q.caida>0&&!T_&&fig.partes){const M=fig.partes,sube=Math.max(0,1-Math.abs(q.caida-.5)*2),k=Math.max(0,tumbado*(1-sube)),l=q.i%2?1:-1;M.brazos.forEach((e,i)=>{e.rotation.x=-1.3*k-.7*sube;e.rotation.z=(i?1:-1)*(.75*k)});M.codos.forEach(e=>e.rotation.x=-.7*k-.3*sube);M.piernas.forEach((e,i)=>e.rotation.x=-(i?.75:.3)*k-(i?1.35:.5)*sube);M.rodillas.forEach((e,i)=>e.rotation.x=(i?1.0:.45)*k+(i?1.5:1.7)*sube);M.cuerpo.rotation.x=.5*sube;M.cuerpo.position.y=-.38*sube}
     g.mallas.forEach(m=>m.setMatrixAt(q.i,cero));return}}
   g.piezas.forEach((p,k)=>{if(!p.eje){g.mallas[k].setMatrixAt(q.i,o.matrix);return}
    P.copy(o.matrix).multiply(T.makeTranslation(p.eje.x,p.eje.y,p.eje.z)).multiply(R.makeRotationX(p.gira?(q.andado||0)/p.gira%6.28318:Math.sin(q.fase+p.fase)*p.amp*(q.quieto?0:1)));g.mallas[k].setMatrixAt(q.i,P)})};
@@ -221,6 +221,8 @@ if(!centro||Math.hypot(x-centro.x,z-centro.z)>15){const primera=!centro;buscar(x
  /* quién está delante de un vehículo, y qué hace al oír el claxon: apartarse hacia su lado y aligerar */
   delante(x,z,ux,uz,l=14){return agentes.filter(q=>{if(!q.v||q.fuera||q.caida>0)return false;const dx=q.x-x,dz=q.z-z,f=dx*ux+dz*uz;return f>.5&&f<l&&Math.abs(dx*uz-dz*ux)<2.4})},
   apartar(x,z,ux,uz){let n=0;for(const q of this.delante(x,z,ux,uz,17)){if(q.aparcada!==undefined)continue;const lat=(q.x-x)*uz-(q.z-z)*ux||.1,s=Math.sign(lat*(-Math.cos(q.yaw||0)*uz-Math.sin(q.yaw||0)*ux))||1;for(const p of[q,q.junto]){if(!p)continue;if(!p.rodado)p.lado=Math.abs(p.lado)*s;p.prisa=3;p.mimo=null}n++}return n},
+  /* luces largas o ráfagas: quien viene de frente se tapa los ojos; quien va de espaldas se vuelve a mirar */
+  deslumbrar(x,z,ux,uz){let n=0;for(const q of this.delante(x,z,ux,uz,20)){if(!q.figura||q.nombre||q.rodado||q.tapa>0)continue;if(Math.sin(q.yaw)*ux+Math.cos(q.yaw)*uz<.35){q.tapa=1.8;n++}}return n},
   /* ¿hay alguien a pie cerca de ese punto? */
   hayCerca(x,z,r){return agentes.some(q=>q.v&&!q.fuera&&!q.nombre&&!q.rodado&&Math.hypot(q.x-x,q.z-z)<r)},
  /* perro o gato al alcance */
