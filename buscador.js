@@ -31,9 +31,11 @@ export function buscador(THREE,{escena,camara,controles,heightAt,figura,vias,com
   const hasta=new THREE.Vector3(c.x,heightAt(c.x,c.z),c.z),d=desde.distanceTo(hasta),dir=hasta.clone().sub(desde).setY(0);if(dir.lengthSq()<1)dir.set(0,0,1);dir.normalize();
   controles.enabled=false;muneco.clear();cuerpo=figura();cuerpo.position.y=-.9;muneco.add(cuerpo);muneco.visible=true;vuelo={t:0,dur:Math.min(5,2+d/400),desde,hasta,dir,alto:Math.min(220,40+d*.2),cam:camara.position.clone(),c};
   document.querySelector('#help').textContent='Volando a '+c.nombre+'…'}
- return dt=>{if(!vuelo)return false;const v=vuelo;v.t=Math.min(1,v.t+dt/v.dur);const s=v.t*v.t*(3-2*v.t);
+ /* para preguntar por un sitio hablando: el que mejor encaja y, a igualdad, el más cercano */
+ const vaya=dt=>paso(dt);vaya.ir=despegar;vaya.busca=(t,x,z)=>{t=limpio(t.trim());if(t.length<3)return null;const I=indice(),P=t.split(/\s+/).filter(w=>w.length>2&&!/^(del|las|los|una|the|mas|cerca|cercan[oa])$/.test(w));if(!P.length)return null;let m=null,b=1e9;for(const c of I){const n=limpio(c.nombre+' '+(c.mas&&c.mas!=='sitio'?c.mas:''));if(!P.every(w=>n.includes(w)))continue;const v=Math.abs(limpio(c.nombre).length-t.length)*25+Math.hypot(c.x-x,c.z-z)*.35-(c.icono||c.mas==='sitio'?250:0);if(v<b){b=v;m=c}}return m};
+ const paso=dt=>{if(!vuelo)return false;const v=vuelo;v.t=Math.min(1,v.t+dt/v.dur);const s=v.t*v.t*(3-2*v.t);
   muneco.position.lerpVectors(v.desde,v.hasta,s);muneco.position.y+=Math.sin(Math.PI*s)*v.alto;muneco.rotation.set(Math.sin(Math.PI*s)*1.2,Math.atan2(v.dir.x,v.dir.z),0);cuerpo.userData.animar(dt,0,.5);muneco.scale.setScalar(1+Math.sin(Math.PI*s)*5);
   const atras=16+Math.sin(Math.PI*s)*60,meta=muneco.position.clone().addScaledVector(v.dir,-atras);meta.y+=8+Math.sin(Math.PI*s)*25;
   camara.position.lerpVectors(v.cam,meta,Math.min(1,v.t*4));camara.lookAt(muneco.position);
   if(v.t>=1){vuelo=null;muneco.visible=false;controles.enabled=true;controles.target.copy(v.hasta);camara.position.copy(v.hasta).addScaledVector(v.dir,-45);camara.position.y+=35;controles.update();pasear(true);mirar(v.c.yaw);if(v.c.exacto)v.c.exacto()}
-  return true}}
+  return true};return vaya}
