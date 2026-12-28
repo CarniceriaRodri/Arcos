@@ -38,6 +38,7 @@ export function sonido(){
  let ultPaso=-1,ultBrazo=-1;const lluv={t:[],ult:-1};let traer=null;let marchaM=0,hz=50,antes=0,embrague=0;
  const api={iniciar,
   get encendido(){return on},get ctx(){return ac},get salida(){return efectos},get fondos(){return{...fijo,rato}},
+  tapa(k){iniciar();if(efectos)efectos.gain.setTargetAtTime(.8*k,ac.currentTime,.25)},
   alternar(){on=!on;try{localStorage.setItem('sonido',on?'1':'0')}catch(e){}iniciar();if(master)master.gain.value=on?1:0;return on},
   /* silencio momentáneo, sin cambiar lo que haya elegido cada uno */
   callar(si){if(ac)si?ac.suspend():ac.resume()},

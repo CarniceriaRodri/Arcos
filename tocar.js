@@ -27,7 +27,7 @@ export function tocar(THREE,X){const D=document,st=D.createElement('style');st.t
  const enSuelo=(p,pose,k)=>()=>ve(p.x,p.z,()=>haz({pose,k,quieto:1}),.05);
  const BAILES=()=>[['💃','Sevillanas',()=>baila('sevillanas')],['🕺','Moderno',()=>baila('baila')],['🤪','A lo loco',()=>baila('loco')],['🎉','De fiesta',()=>baila('fiesta')]];
  const baila=k=>{let n=0;haz({gesto:k==='sevillanas'?'baila':k,sevi:k==='sevillanas',s:26,son:k});X.rela.dice(X.rela.mio,'🎶',{emo:'tararea',vol:.6})};
- const yoOps=()=>[['👕','Ropa',()=>X.vestir('ropa')],['💄','Maquillaje',()=>X.vestir('maq')],['💇','Pelo',()=>X.vestir('pelo')],['📱','Móvil',()=>X.movil()],['🏠','Ir a casa',()=>X.aCasa()],
+ const yoOps=()=>[['👕','Ropa',()=>X.vestir('ropa')],['💄','Maquillaje',()=>X.vestir('maq')],['💇','Pelo',()=>X.vestir('pelo')],['📱','Móvil',()=>X.movil()],['🎧','Música',X.cascos.puestos?[['⏭️','Otra emisora',()=>X.cascos.sig()],['📻','Elegir emisora',()=>X.movil('aire')],['🔇','Quitármelos',()=>X.cascos.quita()]]:()=>X.cascos.pon()],['🏠','Ir a casa',()=>X.aCasa()],
   ['🕺','Bailar',BAILES()],['🏃','Moverse',[['🏃','Correr',()=>X.correr()],['⤴️','Saltar',()=>X.saltar()],['🔄','Girar',()=>haz({giro:1,s:1.1})],['🪑','Sentarse',enSuelo(yo(),'sentado',1)],['🛌','Tumbarse',enSuelo(yo(),'bocarriba',2)],['🙆','Estirarse',gesto('estira',5.5)]]],
   ['👋','Gestos',[['👋','Saludar',gesto('saluda',3.6,'👋')],['👏','Aplaudir',gesto('aplaude',4.8,'👏')],['🥳','Celebrar',gesto('celebra',4.8,'🎉')],['😂','Reír',gesto('rie',4,'😂')],['😎','Posar',gesto('posa',4.6)],['🤷','Encogerse',gesto('encoge',1.7,'🤷')],['🥱','Bostezar',gesto('bosteza',5.6,'🥱')],['🎵','Tararear',()=>X.rela.dice(X.rela.mio,'🎵',{emo:'tararea'})]]],['🤳','Foto',()=>{haz({gesto:'posa',s:4});setTimeout(()=>X.foto(),900)}]];
  /* ---- qué hay bajo el dedo ---- */
