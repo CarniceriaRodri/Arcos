@@ -2,7 +2,8 @@
    Los datos salen de data/comercios.json (fuente y estado de cada uno); casas.js elige el muro y abre el hueco. Todo el dibujo es propio:
    rótulos con el nombre escrito y colores aproximados, sin logotipos ni fotos. Se montan por zonas al acercarse y se retiran al alejarse. */
 const CELDA=120,CERCA=125,LEJOS=165;
-export const visible=t=>t.x!==undefined&&/^(CONFIRMADO|UBICACIÓN PROBABLE)$/.test(t.estado);
+/* gasolineras, campos, mercados y centros de salud tienen su propia forma en lugares.js */const APARTE=/^(fuel|sports_centre|mall|camp_site|marketplace|clinic|hospital|yes|guide|car_wash)$/;
+export const visible=t=>t.x!==undefined&&!APARTE.test(t.actividad||'')&&/^(CONFIRMADO|UBICACIÓN PROBABLE)$/.test(t.estado);
 /* familia de cada actividad: [expresión, viñeta del escaparate, fondo de rótulo posibles, letra, horario, palabra] */
 const COMERCIO=[[10,14],[17.5,20.6]],BAR=[[7.5,24.5]],MESA=[[12.5,16.7],[20,24.5]],CORRIDO=[[9,21.6]],OFICINA=[[8.4,14.4]],TALLER=[[8.5,14],[16,19.2]];
 const FAMILIAS=[

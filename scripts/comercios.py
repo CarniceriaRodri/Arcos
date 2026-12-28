@@ -116,7 +116,10 @@ def main():
             n = int(re.match(r"\d+", c["numero"]).group()); m = min(hall, key=lambda h: (abs(h[0] - n) + (50 if (h[0] - n) % 2 else 0)))
             c["x"], c["z"] = xy(m[1], m[2]); c["estado"] = "CONFIRMADO" if m[0] == n else ("UBICACIÓN PROBABLE" if abs(m[0] - n) <= 4 else "POR CONFIRMAR"); c["situado"] = f"Catastro, portal {m[0]}"
         if "x" not in c and c["via"] and c["numero"] and not re.search(r"\bkm\b", c["via"]):
-            g = cartociudad(c["via"], c["numero"]); n = int(re.match(r"\d+", c["numero"]).group())
+            n = int(re.match(r"\d+", c["numero"]).group()); g = None
+            for k in (n, n + 2, n - 2, n + 4, n - 4):       # si ese portal no consta, el vecino de la misma acera
+                if k > 0 and not g:
+                    g = cartociudad(c["via"], str(k))
             if g:
                 c["x"], c["z"] = xy(g[1], g[2]); c["estado"] = "CONFIRMADO" if g[0] == n else ("UBICACIÓN PROBABLE" if abs(g[0] - n) <= 4 else "POR CONFIRMAR"); c["situado"] = f"CartoCiudad, portal {g[0]}"
         if o:
