@@ -11,6 +11,8 @@ export const GESTOS={
  fregar(t){const a=t*4.4;return{R:[-.06+S(a)*.06,.93,.42+C(a)*.05],L:[.08+S(a*.5)*.02,.92,.42],util:'estropajo',giro:[0,0,0]}},
  nevera(t){const k=suave(t/.5);return{R:mez([-.2,1.0,.25],[-.22,1.12,.36],k),L:t>1?[.12+S(t*1.7)*.05,1.15+S(t*1.1)*.18,.42]:null}},
  servir(t){return{R:[-.13,1.0,.36],L:[.13,1.0,.36]}},
+ /* llevar un plato por la casa: codos doblados, plato a la altura del pecho bajo y la vista al frente */
+ llevar(t){const s=S(t*8.4)*.006;return{R:[-.15,1.055+s,.33],L:[.15,1.055+s,.33]}},
  /* comer: baja al plato, pincha y lo lleva a la boca */
  comer(t,q){const c=t%3.1/3.1,k=c<.32?0:c<.5?suave((c-.32)/.18):c<.68?1:c<.86?1-suave((c-.68)/.18):0,pinza=c<.3?Math.abs(S(c/.3*PI*2))*.022:0,pl=[-.07,q.mesa+.095-pinza,.33];return{R:mez(pl,[-.045,q.boca[1]-.055,q.boca[2]+.13],k),L:[.2,q.mesa+.035,.26],util:q.cuchara?'cucharilla':'tenedor',giro:[.95-k*.85,.35+k*2.35,0],bocado:c>.3&&c<.62}},
  beber(t,q){const c=t%4/4,k=c<.2?suave(c/.2):c<.55?1:c<.75?1-suave((c-.55)/.2):0;return{R:mez([-.12,q.sent?q.mesa+.12:1.06,.27],[-.05,q.boca[1]-.035,q.boca[2]+.065],k),L:null,util:q.taza||'taza',giro:[-k*.65,PI*.12,0]}},
