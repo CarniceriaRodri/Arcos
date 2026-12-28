@@ -47,6 +47,7 @@ def procesar(buildings, anillos, x, y, z, c):
         techo = pz[dentro]
         if (pc[dentro] == 6).sum() >= 8:           # solo puntos clasificados como edificio
             techo = pz[dentro & (pc == 6)]
+            edificio["obra"] = True            # hay cubierta de verdad, no un patio ni un árbol
         alto = float(np.percentile(techo, 75) - suelo)
         if not 2.5 <= alto <= 45:
             continue

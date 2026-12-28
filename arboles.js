@@ -69,7 +69,7 @@ export function arboles(THREE,{escena,heightAt,edificios}){
  const o=new THREE.Object3D(),c=new THREE.Color(),c2=new THREE.Color();
  const matriz=t=>{o.position.set(t.x,t.y,t.z);o.rotation.set(0,t.g,0);o.scale.set(t.w,t.h,t.w);o.updateMatrix();return o.matrix};
  const color=t=>{const q=HOJA[t.e][estacion]??0x4a4a30;c.set(q);if(t.tono){c2.set(t.tono).multiplyScalar(.75);c.lerp(c2,estacion===2&&(t.e===3||t.e===5)?0:.18)}return c.multiplyScalar(t.b)};
- function plantar(lista){censo();for(const[x,z,h,tono,r]of lista){const e=especie(x,z,h),v=azar(z,x)<.5?0:1,t={x,z,y:heightAt(x,z)-.06,h:Math.max(1.1,h),e,v,tono,g:azar(x+3,z)*6.283,b:.82+.36*azar(x,z+5),r:r||h*.35};todos.push(t)}if(cab)montar()}
+ function plantar(lista){censo();for(const[x,z,h,tono,r,cual]of lista){const e=cual?N[cual]:especie(x,z,h),v=azar(z,x)<.5?0:1,t={x,z,y:heightAt(x,z)-.06,h:Math.max(1.1,h),e,v,tono,g:azar(x+3,z)*6.283,b:.82+.36*azar(x,z+5),r:r||h*.35};todos.push(t)}if(cab)montar()}
  function montar(){
   for(const m of laminas){grupo.remove(m);m.dispose()}laminas=[];rejilla.clear();const mat=materialLejos(),som=sombraLejos(),plano=new THREE.PlaneGeometry(1,1),sect=new Map();
   todos.forEach(t=>{const V=cab.especies[t.e].v[t.v],anc=t.h*V.an;/* la copa medida manda, sin deformar demasiado */t.w=t.h*Math.min(1.3,Math.max(.72,t.r/anc));if(t.e===N.arbusto)t.w=t.h*1.05;
