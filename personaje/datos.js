@@ -1,5 +1,5 @@
 /* Fichas de personaje: valores de partida, catálogos del editor, conjuntos hechos y guardado en el propio móvil. */
-import {PEINADOS,RIZOS,LARGOS} from './pelo.js';import {BARBAS,DIBUJOS,SITIOS} from './piel.js';import * as R from './ropa.js';import {TIMBRES,RISAS,segunCaracter} from '../voces.js';
+import {PEINADOS,RIZOS,LARGOS,largoDe,crecido} from './pelo.js';import {BARBAS,DIBUJOS,SITIOS} from './piel.js';import * as R from './ropa.js';import {TIMBRES,RISAS,segunCaracter} from '../voces.js';
 export const TONOS=['#fbe6d8','#f6d7c3','#efc5a8','#e6b594','#dba47d','#d69a63','#c98f5a','#b98250','#a56c43','#8d5a38','#74462b','#5c3622','#452718','#2f1a11'],FANTASIA=['#7fb3e6','#6fc48a','#f0954a','#a987dd','#dd6a62','#7fd6cf','#f1a7c8','#b8bdc4','#e5d25a'],
  PELOS=['#120d0b','#2b1b12','#3f2817','#5c3a20','#7c4f2a','#9b6a36','#c39655','#e0c07c','#efe0b8','#a3421f','#c4572a','#8a8884','#d9d7d2','#f4f3f0','#2f6fd0','#2fa564','#e8752a','#d63f8c','#7d3fc0','#d62f35','#23b5b0','#f2d23a'],
  OJOS=['#2a1a10','#4a2d17','#6b4522','#8a6a34','#6f7a3a','#3f7a4a','#4f8f8a','#4a7fb5','#7ea6c4','#8b959c','#7a4fb0','#c23a3a','#e0b12f'],
@@ -48,4 +48,4 @@ export function limpia(p){if(!p||typeof p!=='object'||!/^[mf]$/.test(p.base))ret
 export const codigo=p=>{const{foto,id,sombraPelo,interior,...q}=p;return btoa(unescape(encodeURIComponent(JSON.stringify(q)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 export const lee=c=>{try{const m=/personaje=([\w-]+)/.exec(c),t=(m?m[1]:c).trim().replace(/-/g,'+').replace(/_/g,'/');const p=limpia(JSON.parse(decodeURIComponent(escape(atob(t)))));if(p)p.id=id();return p}catch(e){return null}};
 export const copia=p=>{const q=JSON.parse(JSON.stringify(p));q.id=id();q.nombre=(p.nombre+' 2').slice(0,24);return q};
-export {TIMBRES,RISAS,segunCaracter,RIZOS,LARGOS,PEINADOS,BARBAS,DIBUJOS,SITIOS,R};
+export {largoDe,crecido,TIMBRES,RISAS,segunCaracter,RIZOS,LARGOS,PEINADOS,BARBAS,DIBUJOS,SITIOS,R};

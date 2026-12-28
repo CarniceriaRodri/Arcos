@@ -25,7 +25,7 @@ Siempre a la vista: salir, deshacer, rehacer, ver el antes (manteniendo pulsado)
 | Cuerpo | 40 deslizadores (tronco, brazos, piernas y músculo por zonas), edad, postura, 11 andares | Etapas infantiles con su propio modelo |
 | Cara | 36 deslizadores, 10 puntos que se arrastran, ojos, cejas, dientes | — |
 | Piel | Tonos, fantasía, subtono, bronceado, marcas, cicatrices, 13 tatuajes en 15 sitios, piercings, vello | Pintura corporal libre |
-| Pelo | 44 peinados; melenas mechón a mechón (`personaje/mechas.js`) con 10 tipos de rizo (1 a 4C), tamaño, vueltas, inicio, encrespado y grosor; 8 largos por el sitio del cuerpo; capas, puntas, raya, asimetría; 7 flequillos; 6 tintes, canas; 10 barbas | Movimiento con más física |
+| Pelo | 44 peinados; melenas mechón a mechón (`personaje/mechas.js`) con 10 tipos de rizo (1 a 4C), tamaño, vueltas, inicio, encrespado y grosor; 10 largos por el sitio del cuerpo, que mandan en cualquier peinado y se conservan al cambiarlo; capas, puntas, raya, asimetría; 7 flequillos; 6 tintes, canas; 10 barbas | Movimiento con más física |
 | Maquillaje | 14 looks; 6 estilos de sombra, 6 de delineador, 6 de labios, 4 de colorete; purpurina, piedras, pecas y lunar | — |
 | Ropa | Prendas de arriba, encima, abajo, vestidos, calzado, complementos; 15 tejidos; armario propio | Anillos y más bolsos |
 | Persona | Nombre, historia, identidad, pronombres, orientación, rasgos, gustos, miedos, metas | Que el carácter pese más en la vida diaria |
