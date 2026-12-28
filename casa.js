@@ -15,7 +15,7 @@ export const GENTE=[['h1','Antonio','a'],['m1','Carmen','a'],['h2','Paco','a'],[
 const TEMAS=['⚽','🌧️','🥘','🎶','🐕','🚗','🏰','🎬','🌞','💶','🎉','🥩','📱','🌻','🏖️','🐈'],JUEGO=['🎲','🚀','🦖','🏴‍☠️','👑','⚽'];
 const HORA0={tarde:18.5,noche:22,amanecer:7.4,mediodia:13,lluvia:17},GUARDA='arcos-vida';
 const nueva=()=>({hora:null,dia:1,dinero:350,comida:4,platos:0,nec:{hambre:62,energia:74,higiene:66,vejiga:70,diversion:48,social:45},hab:{cocina:0,lectura:0},casa:null,muebles:{},familia:[],rel:{},libre:false});
-export function casas({THREE,renderer,escena,camara,altura,luz,LUCES,audio,humano,tipo,ocupado,edificios,alSalir,relaciones=()=>null,aire=null}){
+export function casas({THREE,renderer,escena,camara,altura,luz,LUCES,audio,humano,tipo,ocupado,edificios,alSalir,fuera={},relaciones=()=>null,aire=null}){
  /* la confianza con cada vecino es la misma en la calle y en casa */
  const rela=q=>{const r=relaciones();return r&&q&&r.VECINOS[q.id]?r:null},confia=q=>{const r=rela(q);return r?Math.max(0,r.de(q.id).am):P.rel[relDe(q)]||0};
  let P=nueva();try{const g=JSON.parse(localStorage.getItem(GUARDA));if(g&&g.nec)P={...P,...g,nec:{...P.nec,...g.nec},hab:{...P.hab,...g.hab}}}catch(e){}
@@ -24,8 +24,8 @@ export function casas({THREE,renderer,escena,camara,altura,luz,LUCES,audio,human
  /* ---------- escena ---------- */
  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
  function preparar(){if(S)return;T=taller(THREE);K=despensa(THREE,T);S=new THREE.Scene();bocas=bocadillos(THREE,S);S.background=new THREE.Color('#1c1814');const pm=new THREE.PMREMGenerator(renderer);S.environment=env=pm.fromScene(new RoomEnvironment(renderer),.04).texture;pm.dispose();
-  hemi=new THREE.HemisphereLight('#ffffff','#b9a78f',1);S.add(hemi);lampara=new THREE.PointLight('#ffd9a0',0,0,1.6);S.add(lampara);cam=new THREE.PerspectiveCamera(52,1,.08,80);
-  ui=interfaz({NEC,NOMBRE,P:()=>P,casa:api,audio,aire,tipo})}
+  hemi=new THREE.HemisphereLight('#ffffff','#b9a78f',1);S.add(hemi);lampara=new THREE.PointLight('#ffd9a0',0,0,1.6);S.add(lampara);cam=new THREE.PerspectiveCamera(52,1,.08,80);conUI()}
+ const conUI=()=>ui||(ui=interfaz({NEC,NOMBRE,P:()=>P,casa:api,audio,aire,tipo}));
  const paredDe=(R,k)=>k==='z0'?[R.x0,R.z0,0,R.x1-R.x0]:k==='x1'?[R.x1,R.z0,-Math.PI/2,R.z1-R.z0]:k==='z1'?[R.x1,R.z1,Math.PI,R.x1-R.x0]:[R.x0,R.z1,Math.PI/2,R.z1-R.z0];
  const enPared=(R,k,x,z)=>k==='z0'?x-R.x0:k==='x1'?z-R.z0:k==='z1'?R.x1-x:R.z1-z;
  /* cuadrícula de la pared con sus huecos; devuelve geometría pintada (abajo azulejo, arriba pintura) */
@@ -360,6 +360,7 @@ export function casas({THREE,renderer,escena,camara,altura,luz,LUCES,audio,human
   despide(v){if(!v||!C)return;const i=gente.indexOf(v);if(i<0)return;levantar(v);const p=C.pl.Pu[0],via=C.nav.camino(v.x,v.z,p.c,.5);v.via=via||[];v.ocupado=0;v.pausa=false;v.ord=[];v.t=1e9;gente.splice(i,1);const va=setInterval(()=>{if(!dentro||!S||!v.via.length){clearInterval(va);S.remove(v.caj);if(dentro){audio.portal(true);audio.portal(false,1.1)}return}v.cuadro(.05)},50);if(vec===v)vec=null},
   /* añade o quita a alguien de la familia */familia(id){const i=P.familia.indexOf(id);if(i>=0)P.familia.splice(i,1);else if(P.familia.length>=3)return ui.aviso('Ya sois familia numerosa: tres como mucho');else P.familia.push(id);guarda();if(C&&C.mia)habitantes(C)},GENTE,relDe,relaciones,
   /* coloca la cámara (pruebas y fotos) */camara(g,a,l){giro=g;alza=a;lejos=l;meta=0},
+  fuera,/* el móvil, en la calle */movilFuera(){conUI().movil()},cierraMovil(){return !dentro&&!!ui&&ui.enFuera()&&(ui.atras(),true)},
   receta(R){const it=buscar(i=>i.placa)||buscar(i=>i.fregadero);if(!it)return ui.aviso('En esta casa no hay dónde cocinar');mandar('cocinar',it,null,R)},nivel:()=>nivelDe(P),RECETAS,
   parar(){parar();levantar();cola=[];ui.cola()},quitar(i){cola.splice(i,1);ui.cola()},get vel(){return vel},set vel(v){vel=v},da,
   cuadro(dt){if(!dentro||!C||!yo)return;LUCES[LUCES.length-4]=0;

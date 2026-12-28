@@ -7,6 +7,8 @@ export function buscador(THREE,{escena,camara,controles,heightAt,figura,vias,com
  const lista=document.createElement('div');lista.style.cssText='overflow:auto;display:flex;flex-direction:column;gap:4px';
  const cabecera=document.createElement('div');cabecera.style.cssText='display:flex;gap:6px';const cerrar=document.createElement('button');cerrar.textContent='✕';cerrar.title='Cerrar';cerrar.onclick=()=>{panel.style.display='none';campo.blur()};cabecera.append(campo,cerrar);
  panel.append(cabecera,lista);document.body.append(boton,panel);
+ /* la misma lupa, abajo a la izquierda, mientras se pasea */
+ const lupa=document.createElement('button');lupa.id='lupa';lupa.textContent='🔎';lupa.title='Ir a una calle o un sitio';lupa.setAttribute('aria-label',lupa.title);lupa.className='vidrio';lupa.onclick=()=>boton.onclick();document.body.append(lupa);panel.id='buscaP';const est=document.createElement('style');est.textContent='#lupa{display:none;position:fixed;left:14px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:6;width:56px;height:56px;padding:0;border-radius:28px;font-size:23px}body.walking #lupa{display:block}body.hablando #lupa,body.encasa #lupa,body.creando #lupa,body.enmovil #lupa{display:none}body.walking #buscaP{top:auto!important;bottom:calc(86px + env(safe-area-inset-bottom));max-height:52vh!important;flex-direction:column-reverse!important}body.encasa #buscaP,body.hablando #buscaP{display:none!important}';document.head.append(est);
  let calles=null,vuelo=null;
  /* de cada nombre, el punto medio de su tramo más largo */
  const indice=()=>{const m=new Map();for(const v of vias()){if(!v.name||/motorway|trunk/.test(v.kind))continue;
@@ -19,7 +21,7 @@ export function buscador(THREE,{escena,camara,controles,heightAt,figura,vias,com
   const hay=calles.filter(c=>limpio(c.nombre+' '+(c.mas||'')).includes(t)).slice(0,40);
   if(!hay.length){lista.textContent=calles.length?'No encuentro ninguna calle ni comercio con ese nombre':'El mapa aún se está cargando';lista.style.color='#fff';return}
   for(const c of hay){const b=document.createElement('button');b.textContent=c.mas?(c.icono||'🛍')+' '+c.nombre+(c.mas==='sitio'?'':' · '+c.mas):c.nombre;b.style.textAlign='left';b.onclick=()=>despegar(c);lista.append(b)}};
- boton.onclick=()=>{const abrir=panel.style.display==='none';panel.style.display=abrir?'flex':'none';if(abrir){filtrar();campo.focus()}};
+ boton.onclick=()=>{const abrir=panel.style.display==='none';panel.style.display=abrir?'flex':'none';if(abrir){calles=null;filtrar();if(!paseando())campo.focus()}};
  campo.addEventListener('input',filtrar);
  campo.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&lista.firstChild&&lista.firstChild.click)lista.firstChild.click()});
  /* vuela el mismo muñeco (hombre o mujer) con el que se pasea */

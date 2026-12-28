@@ -4,6 +4,7 @@
    Los troncos y ramas salen de EZ-Tree (MIT), preparados fuera del juego; las hojas son dibujos propios.
    La posición y la altura son las del LiDAR; la especie es una estimación por tamaño y sitio, no un dato comprobado. */
 const N={olivo:0,naranjo:1,pino:2,acacia:3,encina:4,chopo:5,cipres:6,palmera:7,arbusto:8};
+const NOMBRES=['Olivo','Naranjo','Pino','Acacia','Encina','Chopo','Ciprés','Palmera','Arbusto'];
 /* color de la hoja por estación: primavera, verano, otoño, invierno (null: sin hojas) */
 const HOJA=[[0x747d68,0x6b745c,0x6b7460,0x646d58],[0x486834,0x3f5e2c,0x415f36,0x3d5a30],[0x55704a,0x516a46,0x516a47,0x4a6240],[0x5c7a3c,0x4f6c34,0x97703a,null],[0x566a3e,0x4c5e3a,0x4e5d3c,0x465a38],[0x66833f,0x567236,0xa5823c,null],[0x466040,0x415a3b,0x415939,0x3b5235],[0x566e40,0x51673b,0x51663b,0x4c6236],[0x64764a,0x6b6b46,0x65683f,0x576a40]];
 const CORTEZA=[0x7b7466,0x6d6353,0x84604a,0x6f6252,0x5b5247,0x9b9585,0x6e5c4c,0x7d6b57,0x6a5f4c],ANIO={primavera:0,verano:1,otono:2,invierno:3};
@@ -89,6 +90,6 @@ export function arboles(THREE,{escena,heightAt,edificios}){
  const cargar=()=>Promise.all([fetch('./arboles/arboles.bin').then(q=>q.arrayBuffer()),...['hojas','lejos'].map(n=>new THREE.TextureLoader().loadAsync(`./arboles/${n}.webp`))]).then(([b,h,l])=>{const n=new DataView(b).getUint32(0,true);cab=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));datos={buf:b,o:4+n};texH=h;texL=l;for(const t of[h,l]){t.colorSpace=THREE.NoColorSpace;t.anisotropy=4}if(todos.length)montar()}).catch(e=>console.warn('Árboles',e));
  /* una fila con todas las especies, para pruebas y fotos */
  const muestra=(x,z)=>{for(let e=0;e<9;e++)for(let v=0;v<2;v++){const h=[4.5,4.2,10,7.5,7,13,10,9,2.2][e],X=x+e*6,Z=z-v*9;todos.push({x:X,z:Z,y:heightAt(X,Z)-.06,h,e,v,tono:0,g:e+v,b:1,r:h*.4})}montar()};
- return{plantar,cargar,muestra,get total(){return todos.length},get datos(){return r},
+ return{plantar,cargar,muestra,/* los que quedan cerca de una mirada */enMira(o,d,max){const l=Math.hypot(d.x,d.z)||1,ux=d.x/l,uz=d.z/l;return todos.filter(t=>{const x=t.x-o.x,z=t.z-o.z,a=x*ux+z*uz;return a>0&&a<max&&Math.abs(x*uz-z*ux)<t.h*.6+1}).map(t=>({x:t.x,z:t.z,y:t.y,h:t.h,nombre:NOMBRES[t.e]}))},get total(){return todos.length},get datos(){return r},
   estacion(k){const n=ANIO[k]??3;if(n!==estacion||!listo){estacion=n;pintar()}},calidad(n){nivel=n;antes.set(1e9,0,0)},viento(v){uni.uViento.value=v},
   cuadro(dt,cam){if(!listo)return;uni.uT.value=(uni.uT.value+dt)%6000;espera-=dt;if(espera<=0&&antes.distanceToSquared(cam.position)>1.5){espera=.12;antes.copy(cam.position);elegir(cam.position)}}}}
