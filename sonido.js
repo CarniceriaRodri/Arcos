@@ -21,7 +21,7 @@ export function sonido(){
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(salida);o.start(t);o.stop(t+dur+.05)};
  const ruido=(frec,dur,vol,cuando=0)=>{if(!ac)return;const t=ac.currentTime+cuando,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=ruidoB;f.type='lowpass';f.frequency.value=frec;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(efectos);s.start(t,Math.random()*.5,dur)};
  /* suena una vez, con volumen, tono y lado */
- const toca=(n,vol=1,tono_=1,lado=0,cuando=0)=>{if(!ac||!on||!suelto[n]||vol<.01)return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=suelto[n];s.playbackRate.value=tono_;g.gain.value=vol;s.connect(g);if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,lado));g.connect(p);p.connect(efectos)}else g.connect(efectos);s.start(ac.currentTime+cuando);return{s,g}};
+ const toca=(n,vol=1,tono_=1,lado=0,cuando=0,sordo=0)=>{if(!ac||!on||!suelto[n]||vol<.01)return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=suelto[n];s.playbackRate.value=tono_;g.gain.value=vol;if(sordo){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=sordo;s.connect(f);f.connect(g)}else s.connect(g);if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,lado));g.connect(p);p.connect(efectos)}else g.connect(efectos);s.start(ac.currentTime+cuando);return{s,g}};
  /* Ambiente: tres grabaciones largas que se oyen por ratos. En el pueblo se turnan la calle y los pájaros; en el campo, la del campo. Entre rato y rato, silencio.
     Se leen sobre la marcha (no se guardan enteras en memoria) y solo se piden cuando hacen falta. */
  const FONDO={calle:['ambiente',.34],pajaros:['pajaros_campo',.62],campo:['campo',.42]},pistas={};let rato=null,ratoT=2.5,turno=0,enCampo=false,cambio=0;
@@ -56,6 +56,8 @@ export function sonido(){
   paso(ritmo=1,blando=false,mojado=false){if(!ac||!on||!suelto.pasos)return;let i;do i=Math.random()*8|0;while(i===ultPaso);ultPaso=i;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;s.buffer=suelto.pasos;s.playbackRate.value=(blando?.86:.97)+Math.random()*.08;f.type='lowpass';f.frequency.value=blando?1100:mojado?6500:4200;g.gain.value=[0,.17,.21,.27][ritmo]*(blando?.62:1)*(.82+Math.random()*.3);s.connect(f);f.connect(g);g.connect(efectos);s.start(t,(ritmo>2?8+i:i)*.5,ritmo>2?.3:.45);if(mojado&&!blando)ruido(3200,.07,.018)},
   /* la puerta de una casa */
   portal(abre,cuando=0){toca(abre?'casa_abre':'casa_cierra',abre?.7:.6,1,0,cuando)},
+  /* puerta de una habitación: la misma grabación, más suave que la de la calle; si está en otro cuarto llega apagada */
+  hoja(abre,vol=1,lado=0,otroCuarto=false){toca(abre?'casa_abre':'casa_cierra',vol*(abre?.62:.3),(abre?1.04:1.08)+Math.random()*.08,lado,0,otroCuarto?750:abre?0:3200)},
   salto(){tono(220,440,.18,.08)},
   /* chapoteo: golpe sordo del agua y gotas que caen después */
   agua(vol=.2){if(!on)return;ruido(700+Math.random()*500,.22,vol);ruido(2600,.34,vol*.35,.05);for(let k=0;k<2;k++)tono(700+Math.random()*700,1500,.05,vol*.12,'sine',.12+Math.random()*.25)},
