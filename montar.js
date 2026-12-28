@@ -1,8 +1,9 @@
 /* Subirse a un coche, una moto o una bicicleta y conducirlo, con vista desde atrás o desde dentro. */
 import {vehiculo,MEDIDAS,materiales} from './coche.js';
-const CLASES={coche:{max:[9,16],atras:-3,radio:.85,lejos:7.5,alto:3,ojo:[.38,1.28,.05]},moto:{max:[9,16],atras:-2,radio:.45,lejos:5,alto:2.4,ojo:[0,1.62,.02]},bici:{max:[4.5,7],atras:-1.5,radio:.4,lejos:4.5,alto:2.3,ojo:[0,1.66,.05]}};
+import {cabina} from './cabina.js';
+const CLASES={coche:{max:[9,16],atras:-3,radio:.85,lejos:7.5,alto:3,ojo:[.235,1.33,-.3]},moto:{max:[9,16],atras:-2,radio:.45,lejos:5,alto:2.4,ojo:[0,1.62,.02]},bici:{max:[4.5,7],atras:-1.5,radio:.4,lejos:4.5,alto:2.3,ojo:[0,1.66,.05]}};
 const NOMBRE={coche:'🚗 Subir al coche',moto:'🏍 Coger la moto',bici:'🚲 Coger la bici'};
-export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,calle,libreCoche,libreMoto,yo,tipo,alSubir,alBajar,activoPaseo,alGolpe,actor,alPuerta,dentro:enCasa,limitar,sentido,aviso}){
+export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,calle,libreCoche,libreMoto,yo,tipo,alSubir,alBajar,activoPaseo,alGolpe,actor,alPuerta,dentro:enCasa,limitar,sentido,aviso,radio,hora,noche}){
  let atrasado=0;
  const sentidoEnTrazado=(x,z)=>!!(sentido&&sentido(x,z));
  /* puntos del coche (morro, cola y esquinas) que caen dentro de un edificio */
@@ -10,15 +11,9 @@ export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,call
  const boton=document.createElement('button');boton.id='montar';const vista=document.createElement('button');vista.id='vista';vista.textContent='👁 Dentro';document.body.append(boton,vista);
  const aparcados=[];let m=null,dentro=false,vel=0,ultimo='';
  const mate=(c,brillo=20)=>new THREE.MeshPhongMaterial({color:c,shininess:brillo});
- /* interior visto por el conductor: salpicadero, volante, montantes y techo */
- const cabina=()=>{const g=new THREE.Group(),p=(geo,c,x,y,z)=>{const o=new THREE.Mesh(geo,mate(c));o.position.set(x,y,z);g.add(o);return o},caja=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
-  p(caja(1.7,.2,.4),'#24262a',0,.93,.78);p(caja(1.66,.04,.5),'#33363c',0,1.04,.78);p(caja(1.5,.04,1),'#8f9296',0,.9,1.55);p(caja(.3,.13,.05),'#0b2b3a',.02,.99,.57);
-  const v=new THREE.Group();v.position.set(.38,1,.52);v.rotation.x=-.35;v.add(new THREE.Mesh(new THREE.TorusGeometry(.17,.022,8,28),mate('#17181a')));for(const a of[0,Math.PI/2,Math.PI]){const r=new THREE.Mesh(caja(.17,.028,.02),mate('#222428'));r.position.set(Math.cos(a)*.085,-Math.sin(a)*.085,0);r.rotation.z=-a;v.add(r)}g.add(v);
-  for(const s of[-1,1]){const a=p(caja(.06,.66,.07),'#1c1d20',s*.8,1.36,.6);a.rotation.x=-.65;p(caja(.05,.09,1.3),'#2a2c30',s*.83,.97,0)}
-  p(caja(1.7,.05,.2),'#1c1d20',0,1.64,.34);p(caja(.22,.06,.03),'#0d0e10',0,1.56,.42);g.userData.volante=v;return g};
  let veh;
  const crear=x=>{const g=new THREE.Group(),fuera=new THREE.Group();g.add(fuera);g.rotation.order='YXZ';
-  if(x.clase==='coche'){const k=vehiculo(THREE,mergeGeometries,x.tipo,x.color);k.position.y=-.04;fuera.add(k);const c=cabina();c.visible=false;g.add(c);return{g,fuera,cab:c,rod:k.userData,...x}}
+  if(x.clase==='coche'){const k=vehiculo(THREE,mergeGeometries,x.tipo,x.color);k.position.y=-.04;fuera.add(k);const C=cabina(THREE,{color:x.color,radio,hora}),c=C.grupo;c.visible=false;g.add(c);return{g,fuera,cab:c,cabina:C,rod:k.userData,...x}}
   const piel=new THREE.MeshPhongMaterial({vertexColors:true,shininess:70,specular:0x4a4a4a}),rs=[];const arma=p=>{const c=new THREE.Group();for(const q of veh[x.clase](x.color,tipo(),p)){const o=new THREE.Mesh(q.g,piel);if(q.eje){o.position.copy(q.eje);rs.push({o,s:1})}c.add(o);if(q.gira)c.userData.radio=q.gira}return c},con=arma(true),sin=arma(false);sin.visible=false;fuera.add(con,sin);
   /* quien conduce es la misma persona con la que se pasea */if(veh.jinete){const vieja=con.children.slice(),nueva=arma(false);veh.jinete(THREE,tipo(),x.clase,x.color).then(f=>{con.remove(...vieja);con.add(nueva,f.grupo)}).catch(e=>console.warn('jinete',e))}return{g,fuera,con,sin,rod:{ruedas:rs,radio:con.userData.radio},...x}};
  const colocar=(v,x,z,yaw)=>{v.x=x;v.z=z;v.yaw=yaw;const sx=Math.sin(yaw),sz=Math.cos(yaw),a=heightAt(x+sx*1.3,z+sz*1.3),b=heightAt(x-sx*1.3,z-sz*1.3);const an=v.clase==='coche'?.8:0,l=an?heightAt(x+sz*an,z-sx*an):0,r=an?heightAt(x-sz*an,z+sx*an):0,c=heightAt(x,z);v.g.position.set(x,(an?(c+Math.max((a+b)/2,(l+r)/2))/2:c)+.42,z);v.g.rotation.set(-Math.atan2(a-b,2.6),yaw,an?Math.atan2(l-r,an*2):0)};
@@ -28,7 +23,7 @@ export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,call
   const c=calle&&calle.cercano(x,z,d);if(c){d=c.d;mejor={clase:'coche',usar:()=>{c.tomar();const v=crear({clase:'coche',tipo:c.tipo,color:c.color});escena.add(v.g);colocar(v,c.x,c.z,c.yaw);return v}}}
   const q=coches&&coches.cercano(x,z,d);if(q){veh=coches;mejor={clase:q.clase,usar:()=>{q.tomar();const v=crear({clase:q.clase,color:q.color});escena.add(v.g);colocar(v,q.x,q.z,q.yaw);return v}}}
   return mejor};
- const vistas=()=>{if(!m)return;const d=dentro;vista.textContent=d?'🎥 Fuera':'👁 Dentro';if(m.clase==='coche'){m.fuera.visible=!d;m.cab.visible=d}else{m.con.visible=!d;m.sin.visible=d}camara.fov=d?72:65;camara.updateProjectionMatrix()};
+ const vistas=()=>{if(!m)return;const d=dentro;vista.textContent=d?'🎥 Fuera':'👁 Dentro';if(m.clase==='coche'){m.fuera.visible=!d;m.cab.visible=d}else{m.con.visible=!d;m.sin.visible=d}camara.fov=d?m.clase==='coche'?(camara.aspect<1?82:62):72:65;document.body.classList.toggle('cabina',d&&m.clase==='coche');camara.updateProjectionMatrix()};
  let anim=null;
  const suave=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)};
  /* posición en el mundo de un punto lateral (x) y longitudinal (z) del vehículo */
@@ -51,7 +46,7 @@ export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,call
   const a=via(1),b=via(-1);return(a.c<=b.c?a:b).P};
  const empezar=(tipo,v,desde)=>{const k=ladoLibre(v),ruta=desde?rodeo(v,desde,k):null,largo=ruta?ruta.slice(1).reduce((s,p,i)=>s+Math.hypot(p[0]-ruta[i][0],p[1]-ruta[i][1]),0):0;
   anim={tipo,v,k,t:0,dur:v.clase==='coche'?1.5:1,ruta,largo,andar:largo/2.8,puerta:v.clase==='coche'?puerta(v,k):null};if(v.con){v.con.visible=false;v.sin.visible=true}};
- const soltar=v=>{m=null;vel=0;dentro=false;document.body.classList.remove('montado');camara.fov=65;camara.updateProjectionMatrix();
+ const soltar=v=>{m=null;vel=0;dentro=false;document.body.classList.remove('montado','cabina');camara.fov=65;camara.updateProjectionMatrix();
   if(v.clase==='coche'){v.fuera.visible=true;v.cab.visible=false}else{v.con.visible=false;v.sin.visible=true}
   aparcados.push(v);const k=ladoLibre(v),[x,z]=junto(v,v.clase==='coche'?1.45:.75,0),[x2,z2]=junto(v,(v.clase==='coche'?1.45:.75)*k,0);if(!libreMoto||libreMoto(v.x,v.z,x2,z2)){yo.x=x2;yo.z=z2}alBajar(v.yaw)};
  /* un fotograma de la animación: el muñeco va a la puerta, entra (o sale) y se cierra */
@@ -69,7 +64,8 @@ export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,call
    /* un sonido al abrir y otro al cerrar, a tiempo con la hoja */if(alPuerta){const cerrando=a.tipo==='subir'?f>=.955:f<=.4;if(!a.sonoA&&!andando&&abre>.03&&abre<.98&&!a.sonoC){a.sonoA=true;alPuerta('abre')}if(a.sonoA&&!a.sonoC&&cerrando){a.sonoC=true;alPuerta('cierra')}}}
   if(T>=1){anim=null;if(a.puerta){sinPuerta(v.g,a.puerta);if(alPuerta&&!a.sonoC)alPuerta('cierra')}if(alPuerta&&a.tipo==='subir')alPuerta('arranca',v.clase);u.cuerpo.position.y=0;u.cuerpo.rotation.x=0;u.piernas.forEach(e=>e.rotation.z=0);p.visible=false;
    if(a.tipo==='subir'){if(v.con){v.con.visible=true;v.sin.visible=false}vistas()}else soltar(v)}};
- let frenando=false,giraA=0;const api={get animando(){return !!anim},get velocidad(){return m?vel:0},get activo(){return !!m},get grupo(){return m&&m.g},get dentro(){return !!m&&dentro},/* luces: 0 cortas, 1 largas, 2 apagadas */luces:0,rafaga:0,faro:suelo=>m?{freno:frenando,giro:giraA,bici:m.clase==='bici',largas:api.luces===1||performance.now()<api.rafaga,apagadas:api.luces===2&&performance.now()>api.rafaga,x:m.x,y:suelo(m.x,m.z)+.42,z:m.z,ux:Math.sin(m.yaw),uz:Math.cos(m.yaw),largo:m.clase==='coche'?MEDIDAS[m.tipo].L/2:.62,moto:m.clase!=='coche',alto:m.clase!=='coche'?.88:MEDIDAS[m.tipo].capo-.37,ancho:m.clase!=='coche'?0:MEDIDAS[m.tipo].A*.36}:null,get clase(){return m&&m.clase},
+ const ojoL=new THREE.Vector3();let frenando=false,giraA=0;const api={get animando(){return !!anim},get velocidad(){return m?vel:0},get activo(){return !!m},get grupo(){return m&&m.g},get dentro(){return !!m&&dentro},/* luces: 0 cortas, 1 largas, 2 apagadas */luces:0,rafaga:0,faro:suelo=>m?{freno:frenando,giro:giraA,bici:m.clase==='bici',largas:api.luces===1||performance.now()<api.rafaga,apagadas:api.luces===2&&performance.now()>api.rafaga,x:m.x,y:suelo(m.x,m.z)+.42,z:m.z,ux:Math.sin(m.yaw),uz:Math.cos(m.yaw),largo:m.clase==='coche'?MEDIDAS[m.tipo].L/2:.62,moto:m.clase!=='coche',alto:m.clase!=='coche'?.88:MEDIDAS[m.tipo].capo-.37,ancho:m.clase!=='coche'?0:MEDIDAS[m.tipo].A*.36}:null,get clase(){return m&&m.clase},
+  /* tocar algo del interior */toca(rayo){return m&&dentro&&m.cabina?m.cabina.toca(rayo):null},
   /* vehículos que se han dejado aparcados */
   ocupa(x,z,r){return aparcados.some(v=>Math.hypot(v.x-x,v.z-z)<CLASES[v.clase].radio+r)},
   /* el vehículo aparcado más cercano a un punto */cercaDe(x,z,r){let d=r,q=null;for(const v of aparcados){const e=Math.hypot(v.x-x,v.z-z);if(e<d){d=e;q={x:v.x,z:v.z,clase:v.clase}}}const c=calle&&calle.cercano(x,z,d);if(c){d=c.d;q={x:c.x,z:c.z,clase:'coche'}}const b=coches&&coches.cercano(x,z,d);if(b)q={x:b.x,z:b.z,clase:b.clase};return q},
@@ -98,11 +94,11 @@ export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,call
       if(coches&&coches.ocupa(px,pz,medio)){if(!g&&Math.abs(vel)>1.5){const q=coches.empujar(px,pz,vx*s,vz*s,Math.abs(vel),.36);if(q&&alGolpe){alGolpe(Math.abs(vel),q);vel*=.4;ido=true;break}}continue}
       if(api.ocupa(px,pz,medio))continue;if(m.clase==='coche'){const n=su&&sentidoEnTrazado(x,z)?0:metidos(x,z,a);if(n&&n>=metidos(yo.x,yo.z,yaw))continue}if(libre&&!(su&&sentidoEnTrazado(x,z))&&!libre(yo.x,yo.z,x,z))continue;yo.x=x;yo.z=z;if(g)yaw+=g*Math.min(1,dt*4);ido=true;break}
     if(!ido){/* choque: rebota según la velocidad */if(Math.abs(vel)>1.5&&alGolpe)alGolpe(Math.abs(vel));vel*=-.25}}
-   colocar(m,yo.x,yo.z,yaw);if(m.cab)m.cab.userData.volante.rotation.z=giro*1.6;
+   colocar(m,yo.x,yo.z,yaw);if(m.cabina&&dentro){m.gv=(m.gv||0)+(giro*1.6-(m.gv||0))*Math.min(1,dt*7);m.cabina.cuadro(dt,{vel,giro:m.gv,intermitente:giraA,luces:api.luces,noche:noche&&noche()})}
    if(m.rod){m.vuelta=((m.vuelta||0)+vel*dt/m.rod.radio)%6.28318;m.dir=(m.dir||0)+(-giro*.5*(m.rod.signo||1)-(m.dir||0))*Math.min(1,dt*8);for(const r of m.rod.ruedas){r.o.rotation.x=m.vuelta*r.s;if(r.del)r.eje.rotation.y=m.dir}
     /* la moto y la bici se inclinan hacia dentro de la curva */if(m.con)m.fuera.rotation.z+=(giro*Math.min(1,Math.abs(vel)/6)*.42-m.fuera.rotation.z)*Math.min(1,dt*5)}return yaw},
   camara(yaw,pitch,mira){const C=CLASES[m.clase],y0=m.g.position.y,a=yaw+mira;
-   if(dentro){const[ox,oy,oz]=C.ojo,sx=Math.sin(yaw),sz=Math.cos(yaw),cx=yo.x+sz*ox+sx*oz,cz=yo.z-sx*ox+sz*oz;camara.position.set(cx,y0+oy,cz);camara.lookAt(cx+Math.sin(a)*10,y0+oy-.9+pitch*8,cz+Math.cos(a)*10);return}
+   if(dentro){const[ox,oy,oz]=C.ojo,sx=Math.sin(yaw),sz=Math.cos(yaw),cx=yo.x+sz*ox+sx*oz,cz=yo.z-sx*ox+sz*oz;camara.position.set(cx,y0+oy,cz);camara.lookAt(cx+Math.sin(a)*10,y0+oy-(m.clase==='coche'?2.1:.9)+pitch*8,cz+Math.cos(a)*10);/* el coche cabecea en las cuestas: la vista va con él */if(m.clase==='coche'){camara.position.copy(m.g.localToWorld(ojoL.set(ox,oy,oz)));camara.rotateZ(-m.g.rotation.z*0)}return}
    const sx=Math.sin(a),sz=Math.cos(a),k=limitar?limitar(yo.x,yo.z,yo.x-sx*C.lejos,yo.z-sz*C.lejos):1,cx=yo.x-sx*C.lejos*k,cz=yo.z-sz*C.lejos*k;camara.position.set(cx,Math.max(heightAt(cx,cz)+.8,y0+C.alto-pitch*5+(1-k)*2.2),cz);camara.lookAt(yo.x+sx*2,y0+1.2+pitch*4.5,yo.z+sz*2)},
   /* muestra u oculta el botón según haya algo cerca */
   cuadro(){const t=!activoPaseo()||anim?'':m?'⏏ Bajar':(h=>h?NOMBRE[h.clase]:'')(hallar());if(t!==ultimo){ultimo=t;boton.textContent=t;boton.style.display=t?'block':'none'}}};
