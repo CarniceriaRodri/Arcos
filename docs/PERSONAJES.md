@@ -17,16 +17,16 @@ Un estudio de personajes al estilo de los juegos de simulación social: el jugad
 ## Interfaz
 Personaje arriba, opciones abajo, al alcance del pulgar. Ocho grupos; dentro de cada uno, apartados cortos:
 Cuerpo · Cara · Piel · Pelo · Maquillaje · Ropa · Persona · Guardados.
-Siempre a la vista: salir, deshacer, rehacer, ver el antes (manteniendo pulsado), al azar y guardar. A un lado: cara, cuerpo entero, girar, luz y gestos. Tocar una parte del personaje abre su apartado.
+Siempre a la vista: salir, deshacer, rehacer, ver el antes (manteniendo pulsado), al azar y guardar; restablecer (todo o solo el grupo), siempre con vuelta atrás. A un lado: cara, cuerpo entero, girar, luz y gestos. Tocar una parte del personaje abre su apartado.
 
 ## Estado
 | Módulo | Hecho | Pendiente |
 |---|---|---|
-| Cuerpo | 24 deslizadores, edad, postura, 11 andares | Etapas infantiles con su propio modelo |
+| Cuerpo | 40 deslizadores (tronco, brazos, piernas y músculo por zonas), edad, postura, 11 andares | Etapas infantiles con su propio modelo |
 | Cara | 36 deslizadores, 10 puntos que se arrastran, ojos, cejas, dientes | — |
 | Piel | Tonos, fantasía, subtono, bronceado, marcas, cicatrices, 13 tatuajes en 15 sitios, piercings, vello | Pintura corporal libre |
-| Pelo | 35 peinados, 6 tintes, canas, flequillo, raya; 10 barbas | Movimiento con más física |
-| Maquillaje | 14 looks y capas sueltas con color e intensidad | — |
+| Pelo | 44 peinados; melenas mechón a mechón (`personaje/mechas.js`) con 10 tipos de rizo (1 a 4C), tamaño, vueltas, inicio, encrespado y grosor; 8 largos por el sitio del cuerpo; capas, puntas, raya, asimetría; 7 flequillos; 6 tintes, canas; 10 barbas | Movimiento con más física |
+| Maquillaje | 14 looks; 6 estilos de sombra, 6 de delineador, 6 de labios, 4 de colorete; purpurina, piedras, pecas y lunar | — |
 | Ropa | Prendas de arriba, encima, abajo, vestidos, calzado, complementos; 15 tejidos; armario propio | Anillos y más bolsos |
 | Persona | Nombre, historia, identidad, pronombres, orientación, rasgos, gustos, miedos, metas | Que el carácter pese más en la vida diaria |
 | Gestos | 26, de cuerpo y de cara | — |
@@ -38,3 +38,6 @@ Siempre a la vista: salir, deshacer, rehacer, ver el antes (manteniendo pulsado)
 3. Guardar, cerrar, volver a abrir: idéntico.
 4. Calle, casa, coche, moto y playa con el personaje propio.
 5. Tiempo de cada cambio en el móvil y triángulos por personaje.
+
+## Repositorios revisados (28-12-2026)
+De la lista de cabello, cuerpo y rostros no se ha copiado ningún archivo. Casi todo son fotos para entrenar modelos (K-Hairstyle, CelebAHairMask-HQ, Figaro, Halpe, MMPose, SFHQ…), no pelo ni cuerpos 3D. Hair20k sí trae mechones 3D, pero su licencia prohíbe redistribuirlos; Hairmony y Multiface son solo para investigación o uso no comercial. De la clasificación de Hairmony salen las ideas de qué debe poder elegirse (tipo de rizo, largo, raya, flequillo, capas, brillo). El pelo se genera aquí.

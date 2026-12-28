@@ -26,7 +26,7 @@ export const base=s=>memo[s]||(memo[s]=abrir('base_'+s+'.bin').then(j=>{const n=
  return B}));
 
 /* ---- deformar ---- c: cuerpo, k: cara (valores entre -1 y 1), edad en años */
-export function deforma(B,c,k,edad=30){const{P,N,n,C,J,W,si,tipo}=B,X=new Float32Array(n*3),v=(o,q)=>o[q]||0,g=v(c,'peso'),gp=Math.max(0,g),gn=Math.max(0,-g),mu=v(c,'musculo'),mp=Math.max(0,mu),viejo=suave(48,85,edad);
+export function deforma(B,c,k,edad=30){const{P,N,n,C,J,W,si,tipo}=B,X=new Float32Array(n*3),v=(o,q)=>o[q]||0,g=v(c,'peso'),gp=Math.max(0,g),gn=Math.max(0,-g),mu=v(c,'musculo'),mp=Math.max(0,mu),mB=mu+v(c,'muBrazos'),mP=mu+v(c,'muPiernas'),mT=Math.max(0,mu+v(c,'muPecho')),mE=Math.max(0,mu+v(c,'muEspalda')),viejo=suave(48,85,edad);
  const G=(a,s)=>Math.exp(-a*a/(s*s));
  /* --- cara, sobre la base en reposo --- */
  const q=n=>v(k,n),[ex,ey,ez]=C.ojo,[,ny,nz]=C.punta,[,by,bz]=C.boca,[,my,mz]=C.menton,cx=C.comis[0],zc=J[H.CAB][2]+.01,yj=J[H.CAB][1];
@@ -55,21 +55,22 @@ export function deforma(B,c,k,edad=30){const{P,N,n,C,J,W,si,tipo}=B,X=new Float3
  /* --- cuerpo: cada hueso ensancha y alarga lo suyo --- */
  const eje=(a,b)=>{const d=[0,1,2].map(q=>J[b][q]-J[a][q]),l=Math.hypot(...d);return d.map(x=>x/l)},I3=(x,y,z)=>[x,0,0,0,y,0,0,0,z],tubo=(d,an,la)=>{const m=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)m.push((r===c?an:0)+(la-an)*d[r]*d[c]);return m};
  const tr=1+.13*v(c,'tronco'),S=[],lb=1+.13*v(c,'brazosLargo'),lp=1+.14*v(c,'piernasLargo'),ci=v(c,'cintura'),es=v(c,'espalda'),ho=v(c,'hombros'),br=v(c,'brazos'),pi=v(c,'piernas');
- S[0]=I3(1,1,1);S[1]=I3(1+.2*gp-.09*gn+.13*v(c,'caderas'),tr,1+.22*gp-.1*gn+.05*v(c,'caderas'));S[2]=I3(1+.27*gp-.1*gn+.17*ci,tr,1+.3*gp-.12*gn+.13*ci);S[3]=I3(1+.23*gp-.09*gn+.1*ci+.05*es,tr,1+.24*gp-.09*gn+.05*ci+.05*es);S[4]=I3(1+.13*gp-.07*gn+.08*mu+.1*es,tr,1+.15*gp-.07*gn+.09*mu+.09*es);
+ S[0]=I3(1,1,1);S[1]=I3(1+.2*gp-.09*gn+.13*v(c,'caderas'),tr,1+.22*gp-.1*gn+.05*v(c,'caderas'));S[2]=I3(1+.27*gp-.1*gn+.17*ci,tr,1+.3*gp-.12*gn+.13*ci);S[3]=I3(1+.23*gp-.09*gn+.1*ci+.05*es+.13*v(c,'costillas'),tr,1+.24*gp-.09*gn+.05*ci+.05*es+.07*v(c,'costillas'));S[4]=I3(1+.13*gp-.07*gn+.08*mu+.1*es,tr,1+.15*gp-.07*gn+.09*mu+.09*es);
  S[5]=tubo(eje(5,6),1+.17*gp-.08*gn+.17*mu+.22*v(c,'cuello'),1+.3*v(c,'cuelloLargo'));{const t=1+.15*v(c,'cabeza');S[6]=I3(t,t,t)}
- for(const L of[H.I,H.D]){S[L.CLA]=tubo(eje(L.CLA,L.BRA),1+.1*gp-.05*gn+.12*mp,1+.24*ho+.05*mu);S[L.BRA]=tubo(eje(L.BRA,L.ANT),1+.27*gp-.17*gn+.2*mu+.22*br,lb);S[L.ANT]=tubo(eje(L.ANT,L.MAN),1+.17*gp-.12*gn+.12*mu+.17*br,lb);{const t=1+.2*v(c,'manos')+.04*gp;S[L.MAN]=I3(t,t,t)}
-  S[L.MUS]=tubo(eje(L.MUS,L.PAN),1+.25*gp-.16*gn+.12*mu+.22*pi,lp);S[L.PAN]=tubo(eje(L.PAN,L.PIE),1+.17*gp-.12*gn+.12*mu+.17*pi,lp);{const t=1+.18*v(c,'pies');S[L.PIE]=S[L.DED]=I3(t,t,t)}}
+ for(const L of[H.I,H.D]){S[L.CLA]=tubo(eje(L.CLA,L.BRA),1+.1*gp-.05*gn+.12*mp,1+.24*ho+.05*mu);S[L.BRA]=tubo(eje(L.BRA,L.ANT),1+.27*gp-.17*gn+.2*mB+.22*br+.2*v(c,'brazoAlto'),lb);S[L.ANT]=tubo(eje(L.ANT,L.MAN),1+.17*gp-.12*gn+.12*mB+.17*br+.2*v(c,'antebrazo'),lb);{const t=1+.2*v(c,'manos')+.04*gp;S[L.MAN]=I3(t,t,t)}
+  S[L.MUS]=tubo(eje(L.MUS,L.PAN),1+.25*gp-.16*gn+.12*mP+.22*pi+.2*v(c,'muslos'),lp);S[L.PAN]=tubo(eje(L.PAN,L.PIE),1+.17*gp-.12*gn+.12*mP+.17*pi+.2*v(c,'gemelos'),lp);{const t=1+.18*v(c,'pies');S[L.PIE]=S[L.DED]=I3(t,t,t)}}
  const mul=(m,x,y,z)=>[m[0]*x+m[1]*y+m[2]*z,m[3]*x+m[4]*y+m[5]*z,m[6]*x+m[7]*y+m[8]*z],Q=[];J.forEach((p,i)=>{const a=B.j.padres[i];if(a<0){Q[i]=p.slice();return}const d=mul(S[a],p[0]-J[a][0],p[1]-J[a][1],p[2]-J[a][2]);Q[i]=[Q[a][0]+d[0],Q[a][1]+d[1],Q[a][2]+d[2]]});
- const yP=J[1][1],yC=J[5][1],alto=yC-yP,f=B.s==='f',yPe=f?1.302:1.318,xPe=f?.078:.085,pe=v(c,'pecho'),gl=v(c,'gluteos'),ca=v(c,'caderas'),ba=v(c,'barriga');
+ const yP=J[1][1],yC=J[5][1],alto=yC-yP,f=B.s==='f',yPe=f?1.302:1.318,xPe=f?.078:.085,pe=v(c,'pecho'),gl=v(c,'gluteos'),ca=v(c,'caderas'),ba=v(c,'barriga'),bv=v(c,'vientre'),cr=v(c,'cartucheras'),tz=v(c,'trapecio'),pA=v(c,'pechoAlto'),pS=v(c,'pechoSep'),gA=v(c,'gluteosAlto'),muñ=v(c,'munecas'),tob=v(c,'tobillos');
  for(let i=0;i<n;i++){const x=X[i*3],y=X[i*3+1],z=X[i*3+2];let a=0,b=0,d=0;for(let h=0;h<4;h++){const w=W[i*4+h];if(!w)continue;const o=si[i*4+h],m=S[o],r=mul(m,x-J[o][0],y-J[o][1],z-J[o][2]);a+=w*(Q[o][0]+r[0]);b+=w*(Q[o][1]+r[1]);d+=w*(Q[o][2]+r[2])}
   const t=B.wTor[i]+B.wPie[i]*(y>yP-.16?.8:0),x0=P[i*3],y0=P[i*3+1],nx=N[i*3],nyy=N[i*3+1],nzz=N[i*3+2],ax=Math.abs(x0),sg=x0<0?-1:1,h=(y0-yP)/alto;
   if(t>.02){const fr=suave(-.35,.45,nzz),de=suave(-.35,.45,-nzz);
-   /* barriga */const bw=t*fr*G(h-.2,.2)*G(ax,.17);d+=bw*(.085*gp+.075*Math.max(0,ba)+.022*Math.min(0,ba)-.012*gn);b-=bw*(.012*gp+.012*Math.max(0,ba));const fl=t*G(h-.13,.13)*Math.abs(nx);a+=sg*fl*(.02*gp+.012*ba);
-   /* pecho */const pw=t*Math.exp(-(((ax-xPe)/.062)**2+((y0-yPe)/.062)**2))*fr;d+=pw*((pe>0?.052:f?.036:.012)*pe+.018*gp+(f?0:.014*mp)-.008*gn);a+=sg*pw*.01*pe;b-=pw*(.012*Math.max(0,pe)+.01*gp+.02*viejo*(f?1:.3));if(!f)b+=0;d+=t*fr*.012*mp*Math.exp(-(((ax-.08)/.07)**2+((y0-yPe-.035)/.05)**2));
-   /* glúteos y caderas */const gw=t*de*Math.exp(-(((ax-.078)/.075)**2+((y0-yP+.005)/.085)**2));d-=gw*(.047*gl+.02*gp);b+=gw*.01*gl;const cw=t*G(y0-yP+.03,.1)*suave(.05,.14,ax)*Math.abs(nx);a+=sg*cw*(.026*ca+.012*gp);
-   /* dorsales */a+=sg*t*.016*mp*G(h-.62,.16)*suave(.08,.15,ax)}
-  if(B.wBra[i]>.1&&mu){const s=B.tBra[i],w=B.wBra[i]*mu*(.012*G(s-.08,.22)+.011*G(s-.55,.22)*(nzz>-.2?1:.8)+.006*G(s-1.25,.2));a+=nx*w;b+=nyy*w;d+=nzz*w}
-  if(B.wPie[i]>.1&&mu){const s=B.tPie[i],w=B.wPie[i]*mu*(.01*G(s-.5,.3)*(nzz>0?1:.7)+.012*G(s-1.3,.18)*(nzz<0?1:.1));a+=nx*w;d+=nzz*w}
+   /* barriga */const bw=t*fr*G(h-.2,.2)*G(ax,.17);d+=bw*(.085*gp+.075*Math.max(0,ba)+.022*Math.min(0,ba)-.012*gn);b-=bw*(.012*gp+.012*Math.max(0,ba));d+=t*fr*.034*bv*G(h-.07,.085)*G(ax,.13);if(cr){const w=t*G(y0-yP+.085,.055)*suave(.06,.15,ax)*Math.abs(nx);a+=sg*w*.026*cr}if(tz)b+=(B.wTor[i])*.02*tz*G(ax-.075,.045)*G(y0-yC-.0,.05)*suave(-.2,.5,nyy);const fl=t*G(h-.13,.13)*Math.abs(nx);a+=sg*fl*(.02*gp+.012*ba);
+   /* pecho */const pw=t*Math.exp(-(((ax-xPe)/.062)**2+((y0-yPe)/.062)**2))*fr;d+=pw*((pe>0?.052:f?.036:.012)*pe+.018*gp+(f?0:.014*mT)-.008*gn);a+=sg*pw*.01*pe;a+=sg*pw*.012*pS;b+=pw*.02*pA;b-=pw*(.012*Math.max(0,pe)+.01*gp+.02*viejo*(f?1:.3));if(!f)b+=0;d+=t*fr*.012*mT*Math.exp(-(((ax-.08)/.07)**2+((y0-yPe-.035)/.05)**2));
+   /* glúteos y caderas */const gw=t*de*Math.exp(-(((ax-.078)/.075)**2+((y0-yP+.005)/.085)**2));d-=gw*(.047*gl+.02*gp);b+=gw*(.01*gl+.018*gA);const cw=t*G(y0-yP+.03,.1)*suave(.05,.14,ax)*Math.abs(nx);a+=sg*cw*(.026*ca+.012*gp);
+   /* dorsales */a+=sg*t*.016*mE*G(h-.62,.16)*suave(.08,.15,ax)}
+  if(B.wBra[i]>.1&&muñ){const w=B.wBra[i]*.0075*muñ*G(B.tBra[i]-1.93,.16);a+=nx*w;b+=nyy*w;d+=nzz*w}if(B.wPie[i]>.1&&tob){const w=B.wPie[i]*.009*tob*G(B.tPie[i]-1.88,.16);a+=nx*w;d+=nzz*w}
+  if(B.wBra[i]>.1&&mB){const s=B.tBra[i],w=B.wBra[i]*mB*(.012*G(s-.08,.22)+.011*G(s-.55,.22)*(nzz>-.2?1:.8)+.006*G(s-1.25,.2));a+=nx*w;b+=nyy*w;d+=nzz*w}
+  if(B.wPie[i]>.1&&mP){const s=B.tPie[i],w=B.wPie[i]*mP*(.01*G(s-.5,.3)*(nzz>0?1:.7)+.012*G(s-1.3,.18)*(nzz<0?1:.1));a+=nx*w;d+=nzz*w}
   X[i*3]=a;X[i*3+1]=b;X[i*3+2]=d}
  /* altura general, con los pies siempre en el suelo */
  const E=1+.14*v(c,'altura');let min=1e9;for(let i=1;i<n*3;i+=3)if(X[i]<min)min=X[i];for(let i=0;i<n;i++){X[i*3]*=E;X[i*3+1]=(X[i*3+1]-min)*E;X[i*3+2]*=E}const JJ=Q.map(p=>[p[0]*E,(p[1]-min)*E,p[2]*E]);
