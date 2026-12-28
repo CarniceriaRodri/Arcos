@@ -7,7 +7,7 @@ export function lluvia(THREE,{escena,luz,audio,destello}){const N=2600,p=new Flo
   fragmentShader:'varying float a;uniform float luzD;void main(){if(a<.01)discard;gl_FragColor=vec4(vec3(.86,.91,.96)*luzD,a*.62);}'}));m.frustumCulled=false;m.renderOrder=6;m.layers.set(1);m.visible=false;escena.add(m);
  let espera=14,f=0,luces=[];
  return{/* sitio: 0 = desde el aire, 1 = en la calle, 2 = dentro del coche, 3 = en casa */
-  cuadro(dt,camara,sitio,nivel){const si=luz.hora==='lluvia';m.visible=si&&sitio!==3;if(!si){if(f){f=0;destello(0)}return}
-   if(m.visible){u.t.value=(u.t.value+dt)%2000;u.ojo.value.copy(camara.position);u.hueco.value=sitio===2?2.1:.25;g.setDrawRange(0,(nivel?N:N*.45|0)*2)}
-   espera-=dt;if(espera<0){/* reparto muy desigual: casi siempre medio minuto, a veces mucho más */espera=11+Math.min(150,-Math.log(1-Math.random())*30);const lejos=Math.random();audio.trueno(lejos);if(lejos<.8){const k=1-lejos*.75;luces=[[0,k],[.09,k*.25],[.16,k*.9]];if(Math.random()<.5)luces.push([.42,k*.55])}}
+  cuadro(dt,camara,sitio,nivel){const si=luz.llueve>0;m.visible=si&&sitio!==3;if(!si){if(f){f=0;destello(0)}return}
+   if(m.visible){u.t.value=(u.t.value+dt)%2000;u.ojo.value.copy(camara.position);u.hueco.value=sitio===2?2.1:.25;g.setDrawRange(0,((nivel?N:N*.45)*(.35+.65*luz.llueve)|0)*2)}
+   if(luz.tormenta)espera-=dt;if(espera<0){/* reparto muy desigual: casi siempre medio minuto, a veces mucho más */espera=11+Math.min(150,-Math.log(1-Math.random())*30);const lejos=Math.random();audio.trueno(lejos);if(lejos<.8){const k=1-lejos*.75;luces=[[0,k],[.09,k*.25],[.16,k*.9]];if(Math.random()<.5)luces.push([.42,k*.55])}}
    const antes=f;f=Math.max(0,f-dt*5.5);for(const l of luces)if((l[0]-=dt)<=0){f=Math.max(f,l[1]);l[1]=0}luces=luces.filter(l=>l[1]);if(f||antes)destello(f);u.luzD.value=1+f*1.5}}}
