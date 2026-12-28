@@ -21,7 +21,7 @@ body.walking #bottom{bottom:auto;top:calc(12px + env(safe-area-inset-top));left:
 body.walking #buscar{display:none}
 #salirJuego{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:7;width:46px;height:46px;padding:0;border-radius:23px;font-size:19px}body.walking #salirJuego,body.encasa #salirJuego{display:none}#hud{left:66px!important}
 #seguro{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:rgba(6,12,18,.6);padding:24px}#seguro.abierto{display:flex}#seguro div{width:min(340px,100%);border-radius:26px;background:rgba(17,30,42,.97);color:#fff;padding:24px;text-align:center}#seguro h2{margin:0 0 8px;font-size:20px}#seguro p{margin:0 0 18px;opacity:.8;line-height:1.45}#seguro button{width:100%;padding:15px;border-radius:18px;font-size:16px;font-weight:650;margin-top:8px;border:1px solid #ffffff22;color:#fff;background:#ffffff17}#seguro button.no{background:linear-gradient(180deg,#f0a63a,#d9822b);color:#1d1206}`;
-export function menu({miCasa,casa,calidad,recuperar,luz,horas,audio,personaje,elegir,paseando,salirPaseo,estado}){
+export function menu({estacion,miCasa,casa,calidad,recuperar,luz,horas,audio,personaje,elegir,paseando,salirPaseo,estado}){
  const D=document,$=q=>D.querySelector(q),st=D.createElement('style');st.textContent=CSS;D.head.append(st);
  const barra=D.createElement('div');barra.id='barra';$('#walk').textContent='🚶 Pasear por Arcos';$('#buscar').textContent='🔎';$('#buscar').title='Buscar calle';barra.append($('#buscar'),$('#walk'));D.body.append(barra,$('#coger'));
  $('#walkExit').textContent='✕';$('#walkExit').title='Salir del paseo';
@@ -30,6 +30,7 @@ export function menu({miCasa,casa,calidad,recuperar,luz,horas,audio,personaje,el
  const grupo=(t,n)=>{const h=D.createElement('h2');h.textContent=t;const f=D.createElement('div');f.className='fila';f.style.gridTemplateColumns=`repeat(${n},1fr)`;hoja.append(h,f);return f},boton=(f,i,t,al)=>{const q=D.createElement('button');q.innerHTML=`<b>${i}</b>${t}`;q.onclick=()=>al(q);f.append(q);return q};
  const marcas=[],marcar=()=>marcas.forEach(m=>m());
  const fh=grupo('Hora del día',horas.length);for(const[k,t]of horas){const[i,...r]=t.split(' '),q=boton(fh,i,r.join(' '),()=>{luz.poner(k);marcar()});marcas.push(()=>q.classList.toggle('puesto',luz.hora===k))}
+ {const f=grupo('Estación',4);for(const[k,t]of estacion.lista){const[i,...r]=t.split(' '),q=boton(f,i,r.join(' '),()=>{estacion.poner(k);marcar()});marcas.push(()=>q.classList.toggle('puesto',estacion.actual===k))}}
  const fp=grupo('Paseo',3);for(const[k,i,t]of[['hombre','👨','Hombre'],['mujer','👩','Mujer']]){const q=boton(fp,i,t,()=>{elegir(k);marcar()});marcas.push(()=>q.classList.toggle('puesto',personaje()===k))}
  {const q=boton(fp,'🔊','Sonido',()=>{audio.alternar();marcar()});marcas.push(()=>{q.firstChild.textContent=audio.encendido?'🔊':'🔇';q.classList.toggle('puesto',audio.encendido)})}
  const fq=grupo('Imagen',4);for(const[k,i,t]of[['auto','✨','Automática'],['fluida','⚡','Más fluida'],['bonita','💎','Más bonita']]){const q=boton(fq,i,t,()=>{calidad.elegir(k);marcar()});marcas.push(()=>q.classList.toggle('puesto',calidad.modo===k))}

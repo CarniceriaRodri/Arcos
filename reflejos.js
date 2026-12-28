@@ -1,10 +1,10 @@
 /* Reflejos de verdad: un cubo con lo que rodea a quien pasea (casas, cielo, suelo) que usan la pintura de los coches,
    los cristales y el suelo mojado. Se dibuja una cara cada pocos fotogramas y solo cuando se ha avanzado unos metros:
    parado no cuesta nada. Hay dos cubos y se pasa de uno a otro con un fundido, para que no se note el cambio. */
-export const ENTORNO={uCuboA:{value:null},uCuboB:{value:null},uCentroA:{value:null},uCentroB:{value:null},uMezcla:{value:0},uHay:{value:0},uMojado:{value:0}};
+export const ENTORNO={uCuboA:{value:null},uCuboB:{value:null},uCentroA:{value:null},uCentroB:{value:null},uMezcla:{value:0},uHay:{value:0},uMojado:{value:0},uEstacion:{value:{x:1,y:1,z:1,w:0,set(x,y,z,w){Object.assign(this,{x,y,z,w})}}},uFlores:{value:0}};
 /* el rayo se corta con una esfera del tamaño de la calle: así el reflejo se desplaza al moverse uno, como en un espejo */
 export const GLSL_ENTORNO=`
-uniform samplerCube uCuboA,uCuboB;uniform vec3 uCentroA,uCentroB;uniform float uMezcla,uHay,uMojado;
+uniform samplerCube uCuboA,uCuboB;uniform vec3 uCentroA,uCentroB;uniform float uMezcla,uHay,uMojado,uFlores;uniform vec4 uEstacion;
 vec3 enCubo(samplerCube t,vec3 c,vec3 P,vec3 R,float lod){vec3 o=P-c;float d=length(o),r=max(13.,d*1.2+3.),b=dot(o,R);vec3 q=o+R*(-b+sqrt(max(0.,b*b-d*d+r*r)));return min(textureLod(t,q,lod).rgb,vec3(6.));}
 vec3 entorno(vec3 P,vec3 R,float lod){if(uMezcla>=1.)return enCubo(uCuboB,uCentroB,P,R,lod);vec3 a=enCubo(uCuboA,uCentroA,P,R,lod);return uMezcla<=0.?a:mix(a,enCubo(uCuboB,uCentroB,P,R,lod),uMezcla);}
 `;

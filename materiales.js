@@ -76,6 +76,10 @@ const CUERPO={
  /* terreno: la foto aérea se ve borrosa de cerca; se le añade tierra, grava y matas */
  tierra:`{vec2 p=vMundo.xz;float dist=length(vMundo-cameraPosition),cerca=1.-smoothstep(25.,140.,dist);
  float media=ruido(p/19.,1);vec3 q=detalle(p,5.3),g=detalle(p.yx,1.7);float fina=q.r,mata=q.g,grano=g.b;
+ /* estación: se tiñe lo que en la foto aérea es campo (tiene color); lo gris, calles y tejados claros, se queda como está */
+ {vec3 b=diffuseColor.rgb;float mx=max(b.r,max(b.g,b.b)),mn=min(b.r,min(b.g,b.b)),lum=dot(b,vec3(.3,.59,.11)),campo=smoothstep(.12,.34,(mx-mn)/(mx+.001))*uEstacion.w;
+ float lote=ruido(p/140.,1)+ruido(p/53.,0)*.6;vec3 tinte=lum*uEstacion.rgb*1.75*(1.+lote*.35);diffuseColor.rgb=mix(b,tinte,clamp(campo*(1.+lote*.7),0.,1.));
+ if(uFlores>0.){float corro=smoothstep(.10,.34,ruido(p/67.,1)+ruido(p/17.,0)*.5)*campo;vec3 f=detalle(p,3.1);float pinta=mix(.35,smoothstep(.16,.3,f.g+f.b*.6),cerca);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.72,.55,.06),vec3(.55,.05,.03),smoothstep(-.05,.12,ruido(p/91.,0))),corro*pinta*.55);}}
  diffuseColor.rgb*=1.+cerca*(media*.30+fina*.30+mata*.22+g.g*.16+grano*.34);
  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.72,.80,.52),cerca*smoothstep(.0,.45,media+fina*.5)*.45);
  gAlto=cerca*(fina*.07+mata*.03+grano*.012);gRug=.95;diffuseColor.rgb*=1.-.28*uMojado;

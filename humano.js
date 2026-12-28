@@ -39,7 +39,13 @@ export async function humano(THREE,id){const[{j,g,mat},M]=await Promise.all([cue
  const torcer=(m,b)=>{const e=m.rotation;if(!e.x&&!e.y&&!e.z)return;qp.identity();for(let p=b.parent;p&&p!==dentro;p=p.parent)qp.premultiply(p.quaternion);qi.copy(qp).invert();b.quaternion.premultiply(qi.multiply(qr.setFromEuler(e)).multiply(qp))};
  /* gestos de casa (sentarse, cocinar, móvil…): se piden por su nombre y se funden con la postura de estar o andar */
  let gesto=null,pedido=false;const traer=()=>{if(pedido)return;pedido=true;clips(THREE,'casa_'+(mujer(id)?'f':'m')).then(C=>{for(const k in C){const c=C[k],n='casa_'+k,a=mezcla.clipAction(new THREE.AnimationClip(n,c.dur,[new THREE.VectorKeyframeTrack('h0.position',c.t,c.p.map(v=>v*ref)),...c.clip]));a.setLoop(THREE.LoopPingPong,Infinity);a.play();a.setEffectiveWeight(0);A[n]=a;peso[n]=0}}).catch(()=>{pedido=false})};
- let quieta=false;const f={grupo,partes,malla,traer,get gesto(){return gesto},set gesto(n){gesto=n?'casa_'+n:null;traer()},charla:false,alto:j.alto,huesos:H,hueso:N2,fija(){quieta=true;},
+ /* manos: se da el punto (en metros, respecto a los pies) y el brazo se dobla hasta alcanzarlo; cabeceo inclina la cabeza para mirar lo que se hace */
+ const manos={R:null,L:null},wm={R:0,L:0},ult={R:new THREE.Vector3(),L:new THREE.Vector3()},cab=H[N('Head')],cue=H[N('Neck')],vp=()=>new THREE.Vector3(),pos=b=>vp().setFromMatrixPosition(b.matrixWorld),q1=new THREE.Quaternion(),q2=new THREE.Quaternion();let cabe=0;
+ const gira=(b,de,a)=>{b.parent.getWorldQuaternion(q1);q2.setFromUnitVectors(de.normalize(),a.normalize());b.quaternion.premultiply(q1.clone().invert().multiply(q2).multiply(q1));b.updateMatrixWorld(true)};
+ const alcanza=l=>{const w=wm[l];if(w<.01)return;const a=N2(l+'_UpperArm'),b=N2(l+'_Forearm'),c=N2(l+'_Hand'),qa=a.quaternion.clone(),qb=b.quaternion.clone(),A0=pos(a),E0=pos(b),W0=pos(c),l1=A0.distanceTo(E0),l2=E0.distanceTo(W0),D=ult[l].clone().applyMatrix4(grupo.matrixWorld).sub(A0),d=Math.min(D.length(),(l1+l2)*.985);if(d<.05)return;D.normalize();
+  const s=l==='L'?1:-1,k=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-k*k)),P=vp().set(s*.75,-.8,-.3).transformDirection(grupo.matrixWorld);P.addScaledVector(D,-P.dot(D)).normalize();const codo=A0.clone().addScaledVector(D,k).addScaledVector(P,h);
+  gira(a,E0.sub(A0),codo.clone().sub(A0));const E1=pos(b);gira(b,pos(c).sub(E1),A0.clone().addScaledVector(D,d).sub(E1));if(w<.99){a.quaternion.slerpQuaternions(qa,a.quaternion.clone(),w);b.quaternion.slerpQuaternions(qb,b.quaternion.clone(),w);a.updateMatrixWorld(true)}};
+ let quieta=false;const f={grupo,partes,malla,traer,manos,cabeceo:0,get gesto(){return gesto},set gesto(n){gesto=n?'casa_'+n:null;traer()},charla:false,alto:j.alto,huesos:H,hueso:N2,fija(){quieta=true;},
   animar(dt,v,salto){for(const[m]of lista)m.rotation.set(0,0,0);dentro.rotation.x=0;dentro.position.y=0;
    const enAire=salto!==null&&salto!==undefined,quiere={quieto:0,anda:0,corre:0,habla:0};
    if(gesto&&A[gesto])quiere[gesto]=1;else if(enAire)quiere.corre=1;else if(v<.15)quiere[f.charla?'habla':'quieto']=1;else{const c=Math.max(0,Math.min(1,(v-1.9)/1.1));quiere.anda=1-c;quiere.corre=c}
@@ -47,11 +53,13 @@ export async function humano(THREE,id){const[{j,g,mat},M]=await Promise.all([cue
    /* el paso va al ritmo de lo que se avanza; andar y correr llevan el mismo pie a la vez */
    const ka=Math.max(.6,Math.min(1.7,v/M.anda.vel)),kc=enAire?.25:Math.max(.75,Math.min(1.75,v/M.corre.vel));A.anda.setEffectiveTimeScale(ka);A.corre.setEffectiveTimeScale(kc);
    if(peso.anda>.02&&peso.corre>.02&&!enAire){const mas=peso.corre>peso.anda;if(mas)A.anda.time=A.corre.time/M.corre.dur*M.anda.dur;else A.corre.time=A.anda.time/M.anda.dur*M.corre.dur}
-   for(const[,b]of lista)if(base.has(b))b.quaternion.copy(base.get(b));mezcla.update(dt);
+   for(const l of['R','L']){if(manos[l])wm[l]<.02?ult[l].copy(manos[l]):ult[l].lerp(manos[l],Math.min(1,dt*16));wm[l]+=((manos[l]?1:0)-wm[l])*Math.min(1,dt*7)}cabe+=(f.cabeceo-cabe)*Math.min(1,dt*5);
+   for(const[b,q]of base)b.quaternion.copy(q);mezcla.update(dt);
    if(enAire){const k=Math.sin(Math.PI*salto);partes.piernas[0].rotation.x=-.55*k;partes.rodillas[0].rotation.x=.5*k;partes.brazos.forEach((m,i)=>{m.rotation.x=-.7*k;m.rotation.z=(i?1:-1)*.35*k});dentro.rotation.x=.1*k}
-   for(const[,b]of lista){let q=base.get(b);if(!q)base.set(b,q=b.quaternion.clone());else q.copy(b.quaternion)}sucio=true}};
+   for(const b of tocados){let q=base.get(b);if(!q)base.set(b,q=b.quaternion.clone());else q.copy(b.quaternion)}sucio=true}};
+ const tocados=[...lista.map(l=>l[1]),cab,cue].filter(Boolean),inclina={rotation:new THREE.Euler()};
  /* los añadidos a mano se aplican justo antes de dibujar, una vez por cuadro */
- let sucio=true;const normal=grupo.updateMatrixWorld.bind(grupo);grupo.updateMatrixWorld=forzar=>{if(sucio&&!quieta){sucio=false;for(const[m,b]of lista){const q=base.get(b);if(q)b.quaternion.copy(q)}for(const[m,b]of lista)torcer(m,b)}normal(forzar)};
+ let sucio=true;const normal=grupo.updateMatrixWorld.bind(grupo);grupo.updateMatrixWorld=forzar=>{if(sucio&&!quieta){sucio=false;for(const b of tocados){const q=base.get(b);if(q)b.quaternion.copy(q)}for(const[m,b]of lista)torcer(m,b);if(Math.abs(cabe)>.01){inclina.rotation.x=cabe*.5;torcer(inclina,cue);torcer(inclina,cab)}normal(true);if(wm.R>.01||wm.L>.01){alcanza('R');alcanza('L')}return}normal(forzar)};
  f.animar(0,0,null);return f}
 /* envoltorio para el protagonista: enseña el muñeco sencillo hasta que llega el humano, sin que nadie más se entere */
 export function figura(THREE,sencillo,tipo){const caja=new THREE.Group();caja.add(sencillo);caja.userData=sencillo.userData;
