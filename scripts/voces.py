@@ -32,7 +32,7 @@ VOZ={
 EMO={'saludo':dict(st=1.6,r=1.25,v=1.),'adios':dict(st=.6,r=1.15,v=.96),'charla':dict(),'pregunta':dict(st=.8,r=1.15,fin=5),'si':dict(st=.5,r=1.1),'no':dict(st=-.4,r=1.1,fin=-2),
 'alegre':dict(st=2.8,r=1.5,v=1.08,br=2,g=1.5),'enfado':dict(st=2.2,r=1.35,v=1.14,br=5,g=2.5,fin=-2),'pena':dict(st=-1.2,r=.65,v=.8,a=.2,tz=.035,br=-4,g=-2.5,fin=-3),
 'sorpresa':dict(st=4.2,r=1.6,v=1.02,br=2,g=1.5,fin=3),'bajito':dict(v=.98,susurro=1,g=-7),'carino':dict(st=-.8,r=.95,v=.86,a=.2,br=-3,g=-3,fin=-1.5),
-'llama':dict(st=3,r=1.35,v=1.,br=3,g=2.5,fin=2),'murmura':dict(st=-1.5,r=.6,v=1.1,a=.12,br=-6,g=-7)}
+'llama':dict(st=3,r=1.35,v=1.,br=3,g=2.5,fin=2),'chiste':dict(st=1.4,r=1.3,g=.5),'telefono':dict(st=.8,r=1.1,fin=3),'casa':dict(st=1,r=1.15,fin=3),'tema':dict(st=.4,r=1.1),'murmura':dict(st=-1.5,r=.6,v=1.1,a=.12,br=-6,g=-7)}
 # ---------------------------------------------------------------- idioma
 FIJAS=dict(hola=['olira','boléi'],adios=['navéo','talúmo'],si=['yeba','ayeba'],no=['nuco','ti nuco'],gracias=['mirlasi'],que=['kelo'],amigo=['tirano'.replace('tirano','lomaro')],casa=['darela'],fiesta=['fiyumba'],comida=['ñamolo'],pueblo=['arkolai'],guapo=['shularo'],ay=['ailá'],todos=['toluma'],vaya=['voyála'])
 FIJAS['no']=['noku','ti noku']
@@ -82,9 +82,9 @@ class Persona:
         for v in'aeiou':
             x=s.crudo(f'xˈ{v}ː, xˈ{v}ː, xˈ{v}ː.',.8);f0,sp,ap=abre(x);e=np.log(sp.sum(1)+1e-12);ok=np.where((f0>0)&(e>np.percentile(e[f0>0],55)))[0];o[v]=(tamano(sp[ok],s.c['fo']),ap[ok],float(np.median(sp[ok].sum(1))))
         return o
-    def frase(s,texto,signo,emo):
-        c=s.c;E=dict(st=0,r=1,v=1,a=0,tz=0,br=0,g=0,fin=0);E.update(EMO[emo]);ph=' '.join(fonemas(w) if w!=',' else ',' for w in texto).replace(' ,',',')
-        ph={'¿':'','¡':''}.get(signo[0],'')+ph+signo[-1];x=s.crudo(ph,c['v']*E['v']);f0,sp,ap=abre(x);n=len(f0);v=f0>0
+    def frase(s,texto,signo,emo,ph=None):
+        c=s.c;E=dict(st=0,r=1,v=1,a=0,tz=0,br=0,g=0,fin=0);E.update(EMO[emo]);dado=ph;ph=' '.join(fonemas(w) if w!=',' else ',' for w in texto).replace(' ,',',')
+        ph={'¿':'','¡':''}.get(signo[0],'')+ph+signo[-1];ph=dado or ph;x=s.crudo(ph,c['v']*E['v']);f0,sp,ap=abre(x);n=len(f0);v=f0>0
         if v.sum()<8:return None
         lf=np.log(np.where(v,f0,1));md=np.median(lf[v]);t=np.linspace(0,1,n);obj=np.log(c['hz'])+E['st']*np.log(2)/12
         g=obj+(lf-md)*c['r']*E['r']*1.0+E['fin']*np.log(2)/12*np.clip((t-.68)/.32,0,1)**1.4
@@ -187,6 +187,22 @@ def repertorio(L,p):
         for i in range(2):q.append(('carino',(F('guapo')+[','] if i else [])+lar(2,3),'…'))
     for i in range(2):q.append(('llama',(F('hola') if i else [])+F('todos'),'!'))
     return q
+def de_verdad(k,id,sal,lengua):
+    """las mismas voces, en español (con seseo) o en inglés: solo frases; risas y llantos son los de siempre"""
+    import frases as Q;p=Persona(k,id);c=p.c;r=np.random.default_rng(zlib.crc32((lengua+id).encode()));B,TE,SU=(Q.ES,Q.TEMAS_ES,Q.SUYAS_ES) if lengua=='es' else (Q.EN,Q.TEMAS_EN,Q.SUYAS_EN);T=[]
+    def fon(t):
+        f=k.tokenizer.phonemize(t,'es' if lengua=='es' else 'en-us')
+        return f.replace('θ','s') if lengua=='es' else f
+    L=[(e,B[e][i]) for e,n in Q.CUANTAS.items() if not(e=='carino' and c.get('nino')) for i in r.permutation(len(B[e]))[:n]]+[('charla',t) for t in SU.get(id,[])]+[('tema:'+t,f[int(r.integers(len(f)))]) for t,f in TE.items()]
+    for e,t in L:
+        if c['hz']<160:t=t.replace('guapa sonrisa','sonrisa')
+        em='tema' if e.startswith('tema:') else e;x=p.frase([],'.',em,fon(t))
+        if x is not None:T.append((e,limpia(x,EMO[em].get('g',0)),''))
+    guarda(T,id,sal)
+def guarda(T,id,sal):
+    hue=np.zeros(int(.12*FS));o=[hue];pos=.12;J={}
+    for e,x,t in T:J.setdefault(e,[]).append([round(pos,3),round(len(x)/FS,3)]+([t] if t else []));o+=[x,hue];pos+=len(x)/FS+.12
+    y=np.concatenate(o);sf.write(f'{sal}/{id}.wav',y.astype(np.float32),FS);json.dump(J,open(f'{sal}/{id}.json','w'),ensure_ascii=False);print(id,'%.1f s'%(len(y)/FS),flush=True)
 def persona(k,L,id,sal,solo=False):
     p=Persona(k,id);T=[];c=p.c;H=not c.get('nino') and c['hz']<160;CU=[1.24,1.18,1.1,1.02,.96,.88] if H else [1.35,1.66,1.6,1.44,1.3,1.22]
     if c.get('nino'):CU=[1.2,1.42,1.38,1.25,1.15]
@@ -206,5 +222,8 @@ if __name__=='__main__':
     from kokoro_onnx import Kokoro
     m,v,sal=sys.argv[1:4];os.makedirs(sal,exist_ok=True);op=ort.SessionOptions();op.intra_op_num_threads=int(os.environ.get('HILOS','2'));k=Kokoro.from_session(ort.InferenceSession(m,op),v);L=Lengua()
     print(' '.join(L.pal[:40]))
-    so='--sonidos' in sys.argv
+    so='--sonidos' in sys.argv;le=next((a[2:] for a in sys.argv if a in('--es','--en')),None);sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+    if le:
+        for id in [a for a in sys.argv[4:] if a in VOZ] or VOZ:de_verdad(k,id,sal,le)
+        sys.exit()
     for id in [a for a in sys.argv[4:] if a in VOZ] or VOZ:persona(k,L,id,sal,so)

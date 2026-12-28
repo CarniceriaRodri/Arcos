@@ -4,3 +4,4 @@ n@1.0.0 /tmp/n
   ├── @recast-navigation/core@0.43.1
   └── @recast-navigation/generators@0.43.1
 
+three 0.160.0 (MIT) y sus complementos en lib/three; hls.js 1.5.20 (Apache 2.0) en lib/hls.min.js

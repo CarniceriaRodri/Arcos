@@ -1,12 +1,12 @@
 /* Estaciones del año: el campo cambia de color en el propio sombreador del terreno (uEstacion), los árboles de hoja caduca se tiñen
-   y, al pasear, en primavera vuelan pétalos y en otoño hojas. En Arcos lo verde es el invierno y lo seco, el verano.
+   y, al pasear, en primavera vuelan pétalos (en otoño no cae nada: así lo quiere el dueño). En Arcos lo verde es el invierno y lo seco, el verano.
    Cambiar de estación no carga nada nuevo. */
 import {ENTORNO} from './reflejos.js';
 /* tinte del campo, cuánto se aplica y flores; el color de los árboles está en arboles.js */
 export const ESTACIONES={
  primavera:{b:'🌸 Primavera',campo:[.60,.86,.34],k:.72,flores:1,vuela:[0xf6dbe2,0xffffff],n:70},
  verano:{b:'☀️ Verano',campo:[1.2,.88,.38],k:.75,flores:0,n:0},
- otono:{b:'🍂 Otoño',campo:[.95,.64,.29],k:.58,flores:0,vuela:[0xc07a26,0x9c4f1e],n:90},
+ otono:{b:'🍂 Otoño',campo:[.95,.64,.29],k:.58,flores:0,n:0},
  invierno:{b:'❄️ Invierno',campo:[.50,.66,.32],k:.62,flores:0,n:0}};
 /* la del calendario, para empezar */
 export const deHoy=(d=new Date())=>{const k=(d.getMonth()+1)*100+d.getDate();return k<320||k>=1221?'invierno':k<621?'primavera':k<922?'verano':'otono'};

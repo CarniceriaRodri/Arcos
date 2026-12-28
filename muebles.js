@@ -1,9 +1,9 @@
 /* Muebles de las casas. Los de madera, sofás, lámparas, adornos y comida son modelos de Poly Haven (CC0) aligerados;
    cocina, baño, cama, armario y televisor se construyen aquí a medida, con distintos acabados. */
-import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
-import {MeshoptDecoder} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js';
-import {mergeGeometries} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js';
-import {RoundedBoxGeometry} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/RoundedBoxGeometry.js';
+import {GLTFLoader} from './lib/three/jsm/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from './lib/three/jsm/libs/meshopt_decoder.module.js';
+import {mergeGeometries} from './lib/three/jsm/utils/BufferGeometryUtils.js';
+import {RoundedBoxGeometry} from './lib/three/jsm/geometries/RoundedBoxGeometry.js';
 export const COLORES={muros:['#efe8da','#e8d9bf','#cfdacb','#ddd3e0','#ecd2b8','#c8d6de','#efdfb0'],cocina:[['#f2f1ec','#d9d5cc'],['#7d9484','#e9e4d8'],['#33475b','#d8d6d0'],['#b98a5a','#efece4'],['#8a8f94','#3a3c3e'],['#c9b79c','#f0ede6']],tela:['#4d6d8a','#8c3b3b','#5f7a5a','#c08a3e','#6b5a7d','#d9d2c4','#39434d','#b5654a']};
 export function taller(THREE){
  const carga=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),memo=new Map(),mats=new Map(),geos=new Map(),todos=new Set();

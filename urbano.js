@@ -1,4 +1,4 @@
-import {mergeGeometries} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js';
+import {mergeGeometries} from './lib/three/jsm/utils/BufferGeometryUtils.js';
 import {fueraDeCalzada} from './calle.js';
 /* Parques y jardines (OpenStreetMap) con césped y árboles, y farolas de báculo en las avenidas. */
 export function urbano(THREE,escena,{arbolado,parques,vias,heightAt,edificios}){

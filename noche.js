@@ -50,7 +50,7 @@ export function luzDeNoche(THREE,{escena,heightAt}){
    if(!yo){LUCES[N*4]=0;FAROS[F*8]=0;uDesde.value=0;haces.visible=focos.visible=false;return}
    if(activa&&(t-quando>120||t<quando)){quando=t;orden=[];const i=Math.floor(yo.x/C),j=Math.floor(yo.z/C);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(const l of rejilla.get((i+a)+','+(j+b))||[])orden.push([Math.hypot(l[0]-yo.x,l[2]-yo.z),l]);orden.sort((p,q)=>p[0]-q[0])}
    /* la última de la lista llega a cero, así ninguna se enciende de golpe */
-   let n=0;if(!activa)orden=[];
+   let n=0;if(!activa)orden=[];/* una luz suave que va con quien juega, desde el lado de la cámara: nadie se queda en silueta */else if(this.ojo){const o=this.ojo,k=Math.min(1,2.6/(Math.hypot(o.x-yo.x,o.z-yo.z)||1));LUCES.set([yo.x+(o.x-yo.x)*k,heightAt(yo.x,yo.z)+2.7,yo.z+(o.z-yo.z)*k,1.15],0);n=1}
    const cab=N-n,fin=orden.length>cab?Math.min(80,Math.hypot(orden[cab][1][0]-yo.x,orden[cab][1][2]-yo.z)):80;
    for(let k=0;k<orden.length&&n<N;k++){const l=orden[k][1],d=Math.hypot(l[0]-yo.x,l[2]-yo.z),f=Math.max(0,Math.min(1,(fin-d)/(fin*.25)));LUCES.set([l[0],l[1],l[2],(l[3]?-6.5:3.2)*f],n*4);n++}
    LUCES[N*4]=n;uDesde.value=fin;

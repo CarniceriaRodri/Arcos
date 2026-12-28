@@ -1,4 +1,8 @@
 name: Construir y publicar Arcos 3D
+# Dos versiones en la misma web:
+#   /          la JUGABLE: siempre sale de la rama «jugable». Solo cambia con el visto bueno del dueño.
+#   /pruebas/  la de PRUEBAS: sale de «main».
+# Dar el visto bueno = llevar «jugable» hasta el punto aprobado de «main» (ver docs/VERSIONES.md).
 on:
   push:
     branches: [main]
@@ -7,8 +11,6 @@ on:
     - cron: "20 4 * * 1"
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: pages
   cancel-in-progress: true
@@ -16,21 +18,29 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      matrix:
+        version:
+          - { nombre: jugable, rama: jugable }
+          - { nombre: pruebas, rama: main }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
+      # acciones fijadas por huella: aunque alguien cambiara la etiqueta, se usaría siempre este código
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          enablement: true
-      - uses: actions/setup-python@v5
+          ref: ${{ matrix.version.rama }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
       - name: Instalar soporte de modelos digitales
         run: pip install rasterio pyproj
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: data/cache
-          key: catastro-${{ github.run_id }}
-          restore-keys: catastro-
+          key: catastro-${{ matrix.version.nombre }}-${{ github.run_id }}
+          restore-keys: |
+            catastro-${{ matrix.version.nombre }}-
+            catastro-
       - name: Descargar cartografía pública
         env:
           MIN_BUILDINGS: "5000"
@@ -60,28 +70,40 @@ jobs:
       - name: Crear catálogo fotográfico
         run: python scripts/photos.py
       - name: Preparar sitio
+        env:
+          NOMBRE: ${{ matrix.version.nombre }}
         run: |
           mkdir -p public/data
-          cp index.html public/index.html
-          cp *.js public/
-          cp captura.html public/captura.html
+          cp index.html captura.html *.js README.md LICENCIA.txt public/
+          for d in lib audio voces gente personaje muebles arboles; do if [ -d "$d" ]; then cp -r "$d" "public/$d"; fi; done
           mkdir -p public/data/capturas && cp -r data/capturas/. public/data/capturas/
-          cp -r lib public/lib
-          cp -r audio public/audio
-          cp -r voces public/voces
-          cp -r gente public/gente
-          cp -r personaje public/personaje
-          cp -r muebles public/muebles
-          cp -r arboles public/arboles
-          cp data/map.json public/data/map.json
-          cp data/photos.json public/data/photos.json
-          cp data/facades.json public/data/facades.json
-          cp data/fachadas_foto.json public/data/fachadas_foto.json
           cp -r data/texturas public/data/texturas
-          for f in lago.json lago_ficha.json lago.jpg playita.jpg comercios.json lugares.json; do if [ -f data/$f ]; then cp data/$f public/data/$f; fi; done
-          if [ -f data/ortho.jpg ]; then cp data/ortho.jpg public/data/ortho.jpg; fi
-          cp README.md LICENCIA.txt public/
-      - uses: actions/upload-pages-artifact@v3
+          for f in map.json photos.json facades.json fachadas_foto.json; do cp "data/$f" "public/data/$f"; done
+          for f in lago.json lago_ficha.json lago.jpg playita.jpg comercios.json lugares.json ortho.jpg; do if [ -f "data/$f" ]; then cp "data/$f" "public/data/$f"; fi; done
+          if [ -f scripts/seguridad.py ]; then python scripts/seguridad.py public "$NOMBRE $(TZ=Europe/Madrid date '+%d-%m-%Y %H:%M') $(git rev-parse --short HEAD)"; fi
+          python -c "import json;d=json.load(open('public/data/map.json'));assert len(d['buildings'])>5000;print(len(d['buildings']),'edificios')"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: sitio-${{ matrix.version.nombre }}
+          path: public
+          retention-days: 5
+  juntar:
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: read
+      pages: write
+    steps:
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: sitio-jugable
+          path: public
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: sitio-pruebas
+          path: public/pruebas
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: public
   deploy:
@@ -89,7 +111,10 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: build
+    needs: juntar
+    permissions:
+      pages: write
+      id-token: write
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

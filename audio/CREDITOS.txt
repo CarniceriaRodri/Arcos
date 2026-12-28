@@ -15,3 +15,9 @@ Generadas para este juego en «arcolí», un idioma inventado, con scripts/voces
 - Motor: kokoro-onnx, de thewh1teagle — https://github.com/thewh1teagle/kokoro-onnx (código MIT; modelo Kokoro-82M de hexgrad, licencia Apache 2.0)
 - Interpretación, risas y llantos: WORLD, con pyworld (MIT)
 - El ritmo y la melodía de las risas siguen las medidas de tres grabaciones de referencia; esas grabaciones no se incluyen.
+
+TELE Y RADIO EN DIRECTO
+El juego se conecta directamente a las emisiones que las propias cadenas publican en abierto; no las graba, copia ni reenvía. Sus contenidos y marcas son de cada cadena.
+- Direcciones de televisión: listado público iptv-org (dominio público) — https://github.com/iptv-org/iptv
+- Radio Arcos: https://www.radioarcos.com/ · resto de emisoras: radio-browser.info (dominio público)
+- Reproductor: hls.js 1.5.20 (Apache 2.0) — lib/hls.min.js
