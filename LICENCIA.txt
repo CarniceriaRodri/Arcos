@@ -21,3 +21,4 @@ Modelos, texturas y sonidos
 Las fotografías públicas de comercios y de la playa solo se miran como referencia: no forman parte del juego.
 Si un comercio no quiere aparecer, basta con añadir su nombre a «retirados» en data/comercios/censo.json.
 - Sitios con forma propia (gasolineras, pistas, piscinas, parques, cementerio…): contornos de OpenStreetMap (ODbL) y Catastro; trazado del cementerio según la ortofoto PNOA (IGN, CC BY 4.0). Modelos propios.
+- Barco Mississippi del lago: modelo propio inspirado en la historia que cuenta la Fundación Barreiros (fundacionbarreiros.com); no reproduce ninguna foto.
