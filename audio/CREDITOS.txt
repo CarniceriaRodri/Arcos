@@ -7,3 +7,5 @@ Sonidos aportados por Carnicería Rodri, recortados y adaptados. Los identificad
 Lluvia en la calle, lluvia dentro del coche y truenos: grabaciones aportadas por el autor del proyecto (Pixabay).
 
 ambiente.ogg, campo.ogg, pajaros_campo.ogg, pasos.ogg, casa_abre.ogg y casa_cierra.ogg: grabaciones aportadas por el autor del proyecto el 28-12-2026, limpiadas, igualadas de volumen y recortadas. Falta anotar de qué página procede cada una.
+
+lago.ogg, nadar.ogg, noche_pueblo.ogg y noche_campo.ogg: grabaciones aportadas por el autor del proyecto el 28-12-2026, recortadas, igualadas de volumen y preparadas para repetirse sin corte. Falta anotar de qué página procede cada una.
