@@ -61,6 +61,13 @@ jobs:
       - name: Sector de la Playita
         continue-on-error: true
         run: python scripts/lago.py
+      - name: Chalets y piscinas de El Santiscal
+        continue-on-error: true
+        env:
+          VOLCADO: ${{ matrix.version.nombre == 'pruebas' && '1' || '' }}
+        run: |
+          pip install overturemaps pillow
+          if [ -f scripts/santiscal.py ]; then python scripts/santiscal.py; fi
       - name: Situar los comercios del censo
         continue-on-error: true
         run: python scripts/comercios.py
