@@ -1,5 +1,8 @@
 /* Junta las miles de piezas fijas sueltas (cajas de ventanas, rejas…) en una malla por color y manzana,
    para que el móvil las dibuje de una vez y descarte las que no se ven. */
+/* Un monumento hecho de cientos de piezas pasa a ser una malla por color */
+export function fundir(THREE,mergeGeometries,grupo){const G=new Map();grupo.updateMatrixWorld(true);for(const o of[...grupo.children]){if(!o.isMesh||o.isInstancedMesh||o.children.length||o.material.map||o.material.transparent)continue;const k=[o.material.type,o.material.color.getHex(),o.material.side,o.material.emissive&&o.material.emissive.getHex(),o.castShadow].join();(G.get(k)||G.set(k,[]).get(k)).push(o)}
+ for(const l of G.values()){if(l.length<2)continue;const u=mergeGeometries(l.map(o=>{o.updateMatrix();let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();for(const a of Object.keys(g.attributes))if(a!=='position'&&a!=='normal')g.deleteAttribute(a);g.clearGroups();return g.applyMatrix4(o.matrix)}));if(!u)continue;const m=new THREE.Mesh(u,l[0].material);m.castShadow=l[0].castShadow;m.receiveShadow=true;if(l[0].userData.ranges)m.userData.ranges=[];grupo.remove(...l);for(const o of l)o.geometry.dispose();grupo.add(m)}}
 export function compactar(THREE,mergeGeometries,escena,celda=150){
  const grupos=new Map(),c=new THREE.Vector3();
  for(const o of[...escena.children]){const m=o.material;

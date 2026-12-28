@@ -67,6 +67,7 @@ jobs:
           cp -r audio public/audio
           cp -r gente public/gente
           cp -r muebles public/muebles
+          cp -r arboles public/arboles
           cp data/map.json public/data/map.json
           cp data/photos.json public/data/photos.json
           cp data/facades.json public/data/facades.json
@@ -74,7 +75,7 @@ jobs:
           cp -r data/texturas public/data/texturas
           for f in lago.json lago_ficha.json lago.jpg playita.jpg comercios.json; do if [ -f data/$f ]; then cp data/$f public/data/$f; fi; done
           if [ -f data/ortho.jpg ]; then cp data/ortho.jpg public/data/ortho.jpg; fi
-          cp README.md public/README.md
+          cp README.md LICENCIA.txt public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

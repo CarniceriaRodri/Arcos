@@ -1,0 +1,21 @@
+ARCOS 3D · PROCEDENCIA Y LICENCIAS
+
+Datos
+- Edificios, portales y direcciones: Dirección General del Catastro (INSPIRE).
+- Calles, comercios, orilla e instalaciones: © colaboradores de OpenStreetMap, ODbL 1.0 (https://www.openstreetmap.org/copyright).
+- Relieve MDT, foto aérea PNOA y LiDAR: © Instituto Geográfico Nacional / CNIG, CC BY 4.0.
+- Listado «Regala Arcos 2025»: Ayuntamiento de Arcos de la Frontera (nombre y dirección de cada comercio).
+
+Programas
+- three.js r160 (MIT). Jolt Physics (MIT). Recast Navigation (zlib). meshoptimizer (MIT).
+- EZ-Tree 1.1.0, de Daniel Greenheck, https://github.com/dgreenheck/ez-tree (MIT). Usado fuera del juego para generar troncos y ramas;
+  después se han simplificado con meshoptimizer y guardado en arboles/arboles.bin. No se usan sus texturas.
+
+Modelos, texturas y sonidos
+- Personas: Microsoft Rocketbox (MIT). Ver gente/LICENCIA.txt.
+- Muebles: Poly Haven (CC0). Ver muebles/LICENCIA.txt.
+- Hojas y láminas de los árboles (arboles/*.webp): dibujos propios.
+- Rótulos de los comercios: dibujados desde cero con letra libre. No se incluyen logotipos.
+
+Las fotografías públicas de comercios y de la playa solo se miran como referencia: no forman parte del juego.
+Si un comercio no quiere aparecer, basta con añadir su nombre a «retirados» en data/comercios/censo.json.
