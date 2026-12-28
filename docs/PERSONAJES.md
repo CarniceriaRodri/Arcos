@@ -1,0 +1,40 @@
+# Creador de personajes de Arcos 3D — prompt de trabajo mejorado
+
+Versión depurada del encargo original (28-12-2026). Sirve de guía para seguir ampliando el editor: qué es, qué reglas cumple y cómo se comprueba.
+
+## Objetivo
+Un estudio de personajes al estilo de los juegos de simulación social: el jugador crea personas adultas, las cambia cuando quiera y las lleva a la calle, a casa, a la playa y a los vehículos. Todo se ve al momento en 3D. Nada de botones que no hacen nada.
+
+## Reglas que no se negocian
+1. **Geometría de verdad.** Los deslizadores mueven vértices y huesos (`personaje/cuerpo.js`); nunca se estira la textura.
+2. **Un solo personaje, muchas piezas.** Cuerpo, pelo, barba, ropa y complementos comparten esqueleto. La ropa nace del cuerpo ya deformado, así que siempre encaja; lo tapado no se dibuja para que no asome.
+3. **Libertad sin casillas.** La base femenina o masculina solo es el punto de partida. Identidad, pronombres y orientación nunca limitan ropa, peinado, barba, maquillaje ni carácter.
+4. **Solo personajes adultos (18 a 95 años)** y siempre con ropa interior o bañador como mínimo: sin desnudos ni anatomía íntima. El amor y el coqueteo, solo entre adultos.
+5. **Móvil de gama media primero** (Redmi Note 14 4G): menos de 25.000 triángulos y menos de 9 dibujados por personaje; se descarga solo al abrir el editor.
+6. **Sin marcas, logotipos ni personas reales.** Dibujos, telas y peinados propios; cuerpos y gestos de Microsoft Rocketbox (MIT).
+7. **Lo guardado se conserva** al salir del editor, al cerrar el juego y al volver otro día. Lo que llega por un enlace se revisa antes de usarse.
+
+## Interfaz
+Personaje arriba, opciones abajo, al alcance del pulgar. Ocho grupos; dentro de cada uno, apartados cortos:
+Cuerpo · Cara · Piel · Pelo · Maquillaje · Ropa · Persona · Guardados.
+Siempre a la vista: salir, deshacer, rehacer, ver el antes (manteniendo pulsado), al azar y guardar. A un lado: cara, cuerpo entero, girar, luz y gestos. Tocar una parte del personaje abre su apartado.
+
+## Estado
+| Módulo | Hecho | Pendiente |
+|---|---|---|
+| Cuerpo | 24 deslizadores, edad, postura, 11 andares | Etapas infantiles con su propio modelo |
+| Cara | 36 deslizadores, 10 puntos que se arrastran, ojos, cejas, dientes | — |
+| Piel | Tonos, fantasía, subtono, bronceado, marcas, cicatrices, 13 tatuajes en 15 sitios, piercings, vello | Pintura corporal libre |
+| Pelo | 35 peinados, 6 tintes, canas, flequillo, raya; 10 barbas | Movimiento con más física |
+| Maquillaje | 14 looks y capas sueltas con color e intensidad | — |
+| Ropa | Prendas de arriba, encima, abajo, vestidos, calzado, complementos; 15 tejidos; armario propio | Anillos y más bolsos |
+| Persona | Nombre, historia, identidad, pronombres, orientación, rasgos, gustos, miedos, metas | Que el carácter pese más en la vida diaria |
+| Gestos | 26, de cuerpo y de cara | — |
+| Guardado | 30 personajes, duplicar, deshacer, comparar, compartir por enlace | Copia en la nube |
+
+## Cómo se comprueba cada cambio
+1. Los dos cuerpos en los extremos de cada deslizador, de frente, perfil y espalda.
+2. Cada prenda con un cuerpo delgado y otro grueso, quieto, andando y sentado: nada asoma.
+3. Guardar, cerrar, volver a abrir: idéntico.
+4. Calle, casa, coche, moto y playa con el personaje propio.
+5. Tiempo de cada cambio en el móvil y triángulos por personaje.

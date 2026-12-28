@@ -69,6 +69,7 @@ jobs:
           cp -r lib public/lib
           cp -r audio public/audio
           cp -r gente public/gente
+          cp -r personaje public/personaje
           cp -r muebles public/muebles
           cp -r arboles public/arboles
           cp data/map.json public/data/map.json

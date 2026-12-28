@@ -5,7 +5,9 @@ import {figura} from './humano.js';
 const DUR=.95,ALTO=2.0,LARGO=7.5,DUR_C=.66,ALTO_C=.55;
 export function paseo(THREE,{escena,camara,heightAt,edificios,boton}){
  const yo=new THREE.Vector3();let tipo='hombre';try{tipo=localStorage.getItem('muneco')||tipo}catch(e){}
- const muñecos={},activo=()=>muñecos[tipo]||(muñecos[tipo]=(()=>{const p=figura(THREE,persona(THREE,tipo),tipo);escena.add(p);return p})());
+ /* «mio» es el personaje hecho en el editor; «bmio», el mismo en bañador */
+ const ficha=()=>{try{const m=JSON.parse(localStorage.getItem('arcos-personajes'));return m.lista.find(p=>p.id===m.actual)||null}catch(e){return null}},quien=(t=tipo)=>{if(t!=='mio'&&t!=='bmio')return t;const p=ficha();return!p?'hombre':t==='mio'?p:{...p,ropa:{abajo:{t:'baño'},...(p.ropa&&p.ropa.gafas?{gafas:p.ropa.gafas}:{})}}},base=t=>{const q=quien(t);return typeof q==='object'?(q.base==='f'?'mujer':'hombre'):q};if(tipo==='mio'&&!ficha())tipo='hombre';
+ const muñecos={},activo=()=>muñecos[tipo]||(muñecos[tipo]=(()=>{const p=figura(THREE,persona(THREE,base(tipo)),quien());escena.add(p);return p})());
  let salto=null,grande=false,agachado=0,rumbo=0,dist=4.4,antes={x:0,z:0},dentro=null,celdas=null;
  const elegir=document.createElement('div');elegir.id='elegir';
  const botones=['hombre','mujer'].map(t=>{const b=document.createElement('button');b.textContent=t==='hombre'?'👨 Hombre':'👩 Mujer';
@@ -25,7 +27,9 @@ export function paseo(THREE,{escena,camara,heightAt,edificios,boton}){
   get tipo(){return tipo},
   elegir(t,prestado){activo().visible=false;tipo=t;if(!prestado)try{localStorage.setItem('muneco',t)}catch(e){}marcar()},renovar(){celdas=null},
   actor:()=>activo(),
-  figura:()=>figura(THREE,persona(THREE,tipo),tipo),
+  figura:()=>figura(THREE,persona(THREE,base(tipo)),quien()),
+  quien,ficha,
+  /* tras editar el personaje, se vuelve a montar */renueva(){for(const t of['mio','bmio']){const p=muñecos[t];if(!p)continue;p.removeFromParent();const h=p.userData.humano;if(h&&h.propio&&h.propio.tira)h.propio.tira();delete muñecos[t]}},
   dentro:(x,z)=>ocupado(x,z),
   limitar:libreHasta,
   /* altura del tejado si el punto cae sobre un edificio */
