@@ -178,7 +178,7 @@ export function casas({THREE,renderer,escena,camara,altura,luz,LUCES,audio,human
  function asienta(q,s,g){const a=s.asiento;s.quien=s.quien||[];let i=0;while(s.quien[i])i++;s.quien[i]=q;q.plaza=i;q.sent=s;const dx=a.plazas?a.plazas[i]:0,sn=Math.sin(s.g),c=Math.cos(s.g);q.meta={x:s.x+sn*a.dz+c*dx,z:s.z+c*a.dz-sn*dx,y:a.alto+(1-q.talla)*.12,g:s.g};q.f&&(q.f.gesto=g||a.g)}
  /* deja un plato en la mesa delante de quien está sentado */
  const sirve=(q,k)=>{const o=K.servido(k);S.add(o);o.position.set(q.meta.x+Math.sin(q.meta.g)*.36,q.mesa,q.meta.z+Math.cos(q.meta.g)*.36);o.rotation.y=q.meta.g+Math.PI;return o};
- const nube=(q,e,s)=>bocas.decir(q,e,{s}),dice=(q,e,s)=>bocas.decir(q,e,{habla:true,s});
+ const suena=(q,e,o)=>{const r=relaciones();return r&&r.suenaCasa?r.suenaCasa(q.id,e,o):0},nube=(q,e,s)=>{bocas.decir(q,e,{s});if(/🎶|🎵|😂/.test(e))suena(q,e,{vol:.6})},dice=(q,e,s,o)=>{bocas.decir(q,e,{habla:true,s});return suena(q,e,o)};
 
  /* ---------- órdenes ---------- */
  let yo=null,vec=null,gente=[],cola=[],hace=null,paso=null,pt=0,efectos=[],ocio=0,relT=0;
@@ -304,9 +304,9 @@ export function casas({THREE,renderer,escena,camara,altura,luz,LUCES,audio,human
   if(mu&&(nino||Math.random()<.4))mete(1,()=>[ir(mu),{g:'baila',s:12,nube:'🎶'}]);
   const o=al(gente.filter(q=>q!==v&&!q.sent&&!(q.ocupado>0)&&!q.via.length));if(o)mete(2,()=>{const c=C.nav.cerca(o.x+Math.sin(o.yaw)*.9,o.z+Math.cos(o.yaw)*.9);return c?[{ir:[c[0],c[1],Math.atan2(o.x-c[0],o.z-c[1])]},{fn:()=>{if(o.sent||o.ocupado>0||o.via.length)return;if(o.fin)o.fin();o.hacia=Math.atan2(v.x-o.x,v.z-o.z);const d=9+Math.random()*5;v.ocupado=o.ocupado=d;if(v.f)v.f.charla=true;if(o.f)o.f.charla=true;charlas.push({a:v,b:o,t:d,n:0})}}]:[]});
   let t=l.reduce((a,b)=>a+b[0],0)*Math.random();for(const[n,f]of l)if((t-=n)<=0)return f();return[]}
- function hablar(dt){charlas=charlas.filter(c=>(c.t-=dt)>0&&c.a.ocupado>0&&c.b.ocupado>0);for(const c of charlas)if((c.n-=dt)<=0){c.n=1.7;c.q=c.q===c.a?c.b:c.a;const l=c.q.edad==='n'?JUEGO:TEMAS;dice(c.q,Math.random()<.2?'😂':l[Math.random()*l.length|0],1.8)}
+ function hablar(dt){charlas=charlas.filter(c=>(c.t-=dt)>0&&c.a.ocupado>0&&c.b.ocupado>0);for(const c of charlas)if((c.n-=dt)<=0){c.q=c.q===c.a?c.b:c.a;const l=c.q.edad==='n'?JUEGO:TEMAS,d=dice(c.q,Math.random()<.2?'😂':l[Math.random()*l.length|0],1.8,{vol:.75});c.n=Math.max(1.7,d+.35)}
   /* quien juega conversa por turnos con su vecino y piensa en lo que le hace falta */
-  if(paso&&paso.habla&&vec){paso.ht=(paso.ht||0)-dt*Math.max(1,vel);if(paso.ht<=0){paso.ht=1.6;paso.hq=!paso.hq;dice(paso.hq?yo:vec,paso.habla[Math.random()*paso.habla.length|0],1.8)}}
+  if(paso&&paso.habla&&vec){paso.ht=(paso.ht||0)-dt*Math.max(1,vel);if(paso.ht<=0){paso.hq=!paso.hq;const d=dice(paso.hq?yo:vec,paso.habla[Math.random()*paso.habla.length|0],1.8);paso.ht=Math.max(1.6,d+.25)}}
   relT-=dt;if(relT<0){relT=13;const m=NEC.reduce((a,n)=>P.nec[n[0]]<P.nec[a[0]]?n:a);if(P.nec[m[0]]<28&&!(hace&&paso&&paso.da&&paso.da[m[0]]))nube(yo,m[1])}}
  /* quién vive aquí */
  function habitantes(h){for(const v of gente)S.remove(v.caj);gente=[];charlas=[];vec=null;let l=[];if(h.mia)l=GENTE.filter(g=>P.familia.includes(g[0]));else{const z=azar('v'+h.id),ad=GENTE.filter(g=>g[2]==='a'),t=z();if(t>.18){const a=ad[z()*ad.length|0];l.push(a);if(t>.45){const otros=ad.filter(g=>g[0][0]!==a[0][0]);l.push(otros[z()*otros.length|0])}if(t>.68)l.push(GENTE[9+(z()*2|0)])}}

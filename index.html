@@ -74,9 +74,9 @@ import {montar} from './montar.js';
 import {mimos} from './mimos.js';
 import {usarUnion} from './persona.js';
 import {compactar,fundir} from './compactar.js';
-import {sonido} from './sonido.js';
+import {sonido} from './sonido.js';import {voces} from './voces.js';
 import {detalles} from './detalles.js';
-const audio=sonido();addEventListener('pointerdown',()=>audio.iniciar(),{capture:true});
+const audio=sonido();audio.voces=voces(audio);addEventListener('pointerdown',()=>audio.iniciar(),{capture:true});
 usarUnion(mergeGeometries);
 import {plano,tira,prepara,farola} from './pared.js';
 import {bloqueBuleria,BULERIA,DETRAS} from './buleria.js';
@@ -513,7 +513,7 @@ let temblor=0,aturdido=0,descanso=0;
 /* el protagonista también se cae: corriendo a tope contra alguien o si lo alcanza un coche; más despacio, solo un traspié */
 let trapo=null,sacudida=0,tras=0,trasX=0,trasZ=0;
 const vPersona=()=>muñeco.actor().userData.humano;
-function caerse(o){const h=vPersona();if(!h||(trapo&&trapo.activa))return false;if(!trapo||trapo.de!==h){trapo=caida(THREE,h,{suelo:(x,z)=>pisa(x,z)+.42,libre:(...p)=>!libreDe||libreDe(...p)});trapo.de=h}marcha=0;giro=0;path.length=0;trapo.tirar(o);return true}
+function caerse(o){const h=vPersona();if(!h||(trapo&&trapo.activa))return false;if(!trapo||trapo.de!==h){trapo=caida(THREE,h,{suelo:(x,z)=>pisa(x,z)+.42,libre:(...p)=>!libreDe||libreDe(...p)});trapo.de=h}marcha=0;giro=0;path.length=0;trapo.tirar(o);if(gente)rela.ay();return true}
 const sueloPies=(x,z)=>pisa(x,z)+.42;
 function trompicon(ux,uz){tras=1;trasX=ux;trasZ=uz}
 function caidas(dt){const h=vPersona();if(trapo&&trapo.activa){const antes=trapo.fase;marcha=0;const fin=trapo.cuadro(dt);muñeco.yo.x=trapo.x;muñeco.yo.z=trapo.z;

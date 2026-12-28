@@ -68,6 +68,7 @@ jobs:
           mkdir -p public/data/capturas && cp -r data/capturas/. public/data/capturas/
           cp -r lib public/lib
           cp -r audio public/audio
+          cp -r voces public/voces
           cp -r gente public/gente
           cp -r personaje public/personaje
           cp -r muebles public/muebles

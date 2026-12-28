@@ -9,3 +9,9 @@ Lluvia en la calle, lluvia dentro del coche y truenos: grabaciones aportadas por
 ambiente.ogg, campo.ogg, pajaros_campo.ogg, pasos.ogg, casa_abre.ogg y casa_cierra.ogg: grabaciones aportadas por el autor del proyecto el 28-12-2026, limpiadas, igualadas de volumen y recortadas. Falta anotar de qué página procede cada una.
 
 lago.ogg, nadar.ogg, noche_pueblo.ogg y noche_campo.ogg: grabaciones aportadas por el autor del proyecto el 28-12-2026, recortadas, igualadas de volumen y preparadas para repetirse sin corte. Falta anotar de qué página procede cada una.
+
+VOCES (carpeta voces/)
+Generadas para este juego en «arcolí», un idioma inventado, con scripts/voces.py:
+- Motor: kokoro-onnx, de thewh1teagle — https://github.com/thewh1teagle/kokoro-onnx (código MIT; modelo Kokoro-82M de hexgrad, licencia Apache 2.0)
+- Interpretación, risas y llantos: WORLD, con pyworld (MIT)
+- El ritmo y la melodía de las risas siguen las medidas de tres grabaciones de referencia; esas grabaciones no se incluyen.
