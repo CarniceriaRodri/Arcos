@@ -5,7 +5,7 @@ const CELDA=120,CERCA=125,LEJOS=165;
 /* gasolineras, campos, mercados y centros de salud tienen su propia forma en lugares.js */const APARTE=/^(fuel|sports_centre|mall|camp_site|marketplace|clinic|hospital|yes|guide|car_wash)$/;
 export const visible=t=>t.x!==undefined&&!APARTE.test(t.actividad||'')&&/^(CONFIRMADO|UBICACIÓN PROBABLE)$/.test(t.estado);
 /* familia de cada actividad: [expresión, viñeta del escaparate, fondo de rótulo posibles, letra, horario, palabra] */
-const COMERCIO=[[10,14],[17.5,20.6]],BAR=[[7.5,24.5]],MESA=[[12.5,16.7],[20,24.5]],CORRIDO=[[9,21.6]],OFICINA=[[8.4,14.4]],TALLER=[[8.5,14],[16,19.2]];
+const COMERCIO=[[10,14],[17.5,20.6]],BAR=[[7.5,24.5]],MESA=[[12.5,24.5]],CORRIDO=[[9,21.6]],OFICINA=[[8.4,14.4]],TALLER=[[8.5,14],[16,19.2]];
 const FAMILIAS=[
  [/farmacia|pharmacy|parafarm|chemist/,4,['#ffffff'],'#0b7a3b',[[9.3,21.6]],'FARMACIA'],
  [/ropa|clothes|lencer|boutique|moda|fashion|merceria|baby|infantil|textil|fabric|novias/,1,['#f6f3ee','#20201f','#efe4de','#e9dcd2'],null,COMERCIO,'MODA'],
@@ -14,6 +14,7 @@ const FAMILIAS=[
  [/carnic|butcher|charcut|deli|embutid/,15,['#8f1d1d','#f7f4ee','#6b1414'],null,COMERCIO,'CARNICERÍA'],
  [/panader|bakery|pastel|pastry|confiter|dulce|golosin|sweets|ice_cream|helad|churr/,7,['#f3e3c8','#6b3f1f','#fbf3e4'],null,[[7.5,14.2],[17,20.8]],''],
  [/restaur|venta|meson|asador|pizz/,5,['#3a2015','#7a2a1c','#24372c','#f2ead9'],null,MESA,'RESTAURANTE'],
+ [/discotec|nightclub/,5,['#12142a','#2a1030'],'#8ff0ff',[[19,29]],'DISCOTECA'],
  [/bar|cafe|pub|fast_food|taberna|tasca|cervec|heladeria/,5,['#1f4d36','#2b1b12','#8a1c1c','#f2ead9'],null,BAR,'BAR'],
  [/supermer|aliment|convenience|greengrocer|fruter|grocery|general|pescad|seafood|kiosk|variety|alcohol|wine|tobacco|estanco|cash/,6,['#1c7a3c','#e8511f','#f6f4ea','#c71f2b'],null,CORRIDO,''],
  [/libr|papel|book|station|copist|copy|juguet|toy|newsagent|gift|regalo|souvenir|craft|art|lottery|loter/,8,['#1f4f8f','#f3b61f','#f7f5ef','#c2402c'],null,COMERCIO,''],

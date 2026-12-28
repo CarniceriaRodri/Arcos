@@ -92,7 +92,7 @@ SITUADOS = {k: tuple(v) for k, v in json.load(open(MEMORIA)).items()} if MEMORIA
 def osm():
     B = "(area.a)"
     q = (f'[out:json][timeout:150];area["name"="Arcos de la Frontera"]["admin_level"="8"]->.a;(nwr[shop][name]{B};nwr[craft][name]{B};nwr[office][name]{B};nwr[healthcare][name]{B};'
-         f'nwr[amenity~"^(restaurant|bar|cafe|fast_food|pub|ice_cream|pharmacy|bank|fuel|car_wash|dentist|clinic|veterinary|driving_school|cinema|marketplace)$"][name]{B};'
+         f'nwr[amenity~"^(restaurant|bar|cafe|fast_food|pub|nightclub|ice_cream|pharmacy|bank|fuel|car_wash|dentist|clinic|veterinary|driving_school|cinema|marketplace)$"][name]{B};'
          f'nwr[tourism~"^(hotel|guest_house|hostel|apartment|camp_site)$"][name]{B};nwr[leisure~"^(sports_centre|fitness_centre)$"][name]{B};);out center tags;')
     return overpass(q, "comercios")
 
@@ -115,6 +115,8 @@ def main():
         if hall and c["numero"]:
             n = int(re.match(r"\d+", c["numero"]).group()); m = min(hall, key=lambda h: (abs(h[0] - n) + (50 if (h[0] - n) % 2 else 0)))
             c["x"], c["z"] = xy(m[1], m[2]); c["estado"] = "CONFIRMADO" if m[0] == n else ("UBICACIÓN PROBABLE" if abs(m[0] - n) <= 4 else "POR CONFIRMAR"); c["situado"] = f"Catastro, portal {m[0]}"
+        if "lat" in c:                          # coordenadas publicadas por el propio local o un directorio
+            c["x"], c["z"] = xy(c.pop("lat"), c.pop("lon")); c["estado"] = "UBICACIÓN PROBABLE"; c["situado"] = "coordenadas públicas"
         if "x" not in c and c["via"] and c["numero"] and not re.search(r"\bkm\b", c["via"]):
             n = int(re.match(r"\d+", c["numero"]).group()); g = None
             for k in (n, n + 2, n - 2, n + 4, n - 4):       # si ese portal no consta, el vecino de la misma acera
