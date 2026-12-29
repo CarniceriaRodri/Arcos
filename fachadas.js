@@ -6,10 +6,10 @@ export const celdaDe=(x,z)=>Math.floor(x/CELDA)+','+Math.floor(z/CELDA);
 export function fachadas(THREE,{escena,muros,material,alTerminar}){
  const c=new THREE.Color(),memo=new Map(),col=h=>{let v=memo.get(h);if(!v){c.set(h);memo.set(h,v=[c.r*65535,c.g*65535,c.b*65535])}return v};
  /* cada zona se va haciendo a ratos de 4 ms, para no dar tirones */
- function* construir(lista){const P=[],N=[],C=[];
+ function* construir(lista){const P=[],N=[],C=[],/* caras en tres grupos: lo que sobresale y da sombra, lo demás y lo menudo (barrotes y listones de menos de 4,5 cm) */S=[],X=[],Z=[];let wa=[0,0],wx=0,wz=0;
   const v3=(p,n,k)=>{P.push(p[0],p[1],p[2]);N.push(n[0]*127,n[1]*127,n[2]*127,0);C.push(k[0],k[1],k[2])};
-  const cara=(a,b,d,e,n,k)=>{v3(a,n,k);v3(b,n,k);v3(d,n,k);v3(a,n,k);v3(d,n,k);v3(e,n,k)};
-  for(const w of lista){yield;const s=w.seed,r=k=>((s>>>(k%23))%89)/89,{ux,uz,nx,nz}=w,casco=w.casco;
+  const cara=(a,b,d,e,n,k)=>{const o=P.length/3;v3(a,n,k);v3(b,n,k);v3(d,n,k);v3(e,n,k);const sale=v=>(v[0]-wa[0])*wx+(v[2]-wa[1])*wz,q=Math.max(sale(a),sale(b),sale(d),sale(e))>PIEL+.12,l1=(b[0]-a[0])**2+(b[1]-a[1])**2+(b[2]-a[2])**2,l2=(d[0]-b[0])**2+(d[1]-b[1])**2+(d[2]-b[2])**2;(q?S:Math.min(l1,l2)<.002?Z:X).push(o,o+1,o+2,o,o+2,o+3)};
+  for(const w of lista){yield;wa=w.a;wx=w.nx;wz=w.nz;const s=w.seed,r=k=>((s>>>(k%23))%89)/89,{ux,uz,nx,nz}=w,casco=w.casco;
    const F=[nx,0,nz],I=[-ux,0,-uz],D=[ux,0,uz],U=[0,1,0],B=[0,-1,0],p=(x,y,q)=>[w.a[0]+ux*x+nx*q,y,w.a[1]+uz*x+nz*q];
    const frente=(x0,x1,y0,y1,q,k)=>{if(x1-x0>.004&&y1-y0>.004)cara(p(x0,y0,q),p(x1,y0,q),p(x1,y1,q),p(x0,y1,q),F,k)};
    /* caja apoyada en la pared, sin cara trasera; q0 y q1 = de dónde a dónde sale */
@@ -69,7 +69,7 @@ export function fachadas(THREE,{escena,muros,material,alTerminar}){
        const vol=casco||r(19)<.35,q=vol?PIEL+.17:PIEL-.05,x0=vol?a-.07:a+.02,x1=vol?b+.07:b-.02,Y0=vol?y0-.08:y0+.02,Y1=vol?t+.08:t-.02,n=Math.max(4,Math.round((x1-x0)/.14));
        for(let i2=0;i2<=n;i2++)barra(x0+(x1-x0)*i2/n,Y0,Y1,q,.009,hierro);for(const f of vol?[0,.33,.67,1]:[.12,.5,.88])caja(x0,x1,Y0+(Y1-Y0)*f-.011,Y0+(Y1-Y0)*f+.011,q-.012,q+.013,hierro,false);
        if(vol){for(const x of[x0,x1])for(const f of[0,.33,.67,1])caja(x-.01,x+.01,Y0+(Y1-Y0)*f-.01,Y0+(Y1-Y0)*f+.01,PIEL,q,hierro);caja(x0-.04,x1+.04,Y0-.09,Y0-.01,PIEL,q+.04,blanco)}
-      }else if(aire&&z%4===1){const x=b+.55<X1-.1?b+.55:m,Y=b+.55<X1-.1?y0+.1:y0-.78,k=col('#e4e4df'),g3=col('#3c4144');caja(x-.4,x+.4,Y,Y+.55,PIEL+.03,PIEL+.33,k);const O=p(x-.1,Y+.275,PIEL+.335);for(let q=0;q<8;q++){const f=A=>p(x-.1+Math.cos(A)*.21,Y+.275+Math.sin(A)*.21,PIEL+.335);v3(O,F,g3);v3(f(q*Math.PI/4),F,g3);v3(f((q+1)*Math.PI/4),F,g3)}}
+      }else if(aire&&z%4===1){const x=b+.55<X1-.1?b+.55:m,Y=b+.55<X1-.1?y0+.1:y0-.78,k=col('#e4e4df'),g3=col('#3c4144');caja(x-.4,x+.4,Y,Y+.55,PIEL+.03,PIEL+.33,k);const O=p(x-.1,Y+.275,PIEL+.335);for(let q=0;q<8;q++){const f=A=>p(x-.1+Math.cos(A)*.21,Y+.275+Math.sin(A)*.21,PIEL+.335);X.push(P.length/3,P.length/3+1,P.length/3+2);v3(O,F,g3);v3(f(q*Math.PI/4),F,g3);v3(f((q+1)*Math.PI/4),F,g3)}}
       else if(z%9===2&&casco){caja(m-.3,m+.3,y0+.005,y0+.16,PIEL-.02,PIEL+.15,col('#a65532'));caja(m-.34,m+.34,y0+.16,y0+.3,PIEL-.04,PIEL+.18,col('#33492a'));for(const d of[-.2,.02,.21])caja(m+d-.05,m+d+.05,y0+.29,y0+.37,PIEL+.02,PIEL+.13,col(['#c8262b','#d9467a','#e8e2da'][s%3]))}}
     }});
    const X0=w.vanos[0].x0-e0,X1=w.vanos[nk-1].x1+e1;
@@ -85,12 +85,12 @@ export function fachadas(THREE,{escena,muros,material,alTerminar}){
    if(bajante&&X1-X0>3){const x=X1-.2,k=col(casco?w.blanco:'#b9bdbd');barra(x,w.low,w.inclinado?y1-.05:w.techo,PIEL+.06,.042,k)}
   }
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(N),4,true));g.setAttribute('color',new THREE.BufferAttribute(new Uint16Array(C),3,true));
-  const m=new THREE.Mesh(g,material);m.castShadow=m.receiveShadow=true;m.userData.detalle=true;m.matrixAutoUpdate=false;g.computeBoundingSphere();return m}
+  const ns=S.length,nx_=ns+X.length,nt=nx_+Z.length,I=P.length>196605?new Uint32Array(nt):new Uint16Array(nt);I.set(S);I.set(X,ns);I.set(Z,nx_);g.setIndex(new THREE.BufferAttribute(I,1));const m=new THREE.Mesh(g,material);/* en el mapa de sombras solo entra lo que sobresale: la pared ya la da la casa */let ver=nt;m.onBeforeShadow=()=>g.setDrawRange(0,ns);m.onAfterShadow=()=>g.setDrawRange(0,ver);m.userData.menudo=si=>{ver=si?nt:nx_;g.setDrawRange(0,ver)};m.castShadow=m.receiveShadow=true;m.userData.detalle=true;m.matrixAutoUpdate=false;g.computeBoundingSphere();return m}
  const vivas=new Map();let pendiente=false,obra=null;
  const lejania=(k,x,z)=>{const[i,j]=k.split(',').map(Number),dx=Math.max(i*CELDA-x,0,x-(i+1)*CELDA),dz=Math.max(j*CELDA-z,0,z-(j+1)*CELDA);return Math.hypot(dx,dz)};
  return{vivas,cuadro(x,z){/* de una en una, primero la más próxima */
   for(const[k,m]of vivas)if(x===null||lejania(k,x,z)>LEJOS){if(m){escena.remove(m);m.geometry.dispose()}vivas.delete(k)}
-  if(x===null){obra=null;return}let mejor=null,dm=CERCA;const i0=Math.floor(x/CELDA),j0=Math.floor(z/CELDA);
+  if(x===null){obra=null;return}for(const[k,m]of vivas)if(m){const si=lejania(k,x,z)<50;if(m.userData.si!==si){m.userData.si=si;m.userData.menudo(si)}}let mejor=null,dm=CERCA;const i0=Math.floor(x/CELDA),j0=Math.floor(z/CELDA);
   for(let i=i0-2;i<=i0+2;i++)for(let j=j0-2;j<=j0+2;j++){const k=i+','+j;if(vivas.has(k)||!muros.has(k))continue;const d=lejania(k,x,z);if(d<dm){dm=d;mejor=k}}
   if(!obra&&mejor)obra={k:mejor,g:construir(muros.get(mejor))};
   if(obra){const t=performance.now();do{const q=obra.g.next();if(q.done){if(lejania(obra.k,x,z)<LEJOS){vivas.set(obra.k,q.value);escena.add(q.value);pendiente=true}else q.value.geometry.dispose();obra=null}}while(obra&&performance.now()-t<4)}

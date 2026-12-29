@@ -119,11 +119,12 @@ const BRILLO=`{totalEmissiveRadiance+=gLuz;vec3 V=normalize(vViewPosition);float
 let tex=null;
 export function rugoso(THREE,mat,tipo){
  if(!mat||mat.userData.ruido||!mat.isMeshLambertMaterial)return mat;mat.userData.ruido=tipo;tex=tex||texturaRuido(THREE);
- mat.onBeforeCompile=s=>{s.uniforms.tRuido={value:tex};Object.assign(s.uniforms,ENTORNO);
+ const rz=mat.userData.raiz,uvm=mat.userData.uvMundo;mat.onBeforeCompile=s=>{s.uniforms.tRuido={value:tex};Object.assign(s.uniforms,ENTORNO);
+  /* color guardado en raíz y textura colocada según el sitio, sin gastar memoria en coordenadas */if(rz)s.vertexShader=s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n vColor.rgb*=vColor.rgb;');if(uvm)s.vertexShader=s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n vMapUv=(mapTransform*vec3(position.xz/2.4,1.)).xy;');
   s.vertexShader='varying vec3 vMundo;varying vec3 vCara;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vMundo=(modelMatrix*vec4(transformed,1.)).xyz;vCara=mat3(modelMatrix)*normal;');
   s.fragmentShader=COMUN+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+CUERPO[tipo]).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+RELIEVE).replace('#include <aomap_fragment>','#include <aomap_fragment>\n'+BRILLO)};
- mat.customProgramCacheKey=()=>'ruido-'+tipo;mat.needsUpdate=true;return mat}
+ mat.customProgramCacheKey=()=>'ruido-'+tipo+(rz?'r':'')+(uvm?'m':'');mat.needsUpdate=true;return mat}
 /* aplica el ruido a lo que esté fijo: ni personas, ni vehículos, ni fotos, ni rótulos */
 export function envejecer(THREE,raiz,tipo,hondo=true){
- const ver=o=>{if(o.isMesh&&!o.isInstancedMesh&&o.material&&!Array.isArray(o.material)&&!o.material.transparent&&!o.material.alphaTest&&o.geometry.type!=='PlaneGeometry'){rugoso(THREE,o.material,o.userData.isleta?'suelo':tipo);o.receiveShadow=true;if(tipo==='casa'&&!o.userData.isleta)o.castShadow=true}if(hondo)for(const h of o.children)ver(h)};
+ const ver=o=>{if(o.isMesh&&!o.isInstancedMesh&&o.material&&!Array.isArray(o.material)&&!o.material.transparent&&!o.material.alphaTest&&o.geometry.type!=='PlaneGeometry'){rugoso(THREE,o.material,o.userData.isleta?'suelo':tipo);o.receiveShadow=true;if(tipo==='casa'&&!o.userData.isleta&&o.userData.capa===undefined&&!o.userData.terreno)o.castShadow=true}if(hondo)for(const h of o.children)ver(h)};
  if(hondo)ver(raiz);else for(const h of raiz.children)ver(h)}

@@ -27,7 +27,7 @@ export function sombrasLigeras(THREE){const C=THREE.ShaderChunk,k='shadowmap_par
 function nubesT(THREE){const N=256,d=new Uint8Array(N*N*4),az=(x,y,p)=>{const n=Math.sin((x%p+p)%p*127.1+(y%p+p)%p*311.7+p*7.3)*43758.5453;return n-Math.floor(n)},v=(x,y,p)=>{const i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,u=a*a*(3-2*a),w=b*b*(3-2*b);return(az(i,j,p)*(1-u)+az(i+1,j,p)*u)*(1-w)+(az(i,j+1,p)*(1-u)+az(i+1,j+1,p)*u)*w};let mn=9,mx=-9;const F=new Float32Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){let s=0,a=.5,p=4;for(let o=0;o<6;o++){s+=a*v(i/N*p,j/N*p,p);a*=.52;p*=2}F[j*N+i]=s;mn=Math.min(mn,s);mx=Math.max(mx,s)}for(let i=0;i<N*N;i++){const k=255*(F[i]-mn)/(mx-mn);d[i*4]=d[i*4+1]=d[i*4+2]=k;d[i*4+3]=255}const t=new THREE.DataTexture(d,N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t}
 export function cielo(THREE,escena){
  const v=()=>({value:new THREE.Vector3()}),u={zenit:v(),medio:v(),horizonte:v(),halo:v(),haciaSol:v(),brillo:{value:1},noche:{value:0},cubo:{value:0},rayo:{value:0},nubes:{value:.2},tNube:{value:0},vNube:{value:new THREE.Vector2(.004,.001)},haciaLuna:v(),haciaAstro:v(),fase:{value:0},mapaN:{value:nubesT(THREE)}};
- const m=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),new THREE.ShaderMaterial({uniforms:u,side:THREE.BackSide,depthWrite:false,depthTest:false,fog:false,toneMapped:false,
+ const m=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),new THREE.ShaderMaterial({uniforms:u,side:THREE.BackSide,depthWrite:false,fog:false,toneMapped:false,
   vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=p.xyww;}',
   fragmentShader:`varying vec3 d;uniform vec3 zenit,medio,horizonte,halo,haciaSol;uniform float brillo,noche,cubo,rayo,nubes,tNube,fase;uniform vec3 haciaLuna,haciaAstro;uniform vec2 vNube;uniform sampler2D mapaN;
   float azar(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
@@ -39,7 +39,7 @@ export function cielo(THREE,escena){
   if(noche>.5){vec3 q=floor(r*330.);float e=azar(q);c+=step(.9982,e)*(.35+.65*azar(q+3.))*smoothstep(.05,.3,h)*(1.-den)*smoothstep(.5,1.,noche);}
   if(den>0.){float lz=pow(s,5.)*brillo;vec3 nu=mix(mix(horizonte,vec3(1.),.55*(1.-noche)*(1.-.45*nubes)),halo,.35*lz)*mix(1.,.82,nubes*(1.-noche));nu=mix(nu,horizonte*1.12,noche);c=mix(c,nu,den*.86);}
   c+=rayo*vec3(.42,.46,.58)*(1.-.5*h);c+=(azar(vec3(gl_FragCoord.xy,1.))-.5)/255.;/* para los reflejos, en luz lineal como el resto */if(cubo>.5)c=pow(c,vec3(2.2))*1.7;gl_FragColor=vec4(c,1.);}`}));
- m.frustumCulled=false;m.renderOrder=-1000;m.userData.cielo=true;m.layers.set(1);m.layers.enable(2);escena.add(m);return u}
+ m.frustumCulled=false;/* el cielo, al final de lo opaco: así solo se calcula donde de verdad se ve */m.renderOrder=850;m.userData.cielo=true;m.layers.set(1);m.layers.enable(2);escena.add(m);return u}
 export function iluminar(THREE,{escena,renderer,camara,boton,vista,alCambiar}){nieblaPorAltura(THREE);lucesEnMateriales(THREE);
  const ligeras=sombrasLigeras(THREE);renderer.shadowMap.enabled=true;renderer.shadowMap.type=ligeras?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;camara.layers.enable(1);

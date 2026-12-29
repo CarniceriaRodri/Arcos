@@ -1,6 +1,6 @@
 /* Casas de todo el pueblo (detalle completo junto a la Plaza del Cabildo, ligero en el resto): azoteas, tejados, ventanas, rejas y balcones.
    Diseño inspirado en las fotos del proyecto (sin usarlas como textura). Las formas son aproximadas.
-   Devuelve triángulos agrupados por color y sector de 700 m: {'#color|sector':[x,y,z,...]} */
+   Devuelve triángulos agrupados por color y sector de 128 m: {'#color|sector':[x,y,z,...]} */
 import {celdaDe} from './fachadas.js';
 import {esCasco} from './asfalto.js';
 import {visible,familia} from './locales.js';
@@ -51,7 +51,7 @@ export function casasCabildo(buildings,heightAt,omitir,vias,tiendas=[],plaza_=tr
  for(const {b,c} of lista){
   const P=b.points,n=P.length,[cx,cz]=c;
   if(omitir(b,cx,cz))continue;
-  const lejos=Math.hypot(cx-C[0],cz-C[1])>RADIO;sector=Math.floor(cx/700)+','+Math.floor(cz/700);tocadas=new Set();
+  const lejos=Math.hypot(cx-C[0],cz-C[1])>RADIO;sector=Math.floor(cx/128)+','+Math.floor(cz/128);tocadas=new Set();
   const seed=[...String(b.id)].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7),r=k=>((seed>>>k)%97)/97;
   const plaza=P.some((p,i)=>{const q=P[(i+1)%n];return LADOS.some(l=>distSeg((p[0]+q[0])/2,(p[1]+q[1])/2,l)<4)});
   let h=Math.max(3.4,Math.min(31,b.height||6));if(plaza&&!b.lidar)h=Math.max(h,10);
