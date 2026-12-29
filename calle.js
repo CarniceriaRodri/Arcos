@@ -80,6 +80,11 @@ const todos=[...moviles];todos.forEach((m,i)=>{m.t=tipoDe(i);m.turno=azar(i,99);
  const seguir=m=>{if(m.fin)return;if(m.r.fija){m.s=m.sentido>0?0:m.r.T;return}const t=m.r.tr[m.sentido>0?m.r.tr.length-1:0],x=t.a+(m.sentido>0?t.ux*t.L:0),z=t.b+(m.sentido>0?t.uz*t.L:0),hx=t.ux*m.sentido,hz=t.uz*m.sentido,op=[];
   for(const{r,s}of(nudos.get(clave(x,z))||{salidas:[]}).salidas)if(r!==m.r)for(const k of r.ow?[r.ow]:[1,-1]){if(k>0?s>r.T-2:s<2)continue;const u=tramoDe(r,s+k*.6),giro=(u.ux*k)*hx+(u.uz*k)*hz;if(giro>-.6)op.push({r,s,k,p:giro+Math.random()-(LARGOS(m.t)&&!/secondary|tertiary/.test(r.kind)?3:0)})}
   if(op.length){const o=op.sort((a,b)=>b.p-a.p)[0];m.r=o.r;m.s=o.s;m.sentido=o.k}else if(!m.r.ow){m.sentido*=-1;m.s=Math.max(0,Math.min(m.r.T,m.s))}else{/* fin de un sentido único sin salida: aparca ahí y se queda */m.s=m.sentido>0?m.r.T:0;m.vel=0;m.fin=true}};
+ /* ruta más corta por las calles, por el sentido bueno siempre que se pueda: la usan las patrullas cuando las llaman */
+ const nudosDe=r=>{if(r.nd)return r.nd;const l=[];for(const n of nudos.values())for(const q of n.salidas)if(q.r===r)l.push({s:q.s,n});return r.nd=l.sort((a,b)=>a.s-b.s)};
+ const campo=(x,z,tope)=>{const N=[...nudos.values()].map(n=>({n,e:Math.hypot(n.x-x,n.z-z)})).filter(q=>q.e<90).sort((a,b)=>a.e-b.e);let mejor=null;/* tiempo que se tarda desde cada cruce hasta el más próximo al sitio, y por dónde seguir */
+  for(let u=0,p=0;u<N.length&&p<4;u+=1+u,p++){const D=new Map([[N[u].n,{d:0,w:null}]]),cola=[{n:N[u].n,d:0}],he=new Set();while(cola.length){let i=0;for(let j=1;j<cola.length;j++)if(cola[j].d<cola[i].d)i=j;const{n,d}=cola.splice(i,1)[0];if(he.has(n))continue;he.add(n);if(d>tope)break;for(const{r:c,s:o}of n.salidas)for(const q of nudosDe(c)){const k=Math.sign(o-q.s);if(!k||q.n===n||he.has(q.n))continue;/* una urgencia puede ir a contramano si no hay otra, pero lo evita */const t=d+Math.abs(q.s-o)/c.vmax*(c.ow&&c.ow!==k?1.6:1),a=D.get(q.n);if(a&&a.d<=t)continue;D.set(q.n,{d:t,w:{r:c,de:q.s,a:o,k,n}});cola.push({n:q.n,d:t})}}if(!mejor||D.size>mejor.size*3)mejor=D;if(mejor.size>60)break}return mejor};
+ const sigue=(D,n)=>{const L=[];for(let w=D.get(n)&&D.get(n).w;w&&L.length<200;w=D.get(w.n).w)L.push(w);return L};
  /* ¿hay que ceder el paso en el próximo cruce? */
  const ceder=(m,yo)=>{for(const{s,n}of m.r.cruces||[]){const d=(s-m.s)*m.sentido;if(d<2.5||d>8)continue;const{ux,uz}=m.pos;
    for(const q of todos){if(q===m||!q.pos||q.quitado)continue;const dx=q.pos.x-n.x,dz=q.pos.z-n.z,l=Math.hypot(dx,dz),igual=q.pos.ux*ux+q.pos.uz*uz;
@@ -110,16 +115,18 @@ const todos=[...moviles];todos.forEach((m,i)=>{m.t=tipoDe(i);m.turno=azar(i,99);
    if(libre&&d<120)for(const k0 of[3,4.5]){const k=k0+talla(m.t)[0]-2;const px=x+ux*k,pz=z+uz*k;if(ocupa(px,pz,.1,m)||(otros&&otros(px,pz,.5))){libre=false;break}}
    if(libre&&d<120&&m.ceda<4&&ceder(m,yo)){libre=false;m.ceda+=dt}else if(libre&&m.vel>2)m.ceda=0;
    /* en los recorridos del casco no se quedan trabados entre ellos: tras unos segundos, pasan */
+   /* a la patrulla con la sirena puesta se le abre paso */if(m.ruta&&m.parado>2.5&&!porMi)m.paso=2.5;if(m.ruta&&m.paso>0){m.paso-=dt;libre=!porMi}
    if(m.r.fija){if(m.parado>6&&!porMi)m.paso=4;if(m.paso>0&&!porMi){m.paso-=dt;libre=true}}
    let meta=m.alto?0:libre?m.r.vmax*(m.prisa||m.v):0;
-   if(meta){const u=tramoDe(m.r,Math.max(0,Math.min(m.r.T,m.s+7*m.sentido)));if((u.ux*m.sentido)*ux+(u.uz*m.sentido)*uz<.85)meta=Math.min(meta,3)}
+   if(meta){const u=tramoDe(m.r,Math.max(0,Math.min(m.r.T,m.s+7*m.sentido)));if((u.ux*m.sentido)*ux+(u.uz*m.sentido)*uz<.85)meta=Math.min(meta,m.ruta?4.5:3)}
    m.vel+=Math.max(-12*dt,Math.min(2.5*dt,meta-m.vel));
    /* pita si le cortan el paso; y si lleva mucho atascado en vía de doble sentido, da la vuelta */
    m.parado=libre?0:m.parado+dt;if(porMi&&m.parado>.6&&!m.pitado&&d<14){m.pitado=true;pita(m,d)}
    /* parado un buen rato detrás de algo: de vez en cuando alguno se impacienta */
    if(!porMi&&m.parado>4.5&&d<45&&!m.harto&&Math.random()<dt*.12&&reloj>calma){m.harto=true;calma=reloj+14;pita(m,d,Math.random()<.4)}if(m.vel>3)m.harto=false;if(m.replica>0&&(m.replica-=dt)<=0&&d<45)pita(m,d);if(libre)m.pitado=false;
-   if(m.parado>8&&!m.r.ow){m.sentido*=-1;m.parado=0;situar(m)}
-   if(m.vel>0){m.s+=m.vel*m.sentido*dt;if(m.s>m.r.T||m.s<0){m.s=Math.max(0,Math.min(m.r.T,m.s));seguir(m)}situar(m)}
+   if(m.parado>8&&!m.r.ow&&!m.ruta){m.sentido*=-1;m.parado=0;situar(m)}
+   if(m.ruta){const w=m.ruta[0];if(!w){m.ruta=null;m.alto=true}else{m.r=w.r;m.sentido=w.k;m.s+=m.vel*w.k*dt;if((m.s-w.a)*w.k>=0){m.ruta.shift();const q=m.ruta[0];if(q){m.r=q.r;m.s=q.de;m.sentido=q.k}else m.s=w.a}situar(m)}}
+   else if(m.vel>0){m.s+=m.vel*m.sentido*dt;if(m.s>m.r.T||m.s<0){m.s=Math.max(0,Math.min(m.r.T,m.s));seguir(m)}situar(m)}
    if(paseo&&d<90)rodar(m,dt);else{m.yaw=undefined;m.pos.yaw=undefined}
    if(m.pos.y!==-500&&!m.pol)poner(paseo&&d<58?andando.cerca[m.t]:andando.lejos,m.pos)}
   andando.cerca.forEach(cerrar);cerrar(andando.lejos);ruedasA.instanceMatrix.needsUpdate=sombrasA.instanceMatrix.needsUpdate=true};
@@ -136,7 +143,10 @@ const todos=[...moviles];todos.forEach((m,i)=>{m.t=tipoDe(i);m.turno=azar(i,99);
  actualizar.aforo=(k,ya)=>{for(const m of todos){if(m.pol)continue;const lejos=ya||!m.pos||!foco||Math.hypot(m.pos.x-foco.x,m.pos.z-foco.z)>140;if(!lejos)continue;if(m.turno>k){if(!m.quitado){m.quitado=true;m.duerme=true}}else if(m.duerme){m.duerme=false;m.quitado=false}}};
  actualizar.patrullas=patrullas;
  /* saca una patrulla cerca de un punto, donde no se la ve aparecer, y yendo hacia él */
- actualizar.saca=(k,x,z,a=65,b=130,ve=()=>false)=>{const m=patrullas.find(m=>m.pol===k);if(!m)return null;let mejor=null;for(const r of red){if(r.fija||r.kind==='service'||r.T<25)continue;for(let s=4;s<r.T-4;s+=9){const t=tramoDe(r,s),px=t.a+t.ux*(s-t.ini),pz=t.b+t.uz*(s-t.ini),d=Math.hypot(px-x,pz-z);if(d<a||d>b||ve(px,pz))continue;const v=((x-px)*t.ux+(z-pz)*t.uz)/d;for(const sen of r.ow?[r.ow]:[1,-1]){const n=v*sen+Math.random()*.4-d/400;if(v*sen>.2&&(!mejor||n>mejor.n))mejor={n,r,s,sen}}}}if(!mejor)return null;m.r=mejor.r;m.s=mejor.s;m.sentido=mejor.sen;m.vel=4;m.fin=false;m.alto=false;m.prisa=0;m.parado=0;m.yaw=undefined;situar(m);if(ocupa(m.pos.x,m.pos.z,1.5,m))return null;m.quitado=false;return m};
+ actualizar.saca=(k,x,z,a=65,b=130,ve=()=>false)=>{const m=patrullas.find(m=>m.pol===k);if(!m)return null;let mejor=null;for(const r of red){if(r.fija||r.kind==='service'||r.T<25)continue;for(let s=4;s<r.T-4;s+=9){const t=tramoDe(r,s),px=t.a+t.ux*(s-t.ini),pz=t.b+t.uz*(s-t.ini),d=Math.hypot(px-x,pz-z);if(d<a||d>b||ve(px,pz))continue;const v=((x-px)*t.ux+(z-pz)*t.uz)/d;for(const sen of r.ow?[r.ow]:[1,-1]){const n=v*sen+Math.random()*.4-d/400;if(v*sen>.2&&(!mejor||n>mejor.n))mejor={n,r,s,sen}}}}if(!mejor)return null;m.ruta=null;m.r=mejor.r;m.s=mejor.s;m.sentido=mejor.sen;m.vel=4;m.fin=false;m.alto=false;m.prisa=0;m.parado=0;m.yaw=undefined;situar(m);if(ocupa(m.pos.x,m.pos.z,1.5,m))return null;m.quitado=false;return m};
+ /* la misma patrulla, pero que venga de lejos por el camino más corto hasta un sitio y tarde un rato en llegar */
+ actualizar.manda=(k,x,z,a,b,ve)=>{const m=patrullas.find(m=>m.pol===k),D=m&&campo(x,z,b+6);if(!D)return null;const C=[...D].filter(([n,q])=>q.d>a&&q.d<b&&Math.hypot(n.x-x,n.z-z)>55&&!ve(n.x,n.z));for(let i=0;i<14&&C.length;i++){const[n,q]=C.splice(Math.random()*C.length|0,1)[0],L=sigue(D,n),w=L[0];if(!w)continue;m.r=w.r;m.s=w.de;m.sentido=w.k;m.vel=6;m.fin=false;m.alto=false;m.prisa=0;m.parado=0;m.yaw=undefined;situar(m);if(ocupa(m.pos.x,m.pos.z,1.5,m))continue;m.ruta=L;m.quitado=false;return m}return null};
+ actualizar.lleva=(m,x,z)=>{if(!m.pos)return false;const D=campo(x,z,60);if(!D)return false;let q=null;for(const v of nudosDe(m.r)){const e=(v.s-m.s)*m.sentido,o=D.get(v.n);if(e<1||!o)continue;const t=o.d+e/m.r.vmax;if(!q||t<q.t)q={t,v}}if(!q)return false;m.ruta=[{r:m.r,de:m.s,a:q.v.s,k:m.sentido},...sigue(D,q.v.n)];m.alto=false;return true};
  actualizar.ocupa=ocupa;
  actualizar.ver=(p,andar,rumbo=0)=>{rumboOido=rumbo;foco={x:p.x,y:andar?0:p.y,z:p.z};paseo=!!andar};
  /* ya no se traen coches a la calle por la que se pasea: aparecían de golpe */

@@ -21,3 +21,6 @@ El juego se conecta directamente a las emisiones que las propias cadenas publica
 - Direcciones de televisión: listado público iptv-org (dominio público) — https://github.com/iptv-org/iptv
 - Radio Arcos: https://www.radioarcos.com/ · resto de emisoras: radio-browser.info (dominio público)
 - Reproductor: hls.js 1.5.20 (Apache 2.0) — lib/hls.min.js
+
+PODERES, PIEDRA, FUEGO, TELARAÑA Y SIRENAS
+Grabaciones aportadas por el autor del proyecto (sirena_*, telarana, fuego_*, laser_*, piedra*): recortadas, igualadas de volumen y convertidas en bucle para el juego.
