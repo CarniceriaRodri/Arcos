@@ -7,6 +7,8 @@ LAT0, LON0 = 36.753, -5.810
 K = 111000 * math.cos(math.radians(LAT0))
 # Paleta corta (pocas mallas en el móvil), con los tonos que se ven desde el aire en Arcos
 TEJADOS = ["#a5503f", "#b9684c", "#8a4a3b", "#c08a6a", "#9c7a62", "#7d6a5a", "#b7a48e", "#d8cfbf",
+           # medidos en las fotos de dron del casco: almagra de las azoteas y teja vieja
+           "#8a443e", "#807163", "#6f6459",
            "#efece4", "#a9a9a6", "#85888a", "#63666a", "#6f8592", "#5f7a68", "#4a4a4c"]
 COPAS = ["#2f4a26", "#3f6030", "#52743a", "#687f45", "#7d8a58", "#4f5a34"]
 

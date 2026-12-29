@@ -4,6 +4,8 @@
 import {celdaDe} from './fachadas.js';
 import {esCasco} from './asfalto.js';
 import {visible,familia} from './locales.js';
+/* de qué es un tejado, por su color real en la ortofoto. En las fotos de dron del casco, lo rojo oscuro (almagra), lo blanco y lo gris son azoteas; lo pardo y lo ocre, tejas viejas */
+const deQue=h=>{if(!h)return null;const[r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),s=(r-b)/r;if(r-g>=58)return'azotea';if(s<.17||r>205)return'azotea';if(r>170&&s<.26)return null;return'teja'};
 export function casasCabildo(buildings,heightAt,omitir,vias,tiendas=[],plaza_=true){
  const C=[320,565],RADIO=170,out={};
  let sector='',tocadas=new Set();
@@ -64,7 +66,7 @@ export function casasCabildo(buildings,heightAt,omitir,vias,tiendas=[],plaza_=tr
   const g=muros.reduce((m,w)=>w.len>m.len?w:m),U=P.map(p=>p[0]*g.ux+p[1]*g.uz),V=P.map(p=>-p[0]*g.uz+p[1]*g.ux);
   const u0=Math.min(...U),u1=Math.max(...U),v0=Math.min(...V),v1=Math.max(...V),W=u1-u0,D=v1-v0;
   const casco=esCasco(cx,cz);
-  const inclinado=!plaza&&Math.abs(area/2)/(W*D)>.84&&Math.min(W,D)<13&&(b.lidar&&b.tejado?b.tejado==='inclinado':r(3)<.42);
+  const inclinado=!plaza&&Math.abs(area/2)/(W*D)>.84&&Math.min(W,D)<13&&(b.lidar&&b.tejado?b.tejado==='inclinado':({teja:true,azotea:false})[deQue(b.roof)]??r(3)<.45);
   const anexo=b.floors===0,nave=anexo||!plaza&&lejos&&!b.oficial&&!b.hotel&&Math.abs(area/2)>650&&h<13;
   const alero=inclinado?top:top+(nave?.25:b.oficial?.5:b.sinPretil?0:.85);
   /* muros con huecos: los que dan a una calle; si ninguno da, solo el más largo */

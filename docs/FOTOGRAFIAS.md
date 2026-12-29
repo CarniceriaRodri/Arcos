@@ -56,6 +56,7 @@ Registro del trabajo de investigación fotográfica: qué fotos hay, dónde falt
 | Puerta de Matrera y plaza del Cananeo | No estaban, y una casa cortaba la calle | Puerta, trozo de muralla y fachada; la calle Torres pasa por la puerta y enlaza con Matrera Arriba | Commons |
 | Calle Matrera Arriba | Calzada partida, con rayas negras y una casa en medio | Calle seguida, con sus aceras | Nota del autor y Catastro |
 | Rejas y macetas del casco | Macetas en todas partes | Rejas con guardapolvo y repisa; macetas, pocas | Commons |
+| Tejados | Teja o azotea se repartía al azar | Lo decide el color real de cada tejado en la ortofoto: pardo y ocre, teja; rojo oscuro, blanco y gris, azotea. Tonos nuevos medidos: almagra `#8a443e`, teja `#807163` y `#6f6459` | 116 tejados bien visibles en las fotos de dron y ortofoto PNOA |
 | Río Guadalete | Cauce seco | Cauce calcado de la ortofoto, con agua turbia, orillas, cañaveral, árboles de ribera y nueve pasos | PNOA, IGN y fotos de 2026 |
 | Puente de San Miguel | No estaba | Puente de hierro entero (ver abajo) | Commons |
 
@@ -68,6 +69,11 @@ Registro del trabajo de investigación fotográfica: qué fotos hay, dónde falt
 
 ### El río
 El calado (1,9 m) es supuesto. El nivel del agua sale del modelo del terreno del IGN. De los demás pasos se conocen el sitio y la longitud, pero no hay fotos: su dibujo es genérico.
+
+## Hasta dónde llega la precisión
+- **Tejados:** se probó a medir casa por casa la altura y el color cruzando hasta nueve fotos de dron. Fuera de la plaza el encaje baila entre 3 y 6 m y las alturas salían contradictorias, así que **no se han aplicado**. Se usan los pisos del Catastro.
+- **Ventanas:** en las fotos de dron una ventana ocupa de 3 a 10 píxeles y casi todas las calles quedan tapadas. Con eso no se puede copiar cada ventana. Las que son fieles a su foto: plaza del Cabildo, castillo, Parador, San Pedro, Santa María, Mayorazgo, plaza del Cananeo, Puerta de Matrera, Cuesta de Belén y Bulería. En las demás casas las ventanas siguen el número de plantas y el ancho de la fachada, y su sitio es supuesto.
+- **Para clavarlas:** fotos de frente a pie de calle. `captura.html` convierte la foto de una fachada en sus medidas.
 
 ## Falta
 - **Alturas del casco:** los cuatro archivos LiDAR que hay no lo cubren. El que falta es `PNOA_2024_AND_249-4071`.
