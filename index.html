@@ -43,7 +43,8 @@ import {velocidad} from './velocidad.js';
 import {menu} from './menu.js';
 import {casas} from './casa.js';import {reloj} from './ahora.js';import {marcaChalets,chalets,aguaPiscinas,letreros} from './chalets.js';import {conversador} from './dialogo.js';import {GUIA} from './guia.js';import {conciencia} from './conciencia.js';import {cascos} from './cascos.js';
 import {rodea} from './rodea.js';
-import {poderes} from './poderes.js';import {mandos} from './mandos.js';import {paneles} from './paneles.js';import {policia} from './policia.js';import {enCallejero,prepara as preparaSantiscal,santiscal} from './santiscal.js';import {aforo,PARTE} from './horario.js';
+import {poderes} from './poderes.js';import {mandos} from './mandos.js';
+import {guiado} from './guiado.js';import {paneles} from './paneles.js';import {policia} from './policia.js';import {enCallejero,prepara as preparaSantiscal,santiscal} from './santiscal.js';import {aforo,PARTE} from './horario.js';
 import {inunda} from './inunda.js';
 import {tocar} from './tocar.js';
 import {clima} from './clima.js';
@@ -501,6 +502,7 @@ const ayuda=t=>document.querySelector('#help').textContent=t;
 const andares=mandos({lienzo:renderer.domElement,ayuda:t=>ayuda(t),alVelocidad:v=>{if(marcha>0&&!(monte&&monte.activo)){marcha=v;contar()}else ayuda(`${['🚶 Andando','🚶 Deprisa','🏃 Corriendo','⚡ Rapidísimo'][v-1]}: así irás al deslizar hacia arriba o al señalar un sitio`)}});
 const NOMBRE={'-1':'Hacia atrás · desliza arriba para parar',1:'Andando · desliza arriba para ir más deprisa',2:'Andando más deprisa · arriba otra vez, aún más',3:'Corriendo · arriba otra vez, rapidísimo',4:'Rapidísimo · abajo para ir más despacio'};
 function contar(){if(monte&&monte.activo)ayuda(marcha<0?'Marcha atrás':'Conduciendo · arriba acelera, abajo frena, a los lados gira');else ayuda(NOMBRE[marcha])}
+const guia=guiado({ayuda:t=>ayuda(t)});
 /* cada gesto sube o baja una velocidad: atrás, parado, andar, correr, a tope */
 function orden(o){if(!walking)return;/* un roce sin querer no corta la charla: se termina con ✕ */if(rela.activa&&rela.dialogo.abierta)return ayuda('Para terminar la charla, toca ✕');toca.cierra();const iba=path.length>0;path=[];arrows.clear();destino.quita();dejaCita();if(iba&&o==='atras'){mira=0;return parar()}
  if(!marcha){walkYaw+=mira;mira=0}
@@ -529,18 +531,24 @@ function conducir(dt){vigila(dt);let g=giro;
   if(!g&&marcha>0&&nivel){const c=nivel.cerca(muñeco.yo.x,muñeco.yo.z);if(c.d<5){const k=c.ux*Math.sin(walkYaw)+c.uz*Math.cos(walkYaw)<0?-1:1,o=Math.atan2(c.ux*k,c.uz*k),d=Math.atan2(Math.sin(o-walkYaw),Math.cos(o-walkYaw));if(Math.abs(d)<.7)walkYaw+=d*Math.min(1,dt*2)}}
   refresco-=dt;if(refresco<=0){refresco=.7;const n=nearest(muñeco.yo.x,muñeco.yo.z);if(n.i>=0){cur=n.i;if(moverCoches&&nodes[cur].name)moverCoches.calle(nodes[cur].name,muñeco.yo.x,muñeco.yo.z)}}
   return true}
- if(g){walkYaw-=g*1.9*andares.giro*dt;guiando=1.4}else guiando=Math.max(0,guiando-dt);
+ const llevado=guia.on&&marcha>0&&!path.length&&!playita.haciendo&&!playita.nadando&&!pod.vuela;
+ if(g&&!llevado){walkYaw-=g*1.9*andares.giro*dt;guiando=1.4}else guiando=Math.max(0,guiando-dt);
+ if(!llevado)guia.reinicia();
+ /* guiado: la cámara se queda detrás, para no perder la perspectiva */
+ if(guia.on&&(marcha>0||path.length)&&!(down&&!down.andar)){const k=Math.min(1,dt*3);mira-=Math.atan2(Math.sin(mira),Math.cos(mira))*k;walkPitch-=walkPitch*k}
  if(playita.haciendo==='rema'){walkYaw=playita.remar(dt,marcha,g,walkYaw);return true}
  if(!marcha||path.length)return !!(g||marcha);
  const yo=muñeco.yo,sentido=marcha<0?-1:1;
  /* sin tocar nada, acompaña las curvas de la calle */
- if(!guiando&&nivel){const c=nivel.cerca(yo.x,yo.z);if(c.d<4){const rumbo=walkYaw+(sentido<0?Math.PI:0),k=c.ux*Math.sin(rumbo)+c.uz*Math.cos(rumbo)<0?-1:1,d=Math.atan2(Math.sin(Math.atan2(c.ux*k,c.uz*k)-rumbo),Math.cos(Math.atan2(c.ux*k,c.uz*k)-rumbo));if(Math.abs(d)<.5&&Math.abs(d)>.04)walkYaw+=d*Math.min(1,dt*(.9+.35*marcha))}}
+ const r=llevado?guia.rumbo(dt,yo,walkYaw,g,nodes||(buildGraph(),nodes),nearest):null;
+ if(r!==null)walkYaw+=Math.atan2(Math.sin(r-walkYaw),Math.cos(r-walkYaw))*Math.min(1,dt*(3+marcha));
+ else if(!guiando&&nivel){const c=nivel.cerca(yo.x,yo.z);if(c.d<4){const rumbo=walkYaw+(sentido<0?Math.PI:0),k=c.ux*Math.sin(rumbo)+c.uz*Math.cos(rumbo)<0?-1:1,d=Math.atan2(Math.sin(Math.atan2(c.ux*k,c.uz*k)-rumbo),Math.cos(Math.atan2(c.ux*k,c.uz*k)-rumbo));if(Math.abs(d)<.5&&Math.abs(d)>.04)walkYaw+=d*Math.min(1,dt*(.9+.35*marcha))}}
  const aire=muñeco.enAire,lento=(laguna.listo?playita.freno(yo.x,yo.z,marcha):null)??crece.freno(yo.x,yo.z,marcha),v=pod.prisa>1&&sentido>0&&!aire?3.1*pod.prisa*(.4+.2*marcha):lento!==null?lento:muñeco.saltoGrande&&sentido>0?muñeco.LARGO/muñeco.DUR:marcha===4?10:marcha===3?6:marcha===2?2.7:marcha===1?1.8:.9,paso=v*dt,rumbo=walkYaw+(sentido<0?Math.PI:0);
  /* si hay una pared o un coche delante, se aparta a un lado él solo */
  /* se queda un momento en el lado elegido: si no, iba a tirones de un lado a otro */ladoT-=dt;for(const e of[0,.45,-.45,.9,-.9,1.35,-1.35]){const giroExtra=e*ladoFijo;if(!e&&ladoT>0&&ladoN)continue;const a=rumbo+giroExtra,vx=Math.sin(a),vz=Math.cos(a),x=yo.x+vx*paso,z=yo.z+vz*paso;
   if(!aire&&moverCoches&&moverCoches.choca(yo.x,yo.z,vx,vz))continue;
   if(libreDe&&!libreDe(yo.x,yo.z,x,z))continue;
-  if(!aire&&tropieza(x,z)){if(!giroExtra)choque(vx,vz);continue}
+  if(!aire&&tropieza(x,z)){if(!giroExtra&&r===null)choque(vx,vz);continue}
   yo.x=x;yo.z=z;if(e){if(giroExtra<0!==ladoFijo<0||e<0)ladoFijo=Math.sign(giroExtra);ladoN=true;if(ladoT<=0)ladoT=.22}else ladoN=false;break}
  refresco-=dt;if(refresco<=0){refresco=.7;const n=nearest(yo.x,yo.z);if(n.i>=0){cur=n.i;if(moverCoches&&nodes[cur].name)moverCoches.calle(nodes[cur].name,yo.x,yo.z)}}
  return true}
