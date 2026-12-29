@@ -91,6 +91,7 @@ jobs:
           for f in map.json photos.json facades.json fachadas_foto.json; do cp "data/$f" "public/data/$f"; done
           for f in lago.json lago_ficha.json lago.jpg playita.jpg comercios.json lugares.json ortho.jpg; do if [ -f "data/$f" ]; then cp "data/$f" "public/data/$f"; fi; done
           if [ -f scripts/seguridad.py ]; then python scripts/seguridad.py public "$NOMBRE $(TZ=Europe/Madrid date '+%d-%m-%Y %H:%M') $(git rev-parse --short HEAD)"; fi
+          if [ -f scripts/huellas.py ]; then python scripts/huellas.py public; fi
           python -c "import json;d=json.load(open('public/data/map.json'));assert len(d['buildings'])>5000;print(len(d['buildings']),'edificios')"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

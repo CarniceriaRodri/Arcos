@@ -27,13 +27,15 @@ export function junta(THREE,listas){let N=0;for(const l of listas)N+=l.pos.lengt
   if(k>ini&&T&&T.length)tramos.push([ini,k,T[T.length-1][1]])}
  const g=geometria(THREE,{pos:pos.slice(0,v*3),nor:nor.slice(0,v*4),col:col.slice(0,v*4),ind:ind.subarray(0,k)});if(tramos.length)g.userData.tramos=tramos;return g}
 /* ---- tocar las casas: caja de la celda → caja de cada casa → triángulos. No hay que mirar los cientos de miles del pueblo ---- */
-function cajas(g){const T=g.userData.tramos,P=g.attributes.position.array,I=g.index.array,C=new Float32Array(T.length*6);
+function cajas(g){const T=g.userData.tramos,P=g.attributes.position.array,I=g.userData.orden||g.index.array,C=new Float32Array(T.length*6);
  T.forEach(([a,b],t)=>{let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;for(let i=a;i<b;i++){const o=I[i]*3,x=P[o],y=P[o+1],z=P[o+2];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z}C.set([x0,y0,z0,x1,y1,z1],t*6)});return g.userData.cajas=C}
+/* mallas hechas aparte (Bulería, San Pedro…): sus triángulos, en grupos de 40 */
+function prepara(o){const g=o.geometry,p=g.attributes.position;if(!o.isMesh||o.isInstancedMesh||!p||!p.array||p.isInterleavedBufferAttribute||o.position.lengthSq()||o.rotation.x||o.rotation.y||o.rotation.z||o.parent&&o.parent.position.lengthSq())return false;const n=(g.index||p).count,I=g.index?g.index.array:Uint32Array.from({length:n},(_,i)=>i),T=[],R=o.userData.ranges||[];let r=0;for(let a=0;a<n;){while(r<R.length&&a>=R[r][0])r++;const z=Math.min(n,a+120,r<R.length?R[r][0]:n);T.push([a,z,R[r]&&R[r][1]]);a=z}if(!g.boundingBox)g.computeBoundingBox();g.userData.orden=I;g.userData.tramos=T;return true}
 export function apunta(THREE,mallas,raycaster){const{origin:o,direction:d}=raycaster.ray,cerca=raycaster.near,lejos=raycaster.far,ix=1/d.x,iy=1/d.y,iz=1/d.z;let mejor=lejos,hit=null;const otras=[];
- const entra=(x0,y0,z0,x1,y1,z1)=>{let a=(x0-o.x)*ix,b=(x1-o.x)*ix,m=Math.min(a,b),M=Math.max(a,b);a=(y0-o.y)*iy;b=(y1-o.y)*iy;m=Math.max(m,Math.min(a,b));M=Math.min(M,Math.max(a,b));a=(z0-o.z)*iz;b=(z1-o.z)*iz;m=Math.max(m,Math.min(a,b));M=Math.min(M,Math.max(a,b));return M>=Math.max(m,cerca)?Math.max(m,0):1e9};
- for(const o1 of mallas){const g=o1.geometry;if(!g)continue;if(!g.userData.tramos||!g.index.array){if(!g.userData.ligera)otras.push(o1);continue}
+ const entra=(x0,y0,z0,x1,y1,z1)=>{let a=(x0-o.x)*ix,b=(x1-o.x)*ix,m=Math.min(a,b),M=Math.max(a,b);a=(y0-o.y)*iy;b=(y1-o.y)*iy;m=Math.max(m,Math.min(a,b));M=Math.min(M,Math.max(a,b));a=(z0-o.z)*iz;b=(z1-o.z)*iz;m=Math.max(m,Math.min(a,b));M=Math.min(M,Math.max(a,b));return M>=Math.max(m,cerca)?Math.max(m,0):Infinity};
+ for(const o1 of mallas){const g=o1.geometry;if(!g)continue;if(!g.userData.tramos&&!prepara(o1)||g.userData.ligera&&!g.index.array){if(!g.userData.ligera)otras.push(o1);continue}
   const B=g.boundingBox;if(entra(B.min.x,B.min.y,B.min.z,B.max.x,B.max.y,B.max.z)>=mejor)continue;
-  const C=g.userData.cajas||cajas(g),T=g.userData.tramos,P=g.attributes.position.array,I=g.index.array;
+  const C=g.userData.cajas||cajas(g),T=g.userData.tramos,P=g.attributes.position.array,I=g.userData.orden||g.index.array;
   for(let t=0;t<T.length;t++){const c=t*6;if(entra(C[c],C[c+1],C[c+2],C[c+3],C[c+4],C[c+5])>=mejor)continue;
    for(let i=T[t][0];i<T[t][1];i+=3){const a=I[i]*3,b=I[i+1]*3,e=I[i+2]*3,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[e]-P[a],vy=P[e+1]-P[a+1],vz=P[e+2]-P[a+2],px=d.y*vz-d.z*vy,py=d.z*vx-d.x*vz,pz=d.x*vy-d.y*vx,det=ux*px+uy*py+uz*pz;if(det>-1e-9&&det<1e-9)continue;const q=1/det,sx=o.x-P[a],sy=o.y-P[a+1],sz=o.z-P[a+2],u=(sx*px+sy*py+sz*pz)*q;if(u<0||u>1)continue;const rx=sy*uz-sz*uy,ry=sz*ux-sx*uz,rz=sx*uy-sy*ux,w=(d.x*rx+d.y*ry+d.z*rz)*q;if(w<0||u+w>1)continue;const l=(vx*rx+vy*ry+vz*rz)*q;
     if(l>=cerca&&l<mejor){mejor=l;hit={distance:l,object:o1,casa:T[t][2],n:[uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx]}}}}}
