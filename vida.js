@@ -9,7 +9,7 @@ import {caida,bulto,traspie} from './caida.js';
 import {rutas} from './rutas.js';
 import {gato} from './gato.js';
 const CAIDA=3.2;
-export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anchos={},parques=[],edificios=[],vista,hora}){
+export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anchos={},aparta,parques=[],edificios=[],vista,hora}){
  /* vías grandes y despejadas (más carretera que casas): ni gente, ni motos, ni bicis */
  const casas=new Map();for(const b of edificios){const P=b.points,x=P.reduce((a,p)=>a+p[0],0)/P.length,z=P.reduce((a,p)=>a+p[1],0)/P.length,k=Math.floor(x/40)+','+Math.floor(z/40);(casas.get(k)||casas.set(k,[]).get(k)).push([x,z])}
  const cuantas=(x,z)=>{let n=0;const i=Math.floor(x/40),j=Math.floor(z/40);for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++)for(const c of casas.get(a+','+b)||[])if(Math.hypot(c[0]-x,c[1]-z)<38)n++;return n};
@@ -155,7 +155,7 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
  const asentar=q=>{if(q.sm===undefined){if(som.count>=24)return;q.sm=som.count++}if(q.fuera||!q.v){som.setMatrixAt(q.sm,cero);return}
   const A=q.rodado?.75:q.nombre?.5:.72,L=q.rodado?2.1:q.nombre?1.05:.62,e=.4,cx=q.cuerpo?q.cuerpo.x:q.x,cz=q.cuerpo?q.cuerpo.z:q.z,h=heightAt(cx,cz);oS.position.set(cx,h+.45,cz);oS.rotation.set(-Math.atan2(heightAt(q.x,q.z+e)-heightAt(q.x,q.z-e),e*2),0,Math.atan2(heightAt(q.x+e,q.z)-heightAt(q.x-e,q.z),e*2),'XZY');oS.rotateY(q.yaw||0);oS.scale.set(A*q.esc,1,L*q.esc);oS.updateMatrix();som.setMatrixAt(q.sm,oS.matrix)};
  const ojo={x:0,z:0},Vr=[];let paso=0;
- const pintar=q=>{/* sin sitio válido todavía: se queda oculto y se le busca otro */if(q.v&&!q.fuera&&!(Number.isFinite(q.x)&&Number.isFinite(q.z))){if(q===piloto)q.fuera=true;else q.v=null}/* mientras no llega su figura no se dibuja nada: nada de muñecos antiguos */const g=q.g,fig=q.figura||q.jinete;if(!fig&&g.clase!=='sola'){g.mallas.forEach(m=>m.setMatrixAt(q.i,cero));if(q.sm!==undefined)som.setMatrixAt(q.sm,cero);return}asentar(q);if(q.fuera||!q.v){if(fig)fig.grupo.visible=false;g.mallas.forEach(m=>m.setMatrixAt(q.i,cero));return}
+ const pintar=q=>{/* nadie se mete en las fachadas */if(aparta&&q.v&&!q.fuera&&Number.isFinite(q.x)){const p=aparta(q.x,q.z,q.rodado?.42:q.nombre?.2:.27);q.x=p[0];q.z=p[1]}/* sin sitio válido todavía: se queda oculto y se le busca otro */if(q.v&&!q.fuera&&!(Number.isFinite(q.x)&&Number.isFinite(q.z))){if(q===piloto)q.fuera=true;else q.v=null}/* mientras no llega su figura no se dibuja nada: nada de muñecos antiguos */const g=q.g,fig=q.figura||q.jinete;if(!fig&&g.clase!=='sola'){g.mallas.forEach(m=>m.setMatrixAt(q.i,cero));if(q.sm!==undefined)som.setMatrixAt(q.sm,cero);return}asentar(q);if(q.fuera||!q.v){if(fig)fig.grupo.visible=false;g.mallas.forEach(m=>m.setMatrixAt(q.i,cero));return}
   const T_=!!(q.trapo&&q.trapo.activa);if(T_)q.golpe=0;const come=q.mimo&&q.mimo!=='caricia'&&!q.figura,salta=q.mimo==='caricia'&&!q.figura?Math.abs(Math.sin(q.t*7))*.07:0;
   const cae=q.golpe>0?Math.sin(q.golpe*9)*q.golpe*.6:0;/* 0 = de pie, 1 = tumbado: cae deprisa (acelerando) y se levanta más despacio */
   let tumbado=0;if(q.caida>0&&!T_){const t=CAIDA-q.caida;tumbado=t<.45?(t/.45)**2:q.caida<1?(q.caida)**1.5:1}
