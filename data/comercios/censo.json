@@ -867,11 +867,11 @@
    "zona": "El Santiscal",
    "fuente": "Turismo Arcos",
    "fuente_direccion": "Turismo Arcos",
-   "estado": "POR CONFIRMAR",
-   "fecha": "2026-12-28",
+   "estado": "CONFIRMADO",
+   "fecha": "2026-12-29",
    "foto": "",
    "rotulo": {},
-   "notas": ""
+   "notas": "Tiene edificio propio en santiscal.js"
   },
   {
    "id": "meson-del-corregidor",
@@ -1675,6 +1675,36 @@
    "notas": "",
    "telefono": "956700252",
    "horario": "Lunes a viernes 9:00–14:00 y 17:00–21:00"
+  },
+  {
+   "id": "hacienda-el-santiscal",
+   "nombre": "Hacienda El Santiscal",
+   "actividad": "hotel y restaurante",
+   "via": "Avenida El Santiscal",
+   "numero": "173",
+   "zona": "El Santiscal",
+   "fuente": "Turismo de Cádiz (cadizturismo.com)",
+   "fuente_direccion": "Turismo de Cádiz (cadizturismo.com)",
+   "estado": "CONFIRMADO",
+   "fecha": "2026-12-29",
+   "foto": "",
+   "rotulo": {},
+   "notas": "Tiene edificio propio en santiscal.js"
+  },
+  {
+   "id": "coviran-santiscal",
+   "nombre": "Covirán El Santiscal",
+   "actividad": "supermercado",
+   "via": "Calle Antonio León",
+   "numero": "7",
+   "zona": "El Santiscal",
+   "fuente": "Directorios de comercio",
+   "fuente_direccion": "Directorios de comercio",
+   "estado": "CONFIRMADO",
+   "fecha": "2026-12-29",
+   "foto": "",
+   "rotulo": {},
+   "notas": ""
   }
  ]
 }

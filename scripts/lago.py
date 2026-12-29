@@ -7,7 +7,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 from comun import overpass
 LAT0, LON0 = 36.753, -5.810
 K = 111000 * math.cos(math.radians(LAT0))
-W, S, E, N = -5.7905, 36.7540, -5.7770, 36.7740
+W, S, E, N = -5.7905, 36.7540, -5.7655, 36.7740       # hasta la Hacienda El Santiscal
+NC, NF = 224, 223                                # rejilla del relieve: un punto cada 10 m
 PLAYA = (36.7659, -5.78427)                      # punto de la Playita en los directorios de playas
 UA = {"User-Agent": "Arcos3D/2.0 (public geographic data viewer)", "Accept": "*/*"}
 OUT = Path("data")
@@ -34,12 +35,12 @@ def relieve():
     u = ("https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion4258_5&format=image/tiff"
          + "".join("&subset=" + urllib.parse.quote(v) for v in (f"Long({W},{E})", f"Lat({S},{N})")))
     with MemoryFile(baja(u, 240)) as m, m.open() as d:
-        a = d.read(1, out_shape=(223, 121)).astype(float)
+        a = d.read(1, out_shape=(NF, NC)).astype(float)
     ok = np.isfinite(a) & (a > 0) & (a < 1000)
     med = float(np.median(a[ok])); a[~ok] = med
     # la lámina de agua es la cota que más se repite
     q, n = np.unique(np.round(a[ok], 1), return_counts=True); nivel = float(q[n.argmax()])
-    return {"width": 121, "height": 223, "values": [[round(float(v), 2) for v in f] for f in a]}, nivel, float(n.max() / n.sum())
+    return {"width": NC, "height": NF, "values": [[round(float(v), 2) for v in f] for f in a]}, nivel, float(n.max() / n.sum())
 
 def osm():
     B = f"({S},{W},{N},{E})"
@@ -100,7 +101,7 @@ def main():
     centro = lambda b: (sum(p[0] for p in b["points"]) / len(b["points"]), sum(p[1] for p in b["points"]) / len(b["points"]))
     ya = [centro(b) for b in d["edificios"]]
     d["edificios"] += [b for b in casas_osm if all(math.dist(centro(b), q) > 8 for q in ya)]
-    d["info"]["foto"] = foto((W, S, E, N), 1400, 2590, "lago.jpg")
+    d["info"]["foto"] = foto((W, S, E, N), 2048, 2048, "lago.jpg")
     la, lo = PLAYA
     d["foto_playa"] = [lo - 350 / K, la - 300 / 111000, lo + 350 / K, la + 300 / 111000]
     d["info"]["foto_playa"] = foto(d["foto_playa"], 2100, 1800, "playita.jpg")

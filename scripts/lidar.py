@@ -143,7 +143,7 @@ def main(ruta_mapa, rutas_laz):
     lista = [t for t in todos if dentro(t)][:80000]
     try:                                       # los del sector de la Playita, aparte
         lago = [(t, a_geo.transform(t[0], t[1])) for t in todos]
-        lago = [t for t, (lo, la) in lago if oe <= lo < -5.7770 and 36.7540 < la < 36.7740]
+        lago = [t for t, (lo, la) in lago if oe <= lo < -5.7655 and 36.7540 < la < 36.7740]
         if lago:
             gx, gy, gh = map(np.array, zip(*lago)); gx, gz = a_local(gx, gy)
             json.dump([[round(float(u), 1), round(float(v), 1), round(float(h), 1)] for u, v, h in zip(gx, gz, gh)], open("data/lago_arboles.json", "w"))

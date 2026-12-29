@@ -411,7 +411,7 @@ def _inside(b):
     return _x0 <= cx <= _x1 and _z0 <= cz <= _z1
 total_antes = len(buildings)
 # sector de la Playita (al este del mapa): se guarda aparte y el visor lo carga solo al acercarse
-_ax, _az = xy(36.7740, -5.7905); _bx, _bz = xy(36.7540, -5.7770)
+_ax, _az = xy(36.7740, -5.7905); _bx, _bz = xy(36.7540, -5.7655)
 json.dump([b for b in buildings if _x1 < sum(p[0] for p in b["points"])/len(b["points"]) <= _bx and _az <= sum(p[1] for p in b["points"])/len(b["points"]) <= _bz],
           open(OUT/"lago_edificios.json", "w", encoding="utf-8"), ensure_ascii=False)
 buildings = [b for b in buildings if _inside(b)]

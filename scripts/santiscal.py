@@ -36,7 +36,7 @@ def dentro(x, z, P):
 def ortofoto():
     """El sector en cuatro trozos, a unos 40 cm por punto."""
     from PIL import Image
-    w, h, mx, mz = 3000, 5552, (W + E) / 2, (S + N) / 2
+    w, h, mx, mz = 5556, 5552, (W + E) / 2, (S + N) / 2
     I = Image.new("RGB", (w, h))
     for i, (a, b) in enumerate(((W, mx), (mx, E))):
         for j, (c, d) in enumerate(((mz, N), (S, mz))):
@@ -102,5 +102,37 @@ def main():
     if os.environ.get("VOLCADO"):
         t = base64.b64encode(gzip.compress(json.dumps(d, separators=(",", ":")).encode(), 9)).decode()
         for i in range(0, len(t), 6000): print("VOLCADO", i // 6000, t[i:i + 6000])
+def callejero():
+    """Lo que el callejero del juego necesita saber de El Santiscal sin tener que cargar la zona: calles y sitios, con su punto."""
+    d = json.load(open(OUT / "lago.json", encoding="utf-8")); calles = {}; borde = (E + 5.810) * K
+    for v in d["vias"]:
+        n, P = v.get("name"), v["points"]
+        if not n or len(P) < 2: continue
+        L = sum(math.dist(P[i - 1], P[i]) for i in range(1, len(P)))
+        if n in calles and calles[n]["L"] >= L: continue
+        r = L / 2
+        for i in range(1, len(P)):
+            l = math.dist(P[i - 1], P[i])
+            if l >= r and l > 0:
+                x, z = (P[i - 1][k] + (P[i][k] - P[i - 1][k]) * r / l for k in (0, 1))
+                if x < borde: calles[n] = {"L": round(L), "n": n, "x": round(x, 1), "z": round(z, 1), "g": round(math.atan2(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]), 2)}
+                break
+            r -= l
+    f = OUT / "lago_ficha.json"; j = json.load(open(f, encoding="utf-8")) if f.exists() else {}
+    j["calles"] = sorted(calles.values(), key=lambda c: c["n"]); json.dump(j, open(f, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print("::notice title=Callejero de El Santiscal::", len(calles), "calles")
+
+def recortes():
+    """Solo para trabajar: ventanas de la ortofoto del IGN (CC BY 4.0) de los edificios que se modelan a mano."""
+    for n, x, z, m in (("hacienda", 3665, -1455, 200), ("molinera", 1900, -745, 260), ("comercial", 2705, -1205, 170), ("iglesia", 2465, -1085, 130)):
+        a, b = -5.810 + (x - m / 2) / K, -5.810 + (x + m / 2) / K; c, e = 36.753 - (z + m / 2) / 111000, 36.753 - (z - m / 2) / 111000
+        u = "https://www.ign.es/wms-inspire/pnoa-ma?" + urllib.parse.urlencode({"SERVICE": "WMS", "VERSION": "1.1.1", "REQUEST": "GetMap", "LAYERS": "OI.OrthoimageCoverage", "STYLES": "", "SRS": "EPSG:4326", "BBOX": f"{a},{c},{b},{e}", "WIDTH": 900, "HEIGHT": 900, "FORMAT": "image/jpeg"})
+        try:
+            t = base64.b64encode(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=90).read()).decode()
+            for i in range(0, len(t), 6000): print("RECORTE", n, i // 6000, t[i:i + 6000])
+        except Exception as x_: print("recorte", n, str(x_)[:100])
+
 if __name__ == "__main__":
     main()
+    callejero()
+    if os.environ.get("VOLCADO"): recortes()

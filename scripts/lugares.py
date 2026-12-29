@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from lago import anillos, xy
 from comun import overpass
 UA = {"User-Agent": "Arcos3D/2.0 (public geographic data viewer)", "Accept": "*/*"}
-B = "(36.7380,-5.8300,36.7740,-5.7770)"
+B = "(36.7380,-5.8300,36.7740,-5.7655)"
 UTILES = ("name", "brand", "operator", "sport", "surface", "religion", "building", "building:levels", "height", "material", "roof:shape", "historic", "memorial", "artwork_type",
           "amenity", "leisure", "landuse", "man_made", "tourism", "highway", "barrier", "power", "covered", "lit", "opening_hours", "shop", "natural", "water", "playground", "shelter_type", "attraction")
 

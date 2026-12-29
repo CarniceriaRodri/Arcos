@@ -16,9 +16,9 @@ export function buscador(THREE,{escena,camara,controles,heightAt,figura,vias,com
    let resto=L/2,x=v.points[0][0],z=v.points[0][1],yaw=0;for(let i=1;i<v.points.length;i++){const a=v.points[i-1],b=v.points[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
     if(l>=resto&&l>0){x=a[0]+(b[0]-a[0])*resto/l;z=a[1]+(b[1]-a[1])*resto/l;yaw=Math.atan2(b[0]-a[0],b[1]-a[1]);break}resto-=l}
    m.set(v.name,{nombre:v.name,L,x,z,yaw})}
-  const orden=(a,b)=>a.nombre.localeCompare(b.nombre,'es');const C=comercios?comercios():[];return[...C.filter(c=>c.icono).sort((a,b)=>(b.icono==='🏖')-(a.icono==='🏖')||orden(a,b)),...[...m.values()].sort(orden),...C.filter(c=>!c.icono).sort(orden)]};
+  const orden=(a,b)=>a.nombre.localeCompare(b.nombre,'es');const C=comercios?comercios():[];return[...C.filter(c=>c.icono).sort((a,b)=>(b.icono==='🏖')-(a.icono==='🏖')||(a.icono==='🛣')-(b.icono==='🛣')||orden(a,b)),...[...m.values()].sort(orden),...C.filter(c=>!c.icono).sort(orden)]};
  const filtrar=()=>{if(!calles||!calles.length)calles=indice();const t=limpio(campo.value.trim());lista.textContent='';
-  const hay=calles.filter(c=>limpio(c.nombre+' '+(c.mas||'')).includes(t)).slice(0,40);
+  const hay=calles.filter(c=>{const n=limpio(c.nombre+' '+(c.mas||'')+' '+(c.clave||''));return n.includes(t)||t.split(/\s+/).filter(w=>w.length>2&&!/^(del|las|los|una)$/.test(w)).every(w=>n.includes(w))&&/\w{3}/.test(t)}).slice(0,40);
   if(!hay.length){lista.textContent=calles.length?'No encuentro ninguna calle ni comercio con ese nombre':'El mapa aún se está cargando';lista.style.color='#fff';return}
   for(const c of hay){const b=document.createElement('button');b.textContent=c.mas?(c.icono||'🛍')+' '+c.nombre+(c.mas==='sitio'?'':' · '+c.mas):c.nombre;b.style.textAlign='left';b.onclick=()=>despegar(c);lista.append(b)}};
  boton.onclick=()=>{const abrir=panel.style.display==='none';panel.style.display=abrir?'flex':'none';if(abrir){calles=null;filtrar();if(!paseando())campo.focus()}};

@@ -43,7 +43,7 @@ import {velocidad} from './velocidad.js';
 import {menu} from './menu.js';
 import {casas} from './casa.js';import {reloj} from './ahora.js';import {marcaChalets,chalets,aguaPiscinas,letreros} from './chalets.js';import {conversador} from './dialogo.js';import {GUIA} from './guia.js';import {conciencia} from './conciencia.js';import {cascos} from './cascos.js';
 import {rodea} from './rodea.js';
-import {poderes} from './poderes.js';import {policia} from './policia.js';import {aforo,PARTE} from './horario.js';
+import {poderes} from './poderes.js';import {policia} from './policia.js';import {enCallejero} from './santiscal.js';import {aforo,PARTE} from './horario.js';
 import {inunda} from './inunda.js';
 import {tocar} from './tocar.js';
 import {clima} from './clima.js';
@@ -599,7 +599,9 @@ document.querySelector('#walkExit').onclick=()=>setWalking(false);
 addEventListener('keydown',e=>{const k={w:'forward',arrowup:'forward',s:'back',arrowdown:'back',a:'left',arrowleft:'left',d:'right',arrowright:'right'}[e.key.toLowerCase()];if(k&&walking&&!e.repeat){e.preventDefault();if(k==='left')giro=-1;else if(k==='right')giro=1;else if(k==='forward')pulsarAdelante();else orden('atras')}if(e.key==='Escape')setWalking(false)});
 
 /* buscador de calles: el muñeco vuela hasta la calle y empieza el paseo */
-volar=buscador(THREE,{escena:scene,camara:camera,controles:controls,heightAt,figura:()=>muñeco.figura(),vias:()=>roadData,comercios:()=>[{nombre:'La Playita',mas:'Lago de Arcos',icono:'🏖',x:2288,z:-1432,yaw:0,antes:irALaPlayita}].concat(sitiosV.flatMap(s=>s.puestos).map(p=>({...p,exacto(){muñeco.yo.x=p.x;muñeco.yo.z=p.z;walkYaw=p.yaw;cur=Math.max(0,nearest(p.x,p.z).i)}})),(tiendas?tiendas.lista:[]).map(l=>({nombre:l.t.nombre,mas:l.t.via||l.t.actividad||'comercio',x:l.cx+l.nx*6,z:l.cz+l.nz*6,yaw:Math.atan2(-l.nx,-l.nz)}))),pasear:setWalking,paseando:()=>walking,
+let fichaLago=null;setTimeout(()=>fetch('./data/lago_ficha.json').then(r=>r.ok?r.json():null).then(j=>{fichaLago=j}).catch(()=>{}),9000);
+const puestosV=()=>sitiosV.flatMap(s=>s.puestos).map(p=>({...p,exacto(){muñeco.yo.x=p.x;muñeco.yo.z=p.z;walkYaw=p.yaw;cur=Math.max(0,nearest(p.x,p.z).i)}}));
+volar=buscador(THREE,{escena:scene,camara:camera,controles:controls,heightAt,figura:()=>muñeco.figura(),vias:()=>roadData,comercios:()=>[{nombre:'La Playita',mas:'Lago de Arcos',icono:'🏖',x:2288,z:-1432,yaw:0,antes:irALaPlayita}].concat(enCallejero({ficha:fichaLago,laguna,hayCalle:n=>roadData.some(r=>r.name===n),puestos:()=>puestosV()}),puestosV(),(tiendas?tiendas.lista:[]).concat(tiendasLago?tiendasLago.lista:[]).map(l=>({nombre:l.t.nombre,mas:l.t.via||l.t.actividad||'comercio',x:l.cx+l.nx*6,z:l.cz+l.nz*6,yaw:Math.atan2(-l.nx,-l.nz)}))),pasear:setWalking,paseando:()=>walking,
  mirar:yaw=>{walkYaw=yaw;showArrows()}});
 /* entrar en las casas: aparece el botón cuando hay una fachada delante */
 const tipoYo=Object.assign(()=>muñeco.quien(),{cambia(){const t=muñeco.tipo==='hombre'?'mujer':'hombre';muñeco.elegir(t);return t},armario(){if(muñeco.tipo!=='mio')return false;creador(null,'ropa');return true},/* desde el móvil: ropa, maquillaje, peluquería o voz */editar(k){if(muñeco.tipo==='mio')return creador(null,k);import('./personaje/datos.js').then(D=>{const m=D.almacen();if(m.lista.length)return creador(null,k);creador(D.nuevo(muñeco.tipo==='mujer'?'f':'m'),k)})}});
