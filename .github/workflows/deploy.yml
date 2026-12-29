@@ -88,6 +88,7 @@ jobs:
           for d in lib audio voces gente personaje muebles arboles; do if [ -d "$d" ]; then cp -r "$d" "public/$d"; fi; done
           mkdir -p public/data/capturas && cp -r data/capturas/. public/data/capturas/
           cp -r data/texturas public/data/texturas
+          if [ -f data/fotografias/catalogo.json ]; then mkdir -p public/data/fotografias && cp data/fotografias/catalogo.json public/data/fotografias/ && if [ -d data/fotografias/antes ]; then cp -r data/fotografias/antes public/data/fotografias/antes; fi; fi
           for f in map.json photos.json facades.json fachadas_foto.json; do cp "data/$f" "public/data/$f"; done
           for f in lago.json lago_ficha.json lago.jpg playita.jpg comercios.json lugares.json ortho.jpg; do if [ -f "data/$f" ]; then cp "data/$f" "public/data/$f"; fi; done
           if [ -f scripts/seguridad.py ]; then python scripts/seguridad.py public "$NOMBRE $(TZ=Europe/Madrid date '+%d-%m-%Y %H:%M') $(git rev-parse --short HEAD)"; fi

@@ -3,7 +3,7 @@
    Coordenadas en "píxeles de referencia": u de izquierda a derecha, v de arriba abajo; suelo en v=518.
    d = metros que sobresale respecto al muro de la fachada. P pone las primitivas. */
 export function santaMaria(P){
- const ocre='#b8945f',ocreC='#cdaa74',ocreO='#8f7047',gris='#85796a',grisC='#a2927b',grisO='#62584c',negro='#1d1a17',madera='#5a3b25',hierro='#24211f';
+ const ocre='#b0926a',ocreC='#c2a67c',ocreO='#877052',gris='#85796a',grisC='#a2927b',grisO='#62584c',negro='#1d1a17',madera='#5a3b25',hierro='#24211f';
  const box=(u0,v0,u1,v1,c,d=0,f=.3)=>P.box(u0,v0,u1,v1,d,f,c);
  const arco=(u,base,an,al,c,d)=>P.arco(u,base,an,al,d,c);
  const cornisa=(u0,u1,v,g,c,d)=>{box(u0,v,u1,v+g,c,d+.35,.5);box(u0+2,v+g,u1-2,v+g+3,ocreO,d+.15,.3)};

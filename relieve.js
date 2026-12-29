@@ -1,0 +1,7 @@
+/* El modelo del terreno del IGN tiene un dato cada quince metros: en el borde de la peña suaviza el cortado y deja casas en plena pared.
+   Aquí, los puntos con casas encima que caen en una pendiente imposible suben a la altura del pueblo que tienen al lado; el tajo queda donde acaba lo edificado. */
+export function asienta(T,edificios,TW,TD){if(!T||!T.values)return 0;const V=T.values,R=V.length,C=V[0].length,dx=TW/(C-1),dz=TD/(R-1),casa=new Uint8Array(R*C),M=5;
+ for(const b of edificios){const P=b.points;if(!P||P.length<3)continue;let a=1e9,c=-1e9,d=1e9,e=-1e9;for(const[x,z]of P){a=Math.min(a,x);c=Math.max(c,x);d=Math.min(d,z);e=Math.max(e,z)}
+  for(let i=Math.ceil((a-M+TW/2)/dx);i<=(c+M+TW/2)/dx;i++)for(let j=Math.ceil((d-M+TD/2)/dz);j<=(e+M+TD/2)/dz;j++)if(i>=0&&j>=0&&i<C&&j<R)casa[j*C+i]=1}
+ const h=(j,i)=>V[Math.max(0,Math.min(R-1,j))][Math.max(0,Math.min(C-1,i))],cae=new Uint8Array(R*C);for(let j=0;j<R;j++)for(let i=0;i<C;i++)if(casa[j*C+i]){const gx=(h(j,i+1)-h(j,i-1))/2/dx,gz=(h(j+1,i)-h(j-1,i))/2/dz;if(Math.hypot(gx,gz)>.62)cae[j*C+i]=1}
+ let n=0;for(let v=0;v<3;v++){const sube=[];for(let j=1;j<R-1;j++)for(let i=1;i<C-1;i++)if(cae[j*C+i]){let m=V[j][i];for(let q=-1;q<2;q++)for(let k=-1;k<2;k++)if((q||k)&&casa[(j+q)*C+i+k]&&(!cae[(j+q)*C+i+k]||v))m=Math.max(m,V[j+q][i+k]-.22*Math.hypot(k*dx,q*dz));if(m>V[j][i]+1.5)sube.push([j,i,m])}for(const[j,i,m]of sube){V[j][i]=m;n++}if(!sube.length)break}return n}

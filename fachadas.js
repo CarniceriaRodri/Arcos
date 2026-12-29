@@ -65,10 +65,12 @@ export function fachadas(THREE,{escena,muros,material,alTerminar}){
       if(z%5===1)for(const x of[x0+.25,x1-.3]){caja(x-.1,x+.1,yl,yl+.2,q1-.32,q1-.13,col('#a65532'));caja(x-.16,x+.16,yl+.2,yl+.36,q1-.38,q1-.08,col('#33492a'))}
      }else{
       caja(a-.07,b+.07,y0-.055,y0+.005,PIEL-.02,PIEL+.055,alf);
-      if(h.f===0){/* reja: volada en el casco, a paño fuera */
+      if(h.f===0||casco&&h.t===1&&(s+i*3+h.f)%5<2){/* reja: volada en el casco, a paño fuera */
        const vol=casco||r(19)<.35,q=vol?PIEL+.17:PIEL-.05,x0=vol?a-.07:a+.02,x1=vol?b+.07:b-.02,Y0=vol?y0-.08:y0+.02,Y1=vol?t+.08:t-.02,n=Math.max(4,Math.round((x1-x0)/.14));
        for(let i2=0;i2<=n;i2++)barra(x0+(x1-x0)*i2/n,Y0,Y1,q,.009,hierro);for(const f of vol?[0,.33,.67,1]:[.12,.5,.88])caja(x0,x1,Y0+(Y1-Y0)*f-.011,Y0+(Y1-Y0)*f+.011,q-.012,q+.013,hierro,false);
-       if(vol){for(const x of[x0,x1])for(const f of[0,.33,.67,1])caja(x-.01,x+.01,Y0+(Y1-Y0)*f-.01,Y0+(Y1-Y0)*f+.01,PIEL,q,hierro);caja(x0-.04,x1+.04,Y0-.09,Y0-.01,PIEL,q+.04,blanco)}
+       if(vol){for(const x of[x0,x1])for(const f of[0,.33,.67,1])caja(x-.01,x+.01,Y0+(Y1-Y0)*f-.01,Y0+(Y1-Y0)*f+.01,PIEL,q,hierro);if(casco&&(s+i*5)%10<7){/* la reja de Arcos: guardapolvo moldurado arriba y repisa con su ménsula abajo, como en la calle Escribanos */
+         caja(x0-.03,x1+.03,Y1,Y1+.07,PIEL,q+.05,blanco);caja(x0-.09,x1+.09,Y1+.07,Y1+.13,PIEL,q+.11,blanco);caja(x0-.14,x1+.14,Y1+.13,Y1+.19,PIEL,q+.16,blanco);cara(p(x0-.14,Y1+.19,q+.16),p(x1+.14,Y1+.19,q+.16),p(x1+.02,Y1+.33,PIEL),p(x0-.02,Y1+.33,PIEL),[nx*.6,.8,nz*.6],blanco);
+         caja(x0-.1,x1+.1,Y0-.1,Y0-.01,PIEL,q+.09,blanco);caja(x0-.04,x1+.04,Y0-.17,Y0-.1,PIEL,q+.03,blanco);caja(x0+.03,x1-.03,Y0-.3,Y0-.17,PIEL,q-.06,blanco)}else caja(x0-.04,x1+.04,Y0-.09,Y0-.01,PIEL,q+.04,blanco)}
       }else if(aire&&z%4===1){const x=b+.55<X1-.1?b+.55:m,Y=b+.55<X1-.1?y0+.1:y0-.78,k=col('#e4e4df'),g3=col('#3c4144');caja(x-.4,x+.4,Y,Y+.55,PIEL+.03,PIEL+.33,k);const O=p(x-.1,Y+.275,PIEL+.335);for(let q=0;q<8;q++){const f=A=>p(x-.1+Math.cos(A)*.21,Y+.275+Math.sin(A)*.21,PIEL+.335);X.push(P.length/3,P.length/3+1,P.length/3+2);v3(O,F,g3);v3(f(q*Math.PI/4),F,g3);v3(f((q+1)*Math.PI/4),F,g3)}}
       else if(z%9===2&&casco){caja(m-.3,m+.3,y0+.005,y0+.16,PIEL-.02,PIEL+.15,col('#a65532'));caja(m-.34,m+.34,y0+.16,y0+.3,PIEL-.04,PIEL+.18,col('#33492a'));for(const d of[-.2,.02,.21])caja(m+d-.05,m+d+.05,y0+.29,y0+.37,PIEL+.02,PIEL+.13,col(['#c8262b','#d9467a','#e8e2da'][s%3]))}}
     }});

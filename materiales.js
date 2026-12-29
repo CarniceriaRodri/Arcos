@@ -26,7 +26,7 @@ float ruido(vec2 p,int c){vec3 t=texture2D(tRuido,p).rgb;return (c==0?t.r:c==1?t
 const CUERPO={
  /* casas y monumentos: según hacia dónde mire la cara es pared, tejado inclinado o azotea */
  casa:`{
- vec3 cara=vCara;vec3 base=diffuseColor.rgb;if(dot(cara,cara)<.2)cara=cross(dFdx(vMundo),dFdy(vMundo));cara=normalize(cara);float alza=abs(cara.y);
+ vec3 cara=vCara;vec3 base=diffuseColor.rgb;if(dot(cara,cara)<.2)cara=cross(dFdx(vMundo),dFdy(vMundo));cara=normalize(cara);/* lo que mira hacia abajo (intradós de arcos, aleros) no es tejado */float alza=dot(vCara,vCara)<.2?abs(cara.y):max(cara.y,0.);
  vec2 h=abs(cara.x)>abs(cara.z)?vMundo.zy:vMundo.xy;vec2 p=alza>.35?vMundo.xz:h;
  float grande=ruido(p/71.,0),media=ruido(p/17.3+.37,1);vec3 q=detalle(p,2.3);float fina=q.g,grano=q.b;
  float tono=dot(diffuseColor.rgb,vec3(.33));
@@ -41,7 +41,8 @@ const CUERPO={
   if(piedra>.01){vec2 lado=normalize(vec2(-cara.z,cara.x)+1e-5);float y=vMundo.y/.42,fila=floor(y),x=dot(vMundo.xz,lado)/.82;
    float cerca=1.-smoothstep(.12,.5,max(fwidth(x)*.82,fwidth(y)*.42)*3.);x+=fract(fila*.5)+fract(sin(mod(fila,97.)*12.9)*437.)*.3;vec2 e=abs(fract(vec2(x,y))-.5);float junta=smoothstep(.455,.495,e.x)+smoothstep(.42,.49,e.y);junta=min(junta,1.);
    float suerte=fract(sin(dot(mod(vec2(floor(x),fila),289.),vec2(12.9898,78.233)))*43758.5453)-.5;
-   diffuseColor.rgb*=1.+piedra*cerca*(suerte*.22-junta*.34);gAlto+=piedra*(-junta*.02*cerca*cerca*cerca+fina*.02);gRug=mix(gRug,.75+suerte*.12,piedra);}
+   diffuseColor.rgb*=1.+piedra*cerca*(suerte*.22-junta*.34);
+   /* piedra vieja: pátina gris arriba y en los churretes, ocre donde está a resguardo */{float lz=dot(diffuseColor.rgb,vec3(.3,.59,.11)),pat=clamp(.46+grande*1.1+media*.8,0.,.85)*piedra;diffuseColor.rgb=mix(diffuseColor.rgb,lz*vec3(1.05,.98,.86)*(.94-smoothstep(.1,.4,media+ruido(vec2(h.x/7.,h.y/60.),0))*.3),pat);}gAlto+=piedra*(-junta*.02*cerca*cerca*cerca+fina*.02);gRug=mix(gRug,.75+suerte*.12,piedra);}
   /* cristal: tonos azulados oscuros */
   float vidrio=step(base.r*1.25,base.b)*step(tono,.32);gAlto*=1.-vidrio;gRug=mix(gRug,.12+media*.1,vidrio);gEspejo=vidrio;
   /* ventanas con la luz dada */if(uLuces[12].y>.5&&vidrio>.5&&base.r>base.g*.96)gLuz=mix(vec3(1.,.56,.22),vec3(1.,.74,.46),clamp(.5+grande*1.4,0.,1.))*(.85+media*1.1);
@@ -51,11 +52,11 @@ const CUERPO={
   vec2 celda=floor(vec2(x,y));float suerte=fract(sin(dot(mod(celda,289.),vec2(12.9898,78.233)))*43758.5453)-.5;
   float canal=abs(fract(x)-.5)*2.,borde=smoothstep(.0,.22,fract(y));
   diffuseColor.rgb*=1.+cerca*(suerte*.30-canal*canal*.34+.11+(borde-1.)*.28);
-  diffuseColor.rgb*=1.+grande*.30+media*.26+fina*.10;
+  diffuseColor.rgb*=1.+grande*.30+media*.26+fina*.10;{float lz=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,lz*vec3(1.16,.97,.74),.42)*.86;}/* teja envejecida, como en las fotos aéreas */
   gAlto=cerca*(-canal*canal*.055+borde*.022+fina*.008);gRug=.72+suerte*.2+media*.2;
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.19,.13),smoothstep(.12,.42,media+grande*.5)*.28);/* verdín */
  }else{/* azotea: manchas de humedad */
-  diffuseColor.rgb*=1.+grande*.24+media*.24+fina*.12+grano*.10;gAlto=fina*.01+grano*.005;gRug=.85+media*.25;}
+  {/* almagra de las azoteas: rojo hondo, no rosa */float lz=dot(diffuseColor.rgb,vec3(.3,.59,.11)),rojo=smoothstep(1.25,1.9,diffuseColor.r/max(diffuseColor.g,.001));diffuseColor.rgb=max(vec3(0.),mix(vec3(lz),diffuseColor.rgb,1.+rojo*.3))*mix(.86,.5,rojo);}diffuseColor.rgb*=1.+grande*.24+media*.24+fina*.12+grano*.10;gAlto=fina*.01+grano*.005;gRug=.85+media*.25;}
  }`,
  /* calzadas y aceras: remiendos y desgaste amplios sobre su textura */
  suelo:`{vec2 p=vMundo.xz;float grande=ruido(p/83.,0),media=ruido(p/21.7,1);vec3 q=detalle(p,2.9);float fina=q.r,grano=q.b;
@@ -74,7 +75,7 @@ const CUERPO={
   diffuseColor.rgb*=mix(1.,mix(.60,.32,gCharco),uMojado);gAlto*=1.-gCharco;gRug=mix(gRug,mix(.42,.09,gCharco),uMojado);}
  }`,
  /* terreno: la foto aérea se ve borrosa de cerca; se le añade tierra, grava y matas */
- tierra:`{vec2 p=vMundo.xz;float dist=length(vMundo-cameraPosition),cerca=1.-smoothstep(25.,140.,dist);
+ tierra:`{vec3 foto=diffuseColor.rgb;vec2 p=vMundo.xz;float dist=length(vMundo-cameraPosition),cerca=1.-smoothstep(25.,140.,dist);
  float media=ruido(p/19.,1);vec3 q=detalle(p,5.3),g=detalle(p.yx,1.7);float fina=q.r,mata=q.g,grano=g.b;
  /* estación: se tiñe lo que en la foto aérea es campo (tiene color); lo gris, calles y tejados claros, se queda como está */
  {vec3 b=diffuseColor.rgb;float mx=max(b.r,max(b.g,b.b)),mn=min(b.r,min(b.g,b.b)),lum=dot(b,vec3(.3,.59,.11)),campo=smoothstep(.12,.34,(mx-mn)/(mx+.001))*uEstacion.w;
@@ -90,10 +91,21 @@ CUERPO.tierra=CUERPO.tierra.replace('ROCA',`
  float alza=abs(normalize(vCara).y)+media*.16+fina*.08,pena=1.-smoothstep(.66,.80,alza);
  vec2 h=vMundo.xz;float t=h.x*.7+h.y*.7,y=vMundo.y;vec3 o=texture2D(tRuido,h/210.).rgb-.5;float curva=o.r*14.+o.g*4.;
  vec3 e=texture2D(tRuido,vec2(t/310.,(y+curva)/31.)).rgb-.5;float grieta=ruido(vec2(t/47.,y/131.),1);vec3 w=detalle(vec2(t,y),6.1);
- vec3 roca=vec3(.47,.335,.155)*(1.+e.r*.8+e.g*.65+w.r*.4+w.b*.35);
- roca*=mix(vec3(1.),vec3(.58,.54,.50),smoothstep(.12,.36,grieta)*.75);
- roca=mix(roca,vec3(.10,.115,.05),smoothstep(.18,.5,w.g*.7+e.g)*.4);
+ /* arenisca en capas: lechos finos y gruesos que ondulan juntos, con sus labios en sombra */
+ float cota=y+curva*.55,lecho=ruido(vec2(t/420.,cota/9.),0),fino=ruido(vec2(t/160.,cota/2.6),1),lejos2=smoothstep(150.,700.,dist);
+ vec3 roca=vec3(.315,.225,.112)*(1.+e.r*.5+lecho*1.1+fino*.75*(1.-lejos2*.5)+w.r*.35+w.b*.3);
+ roca*=1.-.42*smoothstep(.10,.24,fino)*(1.-lejos2*.6);roca*=mix(vec3(1.),vec3(.55,.52,.48),smoothstep(.12,.36,grieta)*.7);
+ roca=mix(roca,vec3(.25,.22,.17),smoothstep(.05,.4,o.g+e.g*.6)*.45);/* costra gris donde escurre el agua */
+ /* matorral: cuelga del borde, llena las repisas y las laderas que no llegan a cortado */
+ float repisa=smoothstep(.50,.70,abs(normalize(vCara).y)),corro=ruido(vec2(h.x/61.,h.y/61.),0)+ruido(h/23.,1)*.8+ruido(vec2(t/29.,y/17.),0)*.7;
+ float verde=smoothstep(-.02,.10,corro+repisa*.42-.12);vec3 mat=mix(vec3(.022,.030,.013),vec3(.070,.074,.032),clamp(.5+w.g*1.6+w.b,0.,1.))*(1.+ruido(h/5.,1)*.9);
+ float cuesta2=1.-smoothstep(.80,.93,abs(normalize(vCara).y)+media*.1);
+ roca=mix(roca,mat,verde*.92);
  diffuseColor.rgb=mix(diffuseColor.rgb,roca,pena);
+ /* laderas empinadas que no son cortado: tierra parda con matas, en vez de la foto aérea borrosa */
+ {float matas=smoothstep(.0,.2,ruido(h/13.,1)+ruido(h/5.7,0)*.7+corro*.35);vec3 lad=mix(vec3(.20,.155,.085)*(1.+w.r*.5+w.b*.4),mat*1.15,matas);diffuseColor.rgb=mix(diffuseColor.rgb,lad,cuesta2*(1.-pena)*.8);}
+ /* campo: más hondo y menos pastel */{/* donde la foto aérea es copa de árbol, abajo hay hierba y no suelo negro */float hierba=smoothstep(-.004,.012,foto.g-foto.r)*(1.-smoothstep(.09,.2,foto.g)),lz=max(dot(diffuseColor.rgb,vec3(.3,.59,.11)),hierba*(.115+fina*.05+mata*.04)*(1.-smoothstep(120.,700.,dist)*.45));diffuseColor.rgb=mix(mix(lz*mix(vec3(1.15,.97,.66),vec3(.92,1.06,.44),hierba),diffuseColor.rgb,.58*(1.-hierba*.8))*mix(.40,.60,hierba),diffuseColor.rgb,pena);
+  /* carrascas y lentiscos sueltos, que en las fotos salpican los cerros */if(pena<.5){vec2 c=p/9.;vec2 i=floor(c),f=fract(c)-.5;float a=fract(sin(dot(mod(i,289.),vec2(12.9898,78.233)))*43758.5453),b=fract(a*57.3),r=.10+.17*b;float d=length(f-vec2(a-.5,b-.5)*.5);float cerro=smoothstep(.985,.955,abs(normalize(vCara).y));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.035,.045,.020),smoothstep(r,r*.6,d)*step(.42,fract(b*13.7))*cerro*smoothstep(40.,130.,dist)*(1.-smoothstep(1500.,2600.,dist))*.85);}}
  gAlto=mix(gAlto,e.g*1.3+e.r*.8-smoothstep(.1,.4,grieta)*.5+w.r*.22+w.b*.03,pena);gRug=mix(gRug,.8+w.r*.2,pena);`);
 /* relieve: inclina la normal según cómo cambia la altura entre píxeles vecinos (no cuesta lecturas de textura) */
 const RELIEVE=`{float lejos=1.-smoothstep(45.,160.,length(vViewPosition));vec3 sx=dFdx(vViewPosition),sy=dFdy(vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);

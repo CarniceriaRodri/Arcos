@@ -8,7 +8,7 @@ export function sanPedro(buildings,heightAt){
  if(!partes[14]||!partes[11])return null;
  const capas={},tri=(c,...p)=>{const o=capas[c]||(capas[c]=[]);for(const v of p)o.push(v[0],v[1],v[2])};
  const quad=(c,a,b,d,e)=>{tri(c,a,b,d);tri(c,a,d,e)};
- const SILLAR='#b59a6c',SILLAR2='#a58d66',OSCURA='#8f7d5e',CLARA='#cdb583',LABRADA='#d9c08c',HUECO='#1d1916',LOSA='#a39b8b',TEJA='#a5694a',TEJA2='#8a563d',PUERTA='#4a4038';
+ const SILLAR='#a8967a',SILLAR2='#988871',OSCURA='#83765f',CLARA='#bda983',LABRADA='#c6b189',HUECO='#1d1916',LOSA='#a39b8b',TEJA='#9a7a55',TEJA2='#836549',PUERTA='#4a4038';
  const suelo=heightAt(513,658),Y=h=>suelo+h;
  /* muros: cara de un polígono con su normal hacia fuera */
  const muro=(a,c,area)=>{const len=Math.hypot(c[0]-a[0],c[1]-a[1])||1,ux=(c[0]-a[0])/len,uz=(c[1]-a[1])/len,s=area>0?1:-1;return{a,len,ux,uz,nx:uz*s,nz:-ux*s}};

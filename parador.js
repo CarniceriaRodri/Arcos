@@ -1,0 +1,24 @@
+/* Parador, por el lado de la peña: fachada curva con dos pisos de balcones corridos bajo tejadillo, terraza de losa roja y el cuerpo bajo con césped arriba.
+   Planta del Catastro; alturas medidas en las fotos de dron del proyecto con la cámara encajada (docs/FOTOGRAFIAS.md). Lo demás de la manzana lo levanta casas.js. */
+import {obra,HIERRO,BLANCO} from './taller.js';
+export const esDelParador=b=>/9607701TF4790N_part(6|7|8|9)$/.test(String(b.id));
+const LOSA='#84594a',ALMAGRA='#8c5650',TEJA1='#a08057',TEJA2='#8b6d4b',MADERA='#2b1c16',CRISTAL='#1f2a30';
+export function parador(THREE,{heightAt,texturas}){const O=obra(THREE),{tri,cara,marco,muros,M,monta}=O,solidos=[],Y0=140.2,Y1=143,Y2=146.35,CIMA=149.9;
+ const losa=(c,P,y)=>{for(const t of THREE.ShapeUtils.triangulateShape(P.map(p=>new THREE.Vector2(p[0],p[1])),[])){let[a,b,d]=t.map(i=>P[i]);if((b[1]-a[1])*(d[0]-a[0])-(b[0]-a[0])*(d[1]-a[1])<0)[b,d]=[d,b];tri('liso',c,[a[0],y,a[1]],[b[0],y,b[1]],[d[0],y,d[1]])}};
+ const CURVA=[[322.1,580.3],[331.2,588.2],[337.8,592.3],[344.3,594.5],[351.2,595.4]],P=[...CURVA,[348.9,588.7],[349.8,581.5],[350.4,573.2],[343.1,573.8],[341.2,586.9],[327.4,574.5]];
+ muros('liso',BLANCO,P,Y0-3,CIMA+.75);losa(ALMAGRA,P,CIMA);for(let i=0;i<4;i++){const m=marco(CURVA[i],CURVA[i+1]);m.caja('liso',BLANCO,0,m.L,CIMA,CIMA+.8,-.3,0);m.caja('liso','#cfc8ba',-.05,m.L+.05,CIMA+.8,CIMA+.88,-.36,.06)}
+ solidos.push({id:'parador-peña',points:P,height:10.5});
+ /* balcones corridos: losa, baranda, puertas y ventanas alternas, pies de madera y tejadillo */
+ const V=2.2,fin=[0,0,0,1.6];for(const[y,alto]of[[Y1,2.35],[Y2,2.35]])for(let i=0;i<4;i++){const m=marco(CURVA[i],CURVA[i+1]),a=i?-.16:.25,b=m.L-(fin[i]?m.L-fin[i]:-.16);if(b<.5)continue;
+   m.caja('liso',BLANCO,a,b,y-.32,y-.04,0,V);m.caja('liso',LOSA,a,b,y-.04,y+.02,0,V+.03);
+   for(let s=.55,k=0;s<b-.7;s+=1.62,k++){const pu=k%3!==2;m.caja('liso',MADERA,s,s+(pu?.95:1.1),pu?y:y+.95,y+2.1,0,.05);m.caja('liso',CRISTAL,s+.12,s+(pu?.83:.98),pu?y+.25:y+1.05,y+2,.05,.06)}
+   for(const h of[.12,1])m.caja('hierro',HIERRO,a,b,y+h,y+h+.035,V-.12,V-.08);for(let s=a+.1;s<b;s+=.17)m.caja('hierro',HIERRO,s,s+.018,y,y+1,V-.11,V-.09);
+   for(let s=a+.05;s<b;s+=2.9)m.caja('liso',MADERA,s,s+.12,y,y+alto-.1,V-.18,V-.04);
+   cara('teja',TEJA1,m.en(a-.05,y+alto-.12,V+.35),m.en(b+.05,y+alto-.12,V+.35),m.en(b+.05,y+alto+.62,0),m.en(a-.05,y+alto+.62,0));m.caja('liso',MADERA,a,b,y+alto-.22,y+alto-.12,V-.16,V+.3);if(!i)m.caja('hierro',HIERRO,a,a+.04,y+1,y+1.035,0,V-.1)}
+ /* planta de la terraza: puertas correderas y jabalcones */for(const[i,ss]of[[0,[1.4,4.7,8]],[1,[.6,4]]]){const m=marco(CURVA[i],CURVA[i+1]);for(const s of ss){m.caja('liso','#e8e8e4',s-.08,s+2.38,Y0,Y0+2.18,0,.05);for(const k of[0,.78,1.56])m.caja('liso',CRISTAL,s+k+.03,s+k+.72,Y0+.06,Y0+2.1,.05,.07);cara('liso',MADERA,m.en(s-.5,Y0+1.6,.02),m.en(s-.38,Y0+1.6,.02),m.en(s-.38,Y0+2.5,1.6),m.en(s-.5,Y0+2.5,1.6));cara('liso',MADERA,m.en(s-.38,Y0+1.6,.02),m.en(s-.5,Y0+1.6,.02),m.en(s-.5,Y0+2.42,1.66),m.en(s-.38,Y0+2.42,1.66))}}
+ /* cuerpo bajo con mirador acristalado y césped en la azotea */{const A=[[306.4,586],[311.3,590.3],[319.6,581.5],[321.3,579.6],[316.3,575.2]];muros('liso',BLANCO,A,Y0-5,145);losa('#c2a98e',A,144.4);losa('#5d7f4d',[[308.7,586.1],[311.2,588.3],[318.3,580.6],[315.8,578.3]],144.44);const m=marco(A[0],A[1]);m.caja('liso',CRISTAL,1.2,5.1,141,142.6,0,.03);for(let s=1.2;s<=5.2;s+=1.3)m.caja('liso','#121518',s-.03,s+.03,141,142.6,.03,.05);m.caja('liso',BLANCO,.6,5.8,142.75,143,0,.9);for(let i=0;i<5;i++){const q=marco(A[i],A[(i+1)%5]);q.caja('liso',BLANCO,0,q.L,144.4,145.02,-.22,0)}solidos.push({id:'parador-bajo',points:A,height:6});
+  for(const[x,z]of[[309.8,586.4],[311.4,584.8],[314.6,581.4]]){const q=marco([x,z],[x+1.1,z-1.2]);q.caja('liso','#f2f2ee',0,1.5,144.7,144.78,-.3,.3);q.caja('liso','#f2f2ee',1.35,1.5,144.75,145.3,-.3,.3)}}
+ /* terraza sobre la peña, con sus mesas */const T=[[311.3,590.3],[313.4,592.2],[320.8,594.6],[327.5,597],[334.4,595.2],[337.8,592.3],[331.2,588.2],[322.1,580.3],[319.6,581.5]];muros('liso',(i)=>'#a48a62',T,Y0-7,Y0);losa('#a57a68',T,Y0+.01);for(let i=0;i<4;i++){const m=marco(T[i],T[i+1]);for(const h of[.1,.95])m.caja('hierro',HIERRO,0,m.L,Y0+h,Y0+h+.04,-.1,-.06);for(let s=.05;s<m.L;s+=.19)m.caja('hierro',HIERRO,s,s+.018,Y0,Y0+.95,-.09,-.07);m.caja('liso',BLANCO,-.12,.12,Y0-.1,Y0+1.15,-.2,.04)}
+ for(const[x,z]of[[315.4,590.2],[318.8,592],[322.6,593.4],[326.6,594.8],[330.4,594.2],[318.6,585.4],[322.6,588.8],[326.8,590.8]]){const m=marco([x,z],[x+1,z+.6]);m.caja('liso','#f4f4f0',-.42,.42,Y0+.7,Y0+.75,-.42,.42);m.caja('liso','#d8d8d2',-.05,.05,Y0,Y0+.7,-.05,.05);for(const k of[-1,1]){m.caja('liso','#f0f0ec',k*.8-.2,k*.8+.2,Y0+.42,Y0+.47,-.2,.2);m.caja('liso','#f0f0ec',k*.98-.03,k*.98+.03,Y0,Y0+.88,-.2,.2)}}
+ solidos.push({id:'parador-terraza',points:T,height:6});
+ const G=monta({liso:M({}),teja:M({map:texturas.teja}),hierro:M({})});return{grupo:G,solidos}}

@@ -14,7 +14,7 @@ export function detalles(THREE,mergeGeometries,{escena,vias,heightAt,libre,evita
     /* busca la pared hacia ese lado */
     let w=0;for(let q=1;q<=6;q+=.1)if(!libre(cx+nx*2e3,cz+nz*2e3,cx+nx*q,cz+nz*q)){w=q;break}
     if(!w)continue;const x=cx+nx*(w+.36),z=cz+nz*(w+.36),y=heightAt(cx,cz)+.42,yaw=Math.atan2(-nx,-nz);
-    if(n%3&&evita(x,z))continue;(n%3===0?faroles:macetas).push([x,n%3===0?y+2.7:y,z,yaw])}}}
+    /* macetas, solo alguna: en las fotos de las calles casi no hay */if(n%3&&(n%11!==1||evita(x,z)))continue;(n%3===0?faroles:macetas).push([x,n%3===0?y+2.7:y,z,yaw])}}}
  const o=new THREE.Object3D(),mat=new THREE.MeshLambertMaterial({vertexColors:true});
  /* por manzanas, para no dibujar lo que no se ve */
  for(const[geo,lista]of[[FAROL,faroles],[MACETA,macetas]]){const zonas=new Map();for(const p of lista){const k=Math.floor(p[0]/150)+','+Math.floor(p[2]/150);(zonas.get(k)||zonas.set(k,[]).get(k)).push(p)}

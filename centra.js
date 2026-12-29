@@ -9,7 +9,7 @@ export function centraCalles(vias,edificios,anchos,fijas=FIJAS){
  /* cuánto hay que correrse hacia un lado para que quepa medio ancho m a cada mano; null si no hay hueco cerca */
  const PASO=.25,LEJOS=3.2,corre=(x,z,nx,nz,m)=>{let k0=null;for(let k=0;k<=LEJOS;k+=PASO){if(!casa(x+nx*k,z+nz*k)){k0=k;break}if(k&&!casa(x-nx*k,z-nz*k)){k0=-k;break}}if(k0===null)return null;let a=0,b=0;while(a<m*2&&!casa(x+nx*(k0-a-PASO),z+nz*(k0-a-PASO)))a+=PASO;while(b<m*2&&!casa(x+nx*(k0+b+PASO),z+nz*(k0+b+PASO)))b+=PASO;
   if(a+b<1)return null;const h=Math.min(m,(a+b)/2);let d=k0;if(a<h)d+=h-a;else if(b<h)d-=h-b;return d};
- const mias=vias.filter(v=>MUEVE.test(v.kind)&&!fijas.includes(v.name)&&v.points.length>1),clave=p=>p[0].toFixed(1)+','+p[1].toFixed(1),quietos=new Set();for(const v of vias)if(!mias.includes(v))for(const p of v.points)quietos.add(clave(p));
+ const mias=vias.filter(v=>MUEVE.test(v.kind)&&!fijas.includes(v.name)&&v.points.length>1),clave=p=>p[0].toFixed(1)+','+p[1].toFixed(1),quietos=new Set();for(const v of vias)if(!mias.includes(v))for(const p of v.points)quietos.add(clave(p));for(const v of vias)for(const p of v.quietos||[])quietos.add(clave(p));
  let movidos=0;
  for(let vuelta=0;vuelta<2;vuelta++){
   /* puntos intermedios solo donde la calle toca alguna casa */

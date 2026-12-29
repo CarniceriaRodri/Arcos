@@ -5,10 +5,10 @@ import {NIEBLA,nieblaPorAltura} from './niebla.js';
 import {lucesEnMateriales} from './noche.js';
 import {paleta,direccion,tiempo as AHORA,consulta} from './ahora.js';
 const HORAS={
- tarde:{boton:'🌇 Tarde',rumbo:248,alto:14,sol:0xffc98f,fuerza:4.4,cielo:0xc2cfe6,suelo:0xb9936c,relleno:2.7,zenit:0x3f6ea8,medio:0x9db9d6,horizonte:0xf1cfa3,halo:0xffb566,brillo:1,foto:0xf2ddc6,niebla:0xe3cdb0,expo:.92,lampara:0,aire:[.0013,75,.75,1],rayos:.42},
+ tarde:{boton:'🌇 Tarde',rumbo:248,alto:14,sol:0xffc98f,fuerza:4.4,cielo:0xc2cfe6,suelo:0xb9936c,relleno:2.7,zenit:0x3f6ea8,medio:0x9db9d6,horizonte:0xf1cfa3,halo:0xffb566,brillo:1,foto:0xf2ddc6,niebla:0xe3cdb0,expo:.92,lampara:0,aire:[.0008,75,.62,1],rayos:.42},
  noche:{boton:'🌙 Noche',rumbo:140,alto:42,sol:0x9db8ff,fuerza:1.5,cielo:0x7288bd,suelo:0x4c4f68,relleno:2.35,zenit:0x070d20,medio:0x101b38,horizonte:0x27324f,halo:0xbfd0ff,brillo:.35,foto:0x4a5474,niebla:0x1b2540,expo:.92,lampara:1,aire:[.009,20,.8,.35],rayos:.16},
  amanecer:{boton:'🌅 Amanecer',rumbo:112,alto:12,sol:0xffbfa0,fuerza:3.8,cielo:0xc4cee6,suelo:0xa48a80,relleno:2.6,zenit:0x5b84b8,medio:0xb9c6dc,horizonte:0xf6c9b4,halo:0xffa98c,brillo:1,foto:0xe8d6cf,niebla:0xe6cfc6,expo:.92,lampara:0,aire:[.034,17,.95,.8],rayos:.4},
- mediodia:{boton:'☀ Mediodía',rumbo:196,alto:56,sol:0xfff3df,fuerza:3.9,cielo:0xcfe0fa,suelo:0xb5a286,relleno:2.1,zenit:0x2f69b0,medio:0x7fabd8,horizonte:0xd9e4ea,halo:0xfff4dc,brillo:.7,foto:0xffffff,niebla:0xd0dce2,expo:.88,lampara:0,aire:[.00022,150,.5,.4],rayos:.12},
+ mediodia:{boton:'☀ Mediodía',rumbo:196,alto:56,sol:0xfff3df,fuerza:3.9,cielo:0xcfe0fa,suelo:0xb5a286,relleno:2.1,zenit:0x2f69b0,medio:0x7fabd8,horizonte:0xd9e4ea,halo:0xfff4dc,brillo:.7,foto:0xffffff,niebla:0xd0dce2,expo:.88,lampara:0,aire:[.00011,150,.42,.4],rayos:.12},
  lluvia:{boton:'🌧 Lluvia',rumbo:236,alto:44,sol:0xdfe6ee,fuerza:.85,cielo:0xb4c0ce,suelo:0x7c7a74,relleno:2.55,zenit:0x5b6772,medio:0x808c97,horizonte:0xa6afb6,halo:0xb9c2ca,brillo:0,foto:0xb8bdc1,niebla:0x9da6ad,expo:.88,lampara:0,aire:[.02,42,.95,.15],rayos:0,mojado:1}};
 const ORDEN=['tarde','noche','amanecer','mediodia','lluvia'];
 /* sombras de borde suave con 6 lecturas (las de serie usan más de 17 y pesan en el móvil) */
@@ -44,7 +44,7 @@ export function iluminar(THREE,{escena,renderer,camara,boton,vista,alCambiar}){n
  const ligeras=sombrasLigeras(THREE);renderer.shadowMap.enabled=true;renderer.shadowMap.type=ligeras?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;camara.layers.enable(1);
  const hemi=new THREE.HemisphereLight(0xffffff,0xffffff,1),sol=new THREE.DirectionalLight(0xffffff,1),u=cielo(THREE,escena);
- sol.castShadow=true;sol.shadow.mapSize.set(2048,2048);sol.shadow.radius=2.2;escena.add(hemi,sol,sol.target);escena.background=null;escena.fog=new THREE.Fog(0xffffff,1400,4200);
+ sol.castShadow=true;sol.shadow.mapSize.set(2048,2048);sol.shadow.radius=2.2;escena.add(hemi,sol,sol.target);escena.background=null;escena.fog=new THREE.Fog(0xffffff,1900,6500);
  const hacia=new THREE.Vector3(),foco=new THREE.Vector3(1e9,0,0),q=new THREE.Vector3(),antes=new THREE.Vector3(),rgb=(v,h)=>v.set((h>>16&255)/255,(h>>8&255)/255,(h&255)/255);
  let hora='tarde',HA=HORAS.tarde,real=null,revisa=0,fotoAnt='',radio=0,quieta=0,sucia=true,ultima=0;
  const fotos=()=>escena.traverse(o=>{const m=o.material;if(!m||Array.isArray(m))return;

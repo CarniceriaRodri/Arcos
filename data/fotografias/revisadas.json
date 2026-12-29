@@ -1,0 +1,1064 @@
+{
+ "fuentes": [
+  {
+   "n": "Wikimedia Commons",
+   "u": "https://commons.wikimedia.org/wiki/Category:Arcos_de_la_Frontera",
+   "uso": "libre con autor y licencia; se consulta por su API"
+  },
+  {
+   "n": "Repositorio del Instituto Andaluz del Patrimonio Histórico",
+   "u": "https://repositorio.iaph.es/handle/11532/161994?offset=40",
+   "uso": "20 fotos de Arcos (2013 y 2025) de J. A. Cuevas García: calle Nueva, Corredera, calle Cuna, Mateo González, Boliches, Abades…; licencia por comprobar en cada ficha"
+  },
+  {
+   "n": "Flickr, álbum 72157623996030979",
+   "u": "https://www.flickr.com/photos/44292341@N03/sets/72157623996030979/",
+   "uso": "88 fotos citadas por el autor del proyecto; no se ha podido abrir desde aquí"
+  },
+  {
+   "n": "Archivo Histórico Digital de la Biblioteca UPM, provincia de Cádiz",
+   "u": "https://ahdb.upm.es/index.php/calle-de-francisco-cobos/informationobject/reports",
+   "uso": "fotos antiguas del Seminario Torres Balbás: casa señorial de Arcos y Callejón de las Monjas; por consultar"
+  },
+  {
+   "n": "MIT Dome, Town of Arcos de la Frontera",
+   "u": "https://dome.mit.edu/handle/1721.3/202488",
+   "uso": "CC BY-NC: solo consulta"
+  }
+ ],
+ "propias": [
+  {
+   "id": "p13",
+   "t": "62217_13.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_13.jpg",
+   "n": "Plaza del Cabildo, castillo y Parador",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 248.2,
+   "z": 634.8,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 248.24,
+    "y": 173.25,
+    "z": 634.8,
+    "g": 2.41188,
+    "p": -0.21895,
+    "r": 0.02783,
+    "k": 1.3703
+   },
+   "antes": "antes/13.jpg"
+  },
+  {
+   "id": "p16",
+   "t": "62217_16.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_16.jpg",
+   "n": "La peña, el castillo y Santa María",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 214.6,
+   "z": 669.7,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 214.56,
+    "y": 176.96,
+    "z": 669.66,
+    "g": 2.41057,
+    "p": -0.21705,
+    "r": 0.02616,
+    "k": 1.3703
+   },
+   "antes": "antes/16.jpg"
+  },
+  {
+   "id": "p21",
+   "t": "62217_21.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_21.jpg",
+   "n": "El castillo y la plaza sobre la peña",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 151.2,
+   "z": 730.5,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 151.16,
+    "y": 191.95,
+    "z": 730.45,
+    "g": 2.4087,
+    "p": -0.22362,
+    "r": 0.0165,
+    "k": 1.3703
+   },
+   "antes": "antes/21.jpg"
+  },
+  {
+   "id": "p30",
+   "t": "62217_30.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_30.jpg",
+   "n": "El casco desde levante",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 895.6,
+   "z": 685.4,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 895.65,
+    "y": 200.4,
+    "z": 685.39,
+    "g": -1.71571,
+    "p": -0.22104,
+    "r": -0.01309,
+    "k": 1.3703
+   },
+   "antes": "antes/30.jpg"
+  },
+  {
+   "id": "p37",
+   "t": "62217_37.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_37.jpg",
+   "n": "La peña y el casco desde el sureste",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 562.5,
+   "z": 946.3,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 562.51,
+    "y": 212.01,
+    "z": 946.27,
+    "g": -3.02632,
+    "p": -0.25927,
+    "r": -0.00606,
+    "k": 1.3703
+   },
+   "antes": "antes/37.jpg"
+  },
+  {
+   "id": "p45",
+   "t": "62217_45.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_45.jpg",
+   "n": "El castillo desde poniente",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 115.9,
+   "z": 571.1,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 115.89,
+    "y": 189.47,
+    "z": 571.1,
+    "g": 1.87704,
+    "p": -0.21115,
+    "r": 0.02148,
+    "k": 1.3703
+   },
+   "antes": "antes/45.jpg"
+  },
+  {
+   "id": "p54",
+   "t": "62217_54.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_54.jpg",
+   "n": "San Pedro y el borde de la peña",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 385.1,
+   "z": 845.2,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 385.11,
+    "y": 207.25,
+    "z": 845.22,
+    "g": 2.68247,
+    "p": -0.23436,
+    "r": 0.00472,
+    "k": 1.3703
+   },
+   "antes": "antes/54.jpg"
+  },
+  {
+   "id": "p87",
+   "t": "62217_87.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_87.jpg",
+   "n": "San Pedro y la peña",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 554.2,
+   "z": 743.6,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 554.2,
+    "y": 162.84,
+    "z": 743.62,
+    "g": -2.51033,
+    "p": -0.2588,
+    "r": -0.01481,
+    "k": 1.3703
+   },
+   "antes": "antes/87.jpg"
+  },
+  {
+   "id": "p12",
+   "t": "62217_12.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_12.jpg",
+   "n": "Plaza del Cabildo desde el aire",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 257.6,
+   "z": 625.1,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 257.64,
+    "y": 173.6,
+    "z": 625.14,
+    "g": 2.40545,
+    "p": -0.21628,
+    "r": 0.02581,
+    "k": 1.3703
+   }
+  },
+  {
+   "id": "p14",
+   "t": "62217_14.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_14.jpg",
+   "n": "Santa María y el Parador",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 238.4,
+   "z": 644.8,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 238.37,
+    "y": 173.2,
+    "z": 644.84,
+    "g": 2.41201,
+    "p": -0.21696,
+    "r": 0.02845,
+    "k": 1.3703
+   }
+  },
+  {
+   "id": "p15",
+   "t": "62217_15.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_15.jpg",
+   "n": "El castillo y el Parador",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 226.8,
+   "z": 656.8,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 226.81,
+    "y": 173.15,
+    "z": 656.84,
+    "g": 2.4114,
+    "p": -0.21722,
+    "r": 0.02815,
+    "k": 1.3703
+   }
+  },
+  {
+   "id": "p17",
+   "t": "62217_17.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_17.jpg",
+   "n": "El borde de la peña",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 202.0,
+   "z": 683.0,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 202.02,
+    "y": 181.22,
+    "z": 682.95,
+    "g": 2.40915,
+    "p": -0.21785,
+    "r": 0.02356,
+    "k": 1.3703
+   }
+  },
+  {
+   "id": "p18",
+   "t": "62217_18.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_18.jpg",
+   "n": "La peña y la plaza",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 189.9,
+   "z": 696.1,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 189.87,
+    "y": 185.29,
+    "z": 696.07,
+    "g": 2.40929,
+    "p": -0.21745,
+    "r": 0.01996,
+    "k": 1.3703
+   }
+  },
+  {
+   "id": "p19",
+   "t": "62217_19.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_19.jpg",
+   "n": "La plaza sobre el cortado",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 177.4,
+   "z": 709.3,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 177.45,
+    "y": 189.39,
+    "z": 709.31,
+    "g": 2.40995,
+    "p": -0.21726,
+    "r": 0.0189,
+    "k": 1.3703
+   }
+  },
+  {
+   "id": "p23",
+   "t": "62217_23.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_23.jpg",
+   "n": "El Guadalete y el puente",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 741.1,
+   "z": 939.7,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 741.12,
+    "y": 202.46,
+    "z": 939.69,
+    "g": 2.74331,
+    "p": -0.21949,
+    "r": 0.0077,
+    "k": 1.3703
+   }
+  },
+  {
+   "id": "p25",
+   "t": "62217_25.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_25.jpg",
+   "n": "La cuesta y el río",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 779.1,
+   "z": 912.4,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 779.14,
+    "y": 201.77,
+    "z": 912.42,
+    "g": 3.05158,
+    "p": -0.2268,
+    "r": 0.00223,
+    "k": 1.3703
+   }
+  },
+  {
+   "id": "p26",
+   "t": "62217_26.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_26.jpg",
+   "n": "El río al pie del pueblo",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 790.5,
+   "z": 892.7,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 790.52,
+    "y": 201.21,
+    "z": 892.7,
+    "g": -3.07141,
+    "p": -0.2281,
+    "r": -0.00134,
+    "k": 1.3703
+   }
+  },
+  {
+   "id": "p28",
+   "t": "62217_28.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_28.jpg",
+   "n": "El casco desde el este",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 888.5,
+   "z": 734.1,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 888.45,
+    "y": 199.98,
+    "z": 734.12,
+    "g": -2.02432,
+    "p": -0.22619,
+    "r": -0.00794,
+    "k": 1.3703
+   }
+  },
+  {
+   "id": "p32",
+   "t": "62217_32.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_32.jpg",
+   "n": "El casco y la vega",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 920.8,
+   "z": 643.9,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 920.79,
+    "y": 199.36,
+    "z": 643.92,
+    "g": -1.42303,
+    "p": -0.21634,
+    "r": -0.00785,
+    "k": 1.3703
+   }
+  },
+  {
+   "id": "p33",
+   "t": "62217_33.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_33.jpg",
+   "n": "Las casas del borde de levante",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 935.8,
+   "z": 622.1,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 935.82,
+    "y": 199.13,
+    "z": 622.12,
+    "g": -1.27571,
+    "p": -0.21511,
+    "r": -0.00909,
+    "k": 1.3703
+   }
+  },
+  {
+   "id": "p34",
+   "t": "62217_34.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_34.jpg",
+   "n": "La peña entera",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 564.8,
+   "z": 1008.2,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 564.83,
+    "y": 212.41,
+    "z": 1008.22,
+    "g": -3.01015,
+    "p": -0.2579,
+    "r": -0.00752,
+    "k": 1.3703
+   }
+  },
+  {
+   "id": "p36",
+   "t": "62217_36.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_36.jpg",
+   "n": "La peña y las casas",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 563.4,
+   "z": 968.3,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 563.35,
+    "y": 212.23,
+    "z": 968.28,
+    "g": -3.0235,
+    "p": -0.25901,
+    "r": -0.00783,
+    "k": 1.3703
+   }
+  },
+  {
+   "id": "p39",
+   "t": "62217_39.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_39.jpg",
+   "n": "San Pedro sobre la peña",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 560.6,
+   "z": 901.7,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 560.63,
+    "y": 206.94,
+    "z": 901.7,
+    "g": -3.02939,
+    "p": -0.25937,
+    "r": -0.00377,
+    "k": 1.3703
+   }
+  },
+  {
+   "id": "p41",
+   "t": "62217_41.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_41.jpg",
+   "n": "El casco hasta el río",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 559.6,
+   "z": 879.4,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 559.63,
+    "y": 202.59,
+    "z": 879.42,
+    "g": -3.02977,
+    "p": -0.2589,
+    "r": -0.00167,
+    "k": 1.3703
+   }
+  },
+  {
+   "id": "p55",
+   "t": "62217_55.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_55.jpg",
+   "n": "Casas asomadas a la peña",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 384.3,
+   "z": 868.2,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 384.34,
+    "y": 207.33,
+    "z": 868.18,
+    "g": 2.814,
+    "p": -0.2015,
+    "r": 0.00096,
+    "k": 1.3703
+   }
+  },
+  {
+   "id": "p56",
+   "t": "62217_56.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_56.jpg",
+   "n": "La peña, de frente",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 384.8,
+   "z": 890.0,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 384.84,
+    "y": 207.62,
+    "z": 890.0,
+    "g": 2.94198,
+    "p": -0.16822,
+    "r": -0.00253,
+    "k": 1.3703
+   }
+  },
+  {
+   "id": "p58",
+   "t": "62217_58.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_58.jpg",
+   "n": "El pueblo sobre el cortado",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 392.7,
+   "z": 931.9,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 392.66,
+    "y": 207.94,
+    "z": 931.89,
+    "g": -3.06888,
+    "p": -0.10266,
+    "r": -0.0074,
+    "k": 1.3703
+   }
+  },
+  {
+   "id": "p81",
+   "t": "62217_81.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_81.jpg",
+   "n": "La peña y el casco",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 709.1,
+   "z": 1040.0,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 709.14,
+    "y": 212.21,
+    "z": 1040.03,
+    "g": -2.63041,
+    "p": -0.26321,
+    "r": -0.01845,
+    "k": 1.3703
+   }
+  },
+  {
+   "id": "p82",
+   "t": "62217_82.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_82.jpg",
+   "n": "La peña y San Pedro",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 691.9,
+   "z": 1047.2,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 691.93,
+    "y": 212.5,
+    "z": 1047.2,
+    "g": -2.68344,
+    "p": -0.26678,
+    "r": -0.01634,
+    "k": 1.3703
+   }
+  },
+  {
+   "id": "p83",
+   "t": "62217_83.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_83.jpg",
+   "n": "La peña desde el sur",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 54.8,
+   "z": 815.8,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 54.84,
+    "y": 205.56,
+    "z": 815.77,
+    "g": 2.41342,
+    "p": -0.188,
+    "r": 0.00155,
+    "k": 1.3703
+   }
+  },
+  {
+   "id": "p84",
+   "t": "62217_84.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_84.jpg",
+   "n": "La peña desde la vega",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 41.9,
+   "z": 800.5,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 41.94,
+    "y": 205.71,
+    "z": 800.49,
+    "g": 2.34007,
+    "p": -0.18614,
+    "r": -0.00353,
+    "k": 1.3703
+   }
+  },
+  {
+   "id": "p88",
+   "t": "62217_88.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_88.jpg",
+   "n": "San Pedro de cerca",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 554.1,
+   "z": 743.9,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 554.08,
+    "y": 156.09,
+    "z": 743.88,
+    "g": -2.51679,
+    "p": -0.18611,
+    "r": -0.01298,
+    "k": 1.3703
+   }
+  },
+  {
+   "id": "p89",
+   "t": "62217_89.jpg",
+   "u": "https://raw.githubusercontent.com/CarniceriaRodri/Arcos/main/data/fotos/62217_89.jpg",
+   "n": "La torre de San Pedro",
+   "w": 1280,
+   "h2": 720,
+   "a": "Archivo del proyecto (firma JMPM)",
+   "l": "aportada por el autor del proyecto",
+   "zona": "Vistas de dron",
+   "el": [
+    "paisaje",
+    "tejados",
+    "fachadas"
+   ],
+   "x": 554.0,
+   "z": 744.1,
+   "cal": 4,
+   "rev": 1,
+   "cam": {
+    "x": 553.99,
+    "y": 150.47,
+    "z": 744.06,
+    "g": -2.51851,
+    "p": -0.10511,
+    "r": -0.01259,
+    "k": 1.3703
+   }
+  }
+ ],
+ "fotos": {
+  "Plaza del Cananeo.jpg": {
+   "rev": 1,
+   "zona": "Callejas del casco",
+   "x": 589.5,
+   "z": 631.5,
+   "calle": "Plaza del Cananeo",
+   "n": "Plaza del Cananeo",
+   "uso": "fachada, arco, rejas y rótulo"
+  },
+  "P-matrera.JPG": {
+   "rev": 1,
+   "zona": "Murallas y puertas",
+   "x": 930.5,
+   "z": 895.5,
+   "calle": "Calle Torres",
+   "n": "Puerta de Matrera",
+   "uso": "arco, camarín y merlones"
+  },
+  "P-abastos.JPG": {
+   "rev": 1,
+   "zona": "Palacios, conventos e iglesias",
+   "x": 418,
+   "z": 573,
+   "n": "Puerta del Mercado de Abastos"
+  },
+  "Biblioteca Pública Municipal de Arcos de la Frontera - Miguel Mancheño.jpg": {
+   "rev": 1,
+   "zona": "Barriadas",
+   "n": "Biblioteca Miguel Mancheño"
+  },
+  "Callejón de las Monjas, Arcos de la Frontera.jpg": {
+   "rev": 1,
+   "n": "Callejón de las Monjas"
+  },
+  "Puenta SanMiguel-OBRAS-IMG 20260131 133046.jpg": {
+   "n": "El puente de San Miguel, el río y la peña",
+   "x": 1139.9,
+   "z": 1504.3,
+   "rev": 1,
+   "cam": {
+    "r": -0.0138,
+    "x": 1139.9,
+    "y": 34.35,
+    "z": 1504.32,
+    "g": -2.5498,
+    "p": -0.0427,
+    "k": 1.9413
+   },
+   "zona": "Guadalete, molinos y puentes"
+  },
+  "Puenta SanMiguel-OBRAS-IMG 20260131 133555.jpg": {
+   "n": "El puente de cerca: montantes, aspas y estribo",
+   "rev": 1
+  },
+  "Puenta SanMiguel-OBRAS-IMG 20260131 133621.jpg": {
+   "n": "El río crecido y el cañaveral",
+   "rev": 1
+  },
+  "Puenta SanMiguel-OBRAS-IMG 20260131 134120.jpg": {
+   "n": "La rampa de cantería y las cañas",
+   "rev": 1
+  },
+  "Puente San Miguel Arcos1.jpg": {
+   "n": "Cruzando el puente: pórtico y piezas caladas",
+   "rev": 1
+  }
+ }
+}

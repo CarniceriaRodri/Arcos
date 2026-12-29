@@ -22,7 +22,7 @@ function ruido(THREE){const N=256,d=new Uint8Array(N*N*4);let s=11;const z=()=>(
  const t=new THREE.DataTexture(d,N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t}
 export function lago(THREE,{escena,luz,cielo,base,ancho,fondo,minimo,alLeer,alCargar}){
  let D=null,campo=null,estado=0,X0,Z0,W,H,NIV=0,grupo=null;const K=88937,XB=()=>ancho()/2,ZB=()=>fondo()/2;
- const u={uCampo:{value:null},uRect:{value:new THREE.Vector4()},uRuido:{value:null},uT:{value:0},uNivel:{value:0},uSol:{value:new THREE.Vector3(0,1,0)},uLuz:{value:new THREE.Vector3(1,1,1)},uSolC:{value:new THREE.Vector3(1,1,1)},uCal:{value:1},uLluvia:{value:0},uViento:{value:1},uOndas:{value:Array.from({length:8},()=>new THREE.Vector4(0,0,-99,0))},uNoche:{value:0}};
+ const u={uCampo:{value:null},uRect:{value:new THREE.Vector4()},uRuido:{value:null},uT:{value:0},uNivel:{value:0},uSol:{value:new THREE.Vector3(0,1,0)},uLuz:{value:new THREE.Vector3(1,1,1)},uSolC:{value:new THREE.Vector3(1,1,1)},uCal:{value:1},uLluvia:{value:0},uViento:{value:1},uOndas:{value:Array.from({length:8},()=>new THREE.Vector4(0,0,-99,0))},uNoche:{value:0},uTurbio:{value:0}};
  /* distancia con signo a la orilla y a la arena (m), en una rejilla de 2 m */
  function hacerCampo(){const C={p:2,x0:X0,z0:Z0},agua=D.agua.map(P=>recorta(P,[-XB(),Z0,X0+W,ZB()])).filter(P=>P.length>2),aren=D.arena.map(a=>a.p).filter(P=>P.length>2);
   C.x0=Math.max(-XB(),Math.min(X0,...agua.flatMap(P=>P.map(p=>p[0]))))-20;C.z1=Math.max(Z0+H,...agua.flatMap(P=>P.map(p=>p[1])))+20;C.w=X0+W-C.x0;C.h=C.z1-Z0;C.nx=Math.ceil(C.w/C.p)+1;C.nz=Math.ceil(C.h/C.p)+1;while(C.nx*C.nz>2.2e6){C.p*=1.25;C.nx=Math.ceil(C.w/C.p)+1;C.nz=Math.ceil(C.h/C.p)+1}
@@ -57,7 +57,7 @@ export function lago(THREE,{escena,luz,cielo,base,ancho,fondo,minimo,alLeer,alCa
  void main(){vec4 w=modelMatrix*vec4(position,1.);w.y+=.016*sin(uT*.55+w.x*.19+w.z*.07)+.01*sin(uT*.83-w.z*.23);vW=w.xyz;vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;
  #include <fog_vertex>
  }`,
-  fragmentShader:`uniform sampler2D uCampo,uRuido;uniform vec4 uRect,uOndas[8];uniform float uT,uCal,uLluvia,uViento,uNoche,brilloC;uniform vec3 uLuz,uSolC,uSol,zenit,medio,horizonte,halo,haciaSol;varying vec3 vW;
+  fragmentShader:`uniform sampler2D uCampo,uRuido;uniform vec4 uRect,uOndas[8];uniform float uT,uCal,uLluvia,uViento,uNoche,brilloC,uTurbio;uniform vec3 uLuz,uSolC,uSol,zenit,medio,horizonte,halo,haciaSol;varying vec3 vW;
  #include <common>
  #include <fog_pars_fragment>
  ${GLSL_ENTORNO}${GLSL_AGUA}
@@ -73,8 +73,8 @@ export function lago(THREE,{escena,luz,cielo,base,ancho,fondo,minimo,alLeer,alCa
  vec3 N=normalize(vec3(-n.x,1.,-n.y)),R=reflect(-V,N);R.y=abs(R.y)+.004;R=normalize(R);float F=.02+.98*pow(1.-max(dot(N,V),0.),5.);F=min(F,.86);
  vec3 ref=bovedaDe(R);if(uCal>.5&&uHay>0.&&lejos<190.)ref=mix(ref,entorno(vW,R,1.2+lejos*.012)*mix(1.,.9,uNoche),smoothstep(190.,95.,lejos));
  /* verde de embalse: claro donde se ve el fondo y oscuro donde cubre */
- vec3 cuerpo=mix(vec3(.034,.078,.050),vec3(.125,.165,.08),exp(-p*.55))*uLuz;
- ref*=vec3(.80,.86,.80);float a=1.-exp(-p*1.05);vec3 col=mix(cuerpo*a,ref,F);a=mix(a,1.,F);
+ vec3 cuerpo=mix(vec3(.034,.078,.050),vec3(.125,.165,.08),exp(-p*.55))*uLuz;/* el Guadalete baja turbio, entre verde y pardo */if(uTurbio>.5){cuerpo=vec3(.124,.122,.074)*(.92+.16*texture2D(uRuido,q*.006-v*.3).r)*uLuz;F*=.6;}
+ ref*=uTurbio>.5?vec3(.86,.86,.70):vec3(.80,.86,.80);float a=1.-exp(-p*1.05);vec3 col=mix(cuerpo*a,ref,F);a=mix(a,1.,F);
  float br=max(dot(R,uSol),0.);col+=uSolC*(pow(br,420.)*7.+pow(br,70.)*.22)*(1.-uLluvia);
  /* encaje fino de espuma donde el agua se retira */
  float es=smoothstep(.42,.05,d)*smoothstep(-.1,.03,d)*smoothstep(.42,.66,texture2D(uRuido,q*.33+vec2(ola*.05)).b+.12)*smoothstep(80.,15.,lejos);col=mix(col,vec3(.62)*uLuz,es*.5);a=max(a,es*.5);
@@ -108,10 +108,12 @@ export function lago(THREE,{escena,luz,cielo,base,ancho,fondo,minimo,alLeer,alCa
  let espera=null,mira=0,turno=0,sueltas=0;const laminas=[],c1=new THREE.Color();
  let alturaFin=altura;const api={cargar,dentro,altura:(x,z)=>alturaFin(x,z),terreno:altura,/* explanadas de los edificios hechos a mano */pon(f){alturaFin=f},orilla,arena,laminas,get listo(){return estado===2},get datos(){return D},get nivel(){return NIV},get grupo(){return grupo},uniformes:u,
   /* metros de agua sobre el fondo en un punto (0 en tierra); también vale para la parte del lago que cae dentro del mapa del pueblo */
-  agua(x,z){if(estado!==2)return 0;const C=campo;if(x<C.x0||z<C.z0||x>C.x0+C.w||z>C.z1)return 0;const d=orilla(x,z);return d>0?hondura(d):0},
+  agua(x,z){if(api.rio){const h=api.rio.agua(x,z);if(h>0)return h}if(estado!==2)return 0;const C=campo;if(x<C.x0||z<C.z0||x>C.x0+C.w||z>C.z1)return 0;const d=orilla(x,z);return d>0?hondura(d):0},
   /* río y charcas del mapa del pueblo: la misma agua, tendida sobre su cauce y sin orilla transparente */
   cauces(polis,suelo){const P=[],C=7;for(const p of polis){const X=p.map(a=>a[0]),Z=p.map(a=>a[1]);for(let x=Math.floor(Math.min(...X)/C)*C;x<Math.max(...X);x+=C)for(let z=Math.floor(Math.min(...Z)/C)*C;z<Math.max(...Z);z+=C){const q=recorta(p,[x,z,x+C,z+C]);if(q.length<3)continue;let ar=0;q.forEach((a,i)=>{const b=q[(i+1)%q.length];ar+=a[0]*b[1]-b[0]*a[1]});if(Math.abs(ar)<.05)continue;const y=(a,b)=>{let m=1e9;for(const[i,j]of[[0,0],[7,0],[-7,0],[0,7],[0,-7]])m=Math.min(m,suelo(a+i,b+j));return m+.14};for(let k=1;k<q.length-1;k++)for(const t of[q[0],q[k],q[k+1]])P.push(t[0],y(t[0],t[1]),t[1])}}
    if(!P.length)return;u.uRuido.value=u.uRuido.value||ruido(THREE);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.computeBoundingSphere();const m=new THREE.Mesh(g,aguaMat({uCampo:{value:null},uRect:{value:new THREE.Vector4(0,0,1e-6,1e-6)}}));m.material.side=THREE.DoubleSide;m.renderOrder=2;m.userData.lago=1;escena.add(m);laminas.push(m);sueltas++;return m},
+  /* el río del pueblo: su nivel y su fondo, donde los haya */rio:null,nivelEn(x,z){return api.rio&&api.rio.agua(x,z)>0?api.rio.nivel(x,z):NIV},suelo(x,z){return api.rio&&api.rio.agua(x,z)>0||estado!==2?(api.rio?api.rio.fondo(x,z):base(x,z)):alturaFin(x,z)},
+  tiende(geos){u.uRuido.value=u.uRuido.value||ruido(THREE);const mt=aguaMat({uTurbio:{value:1},uCampo:{value:null},uRect:{value:new THREE.Vector4(0,0,1e-6,1e-6)}});mt.side=THREE.DoubleSide;for(const g of geos){const m=new THREE.Mesh(g,mt);m.renderOrder=2;m.userData.agua=true;m.userData.rio=1;escena.add(m);laminas.push(m)}sueltas+=geos.length},
   onda(x,z,f=.5){const o=u.uOndas.value[turno++%8];o.set(x,z,u.uT.value,f)},
   /* ¿queda cerca del sector? se mira dos veces por segundo */
   cuadro(dt,x,z,nivel){mira-=dt;if(estado===0&&mira<=0){mira=.5;const dx=Math.max(1734-x,0,x-3958),dz=Math.max(-2331-z,0,z+111);if(Math.hypot(dx,dz)<750)cargar()}if(estado!==2&&!sueltas)return;
