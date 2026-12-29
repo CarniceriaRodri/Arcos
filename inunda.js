@@ -70,7 +70,7 @@ a*=smoothstep(${(L/2).toFixed(1)},${(L/2-14).toFixed(1)},max(abs(q.x-uCentro.x),
   /* el tiempo cuenta también dentro de casa: lluvia de 0 a 1 */
   pasa(dt,llueve){if(llueve>0)min.v+=dt/60*(llueve<.3?.6:1);else if(min.v>0)min.v=Math.max(0,min.v>12?12:min.v-dt/60*(min.v<5?4:1.7));base=crecida(min.v);
    if(base>0&&llueve>0){if(!dicho){dicho=1;decir('🌊 Lleva rato lloviendo: las calles empiezan a inundarse')}else if(dicho===1&&base>.15){dicho=2;decir('🌊 El agua sube: lo peor está en la parte baja del pueblo')}}else if(!base)dicho=0},
-  /* velocidad andando dentro del agua; nada si apenas moja */freno(x,z,marcha){const d=hondo(x,z);if(d<.07)return null;const k=1-.5*ss(.07,.45,d);return[0,2.7,4.2,6.2][Math.abs(marcha)]*k},
+  /* velocidad andando dentro del agua; nada si apenas moja */freno(x,z,marcha){const d=hondo(x,z);if(d<.07)return null;const k=1-.5*ss(.07,.45,d);return[0,1.35,2.1,4.5,11][Math.abs(marcha)]*k},
   /* sonido del agua que corre, de 0 a 1 */rumor(x,z){return base?ss(.004,.12,hondo(x,z)+base*.25)*.75:0},
   cuadro(dt,yo,llueve){if(base<=0||!yo){if(malla&&malla.visible){malla.visible=false;cx=1e9;fila=-1;if(cosas)for(const o of cosas){o.viva=0;o.m.visible=false}}return}
    if(!malla)prepara();if(!cosas)alza();t+=dt;rehace(yo.x,yo.z,cx===1e9);u.uT.value=t;u.uBase.value=base;u.uGota.value+=(Math.min(1,llueve*1.4)-u.uGota.value)*Math.min(1,dt);

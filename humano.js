@@ -68,7 +68,7 @@ export async function humano(THREE,id){const mio=typeof id==='object',[C,M0]=awa
    if(gesto&&A[gesto])quiere[gesto]=1;else if(enAire)quiere.corre=1;else if(v<.15)quiere[f.charla?'habla':'quieto']=1;else{const c=Math.max(0,Math.min(1,(v-2.35)/1.05));quiere.anda=1-c;quiere.corre=c}
    for(const k in A){peso[k]+=((quiere[k]||0)-peso[k])*Math.min(1,dt*(enAire?14:gesto||k[4]==='_'?4.5:7));A[k].setEffectiveWeight(peso[k]<.01?0:peso[k])}
    /* el paso va al ritmo de lo que se avanza; andar y correr llevan el mismo pie a la vez */
-   const ka=Math.max(.6,Math.min(1.7,v/M.anda.vel)),kc=enAire?.25:Math.max(.75,Math.min(mio?2.3:1.9,v/M.corre.vel));if(gesto&&A[gesto])A[gesto].setEffectiveTimeScale(/crol|espalda|braza|mariposa/.test(gesto)?f.ritmo:1);A.anda.setEffectiveTimeScale(ka);A.corre.setEffectiveTimeScale(kc);
+   const ka=Math.max(.6,Math.min(1.7,v/M.anda.vel)),kc=enAire?.25:Math.max(.75,Math.min(mio?3:1.9,v/M.corre.vel));if(gesto&&A[gesto])A[gesto].setEffectiveTimeScale(/crol|espalda|braza|mariposa/.test(gesto)?f.ritmo:1);A.anda.setEffectiveTimeScale(ka);A.corre.setEffectiveTimeScale(kc);
    if(peso.anda>.02&&peso.corre>.02&&!enAire){const mas=peso.corre>peso.anda;if(mas)A.anda.time=A.corre.time/M.corre.dur*M.anda.dur;else A.corre.time=A.anda.time/M.anda.dur*M.corre.dur}
    for(const l of['R','L']){if(manos[l])wm[l]<.02?ult[l].copy(manos[l]):ult[l].lerp(manos[l],Math.min(1,dt*16));wm[l]+=((manos[l]?1:0)-wm[l])*Math.min(1,dt*7)}cabe+=(f.cabeceo-cabe)*Math.min(1,dt*5);cierra(Math.min(1,dt*9));
    if(guarda){H.forEach((b,i)=>b.quaternion.copy(guarda.q[i]));H[0].position.copy(guarda.p);guarda=null}
