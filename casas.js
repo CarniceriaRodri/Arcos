@@ -154,16 +154,6 @@ export function casasCabildo(buildings,heightAt,omitir,vias,tiendas=[],plaza_=tr
   for(const k of tocadas){const v=out[k].length/3;if(v!==(visto_[k]||0)){(rangos[k]||(rangos[k]=[])).push([v,b]);visto_[k]=v}}
   hechos.add(b.id);
  }
- /* naranjos en los bordes de la plaza */
- sector='plaza';
- if(plaza_)for(const [a,d] of [[[281,564],[299,534]],[[333,554],[311,579]]])for(let k=0;k<=5;k++){
-  const x=a[0]+(d[0]-a[0])*k/5,z=a[1]+(d[1]-a[1])*k/5,y=heightAt(x,z),w={a:[x,z],ux:1,uz:0,nx:0,nz:1};
-  caja(w,0,y,.3,1.8,.3,0,'#6b4c33');
-  const anillo=(rad,h)=>Array.from({length:8},(_,i)=>[x+Math.cos(i*Math.PI/4)*rad,y+h,z+Math.sin(i*Math.PI/4)*rad]);
-  const N=[anillo(.7,1.5),anillo(1.45,2.5),anillo(.8,3.5)];
-  for(let j=0;j<2;j++)for(let i=0;i<8;i++)quad(j?'#34492c':'#2a3d24',N[j][i],N[j][(i+1)%8],N[j+1][(i+1)%8],N[j+1][i]);
-  for(let i=0;i<8;i++){tri('#3d5232',N[2][i],N[2][(i+1)%8],[x,y+3.9,z]);if(i%2)caja({a:[N[1][i][0],N[1][i][2]],ux:1,uz:0,nx:0,nz:1},0,y+2.4,.22,.22,.22,0,'#e8871e')}
- }
  for(const l of locales){l.cx=l.a[0]+l.ux*l.x;l.cz=l.a[1]+l.uz*l.x}
  return {capas:out,hechos,rangos,cerca,locales};
 }

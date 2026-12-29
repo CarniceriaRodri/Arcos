@@ -136,6 +136,8 @@ const todos=[...moviles];todos.forEach((m,i)=>{m.t=tipoDe(i);m.turno=azar(i,99);
  /* claxon del protagonista: los de delante dejan de ceder y se ponen en marcha; alguno contesta */
  actualizar.delante=(x,z,ux,uz,l=15)=>todos.filter(m=>{if(!m.pos||m.quitado||m.pos.y===-500)return false;const dx=m.pos.x-x,dz=m.pos.z-z,f=dx*ux+dz*uz;return f>1&&f<l&&Math.abs(dx*uz-dz*ux)<2.6});
  actualizar.apurar=(x,z,ux,uz)=>{for(const m of actualizar.delante(x,z,ux,uz,18)){if(m.vel<1){m.ceda=4;if(m.r.fija)m.paso=3}if(Math.random()<.3)m.replica=.7+Math.random()}};
+ /* coches fijos de una plaza */
+ actualizar.aparca=L=>{for(const n of L){lista.push(n);const k=Math.floor(n.x/20)+','+Math.floor(n.z/20);(malla.get(k)||malla.set(k,[]).get(k)).push(n)}hecho=null};
  /* un coche aparcado al azar entre dos distancias */
  actualizar.aparcado=(x,z,a,b)=>{const l=lista.filter(c=>{const d=Math.hypot(c.x-x,c.z-z);return!c.quitado&&d>a&&d<b});return l[Math.floor(Math.random()*l.length)]};
  actualizar.ruido=(x,z)=>{let d=30,v=0;for(const m of todos)if(m.pos&&!m.quitado){const e=Math.hypot(m.pos.x-x,m.pos.z-z);if(e<d){d=e;v=m.vel}}return{d,v}};

@@ -277,37 +277,6 @@
   },
   {
     "id": "ES.SDGC.BU.9508701TF4790N_part1",
-    "cara": 102,
-    "zocalo": {
-      "alto": 0.65,
-      "color": "#8e806d"
-    },
-    "cornisa": "#b7a487",
-    "huecos": [
-      {
-        "tipo": "ventana",
-        "x": 0.25,
-        "ancho": 1.35,
-        "alto": 1.9,
-        "y": 1.9,
-        "marco": "#e4d7bf",
-        "color": "#29333a",
-        "reja": true
-      },
-      {
-        "tipo": "ventana",
-        "x": 0.75,
-        "ancho": 1.35,
-        "alto": 1.9,
-        "y": 4,
-        "marco": "#e4d7bf",
-        "color": "#29333a",
-        "reja": true
-      }
-    ]
-  },
-  {
-    "id": "ES.SDGC.BU.9508701TF4790N_part1",
     "cara": 104,
     "zocalo": {
       "alto": 0.65,
