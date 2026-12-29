@@ -531,7 +531,7 @@ function conducir(dt){vigila(dt);let g=giro;
  const yo=muñeco.yo,sentido=marcha<0?-1:1;
  /* sin tocar nada, acompaña las curvas de la calle */
  if(!guiando&&nivel){const c=nivel.cerca(yo.x,yo.z);if(c.d<4){const rumbo=walkYaw+(sentido<0?Math.PI:0),k=c.ux*Math.sin(rumbo)+c.uz*Math.cos(rumbo)<0?-1:1,d=Math.atan2(Math.sin(Math.atan2(c.ux*k,c.uz*k)-rumbo),Math.cos(Math.atan2(c.ux*k,c.uz*k)-rumbo));if(Math.abs(d)<.5&&Math.abs(d)>.04)walkYaw+=d*Math.min(1,dt*(.9+.35*marcha))}}
- const aire=muñeco.enAire,lento=(laguna.listo?playita.freno(yo.x,yo.z,marcha):null)??crece.freno(yo.x,yo.z,marcha),v=pod.prisa>1&&sentido>0&&!aire?3.1*pod.prisa*(.4+.2*marcha):lento!==null?lento:muñeco.saltoGrande&&sentido>0?muñeco.LARGO/muñeco.DUR:marcha===4?11:marcha===3?4.5:marcha===2?2.1:marcha===1?1.35:.9,paso=v*dt,rumbo=walkYaw+(sentido<0?Math.PI:0);
+ const aire=muñeco.enAire,lento=(laguna.listo?playita.freno(yo.x,yo.z,marcha):null)??crece.freno(yo.x,yo.z,marcha),v=pod.prisa>1&&sentido>0&&!aire?3.1*pod.prisa*(.4+.2*marcha):lento!==null?lento:muñeco.saltoGrande&&sentido>0?muñeco.LARGO/muñeco.DUR:marcha===4?10:marcha===3?6:marcha===2?2.7:marcha===1?1.8:.9,paso=v*dt,rumbo=walkYaw+(sentido<0?Math.PI:0);
  /* si hay una pared o un coche delante, se aparta a un lado él solo */
  /* se queda un momento en el lado elegido: si no, iba a tirones de un lado a otro */ladoT-=dt;for(const e of[0,.45,-.45,.9,-.9,1.35,-1.35]){const giroExtra=e*ladoFijo;if(!e&&ladoT>0&&ladoN)continue;const a=rumbo+giroExtra,vx=Math.sin(a),vz=Math.cos(a),x=yo.x+vx*paso,z=yo.z+vz*paso;
   if(!aire&&moverCoches&&moverCoches.choca(yo.x,yo.z,vx,vz))continue;
@@ -659,7 +659,7 @@ const deBar=L=>{if(L.bar===undefined)L.bar=esHosteleria(L.t);if(!L.bar)return nu
 /* solo en pruebas: el farolillo que apunta lo que hay que cambiar */
 const calleDe=(x,z)=>{const n=nodes?nearest(x,z):{i:-1};return n.i>=0&&nodes[n.i].name||''};
 const farol=window.VERSION&&(window.VERSION.pruebas||window.VERSION.n==='local')?ayudante(THREE,{escena:scene,camara:camera,yo:()=>muñeco.yo,rumbo:()=>walkYaw,di:e=>rela.dice(rela.mio,e,{mudo:false}),ayuda:t=>ayuda(t),donde:p=>{const q=casa.dentro?{x:casa.C.puerta[0],z:casa.C.puerta[1]}:p||(walking?muñeco.yo:controls.target);return{x:Math.round(q.x*10)/10,z:Math.round(q.z*10)/10,sitio:(casa.dentro?'Dentro de '+(casa.C.local?casa.C.local.nombre:'una casa')+', ':'')+(calleDe(q.x,q.z)||'fuera de las calles'),id:p&&p.persona||'',hora:luz.hora,estacion:estacion.actual}}}):null;
-const memo=conciencia({rela,gente:()=>gente,yo:()=>muñeco.yo,velocidad:()=>monte&&monte.activo?Math.abs(monte.velocidad):marcha===4?11:marcha===3?4.5:marcha===2?2.1:marcha?1.35:path.length?andares.paso:0,audio,ayuda:t=>ayuda(t)});rela.memoria=memo;
+const memo=conciencia({rela,gente:()=>gente,yo:()=>muñeco.yo,velocidad:()=>monte&&monte.activo?Math.abs(monte.velocidad):marcha===4?10:marcha===3?6:marcha===2?2.7:marcha?1.8:path.length?andares.paso:0,audio,ayuda:t=>ayuda(t)});rela.memoria=memo;
 const verme=rodea({lienzo:renderer.domElement,muñeco,ayuda:t=>{document.querySelector('#help').textContent=t},puede:()=>walking&&!casa.dentro&&!rela.activa&&!(monte&&monte.activo)&&!(trapo&&trapo.activa)&&!path.length&&!marcha,para:()=>{marcha=0;giro=0;path=[];arrows.clear();mira=0;walkPitch=0}});
 const fueraMapa=(x,z)=>(Math.abs(x)>TW/2-12||Math.abs(z)>TD/2-12)&&!(laguna.listo&&laguna.dentro(x,z));
 audio.oye(camera);
