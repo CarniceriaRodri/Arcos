@@ -76,7 +76,7 @@ jobs:
         run: python scripts/lugares.py
       - name: Calles en su hueco entre las casas
         continue-on-error: true
-        run: node scripts/calles.mjs data/map.json
+        run: if [ -f scripts/calles.mjs ]; then node scripts/calles.mjs data/map.json; fi
       - name: Crear catálogo fotográfico
         run: python scripts/photos.py
       - name: Preparar sitio
