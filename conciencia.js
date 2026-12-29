@@ -1,7 +1,7 @@
 /* Memoria de personas y animales: recuerdan cómo se les ha tratado y se portan en consecuencia.
    Lo malo (pitidos, empujones, atropellos, deslumbrar) deja un agravio que se cura con el tiempo, con buen trato o pidiendo perdón. Lo bueno hace que se acerquen a saludar.
    Quien lo ve también se acuerda. Todo se guarda en el móvil, por cada personaje con el que se juega. */
-const MALO={pita:[9,-3,'le tocaste el claxon'],empujon:[13,-4,'le diste un empujón'],atropello:[46,-16,'le atropellaste'],luces:[6,-2,'le deslumbraste con las largas'],visto:[9,-3,'vio cómo tratabas mal a alguien']},BUENO={saludo:[-3,1,'le saludaste'],aplauso:[-3,1.5,'le aplaudiste'],charla:[-6,0,'charlasteis'],perdon:[-60,2,'le pediste perdón'],caricia:[-12,5,'le acariciaste'],comida:[-28,7,'le diste de comer'],agua:[-18,5,'le diste agua'],juego:[-9,6,'jugasteis']};
+const MALO={pita:[9,-3,'le tocaste el claxon'],empujon:[13,-4,'le diste un empujón'],atropello:[46,-16,'le atropellaste'],luces:[6,-2,'le deslumbraste con las largas'],visto:[9,-3,'vio cómo tratabas mal a alguien']},BUENO={ayuda:[-30,9],saludo:[-3,1,'le saludaste'],aplauso:[-3,1.5,'le aplaudiste'],charla:[-6,0,'charlasteis'],perdon:[-60,2,'le pediste perdón'],caricia:[-12,5,'le acariciaste'],comida:[-28,7,'le diste de comer'],agua:[-18,5,'le diste agua'],juego:[-9,6,'jugasteis']};
 const CL='arcos-animales',lim=(v,a=0,b=100)=>Math.max(a,Math.min(b,v)),HORA=36e5;
 export function conciencia({rela,gente,yo,velocidad,audio,ayuda}){let A={};try{A=JSON.parse(localStorage.getItem(CL)||'{}')||{}}catch(e){}const guardaA=()=>{try{localStorage.setItem(CL,JSON.stringify(A))}catch(e){}};
  const V=rela.VECINOS,al=l=>l[Math.random()*l.length|0];

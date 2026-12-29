@@ -64,7 +64,7 @@ export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,call
    /* un sonido al abrir y otro al cerrar, a tiempo con la hoja */if(alPuerta){const cerrando=a.tipo==='subir'?f>=.955:f<=.4;if(!a.sonoA&&!andando&&abre>.03&&abre<.98&&!a.sonoC){a.sonoA=true;alPuerta('abre')}if(a.sonoA&&!a.sonoC&&cerrando){a.sonoC=true;alPuerta('cierra')}}}
   if(T>=1){anim=null;if(a.puerta){sinPuerta(v.g,a.puerta);if(alPuerta&&!a.sonoC)alPuerta('cierra')}if(alPuerta&&a.tipo==='subir')alPuerta('arranca',v.clase);u.cuerpo.position.y=0;u.cuerpo.rotation.x=0;u.piernas.forEach(e=>e.rotation.z=0);p.visible=false;
    if(a.tipo==='subir'){if(v.con){v.con.visible=true;v.sin.visible=false}vistas()}else soltar(v)}};
- const ojoL=new THREE.Vector3();let frenando=false,giraA=0;const api={get animando(){return !!anim},get velocidad(){return m?vel:0},get activo(){return !!m},get grupo(){return m&&m.g},get dentro(){return !!m&&dentro},/* luces: 0 cortas, 1 largas, 2 apagadas */luces:0,rafaga:0,faro:suelo=>m?{freno:frenando,giro:giraA,bici:m.clase==='bici',largas:api.luces===1||performance.now()<api.rafaga,apagadas:api.luces===2&&performance.now()>api.rafaga,x:m.x,y:suelo(m.x,m.z)+.42,z:m.z,ux:Math.sin(m.yaw),uz:Math.cos(m.yaw),largo:m.clase==='coche'?MEDIDAS[m.tipo].L/2:.62,moto:m.clase!=='coche',alto:m.clase!=='coche'?.88:MEDIDAS[m.tipo].capo-.37,ancho:m.clase!=='coche'?0:MEDIDAS[m.tipo].A*.36}:null,get clase(){return m&&m.clase},
+ const ojoL=new THREE.Vector3();let frenando=false,giraA=0;const api={get animando(){return !!anim},get vehiculo(){return m},get velocidad(){return m?vel:0},get activo(){return !!m},get grupo(){return m&&m.g},get dentro(){return !!m&&dentro},/* luces: 0 cortas, 1 largas, 2 apagadas */luces:0,rafaga:0,faro:suelo=>m?{freno:frenando,giro:giraA,bici:m.clase==='bici',largas:api.luces===1||performance.now()<api.rafaga,apagadas:api.luces===2&&performance.now()>api.rafaga,x:m.x,y:suelo(m.x,m.z)+.42,z:m.z,ux:Math.sin(m.yaw),uz:Math.cos(m.yaw),largo:m.clase==='coche'?MEDIDAS[m.tipo].L/2:.62,moto:m.clase!=='coche',alto:m.clase!=='coche'?.88:MEDIDAS[m.tipo].capo-.37,ancho:m.clase!=='coche'?0:MEDIDAS[m.tipo].A*.36}:null,get clase(){return m&&m.clase},
   /* tocar algo del interior */toca(rayo){return m&&dentro&&m.cabina?m.cabina.toca(rayo):null},
   /* vehículos que se han dejado aparcados */
   ocupa(x,z,r){return aparcados.some(v=>Math.hypot(v.x-x,v.z-z)<CLASES[v.clase].radio+r)},
@@ -75,7 +75,7 @@ export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,call
    if(ya||!actor)return soltar(m);dentro=false;vistas();empezar('bajar',m)},
   /* marcha: -1 atrás, 0 freno, 1 adelante, 2 rápido; giro: -1..1. Devuelve el rumbo nuevo. */
   mover(dt,marcha,giro,yaw){if(anim){animarSubida(dt);if(m)colocar(m,m.x,m.z,m.yaw);return m?m.yaw:yaw}
-   const C=CLASES[m.clase],meta=marcha>0?C.max[Math.min(2,marcha)-1]*(marcha>2?1.3:1):marcha<0?C.atras:0,frena=Math.abs(meta)<Math.abs(vel)||meta*vel<0;
+   const C=CLASES[m.clase],tocado=m.dano||0,meta=(marcha>0?C.max[Math.min(2,marcha)-1]*(marcha>2?1.3:1):marcha<0?C.atras:0)*(tocado>=1?0:1-.45*tocado),frena=Math.abs(meta)<Math.abs(vel)||meta*vel<0;
    frenando=frena&&Math.abs(vel)>.3||marcha===0&&Math.abs(vel)<.3;giraA=Math.abs(giro)>.3&&Math.abs(vel)>.5?-Math.sign(giro):0;
    vel+=Math.max(-(frena?11:4.5)*dt,Math.min((frena?11:4.5)*dt,meta-vel));
    yaw-=giro*1.9*dt*Math.max(-1,Math.min(1,vel/3));
@@ -91,9 +91,10 @@ export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,call
       const largo=m.clase==='coche'?2.2:1,medio=m.clase==='coche'?.75:.3;
       if(calle&&calle.choca(yo.x,yo.z,vx*s,vz*s,largo,medio))continue;
       const px=yo.x+vx*s*largo,pz=yo.z+vz*s*largo;/* si va con algo de velocidad y da a alguien, lo tira */
-      if(coches&&coches.ocupa(px,pz,medio)){if(!g&&Math.abs(vel)>1.5){const q=coches.empujar(px,pz,vx*s,vz*s,Math.abs(vel),.36);if(q&&alGolpe){alGolpe(Math.abs(vel),q);vel*=.4;ido=true;break}}continue}
+      /* delante de un niño siempre se frena a tiempo */if(coches&&coches.nino&&coches.nino(px,pz,medio+.5)&&Math.abs(vel)>.2){vel=0;ido=true;aviso&&aviso('🧒 Has frenado a tiempo: hay un niño delante');break}
+      if(coches&&coches.ocupa(px,pz,medio)){if(!g&&Math.abs(vel)>1.5){const q=coches.empujar(px,pz,vx*s,vz*s,Math.abs(vel),.36);if(q&&alGolpe){alGolpe(Math.abs(vel),q,{m,s,px,pz});vel*=.4;ido=true;break}}continue}
       if(api.ocupa(px,pz,medio))continue;if(m.clase==='coche'){const n=su&&sentidoEnTrazado(x,z)?0:metidos(x,z,a);if(n&&n>=metidos(yo.x,yo.z,yaw))continue}if(libre&&!(su&&sentidoEnTrazado(x,z))&&!libre(yo.x,yo.z,x,z))continue;yo.x=x;yo.z=z;if(g)yaw+=g*Math.min(1,dt*4);ido=true;break}
-    if(!ido){/* choque: rebota según la velocidad */if(Math.abs(vel)>1.5&&alGolpe)alGolpe(Math.abs(vel));vel*=-.25}}
+    if(!ido){/* choque: rebota según la velocidad */const v0=vel;vel*=-.25;if(Math.abs(v0)>1.5&&alGolpe){const s=Math.sign(v0);alGolpe(Math.abs(v0),null,{m,s,px:yo.x+Math.sin(yaw)*s*2.3,pz:yo.z+Math.cos(yaw)*s*2.3});if(!m)return yaw}}}
    /* el coche entero queda fuera de las paredes: morro y cola por separado */if(limites&&vel){if(m.clase==='coche'){const q=limites.coche(yo.x,yo.z,Math.sin(yaw),Math.cos(yaw),.9,1.3);if(q){yo.x=q.x;yo.z=q.z;const d=Math.atan2(q.ux,q.uz)-yaw;yaw+=Math.atan2(Math.sin(d),Math.cos(d))}}else{const p=limites.aparta(yo.x,yo.z,.4);yo.x=p[0];yo.z=p[1]}}
    colocar(m,yo.x,yo.z,yaw);if(m.cabina&&dentro){m.gv=(m.gv||0)+(giro*1.6-(m.gv||0))*Math.min(1,dt*7);m.cabina.cuadro(dt,{vel,giro:m.gv,intermitente:giraA,luces:api.luces,noche:noche&&noche()})}
    if(m.rod){m.vuelta=((m.vuelta||0)+vel*dt/m.rod.radio)%6.28318;m.dir=(m.dir||0)+(-giro*.5*(m.rod.signo||1)-(m.dir||0))*Math.min(1,dt*8);for(const r of m.rod.ruedas){r.o.rotation.x=m.vuelta*r.s;if(r.del)r.eje.rotation.y=m.dir}
