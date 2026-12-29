@@ -139,7 +139,7 @@ const todos=[...moviles];todos.forEach((m,i)=>{m.t=tipoDe(i);m.vel=0;m.parado=0;
  /* coche (aparcado o en marcha) junto al punto, para subirse a él */
  actualizar.cercano=(x,z,r)=>{let d=r,q=null;for(const c of lista){if(c.quitado)continue;const e=Math.hypot(c.x-x,c.z-z);if(e<d){d=e;q={c,pos:c,t:c.t}}}
   for(const m of todos){if(!m.pos||m.quitado||m.pos.y===-500||LARGOS(m.t))continue;const e=Math.hypot(m.pos.x-x,m.pos.z-z);if(e<d){d=e;q={m,pos:m.pos,t:m.t}}}
-  return q&&{d,tipo:TIPOS[q.t],color:q.pos.c,x:q.pos.x,z:q.pos.z,yaw:Math.atan2(q.pos.ux,q.pos.uz),tomar(){if(q.m)q.m.quitado=true;else{q.c.quitado=true;hecho=null}}}};
+  return q&&{d,tipo:TIPOS[q.t],color:q.pos.c,x:q.pos.x,z:q.pos.z,yaw:Math.atan2(q.pos.ux,q.pos.uz),tomar(){if(q.m)q.m.quitado=true;else{q.c.quitado=true;hecho=null}},/* vuelve a quedar aparcado donde se deje */devuelve(x,z,yaw){const n=q.c||{t:q.t,c:q.pos.c};n.x=x;n.z=z;n.ux=Math.sin(yaw);n.uz=Math.cos(yaw);n.y=undefined;n.quitado=false;if(!q.c)lista.push(n);const k=Math.floor(x/20)+','+Math.floor(z/20);(malla.get(k)||malla.set(k,[]).get(k)).push(n);hecho=null}}};
  /* faros encendidos de los coches cercanos en marcha */
  actualizar.faros=()=>{const l=[];for(const m of todos){if(!m.pos||m.quitado||m.pos.y===-500||m.pos.yaw===undefined||Math.hypot(m.pos.x-foco.x,m.pos.z-foco.z)>75)continue;l.push({id:m,x:m.pos.x,y:heightAt(m.pos.x,m.pos.z)+.42,z:m.pos.z,ux:Math.sin(m.pos.yaw),uz:Math.cos(m.pos.yaw),largo:talla(m.t)[0],alto:(MEDIDAS[TIPOS[m.t]].capo||1.12)-.37,ancho:MEDIDAS[TIPOS[m.t]].A*.36});if(l.length>=30)break}return l};
  actualizar.moviles=[...andando.cerca,andando.lejos].flatMap(l=>l.mallas).concat(ruedasA);

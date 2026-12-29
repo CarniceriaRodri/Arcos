@@ -6,7 +6,7 @@ const DUR=.95,ALTO=2.0,LARGO=7.5,DUR_C=.66,ALTO_C=.55;
 export function paseo(THREE,{escena,camara,heightAt,edificios,boton}){
  const yo=new THREE.Vector3();let tipo='hombre';try{tipo=localStorage.getItem('muneco')||tipo}catch(e){}
  /* «mio» es el personaje hecho en el editor; «bmio», el mismo en bañador */
- const ficha=()=>{try{const m=JSON.parse(localStorage.getItem('arcos-personajes'));return m.lista.find(p=>p.id===m.actual)||null}catch(e){return null}},quien=(t=tipo)=>{if(t!=='mio'&&t!=='bmio')return t;const p=ficha();return!p?'hombre':t==='mio'?p:{...p,ropa:{abajo:{t:'baño'},...(p.ropa&&p.ropa.gafas?{gafas:p.ropa.gafas}:{})}}},base=t=>{const q=quien(t);return typeof q==='object'?(q.base==='f'?'mujer':'hombre'):q};if(tipo==='mio'&&!ficha())tipo='hombre';
+ const ficha=()=>{try{const m=JSON.parse(localStorage.getItem('arcos-personajes'));return m.lista.find(p=>p.id===m.actual)||null}catch(e){return null}},quien=(t=tipo)=>{if(t!=='mio'&&t!=='bmio')return t;const p=ficha();return!p?'hombre':t==='mio'?(api.traje?{...p,ropa:api.traje(p)}:p):{...p,ropa:{abajo:{t:'baño'},...(p.ropa&&p.ropa.gafas?{gafas:p.ropa.gafas}:{})}}},base=t=>{const q=quien(t);return typeof q==='object'?(q.base==='f'?'mujer':'hombre'):q};if(tipo==='mio'&&!ficha())tipo='hombre';
  const muñecos={},activo=()=>muñecos[tipo]||(muñecos[tipo]=(()=>{const p=figura(THREE,persona(THREE,base(tipo)),quien());escena.add(p);return p})());
  let salto=null,grande=false,agachado=0,rumbo=0,dist=4.4,antes={x:0,z:0},dentro=null,celdas=null;
  const elegir=document.createElement('div');elegir.id='elegir';
@@ -22,7 +22,7 @@ export function paseo(THREE,{escena,camara,heightAt,edificios,boton}){
  /* hasta dónde puede alejarse la cámara desde (ox,oz) hacia (tx,tz) sin meterse en un edificio: 0..1 */
  const libreHasta=(ox,oz,tx,tz)=>{const l=Math.hypot(tx-ox,tz-oz);if(!l||ocupado(ox,oz))return 1;let bien=0;
   for(let d=.2;;d+=.2){const k=Math.min(1,d/l),x=ox+(tx-ox)*k,z=oz+(tz-oz)*k;const r=d<.8?.15:.6;if(ocupado(x,z)||ocupado(x+r,z)||ocupado(x-r,z)||ocupado(x,z+r)||ocupado(x,z-r))return bien;bien=k;if(k===1)return 1}};
- const api={yo,LARGO,DUR,
+ const api={yo,LARGO,DUR,traje:null,talla:1,
   agachar(t){agachado=t;antes={x:yo.x,z:yo.z}},
   get tipo(){return tipo},
   elegir(t,prestado){activo().visible=false;tipo=t;if(!prestado)try{localStorage.setItem('muneco',t)}catch(e){}marcar()},renovar(){celdas=null},
@@ -48,10 +48,10 @@ export function paseo(THREE,{escena,camara,heightAt,edificios,boton}){
    const p=activo();p.visible=true;p.position.set(yo.x,yo.y+.42+sube,yo.z);p.rotation.y=rumbo;p.userData.animar(dt,enAgua?0:v,enAgua?null:salto);/* al correr se inclina, salvo con una pared delante: metería el pecho en ella */if(v>8&&![.5,.9].some(k=>ocupado(yo.x+Math.sin(rumbo)*k,yo.z+Math.cos(rumbo)*k)))p.userData.partes.cuerpo.rotation.x=.25;else if(salto===null&&!p.userData.humano)p.userData.partes.cuerpo.rotation.x=0;
    if(agachado>0){agachado-=dt;if(v>.3)agachado=0;else{const u=p.userData.partes,k=Math.min(1,agachado*3);u.piernas.forEach((e,i)=>{e.rotation.x=(i?-1.5:-.5)*k;u.rodillas[i].rotation.x=(i?1.6:2.1)*k});u.brazos[1].rotation.x=-(1+Math.sin(agachado*9)*.18)*k;u.codos[1].rotation.x=-.3*k;u.cuerpo.rotation.x=.38*k;u.cuerpo.position.y=-.42*k}}
    /* en la playa: nadar, remar, tumbarse… la figura va a otra altura */if(api.postura){const y=api.postura(p,dt,v);if(typeof y==='number')yo.y=y}
-   const sx=Math.sin(yaw),sz=Math.cos(yaw),atras=4.4*Math.cos(Math.min(.9,Math.abs(pitch))),libre=atras*libreHasta(yo.x,yo.z,yo.x-sx*atras,yo.z-sz*atras);
+   const sx=Math.sin(yaw),sz=Math.cos(yaw),TT=Math.max(.55,api.talla),atras=4.4*TT*Math.cos(Math.min(.9,Math.abs(pitch))),libre=atras*libreHasta(yo.x,yo.z,yo.x-sx*atras,yo.z-sz*atras);
    if(api.orbita){/* alrededor del personaje: siempre a la misma distancia; con una pared detrás, la cámara sube */const o=api.orbita,ox=Math.sin(o.a),oz=Math.cos(o.a),al=yo.y+.42+(o.d<3?.98+(3-o.d)*.28:.98),h=o.d*Math.cos(o.e),q=h*libreHasta(yo.x,yo.z,yo.x+ox*h,yo.z+oz*h);o.h=o.h===undefined||q<o.h?q:o.h+(q-o.h)*Math.min(1,dt*4);const x=yo.x+ox*o.h,z=yo.z+oz*o.h,y=o.h<h-.05?Math.sqrt(Math.max(0,o.d*o.d-o.h*o.h)):o.d*Math.sin(o.e);camara.position.set(x,Math.max(heightAt(x,z)+.55,al+y),z);camara.lookAt(yo.x,al,yo.z);return yaw}
    dist=libre<dist?libre:dist+(libre-dist)*Math.min(1,dt*3);
-   const cx=yo.x-sx*dist,cz=yo.z-sz*dist,cy=Math.max(heightAt(cx,cz)+.6,yo.y+2.9+sube*.35+(4.4-dist)*.35-pitch*5,dist<1.6?yo.y+4.2-dist*.4:-1e9);
-   camara.position.set(cx,cy,cz);camara.lookAt(yo.x+sx*2.5,yo.y+1.75+sube*.5+pitch*4.5,yo.z+sz*2.5);return yaw}};
+   const cx=yo.x-sx*dist,cz=yo.z-sz*dist,cy=Math.max(heightAt(cx,cz)+.6,yo.y+.42+2.48*TT+sube*.35+(4.4*TT-dist)*.35-pitch*5,dist<1.6?yo.y+4.2-dist*.4:-1e9);
+   camara.position.set(cx,cy,cz);camara.lookAt(yo.x+sx*2.5,yo.y+.42+1.33*TT+sube*.5+pitch*4.5,yo.z+sz*2.5);return yaw}};
  saltar.onclick=()=>boton();
  return api}
