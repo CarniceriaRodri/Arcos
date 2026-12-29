@@ -90,7 +90,7 @@ export function fachadas(THREE,{escena,muros,material,alTerminar}){
   const ns=S.length,nx_=ns+X.length,nt=nx_+Z.length,I=P.length>196605?new Uint32Array(nt):new Uint16Array(nt);I.set(S);I.set(X,ns);I.set(Z,nx_);g.setIndex(new THREE.BufferAttribute(I,1));const m=new THREE.Mesh(g,material);/* en el mapa de sombras solo entra lo que sobresale: la pared ya la da la casa */let ver=nt;m.onBeforeShadow=()=>g.setDrawRange(0,ns);m.onAfterShadow=()=>g.setDrawRange(0,ver);m.userData.menudo=si=>{ver=si?nt:nx_;g.setDrawRange(0,ver)};m.castShadow=m.receiveShadow=true;m.userData.detalle=true;m.matrixAutoUpdate=false;g.computeBoundingSphere();return m}
  const vivas=new Map();let pendiente=false,obra=null;
  const lejania=(k,x,z)=>{const[i,j]=k.split(',').map(Number),dx=Math.max(i*CELDA-x,0,x-(i+1)*CELDA),dz=Math.max(j*CELDA-z,0,z-(j+1)*CELDA);return Math.hypot(dx,dz)};
- return{vivas,cuadro(x,z){/* de una en una, primero la más próxima */
+ return{vivas,/* una zona cuyas paredes han cambiado se vuelve a hacer */rehaz(k){const m=vivas.get(k);if(m){escena.remove(m);m.geometry.dispose()}vivas.delete(k);if(obra&&obra.k===k)obra=null},cuadro(x,z){/* de una en una, primero la más próxima */
   for(const[k,m]of vivas)if(x===null||lejania(k,x,z)>LEJOS){if(m){escena.remove(m);m.geometry.dispose()}vivas.delete(k)}
   if(x===null){obra=null;return}for(const[k,m]of vivas)if(m){const si=lejania(k,x,z)<50;if(m.userData.si!==si){m.userData.si=si;m.userData.menudo(si)}}let mejor=null,dm=CERCA;const i0=Math.floor(x/CELDA),j0=Math.floor(z/CELDA);
   for(let i=i0-2;i<=i0+2;i++)for(let j=j0-2;j<=j0+2;j++){const k=i+','+j;if(vivas.has(k)||!muros.has(k))continue;const d=lejania(k,x,z);if(d<dm){dm=d;mejor=k}}
