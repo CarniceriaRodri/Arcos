@@ -64,7 +64,9 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
  const moviles=[];red.filter(r=>r.T>60&&r.kind!=='service'&&!r.fija).sort((a,b)=>b.vmax-a.vmax||b.T-a.T).slice(0,45).forEach((r,i)=>{for(const sentido of r.ow?[r.ow]:[1,-1])moviles.push({r,s:azar(i,7+sentido)*r.T,v:.75+azar(i,3+sentido)*.25,sentido,c:COLORES[moviles.length%COLORES.length]})});
  /* siempre algunos coches haciendo el recorrido de sentido único del casco */
  for(const casco of red.filter(r=>r.fija))for(let i=0;i<2;i++)moviles.push({r:casco,s:casco.T*(i+.3)/2,v:.8+i*.03,sentido:1,c:COLORES[(i*5+1)%COLORES.length]});
-const todos=[...moviles];todos.forEach((m,i)=>{m.t=tipoDe(i);m.vel=0;m.parado=0;m.ceda=0});
+const todos=[...moviles];todos.forEach((m,i)=>{m.t=tipoDe(i);m.turno=azar(i,99);m.vel=0;m.parado=0;m.ceda=0});
+ /* patrullas: tres coches que solo salen cuando toca (los mueve policia.js) */
+ const patrullas=[];{const l=todos.filter(m=>m.t<3&&!m.r.fija&&/secondary|tertiary|residential/.test(m.r.kind));[['local',0],['civil',2],['nacional',1]].forEach(([k,t],i)=>{const m=l[Math.floor(l.length*(i+1)/4)];if(m){m.pol=k;m.t=t;m.c='#f4f5f6';m.quitado=true;patrullas.push(m)}})}
  /* un autobús y un camión de reparto, en lugar de dos coches, por las vías anchas */
  {const anchos=todos.filter(m=>/secondary|tertiary/.test(m.r.kind)&&!m.r.fija);if(anchos.length>6){anchos[1].t=4;anchos[1].c='#eeeeea';anchos[5].t=5;anchos[5].c='#e9e9e6'}}
  const andando={cerca:conRuedas(30,ruedasA,sombrasA),lejos:crear(BAJO,todos.length)};
@@ -99,7 +101,7 @@ const todos=[...moviles];todos.forEach((m,i)=>{m.t=tipoDe(i);m.vel=0;m.parado=0;
   andando.cerca.forEach(vaciar);vaciar(andando.lejos);ruedasA.count=0;sombrasA.count=0;
   for(const m of todos){if(!m.r||m.quitado)continue;if(!m.pos)situar(m);
    /* aparcado al final de su calle: solo vuelve a circular cuando ni él ni su salida están a la vista */
-   if(m.fin){const lejosDe=p=>Math.hypot(p.x-foco.x,p.z-foco.z)>(paseo?120:800);if(lejosDe(m.pos)){const antes=m.pos,s=m.s;m.s=m.sentido>0?0:m.r.T;situar(m);if(lejosDe(m.pos))m.fin=false;else{m.pos=antes;m.s=s}}if(m.fin){poner(paseo&&Math.hypot(m.pos.x-foco.x,m.pos.z-foco.z)<58?andando.cerca[m.t]:andando.lejos,m.pos);continue}}
+   if(m.fin&&!m.pol){const lejosDe=p=>Math.hypot(p.x-foco.x,p.z-foco.z)>(paseo?120:800);if(lejosDe(m.pos)){const antes=m.pos,s=m.s;m.s=m.sentido>0?0:m.r.T;situar(m);if(lejosDe(m.pos))m.fin=false;else{m.pos=antes;m.s=s}}if(m.fin){poner(paseo&&Math.hypot(m.pos.x-foco.x,m.pos.z-foco.z)<58?andando.cerca[m.t]:andando.lejos,m.pos);continue}}
    const d=Math.hypot(m.pos.x-foco.x,paseo?0:foco.y*1.2,m.pos.z-foco.z);
    /* lejos siguen circulando, sin comprobar nada, para que el centro no se quede vacío */
    if(d>(paseo?300:800)){m.vel=m.r.vmax*m.v;m.s+=m.vel*m.sentido*dt;if(m.s>m.r.T||m.s<0){m.s=Math.max(0,Math.min(m.r.T,m.s));seguir(m)}situar(m);continue}
@@ -109,7 +111,7 @@ const todos=[...moviles];todos.forEach((m,i)=>{m.t=tipoDe(i);m.vel=0;m.parado=0;
    if(libre&&d<120&&m.ceda<4&&ceder(m,yo)){libre=false;m.ceda+=dt}else if(libre&&m.vel>2)m.ceda=0;
    /* en los recorridos del casco no se quedan trabados entre ellos: tras unos segundos, pasan */
    if(m.r.fija){if(m.parado>6&&!porMi)m.paso=4;if(m.paso>0&&!porMi){m.paso-=dt;libre=true}}
-   let meta=libre?m.r.vmax*m.v:0;
+   let meta=m.alto?0:libre?m.r.vmax*(m.prisa||m.v):0;
    if(meta){const u=tramoDe(m.r,Math.max(0,Math.min(m.r.T,m.s+7*m.sentido)));if((u.ux*m.sentido)*ux+(u.uz*m.sentido)*uz<.85)meta=Math.min(meta,3)}
    m.vel+=Math.max(-12*dt,Math.min(2.5*dt,meta-m.vel));
    /* pita si le cortan el paso; y si lleva mucho atascado en vía de doble sentido, da la vuelta */
@@ -119,7 +121,7 @@ const todos=[...moviles];todos.forEach((m,i)=>{m.t=tipoDe(i);m.vel=0;m.parado=0;
    if(m.parado>8&&!m.r.ow){m.sentido*=-1;m.parado=0;situar(m)}
    if(m.vel>0){m.s+=m.vel*m.sentido*dt;if(m.s>m.r.T||m.s<0){m.s=Math.max(0,Math.min(m.r.T,m.s));seguir(m)}situar(m)}
    if(paseo&&d<90)rodar(m,dt);else{m.yaw=undefined;m.pos.yaw=undefined}
-   if(m.pos.y!==-500)poner(paseo&&d<58?andando.cerca[m.t]:andando.lejos,m.pos)}
+   if(m.pos.y!==-500&&!m.pol)poner(paseo&&d<58?andando.cerca[m.t]:andando.lejos,m.pos)}
   andando.cerca.forEach(cerrar);cerrar(andando.lejos);ruedasA.instanceMatrix.needsUpdate=sombrasA.instanceMatrix.needsUpdate=true};
  /* coche en marcha que alcanza al punto (atropello) y el coche más cercano, para el ruido del motor */
  actualizar.golpe=(x,z)=>{for(const m of todos)if(m.pos&&!m.quitado&&m.vel>1&&m.pos.y!==-500&&pisa(m.pos,x,z,.15))return{ux:m.pos.ux,uz:m.pos.uz,cx:m.pos.x,cz:m.pos.z,v:m.vel,frenar:()=>m.vel=0};return null};
@@ -130,6 +132,11 @@ const todos=[...moviles];todos.forEach((m,i)=>{m.t=tipoDe(i);m.vel=0;m.parado=0;
  /* un coche aparcado al azar entre dos distancias */
  actualizar.aparcado=(x,z,a,b)=>{const l=lista.filter(c=>{const d=Math.hypot(c.x-x,c.z-z);return!c.quitado&&d>a&&d<b});return l[Math.floor(Math.random()*l.length)]};
  actualizar.ruido=(x,z)=>{let d=30,v=0;for(const m of todos)if(m.pos&&!m.quitado){const e=Math.hypot(m.pos.x-x,m.pos.z-z);if(e<d){d=e;v=m.vel}}return{d,v}};
+ /* de noche circulan menos: se retiran y vuelven solo lejos de donde se pasea */
+ actualizar.aforo=(k,ya)=>{for(const m of todos){if(m.pol)continue;const lejos=ya||!m.pos||!foco||Math.hypot(m.pos.x-foco.x,m.pos.z-foco.z)>140;if(!lejos)continue;if(m.turno>k){if(!m.quitado){m.quitado=true;m.duerme=true}}else if(m.duerme){m.duerme=false;m.quitado=false}}};
+ actualizar.patrullas=patrullas;
+ /* saca una patrulla cerca de un punto, donde no se la ve aparecer, y yendo hacia él */
+ actualizar.saca=(k,x,z,a=65,b=130,ve=()=>false)=>{const m=patrullas.find(m=>m.pol===k);if(!m)return null;let mejor=null;for(const r of red){if(r.fija||r.kind==='service'||r.T<25)continue;for(let s=4;s<r.T-4;s+=9){const t=tramoDe(r,s),px=t.a+t.ux*(s-t.ini),pz=t.b+t.uz*(s-t.ini),d=Math.hypot(px-x,pz-z);if(d<a||d>b||ve(px,pz))continue;const v=((x-px)*t.ux+(z-pz)*t.uz)/d;for(const sen of r.ow?[r.ow]:[1,-1]){const n=v*sen+Math.random()*.4-d/400;if(v*sen>.2&&(!mejor||n>mejor.n))mejor={n,r,s,sen}}}}if(!mejor)return null;m.r=mejor.r;m.s=mejor.s;m.sentido=mejor.sen;m.vel=4;m.fin=false;m.alto=false;m.prisa=0;m.parado=0;m.yaw=undefined;situar(m);if(ocupa(m.pos.x,m.pos.z,1.5,m))return null;m.quitado=false;return m};
  actualizar.ocupa=ocupa;
  actualizar.ver=(p,andar,rumbo=0)=>{rumboOido=rumbo;foco={x:p.x,y:andar?0:p.y,z:p.z};paseo=!!andar};
  /* ya no se traen coches a la calle por la que se pasea: aparecían de golpe */

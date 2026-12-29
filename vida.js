@@ -1,5 +1,6 @@
 /* Gente, perros, gatos, motos y bicicletas por las calles cercanas al muñeco.
    Cada figura se "cocina" en pocas piezas y se dibuja instanciada, para que el móvil vaya ligero. */
+import {aforo,ninos} from './horario.js';
 import {persona} from './persona.js';
 import {aligerar} from './ligero.js';
 import {sombra} from './coche.js';
@@ -8,7 +9,7 @@ import {caida,bulto,traspie} from './caida.js';
 import {rutas} from './rutas.js';
 import {gato} from './gato.js';
 const CAIDA=3.2;
-export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anchos={},parques=[],edificios=[],vista}){
+export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anchos={},parques=[],edificios=[],vista,hora}){
  /* vías grandes y despejadas (más carretera que casas): ni gente, ni motos, ni bicis */
  const casas=new Map();for(const b of edificios){const P=b.points,x=P.reduce((a,p)=>a+p[0],0)/P.length,z=P.reduce((a,p)=>a+p[1],0)/P.length,k=Math.floor(x/40)+','+Math.floor(z/40);(casas.get(k)||casas.set(k,[]).get(k)).push([x,z])}
  const cuantas=(x,z)=>{let n=0;const i=Math.floor(x/40),j=Math.floor(z/40);for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++)for(const c of casas.get(a+','+b)||[])if(Math.hypot(c[0]-x,c[1]-z)<38)n++;return n};
@@ -115,6 +116,8 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
   for(const[i,q]of agentes.filter(a=>a.nombre==='el gatito').entries()){const f=gato(THREE,i?{pelo:'#8d8d92',oscuro:'#55555c',claro:'#e9e9ea'}:{});f.grupo.visible=false;escena.add(f.grupo);q.figura=f;q.talla=1.05}
   for(const[q,id,clase,sola]of[[laMoto,'h5','moto',gSola.piezas],[laBici,'m4','bici',bici('#2e7d5b','mujer',false)]])try{const f=await jineteReal(THREE,id,clase,q.color);f.grupo.visible=false;escena.add(f.grupo);cambiarMalla(q.g,sola);q.jinete=f}catch(e){console.warn('jinete',e)}
  })();
+ /* turnos: a cada uno le toca salir o quedarse en casa según la hora */
+ const orden=[.02,.55,0,.3,.75,0,.42,.9,0];let turnoT=0;const turnos=ya=>{if(!ya&&turnoT>0)return;turnoT=2;const h=hora?hora():12,k=aforo(h);let i=0;for(const q of agentes){if(q.g.clase==='gente'){const n=i++;q.duerme=q.junto?/^n/.test(q.persona||(n===5||n===8?'n1':'')) &&!ninos(h):orden[n%9]>=k}else if(q.nombre==='el perrito')q.duerme=(q.lado>0?.25:.6)>=k;else if(q.rodado)q.duerme=(q.jinete&&q===laMoto?.35:.5)>=k}};
  /* calles cercanas al muñeco */
  const validas=vias.filter(v=>/^(residential|living_street|pedestrian|tertiary|secondary|unclassified|service|footway|steps)$/.test(v.kind)&&v.points.length>1);
  let cerca=[],centro=null;
@@ -205,15 +208,16 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
     const sola=q.aparcada!==undefined&&!q.fuera;gSola.lista[0]=q;gMoto.mallas.forEach(m=>m.visible=!sola);gSola.mallas.forEach(m=>m.visible=sola);
     if(sola){o.position.set(q.x,heightAt(q.x,q.z)+.42,q.z);o.rotation.set(0,q.yaw,.12,'YXZ');o.scale.setScalar(1);o.updateMatrix();gSola.piezas.forEach((p,k)=>gSola.mallas[k].setMatrixAt(0,p.eje?P.copy(o.matrix).multiply(T.makeTranslation(p.eje.x,p.eje.y,p.eje.z)):o.matrix))}
     pintar(piloto)}
-if(!centro||Math.hypot(x-centro.x,z-centro.z)>15){const primera=!centro;buscar(x,z);if(primera){agentes.forEach(q=>{q.fuera=false;if(!q.junto)colocar(q,x,z,true)});grupos.forEach(g=>g.mallas.forEach(m=>m.visible=true))}}
-   for(const q of agentes){
+if(!centro||Math.hypot(x-centro.x,z-centro.z)>15){const primera=!centro;buscar(x,z);if(primera){turnos(true);agentes.forEach(q=>{q.fuera=false;if(!q.junto&&!q.duerme)colocar(q,x,z,true)});grupos.forEach(g=>g.mallas.forEach(m=>m.visible=true))}}
+   turnoT-=dt;turnos();for(const q of agentes){
      /* caído: manda el cuerpo articulado hasta que se pone de pie; luego se sacude y vuelve poco a poco a su camino */
      if(q.trapo&&q.trapo.activa){if(q.fuera||!q.figura){q.trapo.parar();q.caida=0}else{const fin=q.trapo.cuadro(dt);q.x=q.trapo.x;q.z=q.trapo.z;q.quieto=true;if(q.trapo.fase!=='cae')q.yaw=q.trapo.yaw;if(fin){q.caida=0;q.sacude=1.7;q.vuelve=[q.x,q.z]}pintar(q);continue}}
      if(q.sacude>0){q.sacude-=dt;const M=q.figura.manos,s=Math.sin(q.sacude*17)*.07;M.R=(Vr[0]||=new THREE.Vector3()).set(-.17,.78+s,.17);M.L=(Vr[1]||=new THREE.Vector3()).set(.17,.78-s,.17);q.figura.cabeceo=.5;if(q.sacude<=0){M.R=M.L=null;q.figura.cabeceo=0}q.quieto=true;q.x=q.vuelve[0];q.z=q.vuelve[1];pintar(q);continue}
      /* parado hablando: mira a quien tiene delante */
      if(q.hablando&&q.v&&!(q.caida>0)&&!(q.prisa>0)&&!(q.paso_>0)&&!(q.golpe>0)){const ir=q.hablando.ir;if(ir){const ex=ir[0]-q.x,ez=ir[1]-q.z,l=Math.hypot(ex,ez),k=Math.min(l,dt*1.45),nx=q.x+ex/(l||1)*k,nz=q.z+ez/(l||1)*k;if(l<.2||(ir[2]=(ir[2]||0)+dt)>14||libre&&!libre(q.x,q.z,nx,nz)){q.hablando.ir=null}else{q.x=nx;q.z=nz;const d=Math.atan2(ex,ez)-(q.yaw||0);q.yaw=(q.yaw||0)+Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*6);const v0=q.vel;q.vel=1.45;q.quieto=false;q.espera=0;q.fase+=dt*1.45*4.5;pintar(q);q.vel=v0;continue}}const c=q.hablando.con,ox=c==='yo'?x:c.x,oz=c==='yo'?z:c.z,d=Math.atan2(ox-q.x,oz-q.z)-(q.yaw||0);q.yaw=(q.yaw||0)+Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*5);q.quieto=true;q.espera=0;pintar(q);continue}
-     if(q.junto){/* los acompañantes siguen a su pareja; si están en el suelo, se quedan donde cayeron (sin recorrido propio) */const l=q.junto;if(q.caida>0){}else if(!l.v){q.v=null}else{q.v=l.v;q.yaw=l.yaw;const px=l.x+Math.cos(l.yaw)*q.sep,pz=l.z-Math.sin(l.yaw)*q.sep,ok=!libre||libre(l.x,l.z,px,pz);q.x=ok?px:l.x-Math.sin(l.yaw)*q.sep;q.z=ok?pz:l.z-Math.cos(l.yaw)*q.sep;q.quieto=l.quieto}}
-     else{if(q.prisa>0){q.calma??=q.vel;q.vel=q.calma*2.1;q.prisa-=dt;if(q.prisa<=0)q.vel=q.calma}
+     if(q.junto){/* los acompañantes siguen a su pareja; si están en el suelo, se quedan donde cayeron (sin recorrido propio) */const l=q.junto;if(q.caida>0){}else if(!l.v){q.v=null}else if(q.duerme&&(!q.v||Math.hypot(q.x-x,q.z-z)>28&&!seVe(x,z,q.x,q.z))){q.v=null}else{q.v=l.v;q.yaw=l.yaw;const px=l.x+Math.cos(l.yaw)*q.sep,pz=l.z-Math.sin(l.yaw)*q.sep,ok=!libre||libre(l.x,l.z,px,pz);q.x=ok?px:l.x-Math.sin(l.yaw)*q.sep;q.z=ok?pz:l.z-Math.cos(l.yaw)*q.sep;q.quieto=l.quieto}}
+     else{/* a dormir: se retira cuando nadie le ve */if(q.duerme&&!q.hablando&&!q.juego&&(!q.v||Math.hypot(q.x-x,q.z-z)>28&&!seVe(x,z,q.x,q.z))){if(q===laMoto){piloto.fuera=true;pintar(piloto)}q.v=null;q.aparcada=undefined;pintar(q);continue}
+      if(q.prisa>0){q.calma??=q.vel;q.vel=q.calma*2.1;q.prisa-=dt;if(q.prisa<=0)q.vel=q.calma}
       if(!q.v||(Math.hypot(q.x-x,q.z-z)>90&&!seVe(x,z,q.x,q.z))){if(!q.fuera||!q.rodado){if(colocar(q,x,z)){q.parar=false;q.aparcada=undefined;if(!q.zona)avanzar(q,0)}}else if(colocar(q,x,z))q.fuera=false;if(!q.v){pintar(q);continue}}
       if(q.aparcada!==undefined||q.parar){q.quieto=true;pintar(q);continue}
       /* se paran si se van a chocar con el muñeco */
