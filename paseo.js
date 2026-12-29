@@ -42,7 +42,7 @@ export function paseo(THREE,{escena,camara,heightAt,edificios,boton}){
   /* coloca el muñeco y la cámara; devuelve el rumbo de la cámara, que sigue las curvas al avanzar */
   cuadro(dt,yaw,pitch,fijo,frente){const dx=yo.x-antes.x,dz=yo.z-antes.z,v=dt?Math.hypot(dx,dz)/dt:0;antes={x:yo.x,z:yo.z};
    const cara=frente===undefined?yaw:frente;
-   if(fijo||frente!==undefined)rumbo+=Math.atan2(Math.sin(cara-rumbo),Math.cos(cara-rumbo))*Math.min(1,dt*10);else if(v>.3){rumbo=Math.atan2(dx,dz);const d=Math.atan2(Math.sin(rumbo-yaw),Math.cos(rumbo-yaw));if(Math.abs(d)<1.9)yaw+=d*Math.min(1,dt*2.5)}else rumbo+=Math.atan2(Math.sin(yaw-rumbo),Math.cos(yaw-rumbo))*Math.min(1,dt*8);
+   if(fijo||frente!==undefined)rumbo+=Math.atan2(Math.sin(cara-rumbo),Math.cos(cara-rumbo))*Math.min(1,dt*10);else if(v>.3){rumbo=Math.atan2(dx,dz);const d=Math.atan2(Math.sin(rumbo-yaw),Math.cos(rumbo-yaw));if(Math.abs(d)<1.9)yaw+=d*Math.min(1,dt*Math.max(2.5,Math.min(5.5,v*.85)))}else rumbo+=Math.atan2(Math.sin(yaw-rumbo),Math.cos(yaw-rumbo))*Math.min(1,dt*8);
    if(salto!==null){salto+=dt/(grande?DUR:DUR_C);if(salto>=1)salto=null}
    const sube=salto===null?0:4*(grande?ALTO:ALTO_C)*salto*(1-salto);yo.y=heightAt(yo.x,yo.z);const enAgua=!!api.sinPaso&&api.sinPaso();
    const p=activo();p.visible=true;p.position.set(yo.x,yo.y+.42+sube,yo.z);p.rotation.y=rumbo;p.userData.animar(dt,enAgua?0:v,enAgua?null:salto);/* al correr se inclina, salvo con una pared delante: metería el pecho en ella */if(v>8&&![.5,.9].some(k=>ocupado(yo.x+Math.sin(rumbo)*k,yo.z+Math.cos(rumbo)*k)))p.userData.partes.cuerpo.rotation.x=.25;else if(salto===null&&!p.userData.humano)p.userData.partes.cuerpo.rotation.x=0;
