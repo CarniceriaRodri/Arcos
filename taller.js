@@ -1,0 +1,25 @@
+/* Herramientas de obra para levantar edificios por código: muros, arcos, arbotantes, pirámides, y lienzos dibujados. Las usan cabildo.js y mayorazgo.js. */
+export const PIEDRA='#c79f63',PIEDRA2='#b48c54',ENLUCIDO='#d8b795',LADRILLO='#bd8a66',BLANCO='#f4f3ee',HIERRO='#24272a',MADERA='#4a2c1c';
+export const dentroDe=(P,x,z)=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[c,d]=P[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)r=!r}return r};
+/* tira de lo que no se puede atravesar */
+export const cinta=(a,b,g)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/l*g/2,nz=(b[0]-a[0])/l*g/2;return[[a[0]+nx,a[1]+nz],[b[0]+nx,b[1]+nz],[b[0]-nx,b[1]-nz],[a[0]-nx,a[1]-nz]]};
+export const azar=n=>{const v=Math.sin(n*91.7+3.1)*43758.5453;return v-Math.floor(v)};
+export function obra(THREE){
+ const capas={};const capa=k=>capas[k]||(capas[k]={p:[],n:[],u:[],c:[]}),col=new THREE.Color(),va=new THREE.Vector3(),vb=new THREE.Vector3(),vn=new THREE.Vector3();
+ const tri=(k,c,a,b,d)=>{const L=capa(k);va.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]);vb.set(d[0]-a[0],d[1]-a[1],d[2]-a[2]);vn.crossVectors(va,vb).normalize();col.set(c);const ax=Math.abs(vn.x),ay=Math.abs(vn.y),az=Math.abs(vn.z);for(const q of[a,b,d]){L.p.push(q[0],q[1],q[2]);L.n.push(vn.x,vn.y,vn.z);L.c.push(col.r,col.g,col.b);if(ay>ax&&ay>az)L.u.push(q[0]/6,q[2]/3);else{const l=Math.hypot(vn.x,vn.z)||1;L.u.push((q[0]*-vn.z+q[2]*vn.x)/l/6,q[1]/3)}}};
+ const cara=(k,c,a,b,d,e)=>{tri(k,c,a,b,d);tri(k,c,a,d,e)};
+ /* marco con su origen, su muro y su fuera */
+ const marco=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-u[1],u[0]],en=(s,y,t)=>[a[0]+u[0]*s+n[0]*t,y,a[1]+u[1]*s+n[1]*t];
+  const caja=(k,c,s0,s1,y0,y1,t0,t1)=>{const P=(i,j,m)=>en(i?s1:s0,j?y1:y0,m?t1:t0);cara(k,c,P(0,0,1),P(1,0,1),P(1,1,1),P(0,1,1));cara(k,c,P(1,0,0),P(0,0,0),P(0,1,0),P(1,1,0));cara(k,c,P(0,0,0),P(0,0,1),P(0,1,1),P(0,1,0));cara(k,c,P(1,0,1),P(1,0,0),P(1,1,0),P(1,1,1));cara(k,c,P(0,1,1),P(1,1,1),P(1,1,0),P(0,1,0));cara(k,c,P(0,0,0),P(1,0,0),P(1,0,1),P(0,0,1))};
+  /* rosca de medio punto o rebajada, de radio r0 a r1, con su grueso */const rosca=(k,c,s,y,r0,r1,t0,t1,N=14,ap=1)=>{for(let i=0;i<N;i++){const a0=Math.PI*i/N,a1=Math.PI*(i+1)/N,P=(r,a,t)=>en(s-Math.cos(a)*r,y+Math.sin(a)*r*ap,t);cara(k,c,P(r1,a0,t1),P(r0,a0,t1),P(r0,a1,t1),P(r1,a1,t1));cara(k,c,P(r0,a0,t1),P(r0,a0,t0),P(r0,a1,t0),P(r0,a1,t1));cara(k,c,P(r1,a0,t0),P(r1,a0,t1),P(r1,a1,t1),P(r1,a1,t0))}};
+  /* paño plano recortado en arco */const luneto=(k,c,s,y,r,t,N=14)=>{for(let i=0;i<N;i++){const a0=Math.PI*i/N,a1=Math.PI*(i+1)/N;tri(k,c,en(s,y,t),en(s-Math.cos(a1)*r,y+Math.sin(a1)*r,t),en(s-Math.cos(a0)*r,y+Math.sin(a0)*r,t))}};
+  const piramide=(k,c,s,y,t,a,h)=>{const q=[en(s-a,y,t+a),en(s+a,y,t+a),en(s+a,y,t-a),en(s-a,y,t-a)],p=en(s,y+h,t);for(let i=0;i<4;i++)tri(k,c,q[i],q[(i+1)%4],p)};
+  /* arbotante: arranca en el pilar (t0) y sube a morir en el muro de la iglesia (t1) */const vuelo=(s0,s1,t0,t1,y0,h,g,c)=>{const N=12,W=t1-t0,ab=x=>y0+h*Math.sqrt(Math.max(0,1-(1-x)*(1-x))),ar=x=>y0+h+g+.12*x;for(let i=0;i<N;i++){const x0=i/N,x1=(i+1)/N,a=t0+W*x0,b=t0+W*x1;cara('piedra',c,en(s1,ab(x0),a),en(s1,ab(x1),b),en(s1,ar(x1),b),en(s1,ar(x0),a));cara('piedra',c,en(s0,ab(x1),b),en(s0,ab(x0),a),en(s0,ar(x0),a),en(s0,ar(x1),b));cara('piedra',PIEDRA2,en(s0,ab(x0),a),en(s0,ab(x1),b),en(s1,ab(x1),b),en(s1,ab(x0),a));cara('piedra','#a9875a',en(s0-.08,ar(x0)+.12,a),en(s1+.08,ar(x0)+.12,a),en(s1+.08,ar(x1)+.12,b),en(s0-.08,ar(x1)+.12,b));for(const[s,m]of[[s0-.08,-1],[s1+.08,1]]){const P=[en(s,ar(x0),a),en(s,ar(x1),b),en(s,ar(x1)+.12,b),en(s,ar(x0)+.12,a)];m>0?cara('piedra','#a9875a',...P):cara('piedra','#a9875a',P[1],P[0],P[3],P[2])}}};
+  return{L,en,caja,rosca,luneto,piramide,vuelo}};
+ /* muros de una planta cualquiera; color fijo o según el lado */const muros=(k,c,P,y0,y1)=>{let s=0;for(let i=0,j=P.length-1;i<P.length;j=i++)s+=(P[j][0]-P[i][0])*(P[j][1]+P[i][1]);for(let i=0;i<P.length;i++){let a=P[i],b=P[(i+1)%P.length];if(s>0)[a,b]=[b,a];const q=typeof c==='function'?c(i):c;cara(k,q,[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]])}};
+ const lienzo=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
+ const M=o=>new THREE.MeshLambertMaterial({vertexColors:true,...o});
+ const monta=mats=>{const G=new THREE.Group();
+  for(const[k,L]of Object.entries(capas)){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(L.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(L.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(L.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(L.c,3));const m=new THREE.Mesh(g,mats[k]);m.castShadow=k!=='suelo'&&k!=='mancha';m.receiveShadow=true;if(k==='suelo')m.userData.isleta=true;G.add(m)}
+ return G};
+ return{capas,capa,tri,cara,marco,muros,lienzo,M,monta}}

@@ -74,6 +74,9 @@ jobs:
       - name: Sitios con forma propia
         continue-on-error: true
         run: python scripts/lugares.py
+      - name: Calles en su hueco entre las casas
+        continue-on-error: true
+        run: node scripts/calles.mjs data/map.json
       - name: Crear catálogo fotográfico
         run: python scripts/photos.py
       - name: Preparar sitio
