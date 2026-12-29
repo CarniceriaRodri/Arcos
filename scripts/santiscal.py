@@ -135,4 +135,4 @@ def recortes():
 if __name__ == "__main__":
     main()
     callejero()
-    if os.environ.get("VOLCADO"): recortes()
+    if os.environ.get("RECORTES"): recortes()

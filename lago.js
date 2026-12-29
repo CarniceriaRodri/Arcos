@@ -20,7 +20,7 @@ function ruido(THREE){const N=256,d=new Uint8Array(N*N*4);let s=11;const z=()=>(
   const u=i*T,v=j*T,p=u*3+1.1*Math.sin(v*2+.6*Math.sin(u*3)),q=v*3+1.1*Math.sin(u*2+1+.6*Math.sin(v*3)),c=Math.min(Math.abs(Math.sin(p*.5+q*.5)),Math.abs(Math.sin(p*.5-q*.5+.7)));
   const k=(j*N+i)*4;d[k]=128+gx*13;d[k+1]=128+gy*13;d[k+2]=Math.max(0,Math.min(255,128+b*17));d[k+3]=255*Math.pow(1-c,5)}
  const t=new THREE.DataTexture(d,N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t}
-export function lago(THREE,{escena,luz,cielo,base,ancho,fondo,minimo,alCargar}){
+export function lago(THREE,{escena,luz,cielo,base,ancho,fondo,minimo,alLeer,alCargar}){
  let D=null,campo=null,estado=0,X0,Z0,W,H,NIV=0,grupo=null;const K=88937,XB=()=>ancho()/2,ZB=()=>fondo()/2;
  const u={uCampo:{value:null},uRect:{value:new THREE.Vector4()},uRuido:{value:null},uT:{value:0},uNivel:{value:0},uSol:{value:new THREE.Vector3(0,1,0)},uLuz:{value:new THREE.Vector3(1,1,1)},uSolC:{value:new THREE.Vector3(1,1,1)},uCal:{value:1},uLluvia:{value:0},uViento:{value:1},uOndas:{value:Array.from({length:8},()=>new THREE.Vector4(0,0,-99,0))},uNoche:{value:0}};
  /* distancia con signo a la orilla y a la arena (m), en una rejilla de 2 m */
@@ -92,7 +92,7 @@ export function lago(THREE,{escena,luz,cielo,base,ancho,fondo,minimo,alCargar}){
    const S=Q.map((p,i)=>{const a=Q[Math.max(0,i-1)],b=Q[Math.min(Q.length-1,i+1)],m=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/m*an/2,nz=(b[0]-a[0])/m*an/2;return[[p[0]+nx,p[1]+nz],p,[p[0]-nx,p[1]-nz]]});
    for(let i=0;i<S.length-1;i++){const a=S[i],b=S[i+1];if(!dentro(a[1][0],a[1][1])||!dentro(b[1][0],b[1][1])||orilla(...a[1])>-1)continue;for(const k of[0,1])for(const p of[a[k],a[k+1],b[k],b[k],a[k+1],b[k+1]])l.push(p[0],altura(p[0],p[1])+.05,p[1])}}
   for(const[k,c]of[['asfalto',0x4b4a48],['tierra',0x9a8261]]){if(!L[k].length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(L[k],3));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));m.receiveShadow=true;m.userData.lago=1;grupo.add(m)}}
- async function cargar(){if(estado)return espera;estado=1;return espera=(async()=>{const r=await fetch('./data/lago.json');if(!r.ok)throw Error('sin datos del lago');D=await r.json();if(!D.terrain||!D.agua.length)throw Error('datos del lago incompletos');
+ async function cargar(){if(estado)return espera;estado=1;return espera=(async()=>{const r=await fetch('./data/lago.json');if(!r.ok)throw Error('sin datos del lago');D=await r.json();if(!D.terrain||!D.agua.length)throw Error('datos del lago incompletos');if(alLeer)alLeer(D);
    const[w,s,e,n]=D.bounds;X0=(w+5.81)*K;Z0=-(n-36.753)*111000;W=(e-w)*K;H=(n-s)*111000;NIV=D.nivel-minimo()+.12;{/* el centro, el de la arena dibujada en el mapa */const A=D.arena.map(q=>q.p).filter(P=>P.length>3).sort((a,b)=>b.length-a.length)[0];if(A){const X=A.map(p=>p[0]),Z=A.map(p=>p[1]);D.playa_centro=[(Math.min(...X)+Math.max(...X))/2,(Math.min(...Z)+Math.max(...Z))/2]}}campo=hacerCampo();
    const[f1,f2]=await Promise.all([foto('lago.jpg'),foto('playita.jpg')]);grupo=new THREE.Group();grupo.userData.lago=1;estado=2;
    const C=campo,med=new Uint16Array(C.nx*C.nz*2),hf=THREE.DataUtils.toHalfFloat;for(let i=0;i<C.nx*C.nz;i++){med[i*2]=hf(C.a[i]);med[i*2+1]=hf(C.s[i])}const t=new THREE.DataTexture(med,C.nx,C.nz,THREE.RGFormat,THREE.HalfFloatType);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;u.uCampo.value=t;u.uRect.value.set(C.x0-C.p/2,C.z0-C.p/2,C.nx*C.p,C.nz*C.p);u.uRuido.value=u.uRuido.value||ruido(THREE);u.uNivel.value=NIV;
@@ -106,7 +106,7 @@ export function lago(THREE,{escena,luz,cielo,base,ancho,fondo,minimo,alCargar}){
    mt.side=THREE.DoubleSide;for(const g of geos){g.computeBoundingSphere();const m=new THREE.Mesh(g,mt);m.renderOrder=2;m.userData.lago=1;m.userData.agua=true;grupo.add(m);laminas.push(m)}
    caminos();escena.add(grupo);await alCargar(D,api);luz.ensuciar();return true})().catch(e=>{console.warn('Lago',e);estado=3;return false})}
  let espera=null,mira=0,turno=0,sueltas=0;const laminas=[],c1=new THREE.Color();
- const api={cargar,dentro,altura,orilla,arena,laminas,get listo(){return estado===2},get datos(){return D},get nivel(){return NIV},get grupo(){return grupo},uniformes:u,
+ let alturaFin=altura;const api={cargar,dentro,altura:(x,z)=>alturaFin(x,z),terreno:altura,/* explanadas de los edificios hechos a mano */pon(f){alturaFin=f},orilla,arena,laminas,get listo(){return estado===2},get datos(){return D},get nivel(){return NIV},get grupo(){return grupo},uniformes:u,
   /* metros de agua sobre el fondo en un punto (0 en tierra); también vale para la parte del lago que cae dentro del mapa del pueblo */
   agua(x,z){if(estado!==2)return 0;const C=campo;if(x<C.x0||z<C.z0||x>C.x0+C.w||z>C.z1)return 0;const d=orilla(x,z);return d>0?hondura(d):0},
   /* río y charcas del mapa del pueblo: la misma agua, tendida sobre su cauce y sin orilla transparente */
