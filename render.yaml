@@ -1,0 +1,19 @@
+# Render: el juego desde otra dirección, solo con pase de 24 horas (servidor/server.js)
+services:
+  - type: web
+    name: paseo-arcos
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: "true"
+    startCommand: node servidor/server.js
+    healthCheckPath: /salud
+    autoDeployTrigger: "off"
+    envVars:
+      - key: SECRETO
+        generateValue: true
+      - key: CLAVE
+        generateValue: true
+      - key: ORIGEN
+        value: https://carniceriarodri.github.io/Arcos/

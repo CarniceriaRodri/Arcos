@@ -12,6 +12,8 @@
 
 - **Pase de 24 horas:** https://carniceriarodri.github.io/Arcos/pase/ abre la jugable durante 24 horas desde que cada persona lo abre. Los enlaces con nombre se preparan en `/pase/#crear`. Vive en `main` (carpeta `pase/`) y al publicar se cuelga de la raíz. Es una cortesía, no una cerradura: la cuenta está en el navegador de cada uno.
 
+- **Pase con servidor (Render):** `servidor/server.js` + `render.yaml`. Enseña la jugable desde otra dirección, solo con pase firmado de 24 horas de un solo móvil. La clave para crear pases y la firma van en las variables de Render, nunca aquí.
+
 ## Aprobadas
 | Fecha | Versión | Qué trae |
 |---|---|---|
