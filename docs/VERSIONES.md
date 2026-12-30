@@ -16,3 +16,4 @@
 | 28-12-2026 | `8fdc0c1` | Punto de partida: lo publicado hasta el largo del pelo |
 | 28-12-2026 | `b303b49` | Bares, farmacias y comercios por dentro, tele y radio, móvil, relaciones, coche por dentro, personas y animales con memoria, lavaderos, hilera de Bulería y casa del 14 con contraseña, animales que te siguen |
 | 29-12-2026 | `5a2db40` | Dos superhéroes con trajes propios y destrozos que se reparan, río Guadalete y puente de San Miguel, castillo y Parador, El Santiscal, policía y horarios de la gente, vuelo y telarañas, nado real, vista de 360°, hora y tiempo reales, golpes con curas y mejor rendimiento |
+| 30-12-2026 | `530c400` | Los poderes pasan a ser un secreto: dos recorridos de pistas por Arcos, diez minutos con reloj, lo roto se rehace solo y tres objetivos para volver a tenerlos; trajes nuevos con la A dorada |
