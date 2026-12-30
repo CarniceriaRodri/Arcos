@@ -10,6 +10,8 @@
 - **Dar el visto bueno:** `git push origin <versión aprobada>:jugable`, apuntarlo aquí abajo y subirlo a `main` para que se publique.
 - **Volver atrás:** `git push --force-with-lease origin <versión anterior>:jugable` y publicar otra vez.
 
+- **Pase de 24 horas:** https://carniceriarodri.github.io/Arcos/pase/ abre la jugable durante 24 horas desde que cada persona lo abre. Los enlaces con nombre se preparan en `/pase/#crear`. Vive en `main` (carpeta `pase/`) y al publicar se cuelga de la raíz. Es una cortesía, no una cerradura: la cuenta está en el navegador de cada uno.
+
 ## Aprobadas
 | Fecha | Versión | Qué trae |
 |---|---|---|

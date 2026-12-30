@@ -90,6 +90,7 @@ jobs:
         run: |
           mkdir -p public/data
           cp index.html captura.html *.js README.md LICENCIA.txt public/
+          if [ -d pase ]; then cp -r pase public/pase; fi
           for d in lib audio voces gente personaje muebles arboles; do if [ -d "$d" ]; then cp -r "$d" "public/$d"; fi; done
           mkdir -p public/data/capturas && cp -r data/capturas/. public/data/capturas/
           cp -r data/texturas public/data/texturas
@@ -120,6 +121,8 @@ jobs:
         with:
           name: sitio-pruebas
           path: public/pruebas
+      - name: El pase de 24 horas cuelga de la jugable
+        run: if [ -d public/pruebas/pase ]; then rm -rf public/pase; mv public/pruebas/pase public/pase; fi
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: public
