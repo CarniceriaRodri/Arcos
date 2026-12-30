@@ -3,7 +3,7 @@ import {vehiculo,MEDIDAS,materiales} from './coche.js';
 import {cabina} from './cabina.js';
 const CLASES={coche:{max:[9,16],atras:-3,radio:.85,lejos:7.5,alto:3,ojo:[.235,1.33,-.3]},moto:{max:[9,16],atras:-2,radio:.45,lejos:5,alto:2.4,ojo:[0,1.62,.02]},bici:{max:[4.5,7],atras:-1.5,radio:.4,lejos:4.5,alto:2.3,ojo:[0,1.66,.05]}};
 const NOMBRE={coche:'🚗 Subir al coche',moto:'🏍 Coger la moto',bici:'🚲 Coger la bici'};
-export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,calle,libreCoche,libreMoto,yo,tipo,alSubir,alBajar,activoPaseo,alGolpe,actor,alPuerta,dentro:enCasa,limitar,sentido,aviso,limites,radio,hora,noche}){
+export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,calle,libreCoche,libreMoto,yo,tipo,alSubir,alBajar,activoPaseo,alGolpe,actor,alPuerta,dentro:enCasa,limitar,sentido,aviso,limites,solido,radio,hora,noche}){
  let atrasado=0;
  const sentidoEnTrazado=(x,z)=>!!(sentido&&sentido(x,z));
  /* puntos del coche (morro, cola y esquinas) que caen dentro de un edificio */
@@ -93,7 +93,7 @@ export function montar(THREE,mergeGeometries,{escena,camara,heightAt,coches,call
       const px=yo.x+vx*s*largo,pz=yo.z+vz*s*largo;/* si va con algo de velocidad y da a alguien, lo tira */
       /* delante de un niño siempre se frena a tiempo */if(coches&&coches.nino&&coches.nino(px,pz,medio+.5)&&Math.abs(vel)>.2){vel=0;ido=true;aviso&&aviso('🧒 Has frenado a tiempo: hay un niño delante');break}
       if(coches&&coches.ocupa(px,pz,medio)){if(!g&&Math.abs(vel)>1.5){const q=coches.empujar(px,pz,vx*s,vz*s,Math.abs(vel),.36);if(q&&alGolpe){alGolpe(Math.abs(vel),q,{m,s,px,pz});vel*=.4;ido=true;break}}continue}
-      if(api.ocupa(px,pz,medio))continue;if(m.clase==='coche'){const n=su&&sentidoEnTrazado(x,z)?0:metidos(x,z,a);if(n&&n>=metidos(yo.x,yo.z,yaw))continue}if(libre&&!(su&&sentidoEnTrazado(x,z))&&!libre(yo.x,yo.z,x,z))continue;yo.x=x;yo.z=z;if(g)yaw+=g*Math.min(1,dt*4);ido=true;break}
+      if(solido&&solido(px,pz,medio)&&!solido(yo.x+Math.sin(yaw)*s*largo,yo.z+Math.cos(yaw)*s*largo,medio*.6))continue;if(api.ocupa(px,pz,medio))continue;if(m.clase==='coche'){const n=su&&sentidoEnTrazado(x,z)?0:metidos(x,z,a);if(n&&n>=metidos(yo.x,yo.z,yaw))continue}if(libre&&!(su&&sentidoEnTrazado(x,z))&&!libre(yo.x,yo.z,x,z))continue;yo.x=x;yo.z=z;if(g)yaw+=g*Math.min(1,dt*4);ido=true;break}
     if(!ido){/* choque: rebota según la velocidad */const v0=vel;vel*=-.25;if(Math.abs(v0)>1.5&&alGolpe){const s=Math.sign(v0);alGolpe(Math.abs(v0),null,{m,s,px:yo.x+Math.sin(yaw)*s*2.3,pz:yo.z+Math.cos(yaw)*s*2.3});if(!m)return yaw}}}
    /* el coche entero queda fuera de las paredes: morro y cola por separado */if(limites&&vel){if(m.clase==='coche'){const q=limites.coche(yo.x,yo.z,Math.sin(yaw),Math.cos(yaw),.9,1.3);if(q){yo.x=q.x;yo.z=q.z;const d=Math.atan2(q.ux,q.uz)-yaw;yaw+=Math.atan2(Math.sin(d),Math.cos(d))}}else{const p=limites.aparta(yo.x,yo.z,.4);yo.x=p[0];yo.z=p[1]}}
    colocar(m,yo.x,yo.z,yaw);if(m.cabina&&dentro){m.gv=(m.gv||0)+(giro*1.6-(m.gv||0))*Math.min(1,dt*7);m.cabina.cuadro(dt,{vel,giro:m.gv,intermitente:giraA,luces:api.luces,noche:noche&&noche()})}

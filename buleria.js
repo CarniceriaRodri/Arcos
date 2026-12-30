@@ -1,6 +1,6 @@
 /* Bloque blanco de Calle Bulería: modelado a partir de fotos a pie de calle aportadas por el usuario
    (sin usarlas como textura). Medidas aproximadas. Devuelve {capas:{'#color':[x,y,z,...]}, id}. */
-import {ELEMENTOS} from './objetos.js';
+import {ELEMENTOS} from './objetos.js';import {redondo} from './solidos.js';
 export const BULERIA='ES.SDGC.BU.8113801TF4781S';
 /* bloques de detrás que llevan la misma fachada en los muros que dan a la calle */
 export const DETRAS=['ES.SDGC.BU.8013701TF4781S_part2','ES.SDGC.BU.8013801TF4781S_part5'];
@@ -79,7 +79,7 @@ export function bloqueBuleria(buildings,heightAt,vias=[]){
  /* farolas en la acera (los naranjos quedaban pegados al bloque) */const farolas=[];
  const prisma=(cx,cz,y0,y1,r0,r1,c,l=8)=>{for(let i=0;i<l;i++){const a=i/l*Math.PI*2,d=(i+1)/l*Math.PI*2,p=(r,t,y)=>[cx+Math.cos(t)*r,y,cz+Math.sin(t)*r];quad(c,p(r0,a,y0),p(r0,d,y0),p(r1,d,y1),p(r1,a,y1))}};
  for(let x=14,k=0;x<calle.len-8;x+=6.3,k++){const p=en(calle,x,2.1,0),cx=p[0],cz=p[2],gy=heightAt(cx,cz);
-  if(k%5===2){prisma(cx,cz,gy,gy+.5,.16,.09,'#3b3f42');prisma(cx,cz,gy+.5,gy+3.6,.07,.05,'#3b3f42');farolas.push([cx,gy+3.9,cz]);ELEMENTOS.push({tipo:'farola',x:cx,z:cz,y:gy,h:4.1});prisma(cx,cz,gy+3.6,gy+4.15,.14,.3,'#e9e4c8',6);prisma(cx,cz,gy+4.15,gy+4.4,.36,.05,'#2c3033',6);continue}
+  if(k%5===2){prisma(cx,cz,gy,gy+.5,.16,.09,'#3b3f42');prisma(cx,cz,gy+.5,gy+3.6,.07,.05,'#3b3f42');farolas.push([cx,gy+3.9,cz]);redondo(cx,cz,.1,4);ELEMENTOS.push({tipo:'farola',x:cx,z:cz,y:gy,h:4.1});prisma(cx,cz,gy+3.6,gy+4.15,.14,.3,'#e9e4c8',6);prisma(cx,cz,gy+4.15,gy+4.4,.36,.05,'#2c3033',6);continue}
 }
  /* ¿el muro mira a una calle sin otra casa en medio? */
  const enPoli=(Q,x,z)=>{let r=false;for(let i=0,j=Q.length-1;i<Q.length;j=i++){const[a,c]=Q[i],[d,e]=Q[j];if((c>z)!==(e>z)&&x<(d-a)*(z-c)/(e-c)+a)r=!r}return r};

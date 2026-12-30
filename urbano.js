@@ -1,5 +1,5 @@
 import {mergeGeometries} from './lib/three/jsm/utils/BufferGeometryUtils.js';
-import {fueraDeCalzada} from './calle.js';import {ELEMENTOS} from './objetos.js';
+import {fueraDeCalzada} from './calle.js';import {ELEMENTOS} from './objetos.js';import {redondo} from './solidos.js';
 /* Parques y jardines (OpenStreetMap) con césped y árboles, y farolas de báculo en las avenidas. */
 export function urbano(THREE,escena,{arbolado,parques,vias,heightAt,edificios}){
  const celdas=new Map();for(const b of edificios){const P=b.points,X=P.map(p=>p[0]),Z=P.map(p=>p[1]);for(let i=Math.floor(Math.min(...X)/30);i<=Math.floor(Math.max(...X)/30);i++)for(let j=Math.floor(Math.min(...Z)/30);j<=Math.floor(Math.max(...Z)/30);j++){const k=i+','+j;(celdas.get(k)||celdas.set(k,[]).get(k)).push(P)}}
@@ -20,7 +20,7 @@ export function urbano(THREE,escena,{arbolado,parques,vias,heightAt,edificios}){
  const farolas=[],puestos=new Set();
  for(const v of vias){if(!/^(primary|secondary|tertiary)/.test(v.kind))continue;let resto=12,lado=1;
   for(let s=0;s<v.points.length-1;s++){const[a,b]=v.points[s],[c,d]=v.points[s+1],L=Math.hypot(c-a,d-b);if(L<.5)continue;const ux=(c-a)/L,uz=(d-b)/L;
-   for(;resto<L;resto+=26){lado=-lado;let x=a+ux*resto-uz*4.6*lado,z=b+uz*resto+ux*4.6*lado,y=heightAt(x,z);const yc=heightAt(a+ux*resto,b+uz*resto),k=Math.round(x/14)+','+Math.round(z/14);/* en puentes y terraplenes, la farola va en el borde de la calzada y a su altura, no al fondo */if(yc-y>.45)for(const d of[4.1,3.7,3.4]){x=a+ux*resto-uz*d*lado;z=b+uz*resto+ux*d*lado;y=heightAt(x,z);if(yc-y<.45)break}y=Math.max(y,yc-.3);if(!puestos.has(k)&&!dentro(x,z)&&farolas.length<700){puestos.add(k);farolas.push([x,z,1,Math.atan2(uz*lado,-ux*lado),y]);ELEMENTOS.push({tipo:'farola',x,z,y:y+.3,h:6})}}
+   for(;resto<L;resto+=26){lado=-lado;let x=a+ux*resto-uz*4.6*lado,z=b+uz*resto+ux*4.6*lado,y=heightAt(x,z);const yc=heightAt(a+ux*resto,b+uz*resto),k=Math.round(x/14)+','+Math.round(z/14);/* en puentes y terraplenes, la farola va en el borde de la calzada y a su altura, no al fondo */if(yc-y>.45)for(const d of[4.1,3.7,3.4]){x=a+ux*resto-uz*d*lado;z=b+uz*resto+ux*d*lado;y=heightAt(x,z);if(yc-y<.45)break}y=Math.max(y,yc-.3);if(!puestos.has(k)&&!dentro(x,z)&&farolas.length<700){puestos.add(k);farolas.push([x,z,1,Math.atan2(uz*lado,-ux*lado),y]);redondo(x,z,.12,6);ELEMENTOS.push({tipo:'farola',x,z,y:y+.3,h:6})}}
    resto-=L}}
  /* poste y brazo, en una sola pieza */
  const brazo=new THREE.BoxGeometry(.08,.08,1.1);brazo.translate(0,3,.5);muchos(mergeGeometries([new THREE.CylinderGeometry(.07,.11,6,6),brazo]),'#3c4046',farolas,planta(3.3));

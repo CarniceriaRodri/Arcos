@@ -1,6 +1,7 @@
+import {cajon} from './solidos.js';
 /* Sitios donde se puede sentar uno: los apuntan quienes los construyen (plazas, playa, terrazas…) */
 export const ASIENTOS=[];
-export const asiento=(x,z,yaw,alto=.45,n='Banco')=>ASIENTOS.push({x,z,yaw,alto,n});
+export const asiento=(x,z,yaw,alto=.45,n='Banco')=>{if(n==='Banco')cajon(x,z,yaw,1.7,.4,.9);return ASIENTOS.push({x,z,yaw,alto,n})};
 /* Cosas del pueblo con las que se puede jugar (columpios, farolas, fuentes, estatuas…). Las apunta quien las construye; lo que se puede hacer con cada una está en jugar.js */
 export const ELEMENTOS=[];
 /* vallas: tramos [a, b] que no se atraviesan andando; h, su altura */

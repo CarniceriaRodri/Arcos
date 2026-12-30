@@ -12,6 +12,7 @@ const CORTEZA=[0x7b7466,0x6d6353,0x84604a,0x6f6252,0x5b5247,0x9b9585,0x6e5c4c,0x
 const NIVEL=[{n:[8,40],r:[13,46]},{n:[22,95],r:[24,82]},{n:[46,190],r:[38,130]}];
 const azar=(a,b)=>{const s=Math.sin(a*12.9898+b*78.233)*43758.5453;return s-Math.floor(s)};
 const RUIDO=`float puntea(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}`;
+import {redondo} from './solidos.js';
 export function arboles(THREE,{escena,heightAt,edificios}){
  const uni={uT:{value:0},uViento:{value:.5},uOjo:{value:new THREE.Vector3(0,1e5,0)},uR:{value:new THREE.Vector4(0,0,1,1)}},todos=[],rejilla=new Map(),C=40,grupo=new THREE.Group();grupo.name='arboles';escena.add(grupo);
  let cab=null,datos=null,texH=null,texL=null,estacion=3,nivel=1,modelos=null,laminas=[],listo=false;
@@ -70,7 +71,7 @@ export function arboles(THREE,{escena,heightAt,edificios}){
  const o=new THREE.Object3D(),c=new THREE.Color(),c2=new THREE.Color();
  const matriz=t=>{o.position.set(t.x,t.y,t.z);o.rotation.set(0,t.g,0);o.scale.set(t.w,t.h,t.w);o.updateMatrix();return o.matrix};
  const color=t=>{const q=HOJA[t.e][estacion]??0x4a4a30;c.set(q);if(t.tono){c2.set(t.tono).multiplyScalar(.75);c.lerp(c2,estacion===2&&(t.e===3||t.e===5)?0:.18)}return c.multiplyScalar(t.b)};
- function plantar(lista){censo();for(const[x,z,h,tono,r,cual]of lista){const e=cual?N[cual]:especie(x,z,h),v=azar(z,x)<.5?0:1,t={x,z,y:heightAt(x,z)-.06,h:Math.max(1.1,h),e,v,tono,g:azar(x+3,z)*6.283,b:.82+.36*azar(x,z+5),r:r||h*.35};todos.push(t)}if(cab)montar()}
+ function plantar(lista){censo();for(const[x,z,h,tono,r,cual]of lista){const e=cual?N[cual]:especie(x,z,h),v=azar(z,x)<.5?0:1,t={x,z,y:heightAt(x,z)-.06,h:Math.max(1.1,h),e,v,tono,g:azar(x+3,z)*6.283,b:.82+.36*azar(x,z+5),r:r||h*.35};todos.push(t);if(h>1.4)redondo(x,z,Math.min(.34,.07+.022*h),h)}if(cab)montar()}
  function montar(){
   for(const m of laminas){grupo.remove(m);m.dispose()}laminas=[];rejilla.clear();const mat=materialLejos(),som=sombraLejos(),plano=new THREE.PlaneGeometry(1,1),sect=new Map();
   todos.forEach(t=>{const V=cab.especies[t.e].v[t.v],anc=t.h*V.an;/* la copa medida manda, sin deformar demasiado */t.w=t.h*Math.min(1.3,Math.max(.72,t.r/anc));if(t.e===N.arbusto)t.w=t.h*1.05;

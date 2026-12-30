@@ -1,3 +1,4 @@
+import {redondo} from './solidos.js';
 /* Fuera del casco histórico las calles son de asfalto, con sus pasos de peatones, stops y ceda el paso.
    En el casco (de la Cuesta de Belén hacia arriba) y en las callejas se mantiene la piedra.
    La señalización se coloca por regla en los cruces con vías principales: no es un inventario real. */
@@ -29,7 +30,7 @@ export function senales(THREE,{escena,vias,heightAt,anchos,line}){
    const desde=v.oneway?-ancho/2+.2:.1,hasta=ancho/2-.2,esStop=rango(n.kind)===3||puestos.length%3===0;
    if(esStop)line([en(d+4.2,desde),en(d+4.2,hasta)],'#ece9df',.4,.43);
    else for(let s=desde;s<hasta-.2;s+=.8)line([en(d+4.2,s),en(d+4.2,Math.min(hasta,s+.45))],'#ece9df',.4,.43);
-   const poste=en(d+4.2,ancho/2+.6);(esStop?stop:ceda).push([poste,ux,uz,en(d+6.4,v.oneway?0:ancho/4)])}}
+   const poste=en(d+4.2,ancho/2+.6);redondo(poste[0],poste[1],.06,2.6);(esStop?stop:ceda).push([poste,ux,uz,en(d+6.4,v.oneway?0:ancho/4)])}}
  const lienzo=dibujar=>{const c=document.createElement('canvas');c.width=c.height=128;dibujar(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
  const poligono=(x,puntos,color)=>{x.fillStyle=color;x.beginPath();puntos.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.fill()};
  const octo=r=>Array.from({length:8},(_,i)=>{const a=(i+.5)*Math.PI/4;return[64+Math.cos(a)*r,64+Math.sin(a)*r]});
