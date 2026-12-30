@@ -49,4 +49,5 @@ async function atiende(q,s){for(const[k,v]of Object.entries({'x-content-type-opt
  if(r.startsWith('/arcos/')||r.startsWith('/fotos/')){if(!vale){s.writeHead(403,{'cache-control':'no-store'}).end();return}const k=r.slice(7);if(/(^|\/)\.\.?(\/|$)|\\|\0/.test(k)||/^(pruebas|pase|scripts|docs)(\/|$)|^(sw\.js|README\.md|captura\.html|huellas\.json)$/.test(k)){s.writeHead(404).end();return}
   if(r.startsWith('/fotos/'))return sirve(q,s,r,FOTOS+encodeURI(k));await revisa();return sirve(q,s,r,ORIGEN+encodeURI(k))}
  s.writeHead(404).end()}
-http.createServer((q,s)=>atiende(q,s).catch(e=>{console.error(e.message);if(!s.headersSent)s.writeHead(500);s.end()})).listen(PORT,'0.0.0.0',()=>console.log('Portero en marcha'));
+http.createServer((q,s)=>atiende(q,s).catch(e=>{console.error(e.message);if(!s.headersSent)s.writeHead(500);s.end()})).listen(PORT,'0.0.0.0',async()=>{console.log('Portero en marcha');
+ /* al arrancar trae lo primero que pide el juego: se ve en el registro que el origen contesta, y el primer invitado espera menos */visto=0;await revisa();for(const f of['','index.html','data/map.json','gente/baile_m.bin']){const x=await trae('/arcos/'+f,ORIGEN+f);console.log('origen',f||'portada',x.e?'FALLA '+x.e:`${x.b.length} bytes, ${x.z?x.z.length:x.b.length} al enviar`)}});
