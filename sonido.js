@@ -51,7 +51,7 @@ export function sonido(){
   callar(si){if(ac)si?ac.suspend():ac.resume()},
   golpe(f=1){ruido(500,.18,Math.min(1,.35+f*.07));tono(130,40,.2,.5)},
   /* bocina de otro coche: más floja cuanto más lejos, y cada uno con su tono; nunca una detrás de otra */
-  pito(q={}){if(!ac||ac.currentTime-ultimoPito<1.2)return;ultimoPito=ac.currentTime;const d=q.d||0,v=.55*Math.max(0,1-d/55)**1.5;const n=q.moto?'claxon_moto':'bocina';toca(n,v,q.tono||1,q.lado||0);if(q.doble)toca(n,v,q.tono||1,q.lado||0,.42)},
+  pito(q={}){if(!ac||!q.ya&&ac.currentTime-ultimoPito<1.2)return;ultimoPito=ac.currentTime;const d=q.d||0,v=.55*Math.max(0,1-d/55)**1.5;const n=q.moto?'claxon_moto':'bocina';toca(n,v,q.tono||1,q.lado||0);if(q.doble)toca(n,v,q.tono||1,q.lado||0,.42)},
   /* claxon propio: suena mientras se mantiene pulsado; la bici lleva timbre */
   claxon(si,tipo='coche'){if(!si){if(claxon){const t=ac.currentTime,c=claxon;claxon=null;c.g.gain.setTargetAtTime(0,Math.max(t,c.t0+.16),.035);c.s.stop(Math.max(t,c.t0+.16)+.3)}return}iniciar();if(!on||claxon)return;
    if(tipo==='bici'){for(const k of[0,.13]){tono(2350,2300,.5,.13,'sine',k);tono(3520,3480,.35,.06,'sine',k)}return}
@@ -64,6 +64,9 @@ export function sonido(){
   puerta(abre,vol=.8,lado=0,cuando=0){toca(abre?'puerta_abre':'puerta_cierra',vol,1,lado,cuando)},
   /* al arrancar, el motor entra cuando la grabación ya está al ralentí; si se acelera antes, entra enseguida */
   arranque(tipo='coche'){iniciar();if(!ac||tipo==='bici')return;const mo=tipo==='moto',q=toca(mo?'arranque_moto':'arranque',.8,1,0,.15);arr={q,t0:ac.currentTime,listo:mo?1.7:4.1}},
+  /* cristal que se rompe y chapa golpeada */cristal(p){if(!ac||!on)return;const v=situa(p,6,70).v;ruido(9000,.12,.5*v);for(let k=0;k<16;k++){const f=2400+Math.random()*5200;tono(f,f*.93,.07+Math.random()*.22,.07*v*(1-k/20),'triangle',k*.028+Math.random()*.05)}},chapa(p){if(!ac||!on)return;const v=situa(p,6,70).v;ruido(2600,.09,.6*v);for(const[f,g]of[[212,.3],[347,.22],[561,.16],[890,.1]])tono(f,f*.97,.28,g*v,'triangle')},
+  /* ladrido: dos sierras desafinadas que caen, filtradas como una garganta, y un golpe de aire. Maullido: sube, se abre y cae */
+  ladra(p,{agudo=1,gato=false}={}){if(!ac||!on)return;const q=situa(p,5,60);if(q.v<.01)return;const t=ac.currentTime+.01,g=ac.createGain(),F=[ac.createBiquadFilter(),ac.createBiquadFilter()],pa=ac.createStereoPanner?ac.createStereoPanner():null,T=gato?.62:.17,v=(gato?.16:.42)*q.v,r=.94+Math.random()*.12;F.forEach((f,k)=>{f.type='bandpass';f.Q.value=gato?3:1.6;const a=(gato?[900,2300]:[560,1500])[k]*agudo;f.frequency.setValueAtTime(a*(gato?.7:1.25),t);f.frequency.linearRampToValueAtTime(a*(gato?1.35:1),t+T*.45);f.frequency.linearRampToValueAtTime(a*.75,t+T);f.connect(g)});g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(gato?.09:.014));g.gain.setValueAtTime(v,t+T*(gato?.5:.35));g.gain.exponentialRampToValueAtTime(.001,t+T);for(const d of[1,1.012]){const o=ac.createOscillator();o.type='sawtooth';const f0=(gato?560:330)*agudo*r*d;o.frequency.setValueAtTime(f0*(gato?.8:1),t);o.frequency.linearRampToValueAtTime(f0*(gato?1.22:1.32),t+T*.28);o.frequency.exponentialRampToValueAtTime(f0*(gato?.72:.55),t+T);F.forEach(f=>o.connect(f));o.start(t);o.stop(t+T+.02)}if(pa){pa.pan.value=q.lado||0;g.connect(pa);pa.connect(efectos)}else g.connect(efectos);if(!gato)ruido(1500,.07,.16*q.v)},
   animal(nombre){if(nombre==='el gatito')tono(750,430,.55,.16,'triangle');else for(const k of[0,.22]){tono(420,180,.14,.22,'sawtooth',k);ruido(900,.1,.15,k)}},
   voz(){tono(300,230,.18,.12,'sawtooth');tono(260,200,.2,.1,'sawtooth',.2)},
   /* un paso, justo cuando el talón toca el suelo. ritmo: 1 andar, 2 más deprisa, 3 muy deprisa; blando: tierra, hierba o arena */
