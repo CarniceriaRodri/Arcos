@@ -2,7 +2,8 @@
    Medidas sacadas a ojo de las fotos del proyecto: no son un levantamiento.
    Coordenadas en "píxeles de referencia": u de izquierda a derecha, v de arriba abajo; suelo en v=518.
    d = metros que sobresale respecto al muro de la fachada. P pone las primitivas. */
-export function santaMaria(P){
+export function santaMaria(P0){
+ /* EJE: el centro de la torre. En la foto lo de arriba sale corrido hacia la izquierda por la perspectiva; aquí todo el remate se vuelve a poner a plomo con el fuste */const EJE=345;let du=0;const P={};for(const k in P0)P[k]=k==='box'?(a,b,c,...z)=>P0.box(a+du,b,c+du,...z):(u,...z)=>P0[k](u+du,...z);
  const ocre='#b0926a',ocreC='#c2a67c',ocreO='#877052',gris='#85796a',grisC='#a2927b',grisO='#62584c',negro='#1d1a17',madera='#5a3b25',hierro='#24211f';
  const box=(u0,v0,u1,v1,c,d=0,f=.3)=>P.box(u0,v0,u1,v1,d,f,c);
  const arco=(u,base,an,al,c,d)=>P.arco(u,base,an,al,d,c);
@@ -50,27 +51,27 @@ export function santaMaria(P){
  box(308,291,394,297,ocreC,1.2,.5);P.fronton(351,291,86,14,1.2,ocreC);
  P.disco(346,267,17,.9,grisC);P.disco(346,267,11,1.0,grisO);P.disco(346,265,6,1.1,grisC);box(337,284,355,291,grisC,1.0);box(338,243,354,251,grisC,1.0);
  for(const u of[315,377]){box(u-2,258,u+2,291,grisC,.95,.2);P.bola(u,254,5,.9,grisC)}
- arco(343,234,20,34,grisC,.85);arco(343,232,13,28,grisO,.95);P.cono(343,232,4,18,1.05,ocreC);P.bola(343,212,3,1.05,ocreC);
+ arco(345,234,20,34,grisC,.85);arco(345,232,13,28,grisO,.95);P.cono(345,232,4,18,1.05,ocreC);P.bola(345,212,3,1.05,ocreC);
  /* Reloj */
- for(const[u,v,r]of[[339,157,7],[324,176,5],[354,176,5],[325,192,6],[353,192,6],[339,197,6]])P.disco(u,v,r,.8,grisC);
- P.disco(339,174,16,.95,grisC);P.disco(339,174,10,1.05,'#e9e4d6');box(338.4,167,339.8,175,hierro,1.12,.04);box(339,173.4,345,174.8,hierro,1.12,.04);
+ for(const[u,v,r]of[[345,157,7],[330,176,5],[360,176,5],[331,192,6],[359,192,6],[345,197,6]])P.disco(u,v,r,.8,grisC);
+ P.disco(345,174,16,.95,grisC);P.disco(345,174,10,1.05,'#e9e4d6');box(344.4,167,345.8,175,hierro,1.12,.04);box(345,173.4,351,174.8,hierro,1.12,.04);
  /* Torrecillas laterales */
  for(const u of[268,425]){box(u-11,300,u+11,518,u<300?'#a98a5c':'#a98a5c',1.1,1.4);for(const v of[300,345,383])cornisa(u-13,u+13,v,3,grisC,1.1);P.cupula(u,299,12,.5,grisC);pinaculo(u,287,.9)}
  /* Friso, repisas y balcón del campanario */
- cornisa(262,410,141,8,grisC,.8);
- box(264,113,406,141,'#76695a',.8,8.2);
- for(const u of[299,336,373]){P.bola(u,138,7,.95,grisC);box(u-13,122,u+13,127,grisC,1.3,.6)}
- for(const u of[272,318,355,399])box(u-5,116,u+5,138,grisC,.95,.2);
- cornisa(262,408,109,5,grisC,.8);
+ du=EJE-334;cornisa(262,406,141,8,grisC,.8);
+ box(264,113,404,141,'#76695a',.8,8.2);
+ for(const u of[297,334,371]){P.bola(u,138,7,.95,grisC);box(u-13,122,u+13,127,grisC,1.3,.6)}
+ for(const u of[270,315,353,398])box(u-5,116,u+5,138,grisC,.95,.2);
+ cornisa(262,406,109,5,grisC,.8);
  /* Campanario: tres vanos (el central mayor) y pilastras */
- box(265,12,402,109,'#7b6e5e',.6,7.8);
- for(const[u,an,al,base]of[[301,17,58,107],[333,26,80,108],[366,17,58,107]]){
+ box(265,12,403,109,'#7b6e5e',.6,7.8);
+ for(const[u,an,al,base]of[[302,17,58,107],[334,26,80,108],[366,17,58,107]]){
   arco(u,base,an+6,al+4,grisC,.66);arco(u,base,an,al,negro,.78);
   arco(u,base-(al>60?26:16),an*.55,an*.8,'#3e3428',.86);
   reja(u-an/2,u+an/2,base-19,.1);
  }
- for(const u of[268,278,289,314,352,378,389,399]){box(u-3,18,u+3,108,grisC,.95,.35);for(let v=28;v<104;v+=11)box(u-1.5,v,u+1.5,v+5,grisO,1.0,.1)}
- for(const u of[301,366]){P.disco(u,34,7,.75,grisC);P.disco(u,34,4,.82,grisO)}
+ for(const u of[268,278,289,315,353,379,390,400]){box(u-3,18,u+3,108,grisC,.95,.35);for(let v=28;v<104;v+=11)box(u-1.5,v,u+1.5,v+5,grisO,1.0,.1)}
+ for(const u of[302,366]){P.disco(u,34,7,.75,grisC);P.disco(u,34,4,.82,grisO)}
  /* Remate plano */
- cornisa(262,406,9,6,grisC,.8);box(264,1,402,9,grisO,.9,8.4);box(261,0,405,3,grisC,1.1,8.8);
+ cornisa(262,406,9,6,grisC,.8);box(264,1,404,9,grisO,.9,8.4);box(261,0,407,3,grisC,1.1,8.8);
 }
