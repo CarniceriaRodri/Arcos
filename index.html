@@ -520,7 +520,7 @@ function conducir(dt){vigila(dt);let g=giro;
  /* sin tocar nada, acompaña las curvas de la calle */
 
  if(!guiando&&nivel){const c=nivel.cerca(yo.x,yo.z);if(c.d<4){const rumbo=walkYaw+(sentido<0?Math.PI:0),k=c.ux*Math.sin(rumbo)+c.uz*Math.cos(rumbo)<0?-1:1,d=Math.atan2(Math.sin(Math.atan2(c.ux*k,c.uz*k)-rumbo),Math.cos(Math.atan2(c.ux*k,c.uz*k)-rumbo));if(Math.abs(d)<.5&&Math.abs(d)>.04)walkYaw+=d*Math.min(1,dt*(.9+.35*marcha))}}
- const aire=muñeco.enAire,lento=playita.freno(yo.x,yo.z,marcha)??crece.freno(yo.x,yo.z,marcha),v=pod.prisa>1&&sentido>0&&!aire?3.1*pod.prisa*(.4+.2*marcha):lento!==null?lento:muñeco.saltoGrande&&sentido>0?muñeco.LARGO/muñeco.DUR:marcha===3?5:marcha===2?2.7:marcha===1?1.8:.9,paso=v*dt*(pod.prisa>1?1:her.freno*toca.juego.freno),rumbo=walkYaw+(sentido<0?Math.PI:0);
+ const aire=muñeco.enAire,lento=playita.freno(yo.x,yo.z,marcha)??crece.freno(yo.x,yo.z,marcha),v=pod.prisa>1&&sentido>0&&!aire?3.1*pod.prisa*(.4+.2*marcha):lento!==null?lento:muñeco.saltoGrande&&sentido>0?muñeco.LARGO/muñeco.DUR:marcha===3?5:marcha===2?2.7:marcha===1?1.8:.9,paso=v*dt*(pod.prisa>1?1:her.freno*toca.prisa),rumbo=walkYaw+(sentido<0?Math.PI:0);
  /* si hay una pared o un coche delante, se aparta a un lado él solo */
  /* se queda un momento en el lado elegido: si no, iba a tirones de un lado a otro */ladoT-=dt;for(const e of[0,.45,-.45,.9,-.9,1.35,-1.35]){const giroExtra=e*ladoFijo;if(!e&&ladoT>0&&ladoN)continue;const a=rumbo+giroExtra,vx=Math.sin(a),vz=Math.cos(a),x=yo.x+vx*paso,z=yo.z+vz*paso;
   if(!aire&&moverCoches&&moverCoches.choca(yo.x,yo.z,vx,vz))continue;
@@ -727,7 +727,7 @@ function animate(t=0){requestAnimationFrame(animate);if(document.body.classList.
  if(listaEdificios.length&&pasadas<6&&t>proxima){/* lo que haya llegado tarde */envejecer(THREE,scene,'casa',false);envejecer(THREE,buildings,'casa');mirador.destapar();compactar(THREE,mergeGeometries,scene,buildings);luz.repasar();pasadas++;proxima=t+4000}
  if(moverCoches){moverCoches.ver(walking?yo:camera.position,walking,walkYaw+mira);moverCoches(dt,yo&&{x:yo.x,z:yo.z,aire:muñeco.enAire,grande:!!(monte&&monte.activo)},walking&&gente&&((x,z,r)=>gente.ocupa(x,z,r)||monte.ocupa(x,z,r)))}luz.cuadro(t);if(cercanas){const q=walking?pod.foco||yo:camera.position.y-heightAt(camera.position.x,camera.position.z)<70?camera.position:null;cercanas.cuadro(q?q.x:null,q?q.z:0);for(const T of[tiendas,tiendasLago])if(T)T.cuadro(dt,q?q.x:null,q?q.z:0)}if(volar&&volar(dt)){renderer.render(scene,camera);return}if(ponerRotulos)ponerRotulos(dt,camera,walking?yo:controls.target);if(walking){
  let libre;for(let q=dt,n=0;n<3&&(q>1e-6||!n);n++){const h=Math.min(.04,q);libre=conducir(h);q-=h}
- let step=(muñeco.saltoGrande?muñeco.LARGO/muñeco.DUR:pod.prisa>1?3.1*pod.prisa*.8:cita?Math.max(andares.paso,cita.d>14?3.2:cita.d>5?2.4:1.6):andares.paso)*dt*(pod.prisa>1?1:her.freno);
+ let step=(muñeco.saltoGrande?muñeco.LARGO/muñeco.DUR:pod.prisa>1?3.1*pod.prisa*.8:cita?Math.max(andares.paso,cita.d>14?3.2:cita.d>5?2.4:1.6):andares.paso)*dt*(pod.prisa>1?1:her.freno*toca.prisa);
  while(path.length&&step>0){const a=typeof path[0]==='number'?nodes[path[0]]:path[0],dx=a.x-yo.x,dz=a.z-yo.z,l=Math.hypot(dx,dz);
   /* un coche delante corta el paso hasta que se salta */
   if(!muñeco.enAire&&moverCoches&&l>.05&&moverCoches.choca(yo.x,yo.z,dx/l,dz/l)){path=[];showArrows();document.querySelector('#help').textContent='🚗 Hay un coche delante: rodéalo o tócate y elige Moverse → Saltar';break}
