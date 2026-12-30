@@ -1,6 +1,6 @@
 /* Paseo de Andalucía y plaza de la Caridad, trazados sobre la foto aérea del PNOA: solería, parterres con seto, albero, bancos y farolas.
    Y las iglesias que no tienen modelo propio: portada, óculo y espadaña sobre el muro que da a su calle. */
-import {asiento} from './objetos.js';
+import {asiento,ELEMENTOS} from './objetos.js';
 const azar=n=>{const v=Math.sin(n*57.3+1.9)*43758.5453;return v-Math.floor(v)};
 const A=(x,y)=>[-500+x*.18889,173+y*.18889],C=(x,y)=>[1100+(x-908)*.15556,1135+y*.15556];
 /* setos y parterres del Paseo: extremos y ancho */
@@ -8,7 +8,7 @@ const PARTERRES=[[[250,388],[352,368],8.5],[[402,352],[566,327],3.6],[[584,322],
 export function plazas({cajaEn,cuatro,zona,heightAt,arbolado,luces,geo,tubo}){
  const losa=(Q,paso,sube,f)=>{const[a,b,c,d]=Q,n1=Math.max(2,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/paso)),n2=Math.max(2,Math.round(Math.hypot(d[0]-a[0],d[1]-a[1])/paso)),pt=(i,j)=>{const u=i/n1,v=j/n2,x=(a[0]*(1-u)+b[0]*u)*(1-v)+(d[0]*(1-u)+c[0]*u)*v,z=(a[1]*(1-u)+b[1]*u)*(1-v)+(d[1]*(1-u)+c[1]*u)*v;return[x,heightAt(x,z)+sube,z]},S=zona((a[0]+c[0])/2,(a[1]+c[1])/2);for(let i=0;i<n1;i++)for(let j=0;j<n2;j++)S.push(cuatro([pt(i,j+1),pt(i+1,j+1),pt(i+1,j),pt(i,j)],f(i,j)))};
  const banco=(x,z,yaw)=>{asiento(x,z,yaw);const S=zona(x,z),y=heightAt(x,z)+.12,c=Math.cos(yaw),s=Math.sin(yaw);cajaEn(S,x,y+.4,z,1.7,.06,.42,yaw,'#8a5f3a');cajaEn(S,x-s*.2,y+.55,z-c*.2,1.7,.34,.05,yaw,'#8a5f3a');for(const k of[-.7,.7])cajaEn(S,x+c*k,y,z-s*k,.06,.42,.4,yaw,'#2a2c2e')};
- const farola=(x,z)=>{const S=zona(x,z),y=heightAt(x,z)+.1;geo(S,tubo(.055,3.3,8,.04),'#24272a',x,y+1.65,z);geo(S,tubo(.16,.3,8,.1),'#24272a',x,y+.15,z);geo(S,tubo(.1,.36,6,.17),'#fff3cf',x,y+3.45,z);geo(S,tubo(.2,.14,6,.03),'#24272a',x,y+3.7,z);luces.push([x,y+3.4,z])};
+ const farola=(x,z)=>{const S=zona(x,z),y=heightAt(x,z)+.1;geo(S,tubo(.055,3.3,8,.04),'#24272a',x,y+1.65,z);geo(S,tubo(.16,.3,8,.1),'#24272a',x,y+.15,z);geo(S,tubo(.1,.36,6,.17),'#fff3cf',x,y+3.45,z);geo(S,tubo(.2,.14,6,.03),'#24272a',x,y+3.7,z);luces.push([x,y+3.4,z]);ELEMENTOS.push({tipo:'farola',x,z,y,h:3.7})};
  const seto=(P,Q,an,arb,n)=>{const l=Math.hypot(Q[0]-P[0],Q[1]-P[1]),ux=(Q[0]-P[0])/l,uz=(Q[1]-P[1])/l,yaw=Math.atan2(-uz,ux),en=(u,v)=>[P[0]+ux*u-uz*v,P[1]+uz*u+ux*v],k=Math.max(1,Math.round(l/5));
   for(let i=0;i<k;i++){const m=en((i+.5)*l/k,0),S=zona(...m),y=heightAt(...m);cajaEn(S,m[0],y,m[1],l/k,.24,an,yaw,'#c9c1ae');cajaEn(S,m[0],y+.2,m[1],l/k-.02,.09,an-.36,yaw,['#4c5f37','#53673c'][i&1]);for(const v of[-1,1]){const p=en((i+.5)*l/k,v*(an/2-.36));cajaEn(S,p[0],y+.24,p[1],l/k,.5,.42,yaw,['#2f4527','#344b2b'][(i+(v>0))&1])}}
   for(const u of[.2,l-.2]){const p=en(u,0);cajaEn(zona(...p),p[0],heightAt(...p)+.24,p[1],.42,.5,an-.4,yaw,'#2f4527')}

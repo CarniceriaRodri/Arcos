@@ -4,9 +4,9 @@
 export const esCasco=(x,z)=>x>140&&Math.hypot(x-420,z-580)<420;
 export const DE_ASFALTO=/^(primary|secondary|tertiary|unclassified|residential|service|busway|construction)/;
 /* parte una vía en trozos seguidos de casco (piedra) y de fuera (asfalto) */
-export function trozos(puntos){const out=[];let act=null;
+export function trozos(puntos,clase=''){const out=[],via=/^(primary|secondary|tertiary)/.test(clase);let act=null;/* las vías anchas que rodean la peña (Cabezo y su bajada) son de asfalto: la piedra es de las calles de arriba */const fuera=(x,z)=>via&&(x>560||Math.hypot(x-420,z-580)>300);
  for(let i=0;i<puntos.length-1;i++){const a=puntos[i],b=puntos[i+1],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/20));let p=a;
-  for(let k=1;k<=n;k++){const q=k===n?b:[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n],casco=esCasco((p[0]+q[0])/2,(p[1]+q[1])/2);
+  for(let k=1;k<=n;k++){const q=k===n?b:[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n],mx=(p[0]+q[0])/2,mz=(p[1]+q[1])/2,casco=esCasco(mx,mz)&&!fuera(mx,mz);
    if(!act||act.casco!==casco){act={casco,puntos:[p]};out.push(act)}act.puntos.push(q);p=q}}
  return out}
 /* grano de asfalto en varias escalas: manchas suaves y árido fino */
