@@ -86,14 +86,14 @@ def main():
                 for s, t in ((p + 1, q), (p - 1, q), (p, q + 1), (p, q - 1)):
                     if 0 <= s < H and 0 <= t < V and az[s, t] and not visto[s, t]: visto[s, t] = True; pila.append((s, t))
             m2 = len(L) * ((E - W) * K / V) * ((N - S) * 111000 / H)
-            if not 7 <= m2 <= 420: continue
+            if not 7 <= m2 <= 700: continue
             A = np.array(L, float); c = A.mean(0); C = np.cov((A - c).T) if len(L) > 2 else np.eye(2); w, v = np.linalg.eigh(C)
             e = v[:, 1]; u = (A - c) @ v; l = np.ptp(u[:, 1]) + 1; an = np.ptp(u[:, 0]) + 1
             if len(L) / (l * an) < .5 or l / an > 4.2: continue
             sx, sz = (E - W) * K / V, (N - S) * 111000 / H
             x, z = (W - -5.810) * K + (c[1] + .5) * sx, -(N - 36.753) * 111000 + (c[0] + .5) * sz
             if any(dentro(x, z, P) for P in agua) or any(dentro(x, z, b["points"]) for b in casas): continue
-            piscinas.append({"c": [round(x, 1), round(z, 1)], "l": round(float(l) * sx, 1), "a": round(float(an) * sx, 1), "g": round(math.atan2(float(e[1]), float(e[0])), 2)})
+            piscinas.append({"c": [round(x, 1), round(z, 1)], "l": round(float(l) * sx, 1), "a": round(float(an) * sx, 1), "g": round(math.atan2(float(e[0]), float(e[1])), 2)})
     except Exception as e:
         print("::warning title=Ortofoto del Santiscal::", str(e)[:200])
     d["piscinas"] = piscinas

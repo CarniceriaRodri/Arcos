@@ -71,6 +71,11 @@ jobs:
       - name: Situar los comercios del censo
         continue-on-error: true
         run: python scripts/comercios.py
+      - name: Piscinas del pueblo
+        continue-on-error: true
+        run: |
+          pip install numpy pillow
+          if [ -f scripts/piscinas.py ]; then timeout 400 python scripts/piscinas.py data/map.json; fi
       - name: Sitios con forma propia
         continue-on-error: true
         run: python scripts/lugares.py

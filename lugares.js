@@ -39,7 +39,7 @@ export function prepararLugares(lista,edificios){corrige(lista,edificios);const 
   for(const b of suyos){const[x,z]=medio(b.points);if(area(b.points)<26&&Math.hypot(x-c[0],z-c[1])<24)quita.add(b)}
   L.gaso.push({q,m:P?marco(P):null,tienda:suyos.some(b=>!quita.has(b)&&(b.floors||0)>0&&area(b.points)>35)})}
  return{...L,quita}}
-export function lugares(THREE,mergeGeometries,{escena,heightAt,arbolado,lista,plan,vias,edificios,luz,noches,laguna}){if(plan.extra)lista=[...lista.filter(q=>!(q.t.leisure==='pitch'&&Math.hypot(q.c[0]+34,q.c[1]+920)<30)),...plan.extra];
+export function lugares(THREE,mergeGeometries,{escena,heightAt,arbolado,lista,plan,vias,edificios,luz,noches,laguna,piscinaEn}){if(plan.extra)lista=[...lista.filter(q=>!(q.t.leisure==='pitch'&&Math.hypot(q.c[0]+34,q.c[1]+920)<30)),...plan.extra];
  const col=new THREE.Color(),mat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),pintar=(g,c)=>{const n=g.attributes.position.count,a=new Float32Array(n*3);col.set(c);for(let i=0;i<n;i++)a.set([col.r,col.g,col.b],i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));return g},caja0=new THREE.BoxGeometry(1,1,1).toNonIndexed();caja0.deleteAttribute('uv');const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0);
  const piezas={/* caja apoyada en y */cajaEn(S,x,y,z,an,al,fo,yaw,c){S.push(pintar(caja0.clone().applyMatrix4(M.compose(new THREE.Vector3(x,y+al/2,z),Q.setFromAxisAngle(Y,yaw),new THREE.Vector3(an,al,fo))),c))},
   cuatro(p,c){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...p[0],...p[1],...p[2],...p[0],...p[2],...p[3]],3));g.computeVertexNormals();return pintar(g,c)},
@@ -149,7 +149,7 @@ export function lugares(THREE,mergeGeometries,{escena,heightAt,arbolado,lista,pl
   else if(templo&&(t.amenity==='place_of_worship'||/^(church|chapel)$/.test(t.building||''))&&!YA.some(([x,z,d])=>Math.hypot(q.c[0]-x,q.c[1]-z)<d))cuenta('iglesias',()=>{const m=iglesia(q);apunta(t.name,...frente(m),Math.atan2(-m.nx,-m.nz),'⛪')});
   else if(t.name&&(/^(school|bus_station|townhall|police|fire_station|theatre|clinic|library|community_centre|marketplace|hospital)$/.test(t.amenity||'')||t.leisure==='sports_hall'))cuenta('edificios públicos',()=>{const m=placa(q);apunta(t.name.replace(' de Arcos de la Frontera',''),...frente(m),Math.atan2(-m.nx,-m.nz),'🏛')});
   else if(t.historic==='wreck')cuenta('barcos',()=>barco(q));else if(t.man_made==='pier'&&q.p.length>1)cuenta('muelles',()=>muelle(q));
-  else if(t.leisure==='swimming_pool')cuenta('piscinas',()=>piscina(q,agua,borde));else if(t.leisure==='playground')cuenta('parques infantiles',()=>columpios(q));
+  else if(t.leisure==='swimming_pool')cuenta('piscinas',()=>piscinaEn?piscinaEn(q.p):piscina(q,agua,borde));else if(t.leisure==='playground')cuenta('parques infantiles',()=>columpios(q));
   else if(t.amenity==='fountain')cuenta('fuentes',()=>fuente(q));else if(/memorial|monument|wayside_cross|wayside_shrine/.test(t.historic||'')&&!t.building||t.tourism==='artwork')cuenta('monumentos',()=>monumento(q));
   else if(/water_tower|storage_tank|silo|reservoir_covered/.test(t.man_made||''))cuenta('depósitos',()=>deposito(q));else if(/city_wall|^wall|retaining/.test(t.barrier||'')&&q.p.length>1)cuenta('muros',()=>muralla(q));
   else if(t.power==='tower')cuenta('torres eléctricas',()=>torre(q));else if(/greenhouse/.test(t.building||'')&&q.p.length>2)cuenta('invernaderos',()=>invernadero(q))}
