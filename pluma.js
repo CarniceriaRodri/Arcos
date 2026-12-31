@@ -1,0 +1,36 @@
+/* La pluma del gato: varita con hilo, cascabel y tres plumas. Se mueve de verdad: roza el suelo para que aceche, cuelga para los zarpazos, sube para que salte y al final la caza.
+   La persona se agacha delante y lleva la varita con la mano; el gato mira siempre a la pluma. */
+const S=Math.sin,C=Math.cos,PI=Math.PI,lim=(v,a,b)=>Math.max(a,Math.min(b,v)),suave=k=>{k=lim(k,0,1);return k*k*(3-2*k)},mez=(a,b,k)=>a+(b-a)*k;
+/* lo que hace el gato en cada tramo: [hasta, gesto] */
+const TRAMOS=[[1.3,'sienta'],[4.2,'acecha'],[8,'zarpa'],[11,'salta'],[13.4,'zarpa'],[16.2,'panza']];
+export const DURA=16.6;
+export function pluma(THREE,X,{cuerpo,palma,pose,arrima,suelo,mx,LADO}){
+ const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),LV=.46;
+ const hacer=()=>{const G=new THREE.Group(),m=(c,o={})=>new THREE.MeshPhongMaterial({color:c,shininess:40,side:THREE.DoubleSide,...o});
+  const vara=new THREE.Mesh(new THREE.CylinderGeometry(.006,.0095,LV+.1,12).translate(0,(LV+.1)/2-.1,0),m('#2f6fb0'));const puno=new THREE.Mesh(new THREE.CylinderGeometry(.0105,.0115,.11,12).translate(0,-.05,0),m('#1d232b'));vara.add(puno);
+  /* el hilo son cuatro tramos que se colocan entre la punta y el cascabel */const hilo=new THREE.Group(),gh=new THREE.CylinderGeometry(.0024,.0024,1,6).translate(0,.5,0);for(let i=0;i<4;i++)hilo.add(new THREE.Mesh(gh,m('#f1ece0')));
+  /* pluma: hoja curva con su raspa y las barbas marcadas */const cola=new THREE.Group(),hoja=(c1,c2,L,w)=>{const N=14,pos=[],col=[],ix=[],a=new THREE.Color(c1),b=new THREE.Color(c2);for(let i=0;i<=N;i++){const u=i/N,an=w*Math.pow(S(PI*Math.min(1,.06+u*.94)),.7)*(1-.25*u),cu=.03*u*u;for(const s of[-1,0,1]){pos.push(s*an*(i%2?1:.8),-L*u,cu+(s?-.006:.004));const q=a.clone().lerp(b,u*.8+(s?.1:0));if(!s)q.offsetHSL(0,0,.22);col.push(q.r,q.g,q.b)}if(i<N){const o=i*3;ix.push(o,o+1,o+3,o+1,o+4,o+3,o+1,o+2,o+4,o+2,o+5,o+4)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(ix);g.computeVertexNormals();return new THREE.Mesh(g,m('#ffffff',{vertexColors:true}))};
+  for(const[c1,c2,L,w,r]of[['#ff3f86','#ffd23f',.24,.042,0],['#18c4d8','#1c4fc8',.205,.036,.5],['#8be04a','#17a05b',.2,.034,-.5]]){const h=hoja(c1,c2,L,w);h.rotation.z=r;h.rotation.y=r*1.6;cola.add(h)}
+  const casc=new THREE.Mesh(new THREE.SphereGeometry(.017,16,12),m('#e8b93a',{shininess:120}));casc.position.y=.008;cola.add(casc);G.add(vara,hilo,cola);G.traverse(o=>{if(o.isMesh)o.castShadow=true});G.userData={vara,hilo,cola};X.escena.add(G);return G};
+ const t1=V(),t2=V(),t3=V(),ar=V(0,1,0);
+ const cuelga=(H,a,b,flojo)=>{const l=a.distanceTo(b),en=(u,v)=>{v.lerpVectors(a,b,u);v.y-=4*u*(1-u)*Math.max(0,flojo-l)*.55;return v};for(let i=0;i<4;i++){const h=H.children[i];en(i/4,h.position);en((i+1)/4,t1).sub(h.position);h.scale.set(1,Math.max(.001,t1.length()),1);h.quaternion.setFromUnitVectors(ar,t1.normalize())}};
+ return(q,x_,z_,fin)=>{const y=X.yo(),va=arrima(x_,z_),Y=Math.atan2(q.x-x_,q.z-z_),o=hacer(),U=o.userData,F=V(),vF=V(),E={gesto:'sienta',p:F,t:0};let ini=true,ce=0,ax=0,nz=0;
+  const aM=(x,yy,z,v)=>v.set(y.x+x*C(Y)+z*S(Y),yy,y.z+z*C(Y)-x*S(Y));const K_=q.talla||1;
+  X.acto_({cuida:'pluma',quieto:1,crudo:1,yaw:Y,s:DURA,deja:'🪶 Guardar la pluma',fin(){E.fuera=true;o.removeFromParent();o.traverse(e=>{if(e.isMesh){e.geometry.dispose();e.material.dispose()}});if(q.figura)q.figura.ojea=null;X.endereza_();fin&&fin()},
+   anima(p,P,f,t,dt){va(t);E.t=t;let n=0;while(n<TRAMOS.length-1&&t>TRAMOS[n][0])n++;E.gesto=TRAMOS[n][1];const D=Math.hypot(q.x-y.x,q.z-y.z),k=Math.min(suave(t/.9),suave((DURA-t)/.8)),g0=suelo(q.x,q.z),y0=suelo(y.x,y.z);
+    /* por dónde va la pluma, medida desde el gato: lado, alto y delante */let l,h,d;const w=t*2.1;
+    if(E.gesto==='sienta'){l=.05*S(w*2);h=.34;d=.42}
+    else if(E.gesto==='acecha'){l=.2*S(w*.9)+.02*S(t*17);h=.03+.03*Math.max(0,S(t*5));d=.42+.05*S(w*.5)}
+    else if(E.gesto==='zarpa'){const go=q.figura&&q.figura.zarpazo!==undefined?q.figura.zarpazo:S(t*9);l=.03+.07*S(w*1.3);h=.235+.035*S(w*1.7)+.03*Math.max(0,go);d=.3+.05*Math.max(0,go)}
+    else if(E.gesto==='salta'){const b=Math.max(0,q.figura&&q.figura.brinco||0);l=.05*S(w);h=.43+.1*b+.02*S(t*6);d=.2}
+    else{l=.02*S(t*5);h=.21+.02*S(t*6.2);d=.045}
+    /* de la medida del gato a la calle; sigue con un poco de retraso y rebota, como cuelga una pluma */
+    const gx=q.x-S(Y)*d*K_+C(Y)*l,gz=q.z-C(Y)*d*K_-S(Y)*l;t2.set(gx,Math.max(suelo(gx,gz)+.012,g0+h*K_),gz);if(ini||t<.05){F.copy(t2);vF.set(0,0,0)}const fu=E.gesto==='panza'?90:E.gesto==='zarpa'?150:60;vF.addScaledVector(t3.subVectors(t2,F),fu*dt).multiplyScalar(Math.exp(-dt*(fu>100?13:9)));F.addScaledVector(vF,dt);F.y=Math.max(F.y,suelo(F.x,F.z)+.012);
+    const lx=(F.x-y.x)*C(Y)-(F.z-y.z)*S(Y),lz=(F.x-y.x)*S(Y)+(F.z-y.z)*C(Y),ly=F.y-y0;
+    /* la punta de la varita va por encima; de ahí, la mano */const K=cuerpo(k,.36,.62,t),hom=[-.18,mez(1.42,.9,k),mez(.02,.24,k)],pu=[lx*.75-.03,Math.max(ly+.36,.6)+.03*S(t*3),Math.min(lz-.04,D-.12)],dx=pu[0]-hom[0],dy=pu[1]-hom[1],dz=pu[2]-hom[2],L=Math.hypot(dx,dy,dz)||1,W=[dx/L,dy/L,dz/L],al=lim(L-LV,.27,.52),mano=[hom[0]+W[0]*al,hom[1]+W[1]*al-.03,hom[2]+W[2]*al];
+    const sale=suave(t/.5)*suave((DURA-t)/.5);K.R=mx(LADO.R,mano,Math.min(suave(t/.8),suave((DURA-t)/.7)));K.L=mx(LADO.L,[.14,.66,.33],k);K.k=[mez(0,-.02,k)-.12*(ly-.2),.12*lx,0];K.G='lapiz';pose(P,f,K,X.manos_,dt,ini);ini=false;f.agarre.L='suelta';f.polo=[.85,-.5,-.25];if(sale>.3)palma(f,'R',[W[0]*.6+.05,W[1]*.8,W[2]],[1,-.35,0]);else f.giroMano.R=null;if(k>.35)palma(f,'L',[-.15,-.45,.9],[0,-1,-.45]);else f.giroMano.L=null;
+    p.position.set(y.x,y0,y.z);p.rotation.set(0,Y,0);
+    /* varita, hilo y plumas */aM(K.R[0],y0+K.R[1],K.R[2],t1);U.vara.position.copy(t1);aM(pu[0]-hom[0]+K.R[0],0,pu[2]-hom[2]+K.R[2],t3);t3.set(t3.x-t1.x,pu[1]-hom[1],t3.z-t1.z).normalize();U.vara.quaternion.setFromUnitVectors(ar,t3);U.vara.scale.setScalar(Math.max(.01,sale));const pt=V().copy(t1).addScaledVector(t3,LV*sale);
+    cuelga(U.hilo,pt,F,Math.min(.44,pt.distanceTo(F)+.045));U.cola.position.copy(F);U.cola.scale.setScalar(Math.max(.01,sale));const incl=lim(vF.x*.35,-1,1),incz=lim(vF.z*.35,-1,1),pega=F.y-suelo(F.x,F.z)<.09?1:0;ax+=((pega?1.25:0)-ax)*Math.min(1,dt*8);U.cola.rotation.set(-incz*.6+ax,Y+t*.6,incl*.6+.25*S(t*7),'YXZ');U.hilo.visible=sale>.4;
+    /* el cascabel suena con cada zarpazo o brinco */const ru=vF.length();if((ce-=dt)<0&&ru>.55&&E.gesto!=='sienta'){ce=.3+Math.random()*.25;X.audio.nota(3100+Math.random()*700,2900,.09,.012,'triangle')}}});
+  /* el gato: qué gesto hace, hacia dónde mira y cómo se coloca */return(qq,t,dt)=>{if(E.fuera){/* se ha guardado antes de tiempo */if(qq.juego)qq.juego.t=1e6;return}const f=qq.figura,dx=F.x-qq.x,dz=F.z-qq.z,cara=Math.atan2(y.x-qq.x,y.z-qq.z),a=Math.atan2(dx,dz),dif=Math.atan2(S(a-cara),C(a-cara)),meta=cara+lim(dif,-.7,.7)*(E.gesto==='panza'?0:.8);const g=Math.atan2(S(meta-qq.yaw),C(meta-qq.yaw));qq.yaw+=g*Math.min(1,dt*5);if(!f)return;f.gesto=E.gesto;f.atento=0;const r=Math.atan2(S(a-qq.yaw),C(a-qq.yaw)),alt=F.y-(suelo(qq.x,qq.z)+.3*K_);f.ojea=E.gesto==='panza'?null:[lim(r,-.8,.8),lim(-Math.atan2(alt,Math.max(.12,Math.hypot(dx,dz))),-.9,.8)]}}}

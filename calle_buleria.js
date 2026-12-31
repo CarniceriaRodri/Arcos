@@ -36,7 +36,6 @@ export const APARCADOS=[281,274.6,262.8,256.6,244,223.4,211,199.6,188.4,174].map
 /* ---------- los edificios: cada escalón del tejado es una casa ---------- */
 const frente=(L,z)=>{for(let i=1;i<L.length;i++)if(z>=L[i][1]-1e-6){const a=L[i-1],b=L[i],k=(a[1]-z)/(a[1]-b[1]),l=Math.hypot(b[0]-a[0],b[1]-a[1]);return{p:[a[0]+(b[0]-a[0])*k,z],ux:(b[0]-a[0])/l,uz:(b[1]-a[1])/l}}const a=L[L.length-1];return{p:[...a],ux:0,uz:-1}};
 /* se queda con el lado bueno de una recta */const corta=(P,o,dx,dz,s)=>{const R=[],f=p=>((p[0]-o[0])*dx+(p[1]-o[1])*dz)*s;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],fa=f(a),fb=f(b);if(fa>=0)R.push(a);if(fa*fb<0){const k=fa/(fa-fb);R.push([a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k])}}return R};
-/* el portal del 14, para el buscador: delante de la puerta y mirando hacia ella */export const NUMERO14={nombre:'Calle Bulería 14',mas:'sitio',icono:'🚪',x:-1069.7,z:184.4,yaw:Math.PI/2};
 export function troceaBuleria(edificios,heightAt){const m=new Map(edificios.map(b=>[b.id,b])),nuevos=[],quita=new Set(),hechos=[];
  for(const[id,lado,z0,z1,tipo,alto]of BLOQUES){const b=m.get(ID+id);if(!b||b.points.length<3)continue;const L=lado<0?OESTE:ESTE,a=frente(L,z0),c=frente(L,z1);let P=b.points.map(p=>[...p]);const entero=BLOQUES.filter(q=>q[0]===id).length===1;
   if(!entero){P=corta(P,a.p,a.ux,a.uz,1);P=corta(P,c.p,c.ux,c.uz,-1)}
@@ -77,7 +76,7 @@ export function fachadasBuleria(heightAt){const capas={},rangos={},numeros=[],lu
   const buzon=(u,y)=>{caja(u,y,.42,.26,0,.05,'#c7c9c8');for(let i=0;i<2;i++)caja(u,y+.05+i*.11,.34,.03,.05,.055,'#5f6466')},portero=(u,y)=>{caja(u,y,.14,.24,0,.03,'#b9bcbd');caja(u,y+.05,.09,.1,.03,.035,'#4a4e50')};
   /* portal poco hondo: puerta de cristalera a un lado y, al otro, paño con los buzones */
   const entrada=o=>{const u=(o.x-a[0])*ux+(o.z-a[1])*uz,g=suelo(u)-.3+.02,G=suelo(u),an=o.ancho,al=o.alto-.3,fo=o.fondo,s=an/2,q=(d,f,h)=>p(u+d,f,G+h);
-   if(o.clave){portal(w,p,quad,caja,u,g,an,o.alto,fo,true);const c0=p(u+an/2-.35,.1,G+al+.2);numeros.push({t:'14',x:c0[0],y:c0[1]+.06,z:c0[2],yaw:Math.atan2(nx,nz)});luces.push([p(u,-1.3,0)[0],G+al-.15,p(u,-1.3,0)[2]]);return}
+   if(o.clave){portal(w,p,quad,caja,u,g,an,o.alto,fo,true);luces.push([p(u,-1.3,0)[0],G+al-.15,p(u,-1.3,0)[2]]);return}
    quad('#b9b4aa',q(-s,.02,.02),q(s,.02,.02),q(s,-fo,.02),q(-s,-fo,.02));quad('#f1efe8',q(-s,0,0),q(-s,-fo,0),q(-s,-fo,al),q(-s,0,al));quad('#f1efe8',q(s,-fo,0),q(s,0,0),q(s,0,al),q(s,-fo,al));quad('#e6e3da',q(-s,0,al),q(-s,-fo,al),q(s,-fo,al),q(s,0,al));quad('#f6f4ee',q(-s,-fo,0),q(s,-fo,0),q(s,-fo,al),q(-s,-fo,al));
    const hoja=(c,W,H)=>{caja(u+c,G+.02,W,H,-fo,-fo+.05,'#fbfbf9');const f=-fo+.06,nf=Math.round((H-.85)/.42);for(const m of[-1,1])for(let i=0;i<nf;i++)caja(u+c+m*W*.235,G+.8+i*(H-.9)/nf,W*.36,(H-.9)/nf-.06,-fo,f,i%3?'#8ea3a5':'#7b9093');caja(u+c+S*W*.42,G+1,.03,.18,f,f+.05,'#8a8e90')};
    if(tipo==='retiro'){hoja(-an*.25,an*.42,al-.04);hoja(an*.25,an*.42,al-.04);caja(u,G,.24,al,-fo,-fo+.22,MO)}else{hoja(-S*an*.24,an*.46,al-.05);const c=S*an*.25;for(let i=0;i<1;i++){caja(u+c,G+1.15,.5,.3,-fo,-fo+.05,'#c7c9c8');for(let j=0;j<3;j++)caja(u+c,G+1.2+j*.085,.42,.025,-fo+.05,-fo+.056,'#5f6466')}}

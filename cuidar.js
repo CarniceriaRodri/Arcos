@@ -1,7 +1,7 @@
 /* Dar de comer, dar agua y acariciar a los perros y gatos: el cuerpo entero hace el gesto. Se agacha con una rodilla atrás, lleva el plato
    con las dos manos, lo deja delante del hocico, lo suelta y se queda mirando; al acariciar pasa la mano del cuello a la grupa.
    Las distancias, el plato y la altura de la mano salen del tamaño de cada animal (figura.plato). */
-import {coloca} from './baile.js';
+import {coloca} from './baile.js';import {pluma} from './pluma.js';
 const S=Math.sin,C=Math.cos,PI=Math.PI,suave=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)},mez=(a,b,k)=>a+(b-a)*k;
 export const medidas=q=>{const f=q.figura,k=q.talla||1,p=f&&f.plato||{z:.4,r:.12,cab:[.45,.25],lomo:[.36,0]};return{z:p.z*k,r:p.r,cab:p.cab.map(v=>v*k),lomo:p.lomo.map(v=>v*k)}};
 /* cuánto dura cada cosa: s, el gesto de la persona; pone, cuándo queda el plato en el suelo; dura, lo que sigue el animal */
@@ -36,8 +36,12 @@ export function cuidar(THREE,X){const pose=coloca(THREE),V=(x=0,y=0,z=0)=>new TH
     const toca=Math.min(suave((t-.35)/.5),suave((T.s-.35-t)/.5));K.R=mx(mx(LADO.R,[-.17,.55,.2],k),[x-.02,al+.045+.07*aire,D-.085],toca);K.L=mx(LADO.L,bajo?[.13,.55,.27]:[.14,.66,.33],k);K.k=[mez(0,-.16,k),-.0+.25*x*k,0];K.G='abierta';pose(P,f,K,X.manos_,dt,ini);ini=false;f.agarre.L='suelta';f.polo=[.85,-.35,-.35];
     if(toca>.3)palma(f,'R',[.28,-.12,.95],[0,-1,-.12]);else f.giroMano.R=null;if(k>.35)palma(f,'L',[-.15,-.45,.9],[0,-1,-.45]);else f.giroMano.L=null;
     p.position.set(y.x,suelo(y.x,y.z),y.z);p.rotation.set(0,Y,0)}})}
- return{/* se arrima a su distancia, y empieza */cuida(q,tipo,empieza){const m=medidas(q),y=X.yo(),l=Math.hypot(q.x-y.x,q.z-y.z)||1,dx=(q.x-y.x)/l,dz=(q.z-y.z)/l,D=tipo==='caricia'?(m.lomo[0]>.5?.58:.5):m.z+.53,x=q.x-dx*D,z=q.z-dz*D;
-   const ya=(x,z)=>{X.gira(Math.atan2(q.x-x,q.z-z));X.quieta();empieza&&empieza();tipo==='caricia'?acaricia(q,x,z):plato(q,tipo,x,z)};
+ /* una orden con la mano: «sienta», bajando la palma; «croqueta», dibujando la vuelta con el dedo */
+ function orden(q,tipo,x_,z_){const y=X.yo(),va=arrima(x_,z_),Y=Math.atan2(q.x-x_,q.z-z_),T=tipo==='rueda'?3.8:3.2;let ini=true;X.acto_({cuida:tipo,quieto:1,crudo:1,yaw:Y,s:T,fin(){X.endereza_()},anima(p,P,f,t,dt){va(t);const k=Math.min(suave(t/.55),suave((T-t)/.6)),K=cuerpo(k,.1,.3,t);let m;if(tipo==='rueda'){const a=t*4.2;m=[-.12+.12*S(a),1.02+.12*C(a),.46]}else{const b=suave((t-.5)/.7)*(1-.35*suave((t-1.7)/.4)+.35*suave((t-2.1)/.4));m=[-.13,mez(1.32,.86,b),mez(.4,.47,b)]}
+   K.R=mx(LADO.R,m,k);K.L=mx(LADO.L,[.17,.8,.24],k*.8);K.k=[-.04+.16*k,0,0];K.G='abierta';pose(P,f,K,X.manos_,dt,ini);ini=false;f.agarre.L='suelta';f.polo=[.85,-.5,-.3];if(k>.3)palma(f,'R',tipo==='rueda'?[.1,-.35,.93]:[.05,-.1,1],tipo==='rueda'?[1,-.1,0]:[0,-1,-.1]);else f.giroMano.R=null;p.position.set(y.x,suelo(y.x,y.z),y.z);p.rotation.set(0,Y,0)}})}
+ const conPluma=pluma(THREE,X,{cuerpo,palma,pose,arrima,suelo,mx,LADO});
+ return{/* se arrima a su distancia, y empieza */cuida(q,tipo,empieza){const m=medidas(q),y=X.yo(),l=Math.hypot(q.x-y.x,q.z-y.z)||1,dx=(q.x-y.x)/l,dz=(q.z-y.z)/l,D=tipo==='pluma'?1.24:/sienta|rueda/.test(tipo)?m.z+.75:tipo==='caricia'?(m.lomo[0]>.5?.58:.5):m.z+.53,x=q.x-dx*D,z=q.z-dz*D;
+   const ya=(x,z)=>{X.gira(Math.atan2(q.x-x,q.z-z));X.quieta();if(tipo==='pluma'){const mueve=conPluma(q,x,z);empieza&&empieza(mueve);return}empieza&&empieza();/sienta|rueda/.test(tipo)?orden(q,tipo,x,z):tipo==='caricia'?acaricia(q,x,z):plato(q,tipo,x,z)};
    if(X.pasa&&!X.pasa(y.x,y.z,x,z)){/* no hay sitio para arrimarse: se arrima el animal */q.x=y.x+dx*D;q.z=y.z+dz*D;ya(y.x,y.z);return}
    X.ve(x,z,()=>ya(x,z),.25)},
   cuadro(dt){for(let i=platos.length-1;i>=0;i--){const c=platos[i];c.t+=dt;const T=TIEMPOS[c.tipo];if(c.puesto)c.o.userData.lleno(1-.92*Math.max(0,Math.min(1,(c.t-T.pone)/(T.dura-T.pone))));if(c.t>T.dura+6){c.o.scale.multiplyScalar(Math.exp(-dt*9));if(c.t>T.dura+6.6){c.o.removeFromParent();c.o.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});platos.splice(i,1)}}}}}}
