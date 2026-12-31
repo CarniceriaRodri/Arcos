@@ -1,10 +1,10 @@
 /* Motor: grabaciones libres (ver audio/CREDITOS.txt). El resto de efectos se generan en el móvil. */
 export function sonido(){
- let ac=null,master,efectos,motorF,motorG,cocheG,ruidoB,on=true;
+ let ac=null,master,efectos,musicaG,banda=null,motorF,motorG,cocheG,ruidoB,on=true;
  const capas={},suelto={},trafico=[],motos=[];let arr=null,mezcla=0,mezclaT=10;let dentroG,cabinaG,claxon=null,ultimoPito=-9;
  try{on=localStorage.getItem('sonido')!=='0'}catch(e){}
  const iniciar=()=>{if(ac){if(ac.state==='suspended')ac.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();
-  master=ac.createGain();master.gain.value=on?1:0;master.connect(ac.destination);efectos=ac.createGain();efectos.gain.value=.8;efectos.connect(master);
+  master=ac.createGain();master.gain.value=on?1:0;master.connect(ac.destination);efectos=ac.createGain();efectos.gain.value=.8;efectos.connect(master);musicaG=ac.createGain();musicaG.connect(master);
     ruidoB=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=ruidoB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   traer=n=>fetch('audio/'+n+'.ogg').then(r=>r.arrayBuffer()).then(b=>new Promise((si,no)=>ac.decodeAudioData(b,si,no)));
   /* motor desde fuera: tres regímenes del coche y tres de la moto, que se funden según las revoluciones. El número es el tono original de cada bucle */
@@ -29,12 +29,12 @@ export function sonido(){
  /* sonidos que no se turnan: suenan más o menos según dónde se esté. La orilla del lago crece al acercarse; de noche se funden el pueblo y el campo según las casas que haya alrededor */
  /* los grillos callan de vez en cuando: cada grabación lleva sus propios ratos, para que nunca paren a la vez que la otra por costumbre */
  const canto={nocheCampo:{si:true,t:30,v:1},nochePueblo:{si:true,t:48,v:1}},grillos=(n,dt)=>{const c=canto[n];if((c.t-=dt)<0){c.si=!c.si;c.t=c.si?22+Math.random()*34:7+Math.random()*13}c.v+=((c.si?1:n==='nochePueblo'?.12:0)-c.v)*Math.min(1,dt*(c.si?.7:1.6));return c.v};
- const fijo={};const constante=(dt,n,v)=>{fijo[n]=(fijo[n]||0)+(v-(fijo[n]||0))*Math.min(1,dt*.9);const x=fijo[n];if(x<.004&&!pistas[n])return;const p=pista(n);if(x>.004){p.fin=0;if(p.a.paused){const r=p.a.play();if(r)r.catch(()=>{})}p.g.gain.setTargetAtTime(on?FONDO[n][1]*x:0,ac.currentTime,.25)}else{p.g.gain.setTargetAtTime(0,ac.currentTime,.4);if(!p.a.paused&&(p.fin+=dt)>5)p.a.pause()}};
+ const fijo={};const constante=(dt,n,v)=>{fijo[n]=(fijo[n]||0)+(v-(fijo[n]||0))*Math.min(1,dt*.9);const x=fijo[n];if(x<.004&&!pistas[n])return;const p=pista(n);if(x>.004){p.fin=0;if(p.a.paused){const r=p.a.play();if(r)r.catch(()=>{})}p.g.gain.setTargetAtTime(on?FONDO[n][1]*x*(banda?banda.aparta:1):0,ac.currentTime,.25)}else{p.g.gain.setTargetAtTime(0,ac.currentTime,.4);if(!p.a.paused&&(p.fin+=dt)>5)p.a.pause()}};
  function ambiente(dt,{enCalle,lluvia,verde,noche,alba,coche,casas,lago}){const t=ac.currentTime;
   {const fuera=enCalle?coche*(lluvia?.35:1):0,p=Math.max(0,Math.min(1,casas));constante(dt,'lago',fuera*lago*(noche?.62:1));constante(dt,'nochePueblo',noche&&!lluvia?fuera*Math.sin(p*Math.PI/2)*grillos('nochePueblo',dt):0);constante(dt,'nocheCampo',noche&&!lluvia?fuera*Math.cos(p*Math.PI/2)*(1-.45*lago)*grillos('nocheCampo',dt):0)}
   /* de noche callan las grabaciones de día; junto al agua, los ratos de campo bajan */if(noche&&enCalle){rato=null;ratoT=4;enCampo=verde>.5}else{/* hace falta estar un momento en el campo, o fuera de él, para cambiar */const c=verde>(enCampo?.4:.62);if(c!==enCampo){if((cambio+=dt)>2){cambio=0;enCampo=c;rato=null;ratoT=Math.min(ratoT,1.2)}}else cambio=0}
   if(noche&&enCalle);else if(!enCalle||lluvia){rato=null;ratoT=Math.max(ratoT,2.5)}else if((ratoT-=dt)<0){if(rato){rato=null;ratoT=9+Math.random()*16}else{rato=enCampo?'campo':turno++%2||noche?(noche?'calle':'pajaros'):'calle';ratoT=(enCampo?40:24)+Math.random()*28;const p=pista(rato),r=p.a.play();if(r)r.catch(()=>{})}}
-  for(const n in pistas){if(n in fijo)continue;const p=pistas[n],si=n===rato&&on;p.g.gain.setTargetAtTime(si?FONDO[n][1]*(1-.6*lago)*coche*(n==='pajaros'?(.6+.4*verde)*(alba?1.25:1):noche?.7:1):0,t,si?1.6:1.1);if(si)p.fin=0;else if(!p.a.paused&&(p.fin+=dt)>7)p.a.pause()}}
+  for(const n in pistas){if(n in fijo)continue;const p=pistas[n],si=n===rato&&on;p.g.gain.setTargetAtTime(si?FONDO[n][1]*(banda?banda.aparta:1)*(1-.6*lago)*coche*(n==='pajaros'?(.6+.4*verde)*(alba?1.25:1):noche?.7:1):0,t,si?1.6:1.1);if(si)p.fin=0;else if(!p.a.paused&&(p.fin+=dt)>7)p.a.pause()}}
  let ultPaso=-1,ultBrazo=-1;const lluv={t:[],ult:-1};let traer=null;let marchaM=0,hz=50,antes=0,embrague=0;
  /* sonidos con sitio en el mundo: más flojos, más sordos y más tarde cuanto más lejos, por el lado que toca y con su cambio de tono si se acercan o se alejan. Se piden la primera vez que hacen falta */
  let oido=null;const pedidos={},pide=n=>{if(suelto[n]||pedidos[n]||!traer)return;pedidos[n]=1;traer(n).then(b=>suelto[n]=b).catch(e=>console.warn('sin sonido',n,e))};
@@ -44,7 +44,7 @@ export function sonido(){
   /* seguido: se le dice dónde está en cada cuadro */bucle(n,{cerca=6,lejos=160,vol=1}={}){let q=null,da=null,va=0,calla=0;return{pon(p,k=1,ritmo=1,dt=.016){if(!ac)return;const s=situa(p,cerca,lejos),v=on?vol*k*s.v:0,t=ac.currentTime;if(!q){if(v<.004)return;pide(n);if(!suelto[n])return;const b=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),l=ac.createStereoPanner?ac.createStereoPanner():null;b.buffer=suelto[n];b.loop=true;f.type='lowpass';f.frequency.value=s.f;g.gain.value=0;b.connect(f);f.connect(g);if(l){g.connect(l);l.connect(efectos)}else g.connect(efectos);b.start(0,Math.random()*suelto[n].duration*.8);q={b,f,g,l};da=null}
     const vr=da===null?0:Math.max(-60,Math.min(60,(s.d-da)/Math.max(.004,dt)));da=s.d;va+=(vr-va)*.12;q.b.playbackRate.setTargetAtTime(ritmo*343/(343+va),t,.08);q.g.gain.setTargetAtTime(v,t,.09);q.f.frequency.setTargetAtTime(s.f,t,.1);if(q.l)q.l.pan.setTargetAtTime(Math.max(-1,Math.min(1,s.lado)),t,.08);calla=v<.003?calla+dt:0;if(calla>3)this.quita()},
    quita(){if(!q)return;const t=ac.currentTime,b=q.b;q.g.gain.setTargetAtTime(0,t,.15);try{b.stop(t+1)}catch(e){}q=null;calla=0}}},
-  get encendido(){return on},get ctx(){return ac},get salida(){return efectos},get fondos(){return{...fijo,rato}},
+  get encendido(){return on},get ctx(){return ac},get salida(){return efectos},/* la banda sonora va por su propio camino */get musica(){return musicaG},set banda(b){banda=b},get banda(){return banda},get fondos(){return{...fijo,rato}},
   tapa(k){iniciar();if(efectos)efectos.gain.setTargetAtTime(.8*k,ac.currentTime,.25)},
   alternar(){on=!on;try{localStorage.setItem('sonido',on?'1':'0')}catch(e){}iniciar();if(master)master.gain.value=on?1:0;return on},
   /* silencio momentáneo, sin cambiar lo que haya elegido cada uno */

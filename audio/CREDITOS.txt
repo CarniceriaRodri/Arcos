@@ -27,3 +27,7 @@ Grabaciones aportadas por el autor del proyecto (sirena_*, telarana, fuego_*, la
 
 ANIMALES
 Grabaciones aportadas por el autor del proyecto (ladrido*, ganido, jadeo, maullido*, bufido*, ronroneo, comer, beber): recortadas, limpiadas de graves, igualadas de volumen y, las seguidas, convertidas en bucle.
+
+BANDA SONORA (carpeta banda)
+Seis temas aportados por el autor del proyecto, hechos con Suno, montados para el juego: atardecer (dos temas llevados a la misma tonalidad y unidos a compás), atardecer2, mirador, mirador2, recorrido (dos temas unidos a compás), vuelo, y noche y noche2 (más lentos, más graves y sin batería).
+Composiciones propias del proyecto, hechas por programa y sin grabaciones de nadie: calma, lluvia, intriga, llegada y hallazgo.
