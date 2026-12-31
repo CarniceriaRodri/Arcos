@@ -3,9 +3,7 @@
 const ID='ES.SDGC.BU.',B='blanca',C='crema';
 /* [edificio, estilo, línea de fachada de izquierda a derecha vista desde la calle o al revés: se ordena sola] */
 const FACHADAS=[
- ['8111504TF4781S_part1',B,[[-1070.7,128.2],[-1067.6,174.5],[-1067.6,179.2]]],['8111504TF4781S_part2',B,[[-1051.1,126.6],[-1046.8,178.3]]],
- ['8111505TF4781S_part2',B,[[-1067.6,179.2],[-1067.9,182.7],[-1068.6,192.1]]],['8111505TF4781S_part1',B,[[-1068.6,192.1],[-1069.5,202.3],[-1070.7,217.2],[-1072,233.6],[-1073.7,253.7],[-1074.6,265]]],['8111505TF4781S_part2',B,[[-1047.8,182.3],[-1054.8,266.7]]],
- ['8111404TF4781S_part5',C,[[-1080.5,129.2],[-1079.6,144.1]]],['8111404TF4781S_part6',C,[[-1079.6,144.1],[-1078.1,166.4],[-1077.4,177.5]]],['8111402TF4781S_part1',C,[[-1077.4,177.8],[-1082,234.4]]],
+ ['8111404TF4781S_part5',C,[[-1080.5,129.2],[-1079.6,144.1]]],['8111404TF4781S_part6',C,[[-1079.6,144.1],[-1078.1,166.4],[-1077.4,177.5]]],
  ['8111404TF4781S_part5','tango',[[-1100.7,131.5],[-1088.7,130.1]]]];
 /* el número 14, con cerradura de clave, está hacia la mitad de la calle; el resto de la hilera lleva el mismo portal */
 const CLAVE=[-1068.2,185.8],PORTAL={ancho:2.3,alto:2.45,fondo:2.7};
@@ -16,7 +14,7 @@ const tramo=(P,L0,s)=>{let a=L0[s],c=L0[s+1];const l=Math.hypot(c[0]-a[0],c[1]-a
 const panos=l=>{const nm=Math.max(1,Math.round(l/16.6)),W=l/nm;return Array.from({length:nm},(_,q)=>({o:q*W,W,corto:W<13,pu:l<5?null:q*W+(W<13?2:5.4*W/16.6)}))};
 const TEJADO=new Set(FACHADAS.filter(f=>f[1]===B).map(f=>ID+f[0]));
 /* antes de levantar las casas: qué paredes quedan lisas, de qué color y dónde se abre el portal */
-export function marcaHilera(edificios,heightAt){const m=new Map(edificios.map(b=>[b.id,b]));for(const[id,es,L]of FACHADAS){const b=m.get(ID+id);if(!b)continue;b.lineas=(b.lineas||[]).concat([L]);b.cal=es===B?'#f7f5ef':'#efe5ce';if(TEJADO.has(b.id))b.sinPretil=true}
+export function marcaHilera(edificios,heightAt){const m=new Map(edificios.map(b=>[b.id,b]));for(const[id,es,L]of FACHADAS){const b=m.get(ID+id);if(!b)continue;b.lineas=(b.lineas||[]).concat([L]);b.cal=es===B?'#f7f5ef':'#eadfca';if(TEJADO.has(b.id))b.sinPretil=true}
  /* la calle va en cuesta: cada bloque sube lo justo para que la planta baja quepa entera en su lado alto */
  const T={};for(const[id,es,L]of FACHADAS){const b=m.get(ID+id);if(!b)continue;const h=[];for(let i=1;i<L.length;i++){const[a,c]=[L[i-1],L[i]],l=Math.hypot(c[0]-a[0],c[1]-a[1]);for(let s=0;s<l;s+=2)h.push(heightAt(a[0]+(c[0]-a[0])*s/l,a[1]+(c[1]-a[1])*s/l))}h.sort((p,q)=>p-q);const g=h[Math.min(h.length-1,Math.floor(h.length*(id.endsWith('504TF4781S_part1')?.97:.82)))]+.12+Math.max(2,Math.round(b.floors||2))*3.05;T[id]=Math.max(T[id]??-1e9,g)}
  const u='8111504TF4781S_part';if(T[u+1]!==undefined&&T[u+2]!==undefined)T[u+2]=Math.max(T[u+2],T[u+1]+3.05);
@@ -52,7 +50,7 @@ export function hilera(edificios,heightAt){const m=new Map(edificios.map(b=>[b.i
        if(po){portal(w,p,quad,caja,u,g,an,al,PORTAL.fondo,po.clave);const c0=p(u+an/2-.35,.1,g+al+.2);if(po.clave)numeros.push({t:'14',x:c0[0],y:c0[1]-.03,z:c0[2],yaw:Math.atan2(nx,nz)});luces.push([p(u,-1.3,0)[0],g+al-.15,p(u,-1.3,0)[2]])}
        else{caja(u,g-.1,an,al+.1,0,.02,'#3a4248');for(const s of[-1,0,1])caja(u+s*(an/2-.06),g,.08,al,0,.05,MO);for(const h2 of[0,.9,al-.08])caja(u,g+h2,an,.08,0,.05,MO);for(const s of[-1,1])caja(u+s*an/4,g+1,an/2-.2,al-1.2,0,.03,'#9fb3b4')}}}
      for(let f=1;f<n;f++){const y=piso(f);if(corto){if(cabe(o+2.05,2.7))balcon(o+2.05,y,2.5,k+f);if(W>=8){const u=o+W*.53;cristal(u,y+.85,.9,1.25,k+f+3);molde(u,y+.85,.9,1.25,.13);caja(u,y+.75,1.3,.1,0,.12,MO);reja(u,y+.87,.92,1.2,.12,'#f4f2ec');if(cabe(o+W*.8,2))balcon(o+W*.8,y,1.75,k+f+4)}continue}if(cabe(x(2.3),2.9))balcon(x(2.3),y,2.7,k+f);if(cabe(x(6.9),2.7))balcon(x(6.9),y,2.5,k+f+2);{const u=x(10.6);if(cabe(u,1)){cristal(u,y+.85,.9,1.25,k+f+3);molde(u,y+.85,.9,1.25,.13);caja(u,y+.75,1.3,.1,0,.12,MO);reja(u,y+.87,.92,1.2,.12,'#f4f2ec')}}if(cabe(x(13.4),1.7))balcon(x(13.4),y,1.45,k+f+4)}})}
-   else if(estilo===C){const OC='#cfa869',PA='#e6d5ae',BR='#8a6a34',y1=piso(1),n=Math.max(1,Math.round(l/2.9)),W=l/n;
+   else if(estilo===C){const OC='#dcc8a2',PA='#eadfc8',BR='#8a6a34',y1=piso(1),n=Math.max(1,Math.round(l/2.9)),W=l/n;
     for(let u=0;u<l-.01;u+=2.9){const an=Math.min(2.9,l-u),g=suelo(u+an/2);caja(u+an/2,g-.7,an,1.35,0,.05,'#dccfae')}
     for(let f=1;f<pl;f++){caja(l/2,piso(f)-.3,l,.12,0,.09,'#f6efdc');caja(l/2,piso(f)-.18,l,.08,0,.14,'#f6efdc')}caja(l/2,T-.3,l,.18,0,.12,'#f6efdc');caja(l/2,T-.12,l,.14,0,.26,'#f6efdc');
     /* recerco con las esquinas de arriba en chaflán y tablero rehundido debajo */
@@ -68,7 +66,7 @@ export function hilera(edificios,heightAt){const m=new Map(edificios.map(b=>[b.i
   }}
  return{capas,rangos,numeros,luces}}
 /* portal hondo: paredes blancas, mármol claro, puerta de cristal al fondo y la cerradura de clave en la jamba */
-function portal(w,p,quad,caja,u,g,an,al,fo,clave){const s=an/2,q=(d,f,h)=>p(u+d,f,g+h),M=['#e9e3d5','#ddd6c6','#e4dccb'];
+export function portal(w,p,quad,caja,u,g,an,al,fo,clave){const s=an/2,q=(d,f,h)=>p(u+d,f,g+h),M=['#e9e3d5','#ddd6c6','#e4dccb'];
  for(let i=0;i<4;i++)for(let j=0;j<4;j++){const d0=-s+an*i/4,d1=d0+an/4,f0=.06-(fo+.06)*j/4,f1=f0-(fo+.06)/4;quad(M[(i*3+j*5)%3],q(d0,f0,.1),q(d1,f0,.1),q(d1,f1,.1),q(d0,f1,.1))}
  quad('#f3f0e8',q(-s,.0,0),q(-s,-fo,0),q(-s,-fo,al),q(-s,0,al));quad('#f3f0e8',q(s,-fo,0),q(s,0,0),q(s,0,al),q(s,-fo,al));quad('#f8f6f0',q(-s,0,al),q(-s,-fo,al),q(s,-fo,al),q(s,0,al));quad('#f3f0e8',q(-s,-fo,0),q(s,-fo,0),q(s,-fo,al),q(-s,-fo,al));quad('#ebe7dc',q(-s,.06,-.6),q(s,.06,-.6),q(s,.06,.1),q(-s,.06,.1));
  const f=-fo+.05,W2=Math.min(1.7,an-.3),H=al-.18;caja(u,g,W2,H,-fo,f,'#fbfaf6');for(const m of[-1,1])for(const[y,h]of[[.14,.78],[1.06,H-1.2]]){caja(u+m*W2/4,g+y,W2/2-.2,h,-fo,f+.012,'#8fa6a8');caja(u+m*W2/4-.1,g+y+.05,.05,h-.1,-fo,f+.016,'#c5d3d2')}caja(u+.07,g+1,.03,.16,f,f+.06,'#a9adb0');

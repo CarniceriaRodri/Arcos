@@ -80,3 +80,4 @@ El calado (1,9 m) es supuesto. El nivel del agua sale del modelo del terreno del
 - **A pie de calle:** Corredera, barriadas y urbanizaciones.
 - Biblioteca Miguel Mancheño, portada del mercado de abastos, arcos de la calle Cuna, calles con escalones y bordes de ladrillo, columnas en las esquinas.
 - Torre de Santa María: en las fotos mide unos 33 m y en el modelo, 29,5.
+- **Calle Bulería (31-12-2026):** medida sobre un vídeo del autor. Se calculó el recorrido de la cámara (182 fotogramas, 39.000 puntos), se encajó en el Catastro y se sacaron las fachadas de frente. El largo de la calle se ajustó con cinco escalones de tejado o cambios de color que también son lindes en el Catastro: quedan a un metro de media, 2,6 como mucho. Deducido, sin verse en el vídeo: los primeros metros de la acera izquierda, la fachada crema más allá del 160 y el sentido único. El vídeo no se sube. El método, en PROMPT_CALLE_REAL.md.

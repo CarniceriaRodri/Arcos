@@ -67,6 +67,10 @@ const CUERPO={
  gAlto+=dot(sampledDiffuseColor.rgb,vec3(.33))*.014;
  #endif
  #ifdef USE_COLOR
+ /* asfalto: árido suelto y parcheado de tonos */
+ if(vColor.r>.10&&vColor.r<.27&&vColor.b>vColor.r*1.02){float cerca=1.-smoothstep(12.,46.,length(vViewPosition));vec3 a1=detalle(p,.43),a2=detalle(p,7.3);diffuseColor.rgb*=1.+(smoothstep(.10,.32,a1.b)*.42-smoothstep(.08,.30,-a1.b)*.30)*cerca+a2.g*.22+a2.r*.16;gAlto+=a1.b*.006*cerca;}
+ /* adoquín pardo de las aceras de Bulería: piezas de 10 × 20 a rompejunta */
+ if(vColor.r>.24&&vColor.r<.31&&vColor.r>vColor.b*1.5){vec2 l=vec2(p.x*.997+p.y*.08,p.y*.997-p.x*.08)/vec2(.11,.21);l.y+=fract(floor(l.x)*.5);float cerca=1.-smoothstep(.12,.5,max(fwidth(l.x),fwidth(l.y)));vec2 e=abs(fract(l)-.5);float junta=max(smoothstep(.40,.48,e.x),smoothstep(.44,.49,e.y))*cerca,su=fract(sin(dot(mod(floor(l),289.),vec2(12.9898,78.233)))*43758.5453)-.5;float lz=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,lz*vec3(1.07,.99,.91)*.86,.8)*(1.+su*.34*cerca-junta*.42);gAlto-=junta*.012;}
  /* losas de 40 cm en las aceras de fuera del casco */
  if(vColor.r>.40&&vColor.r<.50){vec2 l=p/.4;float cerca=1.-smoothstep(.1,.45,max(fwidth(l.x),fwidth(l.y)));vec2 e=abs(fract(l)-.5);float junta=max(smoothstep(.455,.49,e.x),smoothstep(.455,.49,e.y))*cerca;diffuseColor.rgb*=1.-junta*.30;gAlto-=junta*.012;gRug=.8;hundido-=.09;}
  #endif

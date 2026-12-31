@@ -1,7 +1,7 @@
 /* Vida en las calles: estilos de vía, coches (aparcados y en marcha) y rótulos de comercios y calles.
    Las vías y comercios son de OpenStreetMap; los coches son decorativos. */
 import {modelo,TIPOS,MEDIDAS,talla,rueda,materiales,LARGOS,sombra,huella} from './coche.js';
-import {aligerar} from './ligero.js';
+import {aligerar} from './ligero.js';import {APARCADOS} from './calle_buleria.js';
 export const VIAS={secondary:[7,'#55585d',true],secondary_link:[5,'#55585d'],tertiary:[6,'#64676b',true],tertiary_link:[4.5,'#64676b'],primary:[8,'#4c4f54',true],
  unclassified:[4.5,'#85878a'],residential:[4.5,'#8e8f91'],service:[3.2,'#9d9c99'],living_street:[4,'#cfc3a6'],pedestrian:[4,'#ded3ba'],footway:[1.8,'#d6ccb6'],
  steps:[2,'#b9ab8e'],track:[3,'#b08a5c'],path:[1.4,'#a98557'],busway:[4,'#77797d'],construction:[4,'#c4a56a']};
@@ -17,7 +17,7 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
  const APARCA={residential:.15,tertiary:.1,service:.12,secondary:.05,unclassified:.1};
  const calleja=v=>/^(residential|living_street|service)$/.test(v.kind)&&Math.hypot(v.points[0][0]-300,v.points[0][1]-500)<700;
  const lista=[];
- vias.forEach((v,n)=>{const p=APARCA[v.kind];if(!p||v.ruta||v.name==='Calle Cuesta de Belén'||calleja(v))return;const ancho=VIAS[v.kind][0];let resto=6;
+ vias.forEach((v,n)=>{const p=APARCA[v.kind];if(!p||v.ruta||v.propia||v.name==='Calle Cuesta de Belén'||calleja(v))return;const ancho=VIAS[v.kind][0];let resto=6;
   for(let s=0;s<v.points.length-1;s++){const[x0,z0]=v.points[s],[x1,z1]=v.points[s+1],L=Math.hypot(x1-x0,z1-z0);if(L<.5)continue;const ux=(x1-x0)/L,uz=(z1-z0)/L;
    for(;resto<L-3;resto+=7){const r=azar(n,s*100+resto);if(r>p||resto<3)continue;const lado=azar(resto,n)<.5?1:-1,o=ancho/2-.85,x=x0+ux*resto-uz*o*lado,z=z0+uz*resto+ux*o*lado;
     if([1,-1].some(k=>dentro(x0+ux*resto-uz*(ancho/2+1.3)*k,z0+uz*resto+ux*(ancho/2+1.3)*k)))continue;
@@ -25,6 +25,7 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
     lista.push({x,z,ux:ux*lado,uz:uz*lado,c:COLORES[Math.floor(azar(x,z)*COLORES.length)]})}
    resto-=L}});
  if(lista.length>450){const paso=lista.length/450;const f=[];for(let i=0;i<450;i++)f.push(lista[Math.floor(i*paso)]);lista.length=0;lista.push(...f)}
+ lista.push(...APARCADOS);
  /* coches: detalle completo solo de cerca; de lejos, una caja de dos piezas. Se recalcula qué se dibuja según dónde se mira. */
  const MAT=materiales(THREE),MOLDES=TIPOS.map(t=>modelo(THREE,mergeGeometries,t)),MODELOS=MOLDES.map(m=>m.piezas.map(([geo,n])=>[geo,n==='pintura'?null:n,MAT[n]]));
  const cajaG=(a,h,l,y,z)=>{const g=new THREE.BoxGeometry(a,h,l);g.translate(0,y,z);return g};

@@ -20,7 +20,7 @@ export function trazador(THREE,heightAt,CELDA=192){let lotes=new Map();
     const na=Math.min(8,Math.max(1,Math.ceil(Math.sqrt(el/TOL)))),nl=Math.min(Math.max(1,Math.ceil(Math.abs(l0-l1)/1.1)),Math.max(1,Math.ceil(Math.sqrt(ea/TOL))));
     const[cx,cz]=punto(.5,.5);malla(de(cx,cz,tex),punto,na,nl,alto,C)}}
   /* juntas redondas en los extremos y en los giros marcados */
-  if(width>.5&&(points.length>2||Math.hypot(points[1][0]-points[0][0],points[1][1]-points[0][1])>width*.5))for(let k=0;k<points.length;k++){const[x,z]=points[k],p=points[k-1],q=points[k+1];let a0=0,a1=Math.PI*2;
-   if(p&&q){const g1=Math.atan2(z-p[1],x-p[0]),g2=Math.atan2(q[1]-z,q[0]-x);if(Math.abs(Math.atan2(Math.sin(g2-g1),Math.cos(g2-g1)))<.2)continue}
-   const r0=h>.05?h/hw:0,punto=(t,l)=>{const a=a0+(a1-a0)*t,r=hw*(r0+(1-r0)*l);return[x+Math.cos(a)*r,z+Math.sin(a)*r]};malla(de(x,z,tex),punto,8,1,alto,C)}}
+  if(width>.5&&(points.length>2||Math.hypot(points[1][0]-points[0][0],points[1][1]-points[0][1])>width*.5))for(let k=0;k<points.length;k++){const[x,z]=points[k],p=points[k-1],q=points[k+1];let a0=0,a1=Math.PI*2,na=8;
+   if(p&&q){const g1=Math.atan2(z-p[1],x-p[0]),g2=Math.atan2(q[1]-z,q[0]-x);const gi=Math.atan2(Math.sin(g2-g1),Math.cos(g2-g1));if(Math.abs(gi)<.012)continue;/* giro suave: basta con tapar la cuña que se abre por fuera de la curva */if(Math.abs(gi)<.2){a0=g1-Math.sign(gi)*Math.PI/2-gi*.05;a1=a0+gi*1.1;na=1}}
+   const r0=h>.05?h/hw:0,punto=(t,l)=>{const a=a0+(a1-a0)*t,r=hw*(r0+(1-r0)*l);return[x+Math.cos(a)*r,z+Math.sin(a)*r]};malla(de(x,z,tex),punto,na,1,alto,C)}}
  return{line,/* saca lo acumulado: [{tex,geometria}] */saca(){const R=[];for(const l of lotes.values()){if(!l.i.length)continue;R.push({tex:l.tex,g:geometria(THREE,{pos:new Float32Array(l.p),nor:new Int8Array(l.n),col:new Uint8Array(l.c),ind:l.i,suelo:true})})}lotes=new Map();return R}}}

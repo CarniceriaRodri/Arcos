@@ -71,6 +71,7 @@ export function arboles(THREE,{escena,heightAt,edificios}){
  const o=new THREE.Object3D(),c=new THREE.Color(),c2=new THREE.Color();
  const matriz=t=>{o.position.set(t.x,t.y,t.z);o.rotation.set(0,t.g,0);o.scale.set(t.w,t.h,t.w);o.updateMatrix();return o.matrix};
  const color=t=>{const q=HOJA[t.e][estacion]??0x4a4a30;c.set(q);if(t.tono){c2.set(t.tono).multiplyScalar(.75);c.lerp(c2,estacion===2&&(t.e===3||t.e===5)?0:.18)}return c.multiplyScalar(t.b)};
+ const apuntados=[];
  function plantar(lista){censo();for(const[x,z,h,tono,r,cual]of lista){const e=cual?N[cual]:especie(x,z,h),v=azar(z,x)<.5?0:1,t={x,z,y:heightAt(x,z)-.06,h:Math.max(1.1,h),e,v,tono,g:azar(x+3,z)*6.283,b:.82+.36*azar(x,z+5),r:r||h*.35};todos.push(t);if(h>1.4)redondo(x,z,Math.min(.34,.07+.022*h),h)}if(cab)montar()}
  function montar(){
   for(const m of laminas){grupo.remove(m);m.dispose()}laminas=[];rejilla.clear();const mat=materialLejos(),som=sombraLejos(),plano=new THREE.PlaneGeometry(1,1),sect=new Map();
@@ -91,6 +92,6 @@ export function arboles(THREE,{escena,heightAt,edificios}){
  const cargar=()=>Promise.all([fetch('./arboles/arboles.bin').then(q=>q.arrayBuffer()),...['hojas','lejos'].map(n=>new THREE.TextureLoader().loadAsync(`./arboles/${n}.webp`))]).then(([b,h,l])=>{const n=new DataView(b).getUint32(0,true);cab=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));datos={buf:b,o:4+n};texH=h;texL=l;for(const t of[h,l]){t.colorSpace=THREE.NoColorSpace;t.anisotropy=4}if(todos.length)montar()}).catch(e=>console.warn('Árboles',e));
  /* una fila con todas las especies, para pruebas y fotos */
  const muestra=(x,z)=>{for(let e=0;e<9;e++)for(let v=0;v<2;v++){const h=[4.5,4.2,10,7.5,7,13,10,9,2.2][e],X=x+e*6,Z=z-v*9;todos.push({x:X,z:Z,y:heightAt(X,Z)-.06,h,e,v,tono:0,g:e+v,b:1,r:h*.4})}montar()};
- return{plantar,cargar,muestra,/* los que quedan cerca de una mirada */enMira(o,d,max){const l=Math.hypot(d.x,d.z)||1,ux=d.x/l,uz=d.z/l;return todos.filter(t=>{const x=t.x-o.x,z=t.z-o.z,a=x*ux+z*uz;return a>0&&a<max&&Math.abs(x*uz-z*ux)<t.h*.6+1}).map(t=>({x:t.x,z:t.z,y:t.y,h:t.h,nombre:NOMBRES[t.e]}))},get total(){return todos.length},get datos(){return r},
+ return{plantar,/* árboles dibujados en otro sitio, pero que también se trepan */anota(l){for(const[x,z,h,,r]of l)apuntados.push({x,z,y:heightAt(x,z),h,r,e:N.naranjo})},cargar,muestra,/* los que quedan cerca de una mirada */enMira(o,d,max){const l=Math.hypot(d.x,d.z)||1,ux=d.x/l,uz=d.z/l;return todos.concat(apuntados).filter(t=>{const x=t.x-o.x,z=t.z-o.z,a=x*ux+z*uz;return a>0&&a<max&&Math.abs(x*uz-z*ux)<t.h*.6+1}).map(t=>({x:t.x,z:t.z,y:t.y,h:t.h,nombre:NOMBRES[t.e]}))},get total(){return todos.length},get datos(){return r},
   estacion(k){const n=ANIO[k]??3;if(n!==estacion||!listo){estacion=n;pintar()}},calidad(n){nivel=n;antes.set(1e9,0,0)},viento(v){uni.uViento.value=v},
   cuadro(dt,cam){if(!listo)return;uni.uT.value=(uni.uT.value+dt)%6000;espera-=dt;if(espera<=0&&antes.distanceToSquared(cam.position)>1.5){espera=.12;antes.copy(cam.position);elegir(cam.position)}}}}
