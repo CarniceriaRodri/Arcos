@@ -21,6 +21,8 @@ export function fachadas(THREE,{escena,muros,material,alTerminar}){
    const zoc=r(9)<.62?col((casco?['#b7a586','#a8a196','#c9a35f','#b7a586']:['#80695e','#8f8a82','#a09a90','#6f7a80'])[(s>>>5)%4]):null,vidrio=col('#22333f'),vidrio2=col('#2b3d4a'),encendido=col('#33333f'),alf=col(r(12)<.4?'#a5583c':'#e6e1d5');
    const bajante=r(14)<.35,aire=!casco&&r(17)<.3,e0=w.e0?PIEL:0,e1=w.e1?PIEL:0,y1=w.alero;
    /* piel de la pared, vano a vano (en las cuestas cada vano tiene su altura) */
+   /* barriadas blancas de pisos y casas nuevas: remates sacados de la calle Bulería (repisas, tejadillos, vuelos de balcón, rejillas y chorretones) */
+   const barrio=!casco&&!w.plaza&&r(7)<.62,sucio=col('#dedad0'),sucio2=col('#d3cec2'),chorros=(x,y,z)=>{if((z+s)%5>2)return;for(let q=0;q<4;q++){const d=(((z*7+q*13+s)%17)/17-.5)*.7,l=.35+((z*3+q*5+s)%11)/11*.9,g=.012+((z+q*3)%5)*.006;frente(x+d-g,x+d+g,y-l,y,PIEL+.004,q%2?sucio:sucio2)}};
    const nk=w.vanos.length;
    w.vanos.forEach((v,i)=>{const X0=v.x0-(i?0:e0),X1=v.x1+(i===nk-1?e1:0),H=v.huecos;
     if(!H.length)frente(X0,X1,w.low,y1,PIEL,blanco);
@@ -43,6 +45,7 @@ export function fachadas(THREE,{escena,muros,material,alTerminar}){
       if(dos)barra(m,y0,ct(z%3?.96:.77),FO+.03,.018,osc);const la=col('#b08d3c');caja(m+(dos?.07:h.an*.32),m+(dos?.12:h.an*.32+.05),ct(.44),ct(.49),FO+.03,FO+.08,la);
       caja(a-.1,b+.1,v.base-.25,y0+.03,0,PIEL+.16,col('#a9a294'));
       /* número de la casa */frente(b+.22,b+.38,y0+1.65,y0+1.81,PIEL+.012,col('#f6f5ee'));frente(b+.27,b+.33,y0+1.68,y0+1.78,PIEL+.016,col('#24406e'));
+      if(barrio){const x=a-.3,k=col('#b9bcbd');caja(x-.07,x+.07,y0+1.3,y0+1.54,PIEL,PIEL+.03,k);frente(x-.045,x+.045,y0+1.35,y0+1.45,PIEL+.034,col('#4a4e50'));if(z%3)for(let q=0;q<2;q++)caja(b+.2,b+.55,y0+1.02+q*.14,y0+1.14+q*.14,PIEL,PIEL+.05,col('#c7c9c8'))}
       if(r(3)<.4){const x=a-.38,f=col('#1c1c1c');caja(x-.02,x+.02,y0+2.5,y0+2.54,PIEL,PIEL+.3,f);caja(x-.09,x+.09,y0+2.18,y0+2.44,PIEL+.16,PIEL+.34,col('#ffe9b0'));caja(x-.12,x+.12,y0+2.44,y0+2.5,PIEL+.13,PIEL+.37,f)}
       continue}
      if(h.t===5){/* cochera */const ch=col(['#9aa0a3','#6d4a33','#e3e1da','#5f6b62'][z%4]),li=col(['#7f8588','#533624','#c3c1b9','#48534b'][z%4]);frente(a,b,y0,t,FO,ch);
@@ -57,7 +60,7 @@ export function fachadas(THREE,{escena,muros,material,alTerminar}){
      if(casco||!claro){frente(a,b,y0+h.al*.64,y0+h.al*.64+.045,FO+.045,madera);if(z%4===0){/* postigos entornados */for(const[x0,x1]of[[a+.06,m-.04],[m+.04,b-.06]])frente(x0,x1,y0+.08,t-.08,FO+.03,madera)}}
      else{const baja=[0,.25,.45,.7,1][z%5]*(h.al-.14)+.14,pe=col(['#e2dfd6','#c9c6bd','#d8d2c0'][s%3]),li=col('#a9a59b');caja(a,b,t-.16,t,FO,FO+.1,pe);if(baja>.2){frente(a+.03,b-.03,t-baja,t-.16,FO+.06,pe);for(let y=t-.24;y>t-baja;y-=.13)frente(a+.03,b-.03,y,y+.014,FO+.064,li)}}
      if(h.t===3){/* balcón: losa moldurada y barandilla de barrotes */
-      const x0=a-.42,x1=b+.42,q1=PIEL+.62,yl=y0-.04;caja(x0,x1,yl-.1,yl,PIEL,q1,blanco);caja(x0+.07,x1-.07,yl-.17,yl-.1,PIEL,q1-.1,blanco);
+      const x0=a-.42,x1=b+.42,q1=PIEL+.62,yl=y0-.04;caja(x0,x1,yl-.1,yl,PIEL,q1,blanco);caja(x0+.07,x1-.07,yl-.17,yl-.1,PIEL,q1-.1,blanco);if(barrio){caja(x0+.13,x1-.13,yl-.28,yl-.17,PIEL,q1-.2,blanco);caja(x0+.26,x1-.26,yl-.38,yl-.28,PIEL,q1-.34,blanco);caja(x0+.42,x1-.42,yl-.48,yl-.38,PIEL,q1-.47,blanco);chorros(m,yl-.48,z)}
       const n=Math.round((x1-x0)/.135),qb=q1-.06;for(let q=0;q<=n;q++)barra(x0+.05+(x1-x0-.1)*q/n,yl,yl+1,qb,q%n?.009:.018,hierro);
       for(const l of[x0+.05,x1-.05])for(let q=1;q<4;q++)barra(l,yl,yl+1,PIEL+q*.13,.009,hierro);
       for(const[Y,g2]of[[yl+.09,.012],[yl+1,.022]]){caja(x0+.03,x1-.03,Y-g2,Y+g2,qb-g2,qb+g2,hierro);for(const l of[x0+.05,x1-.05])caja(l-g2,l+g2,Y-g2,Y+g2,PIEL,qb,hierro)}
@@ -70,11 +73,13 @@ export function fachadas(THREE,{escena,muros,material,alTerminar}){
        for(let i2=0;i2<=n;i2++)barra(x0+(x1-x0)*i2/n,Y0,Y1,q,.009,hierro);for(const f of vol?[0,.33,.67,1]:[.12,.5,.88])caja(x0,x1,Y0+(Y1-Y0)*f-.011,Y0+(Y1-Y0)*f+.011,q-.012,q+.013,hierro,false);
        if(vol){for(const x of[x0,x1])for(const f of[0,.33,.67,1])caja(x-.01,x+.01,Y0+(Y1-Y0)*f-.01,Y0+(Y1-Y0)*f+.01,PIEL,q,hierro);if(casco&&(s+i*5)%10<7){/* la reja de Arcos: guardapolvo moldurado arriba y repisa con su ménsula abajo, como en la calle Escribanos */
          caja(x0-.03,x1+.03,Y1,Y1+.07,PIEL,q+.05,blanco);caja(x0-.09,x1+.09,Y1+.07,Y1+.13,PIEL,q+.11,blanco);caja(x0-.14,x1+.14,Y1+.13,Y1+.19,PIEL,q+.16,blanco);cara(p(x0-.14,Y1+.19,q+.16),p(x1+.14,Y1+.19,q+.16),p(x1+.02,Y1+.33,PIEL),p(x0-.02,Y1+.33,PIEL),[nx*.6,.8,nz*.6],blanco);
-         caja(x0-.1,x1+.1,Y0-.1,Y0-.01,PIEL,q+.09,blanco);caja(x0-.04,x1+.04,Y0-.17,Y0-.1,PIEL,q+.03,blanco);caja(x0+.03,x1-.03,Y0-.3,Y0-.17,PIEL,q-.06,blanco)}else caja(x0-.04,x1+.04,Y0-.09,Y0-.01,PIEL,q+.04,blanco)}
-      }else if(aire&&z%4===1){const x=b+.55<X1-.1?b+.55:m,Y=b+.55<X1-.1?y0+.1:y0-.78,k=col('#e4e4df'),g3=col('#3c4144');caja(x-.4,x+.4,Y,Y+.55,PIEL+.03,PIEL+.33,k);const O=p(x-.1,Y+.275,PIEL+.335);for(let q=0;q<8;q++){const f=A=>p(x-.1+Math.cos(A)*.21,Y+.275+Math.sin(A)*.21,PIEL+.335);X.push(P.length/3,P.length/3+1,P.length/3+2);v3(O,F,g3);v3(f(q*Math.PI/4),F,g3);v3(f((q+1)*Math.PI/4),F,g3)}}
+         caja(x0-.1,x1+.1,Y0-.1,Y0-.01,PIEL,q+.09,blanco);caja(x0-.04,x1+.04,Y0-.17,Y0-.1,PIEL,q+.03,blanco);caja(x0+.03,x1-.03,Y0-.3,Y0-.17,PIEL,q-.06,blanco)}else{caja(x0-.04,x1+.04,Y0-.09,Y0-.01,PIEL,q+.04,blanco);if(barrio){caja(x0-.08,x1+.08,Y1+.02,Y1+.09,PIEL,q+.05,blanco);caja(x0-.03,x1+.03,Y1+.09,Y1+.14,PIEL,q-.02,blanco);caja(x0+.03,x1-.03,Y0-.16,Y0-.09,PIEL,q-.03,blanco);caja(m-h.an*.27,m+h.an*.27,Y0-.36,Y0-.16,PIEL,PIEL+.06,blanco);chorros(m,Y0-.36,z)}}}
+      }else if(barrio&&h.f>0&&z%4!==1&&z%7<5){/* repisa con su ménsula, como en Bulería */caja(a-.2,b+.2,y0-.09,y0-.02,PIEL,PIEL+.15,blanco);caja(a-.13,b+.13,y0-.16,y0-.09,PIEL,PIEL+.1,blanco);caja(m-h.an*.26,m+h.an*.26,y0-.36,y0-.16,PIEL,PIEL+.055,blanco);chorros(m,y0-.36,z)}
+      else if(aire&&z%4===1){const x=b+.55<X1-.1?b+.55:m,Y=b+.55<X1-.1?y0+.1:y0-.78,k=col('#e4e4df'),g3=col('#3c4144');caja(x-.4,x+.4,Y,Y+.55,PIEL+.03,PIEL+.33,k);chorros(x,Y,z+3);const O=p(x-.1,Y+.275,PIEL+.335);for(let q=0;q<8;q++){const f=A=>p(x-.1+Math.cos(A)*.21,Y+.275+Math.sin(A)*.21,PIEL+.335);X.push(P.length/3,P.length/3+1,P.length/3+2);v3(O,F,g3);v3(f(q*Math.PI/4),F,g3);v3(f((q+1)*Math.PI/4),F,g3)}}
       else if(z%9===2&&casco){caja(m-.3,m+.3,y0+.005,y0+.16,PIEL-.02,PIEL+.15,col('#a65532'));caja(m-.34,m+.34,y0+.16,y0+.3,PIEL-.04,PIEL+.18,col('#33492a'));for(const d of[-.2,.02,.21])caja(m+d-.05,m+d+.05,y0+.29,y0+.37,PIEL+.02,PIEL+.13,col(['#c8262b','#d9467a','#e8e2da'][s%3]))}}
     }});
    const X0=w.vanos[0].x0-e0,X1=w.vanos[nk-1].x1+e1;
+   if(barrio){/* cornisa de tres vuelos bajo el alero */const y=w.inclinado?y1-.1:w.techo-.08;caja(X0,X1,y-.22,y,PIEL,PIEL+.17,blanco);caja(X0,X1,y-.38,y-.22,PIEL,PIEL+.1,blanco);caja(X0,X1,y-.48,y-.38,PIEL,PIEL+.05,blanco);/* rejillas de sótano donde la calle cae */if(r(18)<.5)for(const v of w.vanos){if(v.huecos.some(h=>h.f===0&&h.t!==0)||v.base-w.low<.5||(v.x*3+s|0)%3)continue;const y=v.base+.16;frente(v.x-.42,v.x+.42,y,y+.5,PIEL+.012+(zoc?.03:0),col('#1f2123'));for(let q=0;q<6;q++)frente(v.x-.4,v.x+.4,y+.03+q*.08,y+.065+q*.08,PIEL+.022+(zoc?.03:0),col('#3a3d40'))}}
    /* cantos de la piel donde no hay otra pared que siga */
    if(!w.e0)cara(p(X0,w.low,0),p(X0,w.low,PIEL),p(X0,y1,PIEL),p(X0,y1,0),I,blanco);if(!w.e1)cara(p(X1,w.low,PIEL),p(X1,w.low,0),p(X1,y1,0),p(X1,y1,PIEL),D,blanco);
    if(w.inclinado){/* bocatejas del alero y canalón */

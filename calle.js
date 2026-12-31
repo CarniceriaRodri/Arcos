@@ -1,12 +1,12 @@
 /* Vida en las calles: estilos de vía, coches (aparcados y en marcha) y rótulos de comercios y calles.
    Las vías y comercios son de OpenStreetMap; los coches son decorativos. */
-import {modelo,TIPOS,MEDIDAS,talla,rueda,materiales,LARGOS,sombra,huella} from './coche.js';
+import {modelo,TIPOS,MEDIDAS,talla,rueda,materiales,LARGOS,sombra,huella,DE_INICIO} from './coche.js';
 import {aligerar} from './ligero.js';import {APARCADOS} from './calle_buleria.js';
 export const VIAS={secondary:[7,'#55585d',true],secondary_link:[5,'#55585d'],tertiary:[6,'#64676b',true],tertiary_link:[4.5,'#64676b'],primary:[8,'#4c4f54',true],
  unclassified:[4.5,'#85878a'],residential:[4.5,'#8e8f91'],service:[3.2,'#9d9c99'],living_street:[4,'#cfc3a6'],pedestrian:[4,'#ded3ba'],footway:[1.8,'#d6ccb6'],
  steps:[2,'#b9ab8e'],track:[3,'#b08a5c'],path:[1.4,'#a98557'],busway:[4,'#77797d'],construction:[4,'#c4a56a']};
 const azar=(a,b)=>{const s=Math.sin(a*12.9898+b*78.233)*43758.5453;return s-Math.floor(s)};
-const COLORES=['#e9e9e6','#e9e9e6','#b9bcc0','#8b9096','#2e3135','#a8302b','#274c7a','#5d6b58'];
+const COLORES=['#e9e9e6','#e9e9e6','#b9bcc0','#8b9096','#2e3135','#a8302b','#274c7a','#5d6b58','#1f2226','#f1f1ee','#565b61','#c9ccce'];
 
 export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
  const celda=new Map();
@@ -27,7 +27,7 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
  if(lista.length>450){const paso=lista.length/450;const f=[];for(let i=0;i<450;i++)f.push(lista[Math.floor(i*paso)]);lista.length=0;lista.push(...f)}
  lista.push(...APARCADOS);
  /* coches: detalle completo solo de cerca; de lejos, una caja de dos piezas. Se recalcula qué se dibuja según dónde se mira. */
- const MAT=materiales(THREE),MOLDES=TIPOS.map(t=>modelo(THREE,mergeGeometries,t)),MODELOS=MOLDES.map(m=>m.piezas.map(([geo,n])=>[geo,n==='pintura'?null:n,MAT[n]]));
+ const MAT=materiales(THREE),MOLDES=TIPOS.slice(0,DE_INICIO).map(t=>modelo(THREE,mergeGeometries,t)),MODELOS=MOLDES.map(m=>m.piezas.map(([geo,n])=>[geo,n==='pintura'?null:n,MAT[n]]));
  const cajaG=(a,h,l,y,z)=>{const g=new THREE.BoxGeometry(a,h,l);g.translate(0,y,z);return g};
  const BAJO=[[cajaG(1.75,.62,4.1,.62,0),null,new THREE.MeshLambertMaterial({color:0xffffff})],[cajaG(1.55,.5,2.1,1.17,-.25),'#1d252d',new THREE.MeshLambertMaterial({color:0x1d252d})]];
  const o=new THREE.Object3D(),col=new THREE.Color();
@@ -45,10 +45,11 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
   o.position.set(c.x,y0+sube-(l.ruedas?.04:0),c.z);o.rotation.set(-cab,c.yaw===undefined?Math.atan2(c.ux,c.uz):c.yaw,lad,'YXZ');if(l.ruedas)o.scale.setScalar(1);else{const D=MEDIDAS[TIPOS[c.t||0]];o.scale.set(D.A/1.75,c.t===4?2.05:c.t===5?1.95:(D.techo||1.5)/1.45,D.L/4.1)}o.updateMatrix();if(l.ruedas){ruedasDe(l.ruedas,c.t,o.matrix,c);const m=l.sombras,h=huella(c.t);if(m.count<m.instanceMatrix.count)m.setMatrixAt(m.count++,smM.makeScale(h[0],1,h[1]).setPosition(0,.05,0).premultiply(o.matrix))}l.mallas.forEach((m,k)=>{m.setMatrixAt(i,o.matrix);if(!l.piezas[k][1])m.setColorAt(i,col.set(c.c))})};
  const cerrar=l=>l.mallas.forEach(e=>{e.count=l.n;e.visible=l.n>0;e.instanceMatrix.needsUpdate=true;if(e.instanceColor)e.instanceColor.needsUpdate=true});
  const tipoDe=i=>[0,1,0,2,1,0,3,2][i%8];
- lista.forEach((c,i)=>c.t=tipoDe(i));
+ /* el modelo definitivo de cada uno: los nuevos se van montando después de cargar y el cambio se hace sin que se vea */const NUEVO=[8,7,6,null,9,11,10,6,8,null,7,6,11,9,8,10],nuevoDe=i=>NUEVO[(i*7+3)%16];
+ lista.forEach((c,i)=>{c.t=tipoDe(i);c.t2=nuevoDe(i)});
  const malla=new Map();for(const c of lista){const k=Math.floor(c.x/20)+','+Math.floor(c.z/20);(malla.get(k)||malla.set(k,[]).get(k)).push(c)}
  /* a más de 20 m basta con un tercio de los triángulos (meshoptimizer): no se nota */const ALIGERADOS=MODELOS.map(p=>p.map(([g,n,m])=>{try{return[aligerar(THREE,g,.32,.012),n,m]}catch(e){return[g,n,m]}}));
- const medios=(n,M,B)=>TIPOS.map((_,t)=>Object.assign(crear(ALIGERADOS[t],LARGOS(t)?4:n),{ruedas:M,sombras:B})),conRuedas=(n,M,B)=>TIPOS.map((_,t)=>Object.assign(crear(MODELOS[t],LARGOS(t)?4:n),{ruedas:M,sombras:B}));
+ const medios=(n,M,B)=>MOLDES.map((_,t)=>Object.assign(crear(ALIGERADOS[t],LARGOS(t)?4:n),{ruedas:M,sombras:B})),conRuedas=(n,M,B)=>MOLDES.map((_,t)=>Object.assign(crear(MODELOS[t],LARGOS(t)?4:n),{ruedas:M,sombras:B}));
  const ruedasQ=juegoRuedas(360),ruedasA=juegoRuedas(320),ruedasQm=juegoRuedas(360,ruedaL),ruedasAm=juegoRuedas(320,ruedaL),sombrasQ=sombras(90),sombrasA=sombras(80),quietos={cerca:conRuedas(40,ruedasQ,sombrasQ),medio:medios(40,ruedasQm,sombrasQ),lejos:crear(BAJO,900)};
  /* en marcha: circulan por la derecha, respetan el sentido único y el límite de cada vía, frenan en las curvas
     y ceden en los cruces al que ya está dentro o llega por la derecha. */
@@ -68,11 +69,11 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
  const moviles=[];red.filter(r=>r.T>60&&r.kind!=='service'&&!r.fija).sort((a,b)=>b.vmax-a.vmax||b.T-a.T).slice(0,45).forEach((r,i)=>{for(const sentido of r.ow?[r.ow]:[1,-1])moviles.push({r,s:azar(i,7+sentido)*r.T,v:.75+azar(i,3+sentido)*.25,sentido,c:COLORES[moviles.length%COLORES.length]})});
  /* siempre algunos coches haciendo el recorrido de sentido único del casco */
  for(const casco of red.filter(r=>r.fija))for(let i=0;i<2;i++)moviles.push({r:casco,s:casco.T*(i+.3)/2,v:.8+i*.03,sentido:1,c:COLORES[(i*5+1)%COLORES.length]});
-const todos=[...moviles];todos.forEach((m,i)=>{m.t=tipoDe(i);m.turno=azar(i,99);m.vel=0;m.parado=0;m.ceda=0});
+const todos=[...moviles];todos.forEach((m,i)=>{m.t=tipoDe(i);m.t2=nuevoDe(i+5);m.turno=azar(i,99);m.vel=0;m.parado=0;m.ceda=0});
  /* patrullas: tres coches que solo salen cuando toca (los mueve policia.js) */
- const patrullas=[];{const l=todos.filter(m=>m.t<3&&!m.r.fija&&/secondary|tertiary|residential/.test(m.r.kind));[['local',0],['civil',2],['nacional',1]].forEach(([k,t],i)=>{const m=l[Math.floor(l.length*(i+1)/4)];if(m){m.pol=k;m.t=t;m.c='#f4f5f6';m.quitado=true;patrullas.push(m)}})}
+ const patrullas=[];{const l=todos.filter(m=>m.t<3&&!m.r.fija&&/secondary|tertiary|residential/.test(m.r.kind));[['local',0],['civil',2],['nacional',1]].forEach(([k,t],i)=>{const m=l[Math.floor(l.length*(i+1)/4)];if(m){m.pol=k;m.t2=null;m.t=t;m.c='#f4f5f6';m.quitado=true;patrullas.push(m)}})}
  /* un autobús y un camión de reparto, en lugar de dos coches, por las vías anchas */
- {const anchos=todos.filter(m=>/secondary|tertiary/.test(m.r.kind)&&!m.r.fija);if(anchos.length>6){anchos[1].t=4;anchos[1].c='#eeeeea';anchos[5].t=5;anchos[5].c='#e9e9e6'}}
+ {const anchos=todos.filter(m=>/secondary|tertiary/.test(m.r.kind)&&!m.r.fija);if(anchos.length>6){anchos[1].t2=anchos[5].t2=null;anchos[1].t=4;anchos[1].c='#eeeeea';anchos[5].t=5;anchos[5].c='#e9e9e6'}}
  const andando={cerca:conRuedas(30,ruedasA,sombrasA),medio:medios(30,ruedasAm,sombrasA),lejos:crear(BAJO,todos.length)};
  const tramoDe=(r,s)=>r.tr.find(t=>s<t.ini+t.L)||r.tr[r.tr.length-1];
  const situar=m=>{const t=tramoDe(m.r,m.s),d=m.s-t.ini,ux=t.ux*m.sentido,uz=t.uz*m.sentido,o=m.r.lado;/* que no se metan en las casas: si el carril toca una, van por el centro; si aun así, no se dibujan */
@@ -101,14 +102,16 @@ const todos=[...moviles];todos.forEach((m,i)=>{m.t=tipoDe(i);m.turno=azar(i,99);
  const ocupa=(x,z,r,salvo)=>{const i=Math.floor(x/20),j=Math.floor(z/20);for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++)for(const c of malla.get(a+','+b)||[])if(!c.quitado&&pisa(c,x,z,r))return true;
   return todos.some(m=>m!==salvo&&m.pos&&!m.quitado&&m.pos.y!==-500&&pisa(m.pos,x,z,r))};
  let foco=null,paseo=false,hecho=null;
+ {const G=TIPOS.slice(DE_INICIO),mas=()=>{const k=G.shift();if(!k)return;const t=MOLDES.length,M=modelo(THREE,mergeGeometries,k),P=M.piezas.map(([g,n])=>[g,n==='pintura'?null:n,MAT[n]]);let L=P;setTimeout(()=>{L=P.map(([g,n,m])=>{try{return[aligerar(THREE,g,.32,.012),n,m]}catch(e){return[g,n,m]}});MODELOS.push(P);ALIGERADOS.push(L);const de=(p,n,q)=>Object.assign(crear(p,n),{ruedas:q.cerca[0].ruedas,sombras:q.cerca[0].sombras}),dm=(p,n,q)=>Object.assign(crear(p,n),{ruedas:q.medio[0].ruedas,sombras:q.medio[0].sombras});quietos.cerca[t]=de(P,24,quietos);quietos.medio[t]=dm(L,24,quietos);andando.cerca[t]=de(P,16,andando);andando.medio[t]=dm(L,16,andando);MOLDES[t]=M;hecho=null;setTimeout(mas,90)},60)};setTimeout(mas,1800)}
+ const estrena=(c,x,z)=>{if(c.t2!=null&&MOLDES[c.t2]&&(!paseo||!c.visto||Math.hypot(x-foco.x,z-foco.z)>58)){c.t=c.t2;c.t2=null}};
  const repartirQuietos=()=>{hecho={x:foco.x,z:foco.z,paseo};quietos.cerca.forEach(vaciar);quietos.medio.forEach(vaciar);vaciar(quietos.lejos);ruedasQ.count=ruedasQm.count=0;sombrasQ.count=0;
-  for(const c of lista){if(c.quitado)continue;const d=Math.hypot(c.x-foco.x,paseo?0:foco.y*1.2,c.z-foco.z);if(paseo&&d<52&&quietos.cerca[c.t].n<40)poner(quietos[d<20?'cerca':'medio'][c.t],c);else if(d<(paseo?300:800))poner(quietos.lejos,c)}
+  for(const c of lista){if(c.quitado)continue;estrena(c,c.x,c.z);if(paseo&&Math.hypot(c.x-foco.x,c.z-foco.z)<52)c.visto=1;const d=Math.hypot(c.x-foco.x,paseo?0:foco.y*1.2,c.z-foco.z);if(paseo&&d<52&&quietos.cerca[c.t].n<40)poner(quietos[d<20?'cerca':'medio'][c.t],c);else if(d<(paseo?300:800))poner(quietos.lejos,c)}
   quietos.cerca.forEach(cerrar);quietos.medio.forEach(cerrar);cerrar(quietos.lejos);ruedasQ.instanceMatrix.needsUpdate=ruedasQm.instanceMatrix.needsUpdate=sombrasQ.instanceMatrix.needsUpdate=true};
  let reloj=0,calma=8,rumboOido=0;const pita=(m,d,doble)=>{if(!actualizar.pito)return;const dx=m.pos.x-foco.x,dz=m.pos.z-foco.z;actualizar.pito({d,doble,tono:LARGOS(m.t)?.78:m.tono||(m.tono=.92+Math.random()*.18),lado:-(dx*Math.cos(rumboOido)-dz*Math.sin(rumboOido))/Math.max(4,d)})};
  const actualizar=(dt,yo,otros)=>{if(!foco)return;reloj+=dt;
   if(!hecho||hecho.paseo!==paseo||Math.hypot(foco.x-hecho.x,foco.z-hecho.z)>(paseo?8:80))repartirQuietos();
   andando.cerca.forEach(vaciar);andando.medio.forEach(vaciar);vaciar(andando.lejos);ruedasA.count=ruedasAm.count=0;sombrasA.count=0;
-  for(const m of todos){if(!m.r||m.quitado)continue;if(!m.pos)situar(m);
+  for(const m of todos){if(!m.r||m.quitado)continue;if(!m.pos)situar(m);if(m.t2!=null&&!m.pol){m.visto=1;estrena(m,m.pos.x,m.pos.z)}
    /* aparcado al final de su calle: solo vuelve a circular cuando ni él ni su salida están a la vista */
    if(m.fin&&!m.pol){const lejosDe=p=>Math.hypot(p.x-foco.x,p.z-foco.z)>(paseo?120:800);if(lejosDe(m.pos)){const antes=m.pos,s=m.s;m.s=m.sentido>0?0:m.r.T;situar(m);if(lejosDe(m.pos))m.fin=false;else{m.pos=antes;m.s=s}}if(m.fin){poner(paseo&&Math.hypot(m.pos.x-foco.x,m.pos.z-foco.z)<58?andando.medio[m.t]:andando.lejos,m.pos);continue}}
    const d=Math.hypot(m.pos.x-foco.x,paseo?0:foco.y*1.2,m.pos.z-foco.z);

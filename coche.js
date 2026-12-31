@@ -1,16 +1,23 @@
 /* Vehículos: turismos, furgonetas, autobús y camión. Miran hacia +z y apoyan en y=0.
    Cada modelo son cuatro piezas (pintura, detalles con color propio, cristales y luces) más las ruedas aparte, que giran y se orientan. */
 import {ENTORNO,GLSL_ENTORNO} from './reflejos.js';
-export const TIPOS=['compacto','berlina','todoterreno','furgoneta','autobus','camion'];
+/* los seis primeros se montan al cargar; el resto, después, sin hacer esperar. Formas corrientes de aquí (las que se ven aparcadas en el vídeo de Bulería), sin marcas ni emblemas */
+export const TIPOS=['compacto','berlina','todoterreno','furgoneta','autobus','camion','todocamino','familiar','utilitario','monovolumen','combi','clasico'],DE_INICIO=6;
 export const MEDIDAS={
  compacto:{L:3.95,A:1.74,capo:.93,cintura:.95,techo:1.49,u0:.78,u1:.2,t1:-1.38,t0:-1.8,maletero:.99,r:.31},
  berlina:{L:4.6,A:1.8,capo:.9,cintura:.94,techo:1.44,u0:.82,u1:.12,t1:-1.02,t0:-1.68,maletero:1.0,r:.33},
  todoterreno:{L:4.4,A:1.87,capo:1.08,cintura:1.13,techo:1.7,u0:.82,u1:.34,t1:-1.72,t0:-2.06,maletero:1.15,r:.37},
  furgoneta:{L:4.75,A:1.88,capo:1.1,cintura:1.2,techo:2.0,u0:1.55,u1:.98,t1:-2.24,t0:-2.31,maletero:1.22,r:.34},
+ todocamino:{L:4.36,A:1.84,capo:1.02,cintura:1.07,techo:1.6,u0:.86,u1:.24,t1:-1.5,t0:-2.0,maletero:1.12,r:.36,plastico:1,barras:1,piloto:'banda',frente:.75,morro:2,aleron:1},
+ familiar:{L:4.72,A:1.83,capo:.91,cintura:.95,techo:1.47,u0:.86,u1:.1,t1:-1.98,t0:-2.27,maletero:1,r:.335,barras:1,piloto:'ancho',morro:1},
+ utilitario:{L:3.98,A:1.7,capo:.93,cintura:.96,techo:1.48,u0:.86,u1:.28,t1:-1.6,t0:-1.9,maletero:1,r:.31,piloto:'alto',morro:0,aleron:1},
+ monovolumen:{L:4.42,A:1.83,capo:1.03,cintura:1.05,techo:1.66,u0:1.2,u1:.44,t1:-1.84,t0:-2.13,maletero:1.06,r:.33,barras:1,piloto:'alto',frente:.35,morro:1},
+ combi:{L:4.42,A:1.82,capo:1.07,cintura:1.11,techo:1.83,u0:1.22,u1:.72,t1:-2.1,t0:-2.17,maletero:1.13,r:.33,plastico:.5,barras:1,piloto:'alto',frente:.6,morro:0,porton:1},
+ clasico:{L:3.86,A:1.65,capo:.88,cintura:.91,techo:1.41,u0:.74,u1:.16,t1:-1.26,t0:-1.72,maletero:.96,r:.285,piloto:'ancho',frente:.6,morro:3,tres:1},
  autobus:{L:8.6,A:2.36,r:.46,ejes:[2.12,-2.45]},camion:{L:6.2,A:2.1,r:.4,ejes:[2.15,-1.75]}};
 /* medio largo y medio ancho, para los choques */
 export const talla=t=>{const d=MEDIDAS[TIPOS[t]];return[d.L/2-.05,d.A/2]};
-export const LARGOS=t=>t>3;
+export const LARGOS=t=>t===4||t===5;
 let RUEDA=null;
 /* una sola rueda para todos (se escala): neumático con dibujo, llanta de cinco radios dobles, disco y tuercas */
 export function rueda(THREE,merge){if(RUEDA)return RUEDA;const P=[],pon=(g,c)=>P.push(pinta(THREE,g,c)),x=g=>{g.rotateZ(Math.PI/2);return g};
@@ -68,10 +75,10 @@ export function modelo(THREE,merge,tipo){if(CACHE.has(tipo))return CACHE.get(tip
  const asiento=(x,z,y0,y1,c)=>{const g=caja(.46,y1-y0,.13,x,(y0+y1)/2,z);g.translate(0,0,0);D(g,c);D(caja(.24,.17,.09,x,y1+.1,z-.01),c)};
  let ejes=d.ejes;
  if(tipo==='autobus'||tipo==='camion'){grande()}else turismo();
- function turismo(){ejes=[f-.8,-f+.82];const furgo=tipo==='furgoneta',tt=tipo==='todoterreno',arco=R+.055;
+ function turismo(){ejes=[f-.8,-f+.82];const furgo=tipo==='furgoneta',tt=tipo==='todoterreno'||d.plastico===1,arco=R+.055;
   const tramo=(pts,z)=>{if(z<=pts[0][0])return pts[0][1];for(let i=1;i<pts.length;i++)if(z<=pts[i][0]){const[z0,y0]=pts[i-1],[z1,y1]=pts[i];let t=(z-z0)/(z1-z0||1);return y0+(y1-y0)*t}return pts[pts.length-1][1]};
   const zonas=(z0,z1,extra,paso=.22)=>{const l=[...extra,z0,z1],n=Math.ceil((z1-z0)/paso);for(let i=1;i<n;i++)l.push(z0+(z1-z0)*i/n);return[...new Set(l.filter(z=>z>=z0-1e-6&&z<=z1+1e-6).map(z=>+z.toFixed(3)))].sort((p,q)=>p-q)};
-  const alto=[[-f,d.maletero-.2],[-f+.05,d.maletero-.07],[-f+.18,d.maletero-.005],[d.t0,d.maletero+.01],[d.u0,d.cintura+.01],[f-.75,d.capo+.01],[f-.38,d.capo-.045],[f-.16,d.capo-.12],[f-.05,d.capo-.2],[f,d.capo-.29]];
+  const fr=d.frente||0,alto=[[-f,d.maletero-.2],[-f+.05,d.maletero-.07],[-f+.18,d.maletero-.005],[d.t0,d.maletero+.01],[d.u0,d.cintura+.01],[f-.75,d.capo+.01],[f-.38+.12*fr,d.capo-.045*(1-fr)],[f-.16+.06*fr,d.capo-.12*(1-fr*.8)],[f-.05,d.capo-.2*(1-fr*.7)],[f,d.capo-.29*(1-fr*.55)]];
   const ancho=z=>{const q=z>0?.6:.42,e=Math.max(0,(Math.abs(z)-(f-q))/q);return a*(1-(z>0?.2:.12)*Math.pow(e,2.4))};
   const bajo=z=>{let y=.23;for(const c of ejes){const u=Math.abs(z-c);if(u<arco)y=Math.max(y,R+Math.sqrt(arco*arco-u*u))}const e=Math.abs(z)-(f-.22);return e>0?Math.max(y,.23+e*.35):y};
   /* mitad derecha de la sección, de abajo al centro del capó: faldón, hombro marcado y capó abombado */
@@ -94,31 +101,34 @@ export function modelo(THREE,merge,tipo){if(CACHE.has(tipo))return CACHE.get(tip
   if(furgo)pin.push(todo(d.t0,d.t1,.02));
   /* marco inferior de ventanillas y tirador cromado */
   for(const s of[-1,1]){D(caja(.012,.022,d.u0-d.t0-.35,s*(a*.93+.012),y0+.03,(d.u0+d.t0)/2+.02),NEGRO);
-   const juntas=[d.u0-.02,medio,...(furgo?[-.95]:[Math.max(d.t0+.18,ejes[1]+arco+.02)])];
+   const juntas=[d.u0-.02,...(d.tres?[medio-.28]:[medio]),...(furgo?[-.95]:[Math.max(d.t0+.18,ejes[1]+arco+.02)])];
    for(const z of juntas){const m=media(z),p=m.slice(0,6);for(let i=0;i<p.length-1;i++)D(barra([s*(p[i][0]-.0005),p[i][1],z],[s*(p[i+1][0]-.0005),p[i+1][1],z],.006),'#1f2124')}
    D(caja(.01,.009,d.u0-Math.max(d.t0+.18,ejes[1]+arco),s*(a*.985+.002),.3,(d.u0+Math.max(d.t0+.18,ejes[1]+arco))/2),OSCURO);
-   for(const z of furgo?[medio+.2,medio-.2]:[medio+.2,juntas[2]+.2]){D(caja(.028,.03,.17,s*(a*.985+.012),d.cintura-.13,z),tt?NEGRO:CROMO)}
+   for(const z of furgo?[medio+.2,medio-.2]:d.tres?[medio-.08]:[medio+.2,juntas[2]+.2]){D(caja(.028,.03,.17,s*(a*.985+.012),d.cintura-.13,z),tt?NEGRO:CROMO)}
    /* faldón y pasos de rueda */
-   D(caja(.05,.09,ejes[0]-ejes[1]-arco*2,s*(a*.955),.235,(ejes[0]+ejes[1])/2),NEGRO);
+   D(caja(.05,.09,ejes[0]-ejes[1]-arco*2,s*(a*.955),.235,(ejes[0]+ejes[1])/2),NEGRO);if(d.plastico){D(caja(.035,.15*d.plastico+.03,ejes[0]-ejes[1]-arco*2+.06,s*(a*.99),.34,(ejes[0]+ejes[1])/2),'#212326');if(tipo==='combi')D(caja(.02,.07,d.L*.62,s*(a*.995),.72,-.2),'#26282b')}if(d.morro===3)D(caja(.02,.045,ejes[0]-ejes[1]-arco*2,s*(a*.995),.6,(ejes[0]+ejes[1])/2),'#2a2c2f');
    for(const c of ejes){const p=new THREE.TorusGeometry(arco,tt?.032:.014,5,18,Math.PI);p.rotateY(Math.PI/2);p.translate(s*(a*.992-.004),R,c);D(p,NEGRO);const t=new THREE.CylinderGeometry(arco-.005,arco-.005,.2,16,1,true,-Math.PI/2,Math.PI);t.rotateZ(Math.PI/2);t.translate(s*(a-.14),R,c);t.index&&t.setIndex([...t.index.array].reverse());D(t,OSCURO)}
    /* retrovisor con su luna */
    const e=new THREE.SphereGeometry(.1,12,9);e.scale(1.05,.72,.62);e.translate(s*(a+.1),y0+.13,d.u0-.26);pin.push(e);D(caja(.12,.03,.05,s*(a-.01),y0+.07,d.u0-.24),NEGRO);D(chapa([[s*(a+.03),y0+.08],[s*(a+.17),y0+.08],[s*(a+.17),y0+.18],[s*(a+.03),y0+.18]],d.u0-.318,-1),'#9fb4c4');
    /* faros envolventes: hueco oscuro, óptica y tira diurna */
    const F0=f-.46,F1=f-.006;D(pegado(F0,F1,z=>4.6-(z-F0)/(F1-F0)*1.5,z=>5.5-(z-F0)/(F1-F0)*.55,.012,s),'#1b1e22');Lz(pegado(F0+.27,F1,z=>4.35-(z-F0)/(F1-F0)*1.0,z=>5.2-(z-F0)/(F1-F0)*.5,.02,s),'#eef3f6');
    const T0=-f+.006,T1=-f+(furgo?.12:.3);Lz(pegado(T0,T1,z=>3.1+(z-T0)/(T1-T0)*.7,z=>4.95,.006,s),'#a3110f')}
-  /* frente: calandra, tomas de aire, faros de frente, antinieblas y matrícula */
-  const w=ancho(f),t=d.capo-.29;D(chapa([[-w*.5,t-.13],[w*.5,t-.13],[w*.56,t-.015],[-w*.56,t-.015]],f+.004),OSCURO);for(let k=0;k<3;k++)D(caja(w*1.04,.01,.012,0,t-.105+k*.036,f+.008),CROMO);
+  const mo=d.morro;/* frente: calandra, tomas de aire, faros de frente, antinieblas y matrícula */
+  const w=ancho(f),t=d.capo-.29*(1-fr*.55);D(chapa([[-w*.5,t-.13],[w*.5,t-.13],[w*.56,t-.015],[-w*.56,t-.015]],f+.004),OSCURO);for(let k=0;k<3;k++)D(caja(w*1.04,.01,.012,0,t-.105+k*.036,f+.008),CROMO);
   D(caja(w*1.12,.013,.014,0,t-.006,f+.008),CROMO);D(chapa([[-w*.74,.27],[w*.74,.27],[w*.66,.4],[-w*.66,.4]],f+.004),OSCURO);D(caja(w*1.5,.02,.03,0,.262,f-.01),NEGRO);
   for(const s of[-1,1]){const h=[[s*w*.6,t-.12],[s*w*.97,t-.1],[s*w*.95,t-.02],[s*w*.63,t-.015]];D(chapa(h,f+.003),'#1b1e22');Lz(cil(.036,.012,s*w*.72,t-.068,f+.004),'#ffffff');Lz(cil(.03,.012,s*w*.86,t-.062,f+.004),'#ffffff');Lz(caja(w*.33,.009,.008,s*w*.79,t-.113,f+.006),'#ffffff');Lz(cil(.03,.012,s*w*.82,.335,f+.002,12),'#e8e4d2')}
-  matri(.46,f+.012,1);
+  if(mo===1){D(chapa([[-w*.62,t-.12],[w*.62,t-.12],[w*.6,t-.03],[-w*.6,t-.03]],f+.005),'#141518');D(caja(.09,.05,.012,0,t-.072,f+.012),CROMO)}else if(mo===2){D(chapa([[-w*.42,.44],[w*.42,.44],[w*.52,t-.2],[w*.46,t-.03],[-w*.46,t-.03],[-w*.52,t-.2]],f+.006),'#121316');for(let k=0;k<5;k++)D(caja(w*.86,.009,.01,0,.47+k*(t-.53)/5,f+.012),'#3b3e42');D(caja(w*1.7,.1,.03,0,.31,f-.004),'#212326');D(caja(w*.7,.05,.02,0,.27,f+.012),'#9da2a6')}else if(mo===3){D(caja(w*1.86,.11,.07,0,.47,f),'#2a2c2f');D(caja(w*1.1,.05,.012,0,t-.07,f+.012),'#1d1f22')}
+  matri(.46,f+.045*(mo===3)+.016,1);
   /* trasera */
   const wt=ancho(-f),m=d.maletero;if(!furgo)D(chapa([[-wt*.4,m-.42],[wt*.4,m-.42],[wt*.4,m-.27],[-wt*.4,m-.27]],-f-.003,-1),OSCURO);matri(furgo?.6:m-.345,-f-.009,-1);D(caja(wt*.9,.02,.02,0,m-.255,-f-.004),CROMO);
-  D(chapa([[-wt*.8,.27],[wt*.8,.27],[wt*.74,.4],[-wt*.74,.4]],-f-.003,-1),NEGRO);for(const s of[-1,1]){Lz(chapa([[s*wt*.62,m-.36],[s*wt*.97,m-.34],[s*wt*.95,m-.21],[s*wt*.62,m-.225]],-f-.004,-1),'#a3110f');Lz(caja(wt*.3,.016,.006,s*wt*.79,m-.285,-f-.007),'#ffd9cf');Lz(caja(.13,.02,.008,s*wt*.7,.34,-f-.005),'#7d0c0a')}
+  D(chapa([[-wt*.8,.27],[wt*.8,.27],[wt*.74,.4],[-wt*.74,.4]],-f-.003,-1),NEGRO);for(const s of[-1,1]){{const P=d.piloto==='alto'?[[.78,m-.46],[.985,m-.44],[.95,m-.02],[.8,m-.02]]:d.piloto==='ancho'?[[.5,m-.33],[.98,m-.31],[.96,m-.17],[.5,m-.2]]:d.piloto==='banda'?[[.56,m-.3],[.98,m-.33],[.96,m-.17],[.56,m-.2]]:[[.62,m-.36],[.97,m-.34],[.95,m-.21],[.62,m-.225]];Lz(chapa(P.map(([x,y])=>[s*wt*x,y]),-f-.004,-1),'#a3110f');if(d.piloto==='alto'){Lz(caja(wt*.15,.07,.006,s*wt*.875,m-.31,-f-.007),'#ffd9cf');Lz(caja(wt*.15,.06,.006,s*wt*.875,m-.2,-f-.007),'#d9731c')}else Lz(caja(wt*.3,.016,.006,s*wt*.79,m-.285,-f-.007),'#ffd9cf')}Lz(caja(.13,.02,.008,s*wt*.7,.34,-f-.005),'#7d0c0a')}
+  if(d.piloto==='banda')Lz(caja(wt*1.1,.022,.008,0,m-.225,-f-.007),'#c01613');if(d.plastico===1){D(caja(wt*1.72,.17,.04,0,.36,-f+.004),'#212326');D(caja(wt*.9,.05,.02,0,.29,-f-.02),'#9da2a6')}if(mo===3)D(caja(wt*1.86,.12,.07,0,.47,-f),'#2a2c2f');if(d.porton)D(caja(.012,.3,.012,0,1.02,-f-.006),OSCURO);
+  if(d.aleron){const q=caja(a*1.18,.03,.2,0,d.techo-.045,d.t1-.05);pin.push(q);D(caja(a*.5,.012,.02,0,d.techo-.066,d.t1-.14),'#5a1210')}/* limpialuneta */if(d.piloto&&!d.porton){const zq=d.t0+(d.t1-d.t0)*.32,yq=d.maletero+.02+(d.techo-d.maletero)*.36;D(barra([0,d.maletero+.05,d.t0-.012],[.3,yq-.06,zq-.04],.014),OSCURO)}
   const es=new THREE.CylinderGeometry(.026,.026,.1,10);es.rotateX(Math.PI/2);es.translate(-wt*.5,.25,-f+.05);D(es,CROMO);
   if(furgo){D(caja(.012,1.3,.012,0,1.05,-f-.006),OSCURO);for(const s of[-1,1])D(chapa([[s*.12,1.32],[s*.72,1.32],[s*.68,1.78],[s*.12,1.78]],-f-.012+(.0),-1),'#1a252d')}
   /* limpiaparabrisas, antena, barras de techo */
   const pz=(k)=>[d.u0+(d.u1-d.u0)*k,d.cintura+.02+(d.techo-.05-d.cintura-.02)*k];for(const[x0,x1]of[[-.08,-.62],[.56,.02]]){const[z0,y]=pz(.05),[z1,Y]=pz(.2);D(barra([x0,y+.03,z0+.02],[x1,Y+.03,z1+.02],.014),OSCURO)}
-  D(barra([0,d.techo+.01,d.t1+.22],[0,d.techo+.16,d.t1+.06],.012),NEGRO);if(tt)for(const s of[-1,1]){D(barra([s*(a*.62),d.techo+.07,d.u1-.15],[s*(a*.62),d.techo+.07,d.t1+.15],.03),'#8d9297');for(const z of[d.u1-.15,d.t1+.15])D(barra([s*a*.62,d.techo-.01,z],[s*a*.62,d.techo+.07,z],.03),'#8d9297')}
+  D(barra([0,d.techo+.01,d.t1+.22],[0,d.techo+.16,d.t1+.06],.012),NEGRO);if(tt||d.barras)for(const s of[-1,1]){D(barra([s*(a*.62),d.techo+(tipo==='todoterreno'?.07:.045),d.u1-.15],[s*(a*.62),d.techo+(tipo==='todoterreno'?.07:.045),d.t1+.15],.03),'#8d9297');for(const z of[d.u1-.15,d.t1+.15])D(barra([s*a*.62,d.techo-.01,z],[s*a*.62,d.techo+(tipo==='todoterreno'?.07:.045),z],.03),'#8d9297')}
   /* interior que se ve por los cristales */
   const y1=d.cintura,ta='#2d2f33';D(caja(A*.8,.06,.34,0,y1+.035,d.u0-.24),'#1e2023');D(caja(.2,.1,.03,0,y1+.1,d.u0-.34),'#0b1a24');const v=new THREE.TorusGeometry(.17,.016,6,20);v.rotateX(-.35);v.translate(.38,y1+.07,d.u0-.52);D(v,OSCURO);
   for(const s of[-1,1])asiento(s*.38,d.u0-1.12,y1-.02,y1+.16,ta);if(!furgo)for(const x of[-.42,0,.42])asiento(x,d.t0+.62,y1-.02,y1+.1,ta);D(caja(.2,.06,.03,0,d.techo-.13,d.u1+.02),OSCURO)}
