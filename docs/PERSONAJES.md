@@ -47,3 +47,4 @@ Perrita de Arcos hecha aparte, con más detalle que los demás animales. La úni
 - `scripts/linda/` esculpe la malla, el esqueleto, el color y la dirección del pelo y escribe `gente/linda.bin` y `gente/linda.webp` (necesita numpy, scipy, scikit-image, xatlas, trimesh y fast-simplification). No usa fotos: solo proporciones y colores tomados a ojo.
 - `linda.js` le pone el pelo por capas y mechones, ojos con párpados, trufa, bigotes, dientes, uñas y arnés; las orejas pesan y rebotan. El pelo se simplifica solo con la distancia.
 - `adopta.js` lleva su vida: sus tres calles, el saludo, ir a tu lado, coche, casa y «quédate aquí».
+- `lindacasa.js`: todo lo de Linda dentro de casa (mimos, brazos, comidas, sofá, baño, cepillado, juguetes, camita) y su apartado en el móvil del juego. `ropita.js`: ropa cortada de su propia malla y accesorios prendidos al cuello o a la cabeza.
