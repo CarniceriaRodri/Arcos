@@ -25,6 +25,6 @@ export function conciencia({rela,gente,yo,velocidad,audio,ayuda}){let A={};try{A
     if(g>38){a.trato=45;a.prisa=Math.max(a.prisa||0,4);a.lado=-a.lado;rela.responde(a,al(['😨','😠','😤']));return}
     if(g>12){a.trato=50;rela.responde(a,al(['😒','🙄','😤']));return}
     if(x.am>30&&d<5){a.trato=80;if(a.figura){a.figura.gesto='saluda';setTimeout(()=>{if(a.figura&&a.figura.gesto==='saluda')a.figura.gesto=null},2400)}rela.responde(a,'👋');return}}
-   for(const q of gente().animales()){if(!q.v||q.juego||q.mimo)continue;const d=Math.hypot(q.x-y.x,q.z-y.z);if(d>7)continue;const m=(A[rela.yoId()]||{})[q.memo||(animal(q),q.memo)];if(!m||!m.agT)continue;enfria(m);q.trato=(q.trato||0)-.6;
+   for(const q of gente().animales()){if(!q.v||q.fuera||q.juego||q.mimo)continue;const d=Math.hypot(q.x-y.x,q.z-y.z);if(d>7)continue;const m=(A[rela.yoId()]||{})[q.memo||(animal(q),q.memo)];if(!m||!m.agT)continue;enfria(m);q.trato=(q.trato||0)-.6;
     if(m.ag>22){if(d<4.5&&(v>1.5||m.ag>60&&v>.5)&&!(q.trato>0)){q.trato=7;huye(q,3);ayuda(`${q.nombre==='el gatito'?'🐈':'🐕'} Se acuerda de lo que le hiciste y se aparta. Acércate despacio y dale de comer`)}}
-    else if(m.am>22&&!(q.trato>0)&&d>1.6){q.trato=70;gente().jugar(q,'sigue',0,null,12);audio.animal(q.nombre);ayuda(`${q.nombre==='el gatito'?'🐈 El gatito':'🐕 El perrito'} te reconoce y viene contigo`)}}}};let t=0;return api}
+    else if(m.am>22&&!(q.trato>0)&&d>1.6){q.trato=70;gente().jugar(q,'sigue',0,null,12);audio.animal(q.nombre);ayuda(`${q.linda?'🐶 Linda':q.nombre==='el gatito'?'🐈 El gatito':'🐕 El perrito'} te reconoce y viene contigo`)}}}};let t=0;return api}

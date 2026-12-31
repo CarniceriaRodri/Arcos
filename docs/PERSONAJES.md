@@ -41,3 +41,9 @@ Siempre a la vista: salir, deshacer, rehacer, ver el antes (manteniendo pulsado)
 
 ## Repositorios revisados (28-12-2026)
 De la lista de cabello, cuerpo y rostros no se ha copiado ningún archivo. Casi todo son fotos para entrenar modelos (K-Hairstyle, CelebAHairMask-HQ, Figaro, Halpe, MMPose, SFHQ…), no pelo ni cuerpos 3D. Hair20k sí trae mechones 3D, pero su licencia prohíbe redistribuirlos; Hairmony y Multiface son solo para investigación o uso no comercial. De la clasificación de Hairmony salen las ideas de qué debe poder elegirse (tipo de rizo, largo, raya, flequillo, capas, brillo). El pelo se genera aquí.
+
+## Linda
+Perrita de Arcos hecha aparte, con más detalle que los demás animales. La única que se puede adoptar.
+- `scripts/linda/` esculpe la malla, el esqueleto, el color y la dirección del pelo y escribe `gente/linda.bin` y `gente/linda.webp` (necesita numpy, scipy, scikit-image, xatlas, trimesh y fast-simplification). No usa fotos: solo proporciones y colores tomados a ojo.
+- `linda.js` le pone el pelo por capas y mechones, ojos con párpados, trufa, bigotes, dientes, uñas y arnés; las orejas pesan y rebotan. El pelo se simplifica solo con la distancia.
+- `adopta.js` lleva su vida: sus tres calles, el saludo, ir a tu lado, coche, casa y «quédate aquí».

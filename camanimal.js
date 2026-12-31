@@ -1,7 +1,7 @@
 /* Cámara de lado para todo lo que se hace con un animal: se ven a la vez la persona y el animal, de perfil y a su altura, sin paredes por medio.
    Entra y sale despacio; mientras dura se puede girar arrastrando, y al echar a andar vuelve la cámara de siempre. */
 const lim=(v,a,b)=>Math.max(a,Math.min(b,v));
-const HACE=/^(pelota|sienta|rueda|zarpa|pluma|alegre)$/;
+const HACE=/^(pelota|sienta|rueda|pata|panza|zarpa|pluma|alegre)$/;
 export function camaraAnimal(THREE,{yo,suelo,libreHasta,haciendo,agachada=haciendo,otros=()=>[]}){
  let q=null,k=0,cola=0,plano=null,lado=1;/* que no se quede otro animal o alguien en medio */const estorba=(x0,z0,X,Z,D)=>{let n=0;for(const o of otros()){if(o===q||o===yo)continue;const dx=o.x-x0,dz=o.z-z0;if(dx*dx+dz*dz>40)continue;const w=dx*X+dz*Z;if(w<.25||w>D+.5)continue;const r=Math.abs(dx*Z-dz*X);if(r<.95)n=Math.max(n,.75*(1-r/.95)+.2)}return n};const ojo=new THREE.Vector3(),foco=new THREE.Vector3(),v=new THREE.Vector3(),m=new THREE.Vector3(),q0=new THREE.Quaternion(),q1=new THREE.Quaternion();let nuevo=true,altoP=1.2;
  return{get activa(){return k>.02&&!!q},get animal(){return q},empieza(a){if(q!==a||k<.02){nuevo=k<.02;plano=null}q=a;cola=1.2},corta(){cola=0},
