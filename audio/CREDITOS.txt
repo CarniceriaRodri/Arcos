@@ -24,3 +24,6 @@ El juego se conecta directamente a las emisiones que las propias cadenas publica
 
 PODERES, PIEDRA, FUEGO, TELARAÑA Y SIRENAS
 Grabaciones aportadas por el autor del proyecto (sirena_*, telarana, fuego_*, laser_*, piedra*): recortadas, igualadas de volumen y convertidas en bucle para el juego.
+
+ANIMALES
+Grabaciones aportadas por el autor del proyecto (ladrido*, ganido, jadeo, maullido*, bufido*, ronroneo, comer, beber): recortadas, limpiadas de graves, igualadas de volumen y, las seguidas, convertidas en bucle.
