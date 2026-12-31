@@ -14,7 +14,7 @@ const EJE=[[-1082,308],[-1081.7,297],[-1081.2,290],[-1080,272.4],[-1079.2,261.4]
 const enEje=z=>{for(let i=1;i<EJE.length;i++)if(z>=EJE[i][1]){const[a,b]=[EJE[i-1],EJE[i]],k=(a[1]-z)/(a[1]-b[1]);return a[0]+(b[0]-a[0])*k}return EJE[EJE.length-1][0]};
 /* punto a z y a d metros del eje: + acera del este, − la del oeste */const junto=(z,d)=>[enEje(z)+d,z];
 export function trazaBuleria(vias){const v=vias.find(r=>r.name==='Calle Bulería'&&r.points.length>5);if(!v||v.propia)return vias;const i=v.points.findIndex(p=>Math.abs(p[1]-125)<1.5),alReves=v.points[0][1]<v.points[v.points.length-1][1];if(i<0)return vias;const resto=alReves?v.points.slice(0,i+1):v.points.slice(i),nudo=v.points[i],pie=alReves?v.points[v.points.length-1]:v.points[0];
- const P=EJE.map(p=>[...p]);P[0]=[...pie];P[P.length-1]=[...nudo];vias.push({...v,points:resto});v.points=P;v.propia=true;v.ancho=ANCHO;v.oneway=1;return vias}
+ const P=EJE.map(p=>[...p]);P[0]=[...pie];P[P.length-1]=[...nudo];vias.push({...v,points:resto,oneway:1});v.points=P;v.propia=true;v.ancho=ANCHO;v.oneway=1;return vias}
 /* calzada, aceras de adoquín pardo, bordillo (amarillo donde está pintado) y pasos de peatones */
 export function pintaBuleria(line,flush,asf){const L=(z0,z1,d,c,an,alto)=>{const p=[];for(let z=z0;z>z1;z-=6)p.push(junto(z,d));p.push(junto(z1,d));line(p,c,an,alto,asf)};
  for(const s of[-1,1]){L(299.5,127,s*3.87,'#8f7f73',2.15,.4);L(299.5,127,s*2.86,'#b3b0a8',.17,.415)}
