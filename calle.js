@@ -103,13 +103,14 @@ const todos=[...moviles];todos.forEach((m,i)=>{m.t=tipoDe(i);m.t2=nuevoDe(i+5);m
   return todos.some(m=>m!==salvo&&m.pos&&!m.quitado&&m.pos.y!==-500&&pisa(m.pos,x,z,r))};
  let foco=null,paseo=false,hecho=null;
  {const G=TIPOS.slice(DE_INICIO),mas=()=>{const k=G.shift();if(!k)return;const t=MOLDES.length,M=modelo(THREE,mergeGeometries,k),P=M.piezas.map(([g,n])=>[g,n==='pintura'?null:n,MAT[n]]);let L=P;setTimeout(()=>{L=P.map(([g,n,m])=>{try{return[aligerar(THREE,g,.32,.012),n,m]}catch(e){return[g,n,m]}});MODELOS.push(P);ALIGERADOS.push(L);const de=(p,n,q)=>Object.assign(crear(p,n),{ruedas:q.cerca[0].ruedas,sombras:q.cerca[0].sombras}),dm=(p,n,q)=>Object.assign(crear(p,n),{ruedas:q.medio[0].ruedas,sombras:q.medio[0].sombras});quietos.cerca[t]=de(P,24,quietos);quietos.medio[t]=dm(L,24,quietos);andando.cerca[t]=de(P,16,andando);andando.medio[t]=dm(L,16,andando);MOLDES[t]=M;hecho=null;setTimeout(mas,90)},60)};setTimeout(mas,1800)}
+ /* a pie, los coches que quedan a la espalda de quien mira no se dibujan: c es la cámara y holgura lo que se abre de más a cada lado, en radianes */let dx_=0,dz_=1,ab_=-1,gi_=0;const apunta=()=>{const c=actualizar.camara;if(!c||!paseo){ab_=-1;return}const e=c.matrixWorld.elements,l=Math.hypot(e[8],e[10]);if(l<.35){ab_=-1;return}dx_=-e[8]/l;dz_=-e[10]/l;gi_=Math.atan2(dx_,dz_);ab_=Math.atan(Math.tan(c.fov*Math.PI/360)*Math.max(c.aspect,.6))},seVe=(x,z,holgura)=>{if(ab_<0)return true;const c=actualizar.camara.position,a=x-c.x,b=z-c.z,d=Math.hypot(a,b);return d<9||(a*dx_+b*dz_)/d>Math.cos(Math.min(3.1,ab_+holgura+4/d))};
  const estrena=(c,x,z)=>{if(c.t2!=null&&MOLDES[c.t2]&&(!paseo||!c.visto||Math.hypot(x-foco.x,z-foco.z)>58)){c.t=c.t2;c.t2=null}};
- const repartirQuietos=()=>{hecho={x:foco.x,z:foco.z,paseo};quietos.cerca.forEach(vaciar);quietos.medio.forEach(vaciar);vaciar(quietos.lejos);ruedasQ.count=ruedasQm.count=0;sombrasQ.count=0;
-  for(const c of lista){if(c.quitado)continue;estrena(c,c.x,c.z);if(paseo&&Math.hypot(c.x-foco.x,c.z-foco.z)<52)c.visto=1;const d=Math.hypot(c.x-foco.x,paseo?0:foco.y*1.2,c.z-foco.z);if(paseo&&d<52&&quietos.cerca[c.t].n<40)poner(quietos[d<20?'cerca':'medio'][c.t],c);else if(d<(paseo?300:800))poner(quietos.lejos,c)}
+ const repartirQuietos=()=>{hecho={x:foco.x,z:foco.z,paseo,g:gi_,ab:ab_};quietos.cerca.forEach(vaciar);quietos.medio.forEach(vaciar);vaciar(quietos.lejos);ruedasQ.count=ruedasQm.count=0;sombrasQ.count=0;
+  for(const c of lista){if(c.quitado)continue;estrena(c,c.x,c.z);if(paseo&&Math.hypot(c.x-foco.x,c.z-foco.z)<52)c.visto=1;if(!seVe(c.x,c.z,.42))continue;const d=Math.hypot(c.x-foco.x,paseo?0:foco.y*1.2,c.z-foco.z);if(paseo&&d<52&&quietos.cerca[c.t].n<40)poner(quietos[d<20?'cerca':'medio'][c.t],c);else if(d<(paseo?300:800))poner(quietos.lejos,c)}
   quietos.cerca.forEach(cerrar);quietos.medio.forEach(cerrar);cerrar(quietos.lejos);ruedasQ.instanceMatrix.needsUpdate=ruedasQm.instanceMatrix.needsUpdate=sombrasQ.instanceMatrix.needsUpdate=true};
  let reloj=0,calma=8,rumboOido=0;const pita=(m,d,doble)=>{if(!actualizar.pito)return;const dx=m.pos.x-foco.x,dz=m.pos.z-foco.z;actualizar.pito({d,doble,tono:LARGOS(m.t)?.78:m.tono||(m.tono=.92+Math.random()*.18),lado:-(dx*Math.cos(rumboOido)-dz*Math.sin(rumboOido))/Math.max(4,d)})};
  const actualizar=(dt,yo,otros)=>{if(!foco)return;reloj+=dt;
-  if(!hecho||hecho.paseo!==paseo||Math.hypot(foco.x-hecho.x,foco.z-hecho.z)>(paseo?8:80))repartirQuietos();
+  apunta();if(!hecho||hecho.paseo!==paseo||(ab_<0)!==(hecho.ab<0)||ab_>hecho.ab+.05||Math.abs(Math.atan2(Math.sin(gi_-hecho.g),Math.cos(gi_-hecho.g)))>.3||Math.hypot(foco.x-hecho.x,foco.z-hecho.z)>(paseo?8:80))repartirQuietos();
   andando.cerca.forEach(vaciar);andando.medio.forEach(vaciar);vaciar(andando.lejos);ruedasA.count=ruedasAm.count=0;sombrasA.count=0;
   for(const m of todos){if(!m.r||m.quitado)continue;if(!m.pos)situar(m);if(m.t2!=null&&!m.pol){m.visto=1;estrena(m,m.pos.x,m.pos.z)}
    /* aparcado al final de su calle: solo vuelve a circular cuando ni él ni su salida están a la vista */
@@ -135,7 +136,7 @@ const todos=[...moviles];todos.forEach((m,i)=>{m.t=tipoDe(i);m.t2=nuevoDe(i+5);m
    if(m.ruta){const w=m.ruta[0];if(!w){m.ruta=null;m.alto=true}else{m.r=w.r;m.sentido=w.k;m.s+=m.vel*w.k*dt;if((m.s-w.a)*w.k>=0){m.ruta.shift();const q=m.ruta[0];if(q){m.r=q.r;m.s=q.de;m.sentido=q.k}else m.s=w.a}situar(m)}}
    else if(m.vel>0){m.s+=m.vel*m.sentido*dt;if(m.s>m.r.T||m.s<0){m.s=Math.max(0,Math.min(m.r.T,m.s));seguir(m)}situar(m)}
    if(paseo&&d<90)rodar(m,dt);else{m.yaw=undefined;m.pos.yaw=undefined}
-   if(m.pos.y!==-500&&!m.pol)poner(paseo&&d<58?andando[d<20?'cerca':'medio'][m.t]:andando.lejos,m.pos)}
+   if(m.pos.y!==-500&&!m.pol&&seVe(m.pos.x,m.pos.z,.12))poner(paseo&&d<58?andando[d<20?'cerca':'medio'][m.t]:andando.lejos,m.pos)}
   andando.cerca.forEach(cerrar);andando.medio.forEach(cerrar);cerrar(andando.lejos);ruedasA.instanceMatrix.needsUpdate=ruedasAm.instanceMatrix.needsUpdate=sombrasA.instanceMatrix.needsUpdate=true};
  /* coche en marcha que alcanza al punto (atropello) y el coche más cercano, para el ruido del motor */
  actualizar.golpe=(x,z)=>{for(const m of todos)if(m.pos&&!m.quitado&&m.vel>1&&m.pos.y!==-500&&pisa(m.pos,x,z,.15))return{ux:m.pos.ux,uz:m.pos.uz,cx:m.pos.x,cz:m.pos.z,v:m.vel,frenar:()=>m.vel=0};return null};

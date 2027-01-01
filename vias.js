@@ -17,9 +17,11 @@ export function nivelVias(vias,crudo,puente=null){
  for(const[i,j,m]of tramos){const a=nodos[i],b=nodos[j],r=Math.max(m+10,13),s=[a.x,a.z,b.x-a.x,b.z-a.z,a.h,b.h-a.h,m,/* sobre un puente la calle no levanta el terreno de abajo */a.f&&b.f];
   for(let p=Math.floor((Math.min(a.x,b.x)-r)/C);p<=Math.floor((Math.max(a.x,b.x)+r)/C);p++)for(let q=Math.floor((Math.min(a.z,b.z)-r)/C);q<=Math.floor((Math.max(a.z,b.z)+r)/C);q++){/* solo las celdas que de verdad quedan a esa distancia del tramo */if(medir(s,(p+.5)*C,(q+.5)*C)>r+C*.71)continue;const k=p*100000+q;(celdas.get(k)||celdas.set(k,[]).get(k)).push(s)}}
  const nada=[],lista=(x,z)=>celdas.get(Math.floor(x/C)*100000+Math.floor(z/C))||nada;
+ const planas=new Map();let uk=NaN,ul=null;const planos=(x,z)=>{const k=Math.floor(x/C)*100000+Math.floor(z/C);if(k===uk)return ul;let L=planas.get(k);if(L===undefined){const l=celdas.get(k);L=null;if(l){const v=l.filter(s=>!s[7]);if(v.length){L=new Float64Array(v.length*8);v.forEach((s,i)=>L.set([s[0],s[1],s[2],s[3],1/(s[2]*s[2]+s[3]*s[3]||1),s[4],s[5],s[6]+9],i*8))}}planas.set(k,L)}uk=k;return ul=L};
  return{
-  altura(x,z){let suma=0,peso=0,fuerza=0;
-   for(const s of lista(x,z)){if(s[7])continue;const d=medir(s,x,z);let f=(s[6]+9-d)/5.5;if(f<=0)continue;if(f>1)f=1;const h=s[4]+s[5]*paso,w=f/(d*d*d*d+.05);suma+=h*w;peso+=w;if(f>fuerza)fuerza=f}
+  /* se pregunta millones de veces al construir el pueblo: los tramos de cada celda van seguidos en una lista de números y la raíz solo se saca si hace falta */
+  altura(x,z){let suma=0,peso=0,fuerza=0;const L=planos(x,z);
+   if(L)for(let i=0,n=L.length;i<n;i+=8){const ux=L[i+2],uz=L[i+3],px=x-L[i],pz=z-L[i+1];let t=(px*ux+pz*uz)*L[i+4];t=t<0?0:t>1?1:t;const a=px-ux*t,b=pz-uz*t,d2=a*a+b*b,m=L[i+7];if(d2>=m*m)continue;let f=(m-Math.sqrt(d2))/5.5;if(f>1)f=1;const w=f/(d2*d2+.05);suma+=(L[i+5]+L[i+6]*t)*w;peso+=w;if(f>fuerza)fuerza=f}
    const y=crudo(x,z);return peso?y+(suma/peso-y)*fuerza:y},
   /* distancia a la calle más cercana y su dirección */
   cerca(x,z){let d=1e9,ux=0,uz=1;for(const s of lista(x,z)){const e=medir(s,x,z);if(e<d){const L=Math.hypot(s[2],s[3])||1;d=e;ux=s[2]/L;uz=s[3]/L}}return{d,ux,uz}}}}
