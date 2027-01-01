@@ -101,7 +101,7 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
   const lider=nuevo(g,{vel:1,esc:1,lado:-1.25,radio:.3});agentes.push(lider);
   agentes.push(nuevo(g,{vel:1,esc:i%2?.62:.95,lado:-1.25,radio:.3,junto:lider,sep:i%2?.6:.75}))});
  [['#b58252','#6b4526'],['#e8e2d6','#8a7a66']].forEach(([a,b],i)=>{const an=animal(1,a,b,false),g=grupo(an.piezas,1,'animal');agentes.push(nuevo(g,{nombre:'el perrito',vel:1,esc:.95+i*.12,lado:i%2?1:-1,radio:.3}))});
- [['#d88a32','#a35f1a'],['#8d8d92','#4c4c52']].forEach(([a,b],i)=>{const an=animal(1,a,b,true),g=grupo(an.piezas,1,'animal');agentes.push(nuevo(g,{nombre:'el gatito',vel:.5,esc:.7,lado:i?1.6:-1.6,radio:.2}))});
+ [['#d88a32','#a35f1a']].forEach(([a,b])=>{const an=animal(1,a,b,true),g=grupo(an.piezas,1,'animal');agentes.push(nuevo(g,{nombre:'el gatito',vel:.5,esc:.7,lado:-1.6,radio:.2}))});
  /* Linda: la única que se puede adoptar; de dónde está y qué hace se ocupa adopta.js */
  const laLinda=(()=>{const an=animal(1,'#d6b183','#6d5644',false),g=grupo(an.piezas,1,'animal'),q=nuevo(g,{nombre:'Linda',linda:true,fija:true,vel:.95,esc:.8,lado:1,radio:.25,mote:['🐶','Linda']});agentes.push(q);return q})();
  /* una sola moto y una sola bici; la moto a veces aparca y su piloto se da un paseo */
