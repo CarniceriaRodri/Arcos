@@ -781,8 +781,12 @@ function iniciarPruebaRendimiento(estado){
   if(q)zonas.push(q);
  }
  if(zonas.length<3)return estado('No hay suficientes zonas diferenciadas; espera a que termine de cargar el mapa');
- const inicio=zonas[0];setWalking(true,[inicio.x,inicio.z]);
- if(!walking)return estado('No se ha podido activar el paseo automático');
+ const inicio=zonas[0];
+ // Reinicia desde el punto elegido incluso si el usuario ya estaba paseando.
+ if(walking){path=[];setWalking(false)}
+ setWalking(true,[inicio.x,inicio.z]);
+ if(!walking||!muñeco.yo||Math.hypot(muñeco.yo.x-inicio.x,muñeco.yo.z-inicio.z)>8)
+  return estado('No se ha podido colocar el paseo en el punto inicial; no se inicia la medición');
  pruebaRendimiento={zonas,indice:1,estado,desde:performance.now(),duracion:60000};
  const siguiente=()=>{
   if(!pruebaRendimiento)return;
