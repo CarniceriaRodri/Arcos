@@ -833,7 +833,7 @@ function iniciarPruebaRendimiento(estado){
  };
  pruebaRendimiento.siguiente=siguiente;siguiente();
 }
-const tec=tecnico({renderer,escena:scene,mirador,ajuste,luz,prueba:iniciarPruebaRendimiento,datos:()=>({fachadas:cercanas?cercanas.vivas.size:0,carga:(tCarga/1000).toFixed(1)+' s',lago:laguna.listo?'cargada':'sin cargar'})}),tCarga=performance.now();
+const tec=tecnico({renderer,escena:scene,mirador,ajuste,luz,prueba:iniciarPruebaRendimiento,datos:()=>({fachadas:cercanas?cercanas.vivas.size:0,carga:(tCarga/1000).toFixed(1)+' s',lago:laguna.listo?'cargada':'sin cargar',maestro:registroMaestro?registroMaestro.resumen():null})}),tCarga=performance.now();
 vigilaPantalla({lienzo:renderer.domElement,donde:()=>({x:muñeco&&muñeco.yo.x,z:muñeco&&muñeco.yo.z,yaw:walkYaw,anda:walking&&!casa.dentro})});guardaDescargas();
 {const v=vuelta();if(v){ajuste.aprieta();if(v.anda&&Number.isFinite(v.x))setTimeout(()=>{setWalking(true,[v.x,v.z]);muñeco.yo.x=v.x;muñeco.yo.z=v.z;walkYaw=v.yaw||0},900)}}
 animate();
