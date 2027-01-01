@@ -157,8 +157,10 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
  const S=sombra(THREE),som=new THREE.InstancedMesh(S.geo,S.mat,24),oS=new THREE.Object3D();som.count=0;som.frustumCulled=false;som.layers.set(1);som.renderOrder=1;escena.add(som);
  const asentar=q=>{if(q.sm===undefined){if(som.count>=24)return;q.sm=som.count++}if(q.fuera||!q.v){som.setMatrixAt(q.sm,cero);return}if(q.linda&&q.figura){/* la suya se inclina con la cuesta */som.setMatrixAt(q.sm,cero);const y=q.yv??q.yaw??0,s=Math.sin(y)*.2,c=Math.cos(y)*.2,h=(x,z)=>heightAt(q.x+x,q.z+z);q.figura.sombra.rotation.set(-Math.atan2(h(s,c)-h(-s,-c),.4),0,Math.atan2(h(c,-s)-h(-c,s),.4));return}
   const A=q.rodado?.75:q.nombre?.5:.72,L=q.rodado?2.1:q.nombre?1.05:.62,e=.4,cx=q.cuerpo?q.cuerpo.x:q.x,cz=q.cuerpo?q.cuerpo.z:q.z,h=heightAt(cx,cz);oS.position.set(cx,h+.45,cz);oS.rotation.set(-Math.atan2(heightAt(q.x,q.z+e)-heightAt(q.x,q.z-e),e*2),0,Math.atan2(heightAt(q.x+e,q.z)-heightAt(q.x-e,q.z),e*2),'XZY');oS.rotateY(q.yaw||0);oS.scale.set(A*q.esc,1,L*q.esc);oS.updateMatrix();som.setMatrixAt(q.sm,oS.matrix)};
- const ojo={x:0,z:0},Vr=[];let paso=0;
+ const ojo={x:0,z:0},Vr=[];let paso=0,cicloVisual=0;
  const pintar=q=>{/* nadie se mete en las fachadas */if(aparta&&q.v&&!q.fuera&&Number.isFinite(q.x)){const p=aparta(q.x,q.z,q.rodado?.42:q.nombre?.2:.27);q.x=p[0];q.z=p[1]}/* sin sitio válido todavía: se queda oculto y se le busca otro */if(q.v&&!q.fuera&&!(Number.isFinite(q.x)&&Number.isFinite(q.z))){if(q===piloto)q.fuera=true;else q.v=null}/* mientras no llega su figura no se dibuja nada: nada de muñecos antiguos */const g=q.g,fig=q.figura||q.jinete;if(!fig&&g.clase!=='sola'){g.mallas.forEach(m=>m.setMatrixAt(q.i,cero));if(q.sm!==undefined)som.setMatrixAt(q.sm,cero);return}asentar(q);if(q.fuera||!q.v){if(fig)fig.grupo.visible=false;g.mallas.forEach(m=>m.setMatrixAt(q.i,cero));return}
+  /* Los agentes lejanos siguen su lógica de movimiento y colisiones, pero su pose visual se cocina cada cuatro cuadros. Al acercarse, recuperan la actualización completa inmediatamente. */
+  if(cicloVisual%4!==0&&Math.hypot(q.x-ojo.x,q.z-ojo.z)>30)return;
   const T_=!!(q.trapo&&q.trapo.activa);if(T_)q.golpe=0;const come=q.mimo&&q.mimo!=='caricia'&&!q.figura,salta=q.mimo==='caricia'&&!q.figura?Math.abs(Math.sin(q.t*7))*.07:0;
   const cae=q.golpe>0?Math.sin(q.golpe*9)*q.golpe*.6:0;/* 0 = de pie, 1 = tumbado: cae deprisa (acelerando) y se levanta más despacio */
   let tumbado=0;if(q.caida>0&&!T_){const t=CAIDA-q.caida;tumbado=t<.45?(t/.45)**2:q.caida<1?(q.caida)**1.5:1}
@@ -208,7 +210,7 @@ export function vida(THREE,mergeGeometries,{escena,vias,heightAt,libre,coche,anc
   /* la moto que circula: distancia, velocidad y lado, para oírla */
   motoCerca(x,z,rumbo){const q=laMoto;if(!q.v||q.fuera||q.aparcada!==undefined||q.x===undefined)return null;const dx=q.x-x,dz=q.z-z,d=Math.hypot(dx,dz);return{d,x:q.x,z:q.z,v:q.quieto?0:q.vel,lado:-(dx*Math.cos(rumbo)-dz*Math.sin(rumbo))/Math.max(4,d)}},
   ocultar(){agentes.forEach(soltar);for(const q of[...agentes,piloto])for(const f of[q.figura,q.jinete])if(f)f.grupo.visible=false;grupos.forEach(g=>g.mallas.forEach(m=>m.visible=false));som.visible=false;centro=null},
-  cuadro(dt,x,z){paso=dt;ojo.x=x;ojo.z=z;
+  cuadro(dt,x,z){paso=dt;cicloVisual++;ojo.x=x;ojo.z=z;
    /* parada de la moto: queda aparcada, el piloto va andando y vuelve */
    {const q=laMoto;if(q.v&&!q.fuera){
      if(q.aparcada===undefined){q.marcha-=dt;if((q.marcha<=0||q.parar)&&!(q.caida>0)){q.aparcada=0;q.parar=false}}
