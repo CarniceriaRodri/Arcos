@@ -772,9 +772,14 @@ function iniciarPruebaRendimiento(estado){
   for(const q of nodes)if(Math.hypot(q.x-n.x,q.z-n.z)<32)vias+=q.n.length;
   candidatos.push({i,x:n.x,z:n.z,casas,vias,puntos:casas*3+vias*.12,nombre:n.name||'zona sin nombre'});
  }
- candidatos.sort((a,b)=>b.puntos-a.puntos);
+ candidatos.sort((a,b)=>a.puntos-b.puntos);
  const zonas=[];
- for(const q of candidatos){if(zonas.every(p=>Math.hypot(p.x-q.x,p.z-q.z)>75))zonas.push(q);if(zonas.length===5)break}
+ for(const f of[0,.25,.5,.75,1]){
+  const objetivo=candidatos[Math.round((candidatos.length-1)*f)];
+  let q=objetivo;
+  if(zonas.some(p=>Math.hypot(p.x-q.x,p.z-q.z)<=75))q=candidatos.slice().sort((a,b)=>Math.abs(a.puntos-objetivo.puntos)-Math.abs(b.puntos-objetivo.puntos)).find(p=>zonas.every(v=>Math.hypot(v.x-p.x,v.z-p.z)>75));
+  if(q)zonas.push(q);
+ }
  if(zonas.length<3)return estado('No hay suficientes zonas diferenciadas; espera a que termine de cargar el mapa');
  const inicio=zonas[0];setWalking(true,[inicio.x,inicio.z]);
  if(!walking)return estado('No se ha podido activar el paseo automático');
