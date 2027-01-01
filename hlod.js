@@ -1,6 +1,5 @@
-/* HLOD piloto para Murete Bajo y Mío Cid.
-   Conserva las mallas originales cerca y cambia a edificios extruidos de baja geometría
-   por sectores cuando todo el sector queda suficientemente lejos. */
+/* HLOD jerárquico para todo Arcos.
+   Conserva las mallas originales cerca y cambia a proxies 3D de baja geometría por sectores lejanos. */
 const SECTOR=96,ENTRA=135,SALE=170,AMPLIA=115;
 const PAREDES=[0xf7f3ea,0xffffff,0xf1ebdd,0xe9dfca];
 const ROJOS=[0xb5423a,0xa4503a,0xb86a4a,0x9a4a35];
@@ -13,9 +12,10 @@ function dentroDePrueba(b,calles){
 }
 function colorHex(v,fallback){try{if(typeof v==='number')return v;if(typeof v==='string'&&/^#?[0-9a-f]{6}$/i.test(v))return parseInt(v.replace('#',''),16)}catch(e){}return fallback}
 export function crearHLOD(THREE,{grupo,edificios,carreteras,heightAt,camara,mergeGeometries}){
- const calles=(carreteras||[]).filter(r=>/murete\s+bajo|mio\s+cid/i.test(claveNombre(r.name))&&Array.isArray(r.points)&&r.points.length>1);
- if(calles.length<2)return{activo:false,cuadro(){},diagnostico(){return{activo:false,motivo:'No se localizaron ambas calles'}}};
- const objetivo=(edificios||[]).filter(b=>b.points&&b.points.length>=3&&dentroDePrueba(b,calles));
+ const calles=(carreteras||[]).filter(r=>Array.isArray(r.points)&&r.points.length>1);
+ // HLOD global: ya no se limita al piloto de Murete Bajo y Mío Cid.
+ // Todos los edificios con huella válida pueden tener detalle cercano y proxy lejano.
+ const objetivo=(edificios||[]).filter(b=>b.points&&b.points.length>=3&&b.id!==undefined&&b.id!==null);
  const ids=new Set(objetivo.map(b=>b.id)),sectores=new Map(),residuales=[];
  const centro=b=>{let x=0,z=0;for(const p of b.points){x+=p[0];z+=p[1]}return[x/b.points.length,z/b.points.length]};
  const idSector=(x,z)=>Math.floor(x/SECTOR)+','+Math.floor(z/SECTOR);
