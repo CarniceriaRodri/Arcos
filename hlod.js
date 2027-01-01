@@ -20,18 +20,45 @@ export function crearHLOD(THREE,{grupo,edificios,carreteras,heightAt,camara}){
  const centro=b=>{let x=0,z=0;for(const p of b.points){x+=p[0];z+=p[1]}return[x/b.points.length,z/b.points.length]};
  const idSector=(x,z)=>Math.floor(x/SECTOR)+','+Math.floor(z/SECTOR);
  for(const b of objetivo){const [x,z]=centro(b),k=idSector(x,z);let s=sectores.get(k);if(!s)sectores.set(k,s={key:k,edificios:[],box:new THREE.Box3(),detalles:new Map(),proxy:null,lejano:false});s.edificios.push(b);for(const p of b.points)s.box.expandByPoint(new THREE.Vector3(p[0],heightAt(p[0],p[1]),p[1]));s.box.expandByPoint(new THREE.Vector3(x,heightAt(x,z)+Math.max(3.2,Math.min(60,b.height||8)),z))}
- // Separar rangos de las mallas actuales sin perder atributos ni materiales.
- const copias=[],representados=new Set();
+ // Las casas de casas.js llegan en geometrías indexadas con geometry.userData.tramos
+ // (rangos de índices), mientras addBuilding usa userData.ranges (rangos de vértices).
+ // Admitimos ambos formatos y expandimos los índices al crear cada fragmento HLOD.
+ const copias=[],representados=new Set(),estadistica={mallasAnalizadas:0,mallasConTramos:0,mallasConRanges:0,edificiosPorTramos:0,edificiosPorRanges:0};
+ const construirGeometria=(m,segmentos,indexada)=>{
+  const origen=m.geometry,attrs=origen.attributes,g=new THREE.BufferGeometry();
+  let referencias=null,total=0;
+  if(indexada){const ix=origen.index.array;for(const [a,b] of segmentos)total+=b-a;referencias=new Uint32Array(total);let o=0;for(const [a,b] of segmentos){referencias.set(ix.subarray(a,b),o);o+=b-a}}
+  else for(const [a,b] of segmentos)total+=b-a;
+  for(const [nombre,a] of Object.entries(attrs)){
+   const out=new a.array.constructor(total*a.itemSize);let off=0;
+   if(indexada){for(let i=0;i<referencias.length;i++){const src=referencias[i]*a.itemSize;for(let j=0;j<a.itemSize;j++)out[off++]=a.array[src+j]}}
+   else for(const [ini,fin] of segmentos){const p=a.array.subarray(ini*a.itemSize,fin*a.itemSize);out.set(p,off);off+=p.length}
+   g.setAttribute(nombre,new THREE.BufferAttribute(out,a.itemSize,a.normalized));
+  }
+  g.computeBoundingBox();g.computeBoundingSphere();return g;
+ };
  for(const m of [...grupo.children]){
-  if(!m.isMesh||!Array.isArray(m.userData.ranges)||!m.userData.ranges.length)continue;
-  const pos=m.geometry.attributes.position;if(!pos)continue;
-  const rangos=m.userData.ranges.slice().sort((a,b)=>a[0]-b[0]),grupos=new Map(),resto=[];
-  for(let i=0;i<rangos.length;i++){const [ini,b]=rangos[i],fin=i+1<rangos.length?rangos[i+1][0]:pos.count;if(!ids.has(b.id)){resto.push([ini,fin]);continue}const [x,z]=centro(b),k=idSector(x,z);representados.add(b.id);(grupos.get(k)||grupos.set(k,[]).get(k)).push([ini,fin])}
-  if(!grupos.size)continue;
-  const crearGeometria=tramos=>{const g=new THREE.BufferGeometry();for(const [nombre,a]of Object.entries(m.geometry.attributes)){const partes=[];for(const [ini,fin]of tramos)partes.push(a.array.slice(ini*a.itemSize,fin*a.itemSize));const n=partes.reduce((v,p)=>v+p.length,0),out=new a.array.constructor(n);let off=0;for(const p of partes){out.set(p,off);off+=p.length}g.setAttribute(nombre,new THREE.BufferAttribute(out,a.itemSize,a.normalized))}g.computeBoundingBox();g.computeBoundingSphere();return g};
-  if(resto.length){const g=crearGeometria(resto),n=new THREE.Mesh(g,m.material);n.castShadow=m.castShadow;n.receiveShadow=m.receiveShadow;n.userData={...m.userData,ranges:[]};copias.push(n)}
-  for(const [k,tramos]of grupos){const s=sectores.get(k),g=crearGeometria(tramos),n=new THREE.Mesh(g,m.material);n.castShadow=m.castShadow;n.receiveShadow=m.receiveShadow;n.userData.hlodDetail=true;(s.detalles.get(m.material)||s.detalles.set(m.material,[]).get(m.material)).push(n)}
-  m.geometry.dispose();m.removeFromParent();
+  if(!m.isMesh||!m.geometry?.attributes?.position)continue;
+  estadistica.mallasAnalizadas++;
+  const geo=m.geometry,indexada=!!geo.index,pos=geo.attributes.position;
+  const tramos=Array.isArray(geo.userData.tramos)&&geo.userData.tramos.length?geo.userData.tramos:null;
+  const rangos=Array.isArray(m.userData.ranges)&&m.userData.ranges.length?m.userData.ranges:null;
+  if(!tramos&&!rangos)continue;
+  if(tramos)estadistica.mallasConTramos++;else estadistica.mallasConRanges++;
+  const total=indexada?geo.index.count:pos.count,fuentes=tramos?tramos.map(t=>[t[0],t[1],t[2]]):rangos.map((r,i)=>[r[0],i+1<rangos.length?rangos[i+1][0]:total,r[1]]).sort((a,b)=>a[0]-b[0]);
+  const seleccionados=[],resto=[];
+  for(const [ini,fin,b] of fuentes){
+   if(!b||!ids.has(b.id)){resto.push([ini,fin]);continue}
+   const [x,z]=centro(b),k=idSector(x,z);if(!sectores.has(k)){resto.push([ini,fin]);continue}
+   seleccionados.push([ini,fin,k,b]);representados.add(b.id);
+   if(tramos)estadistica.edificiosPorTramos++;else estadistica.edificiosPorRanges++;
+  }
+  if(!seleccionados.length)continue;
+  if(resto.length){const g=construirGeometria(m,resto,indexada),n=new THREE.Mesh(g,m.material);n.castShadow=m.castShadow;n.receiveShadow=m.receiveShadow;n.matrix.copy(m.matrix);n.matrixAutoUpdate=false;n.userData={...m.userData,ranges:[]};copias.push(n)}
+  const porSector=new Map();
+  for(const [ini,fin,k] of seleccionados)(porSector.get(k)||porSector.set(k,[]).get(k)).push([ini,fin]);
+  for(const [k,partes] of porSector){const s=sectores.get(k),g=construirGeometria(m,partes,indexada),n=new THREE.Mesh(g,m.material);n.castShadow=m.castShadow;n.receiveShadow=m.receiveShadow;n.matrix.copy(m.matrix);n.matrixAutoUpdate=false;n.userData.hlodDetail=true;(s.detalles.get(m.material)||s.detalles.set(m.material,[]).get(m.material)).push(n)}
+  geo.dispose();m.removeFromParent();
  }
  for(const [k,s] of [...sectores]){s.edificios=s.edificios.filter(b=>representados.has(b.id));if(!s.edificios.length){sectores.delete(k);continue}s.box.makeEmpty();for(const b of s.edificios){const [x,z]=centro(b);for(const p of b.points)s.box.expandByPoint(new THREE.Vector3(p[0],heightAt(p[0],p[1]),p[1]));s.box.expandByPoint(new THREE.Vector3(x,heightAt(x,z)+Math.max(3.2,Math.min(60,b.height||8)),z))}
   const caja=new THREE.Group();caja.userData.hlod=true;
@@ -55,5 +82,5 @@ export function crearHLOD(THREE,{grupo,edificios,carreteras,heightAt,camara}){
    s.proxy.visible=s.lejano;if(s.lejano)proxiesVisibles++;
   }
  }
- return{activo:true,cuadro,diagnostico(){return{activo:true,calles:calles.map(r=>r.name),edificios:representados.size,edificiosCandidatos:objetivo.length,sectores:sectores.size,detallesOcultos,proxiesVisibles,distanciaEntrada:ENTRA,distanciaSalida:SALE,sector:SECTOR}}};
+ return{activo:true,cuadro,diagnostico(){return{activo:true,calles:calles.map(r=>r.name),edificios:representados.size,edificiosCandidatos:objetivo.length,cobertura:objetivo.length?Math.round(representados.size/objetivo.length*1000)/10:0,sectores:sectores.size,detallesOcultos,proxiesVisibles,mallasAnalizadas:estadistica.mallasAnalizadas,mallasConTramos:estadistica.mallasConTramos,mallasConRanges:estadistica.mallasConRanges,edificiosPorTramos:estadistica.edificiosPorTramos,edificiosPorRanges:estadistica.edificiosPorRanges,distanciaEntrada:ENTRA,distanciaSalida:SALE,sector:SECTOR}}};
 }
