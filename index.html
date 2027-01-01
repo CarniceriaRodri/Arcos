@@ -788,22 +788,30 @@ function iniciarPruebaRendimiento(estado){
  setWalking(true,[inicio.x,inicio.z]);
  if(!walking||!muñeco.yo||Math.hypot(muñeco.yo.x-inicio.x,muñeco.yo.z-inicio.z)>8)
   return estado('No se ha podido colocar el paseo en el punto inicial; no se inicia la medición');
- pruebaRendimiento={zonas,indice:0,estado,duracionZona:15000,finZona:0};
+ pruebaRendimiento={zonas,indice:0,estado,duracionZona:20000,finZona:0};
  const siguiente=()=>{
   const p=pruebaRendimiento;if(!p)return;
   if(p.indice>0)tec.finTramo();
   if(p.indice>=p.zonas.length){
    const informe=tec.informeTramos();
    pruebaRendimiento=null;path=[];setWalking(false);
-   estado('RECORRIDO COMPLETADO · 5 escenarios · 75 segundos aprox.\\n\\n'+informe);
+   estado('RECORRIDO COMPLETADO · '+p.zonas.length+' zonas · '+(p.zonas.length*20)+' segundos de medición\\n\\n'+informe);
    return;
   }
-  const q=p.zonas[p.indice++];let dest=[];
-  if(p.indice>1)dest=route(cur,q.i,6000);
-  tec.tramo(q.nombre+(p.indice>1&&!dest.length?' · sin ruta directa':''));
+  const q=p.zonas[p.indice++];
+  // Cada tramo comienza en su propia calle: no medimos el desplazamiento entre zonas.
+  if(p.indice>1){path=[];setWalking(false);setWalking(true,[q.x,q.z]);}
+  if(!walking||!muñeco.yo||Math.hypot(muñeco.yo.x-q.x,muñeco.yo.z-q.z)>8){
+   tec.tramo(q.nombre+' · no se pudo posicionar');
+   p.finZona=performance.now()+p.duracionZona;
+   estado('Escenario '+p.indice+'/'+p.zonas.length+' · '+q.nombre+' · fallo de posicionamiento');
+   return;
+  }
+  const local=ahead(walkYaw,45);
+  tec.tramo(q.nombre+' · '+q.casas+' edificios próximos');
   p.finZona=performance.now()+p.duracionZona;
-  estado('Escenario '+p.indice+'/'+p.zonas.length+' · '+q.nombre+' · '+q.casas+' edificios próximos · 15 s de medición');
-  if(dest.length)go(dest);else path=[];
+  estado('Escenario '+p.indice+'/'+p.zonas.length+' · '+q.nombre+' · '+q.casas+' edificios próximos · 20 s');
+  if(local.length)go(local);else path=[];
  };
  pruebaRendimiento.siguiente=siguiente;siguiente();
 }
