@@ -27,6 +27,7 @@ export async function hazPersonaje(THREE,P){let B=await base(P.base),F=await fot
  f.prepara();f.todo();
  /* parpadeo y expresión del momento, suavizados */
  let act={},t=0,parp=2,pt=0,habla=0;f.gesto='normal';f.cuadro=(dt,hablando)=>{t+=dt;parp-=dt;if(parp<0){parp=2+Math.random()*4;pt=.22}const meta={...(EXPRESIONES[f.gesto]||{})};if(pt>0){pt-=dt;const k=Math.sin(Math.PI*Math.max(0,pt)/.22);for(const n of['09_EyeBlinkLeft','10_EyeBlinkRight'])meta[n]=Math.max(meta[n]||0,k)}
+  /* dormido: los ojos se quedan cerrados */if(f.dormido)for(const n of['09_EyeBlinkLeft','10_EyeBlinkRight'])meta[n]=Math.max(meta[n]||0,f.dormido);
   if(hablando){habla+=dt*11;const a=Math.max(0,Math.sin(habla)*.5+Math.sin(habla*1.73)*.4);meta['25_JawOpen']=(meta['25_JawOpen']||0)+a*.6;meta['32_MouthFunnel']=Math.max(0,Math.sin(habla*.6))*.4}
   let cambia=false;const todo=new Set([...Object.keys(act),...Object.keys(meta)]);for(const k of todo){const a=act[k]||0,m=meta[k]||0,v=/Blink/.test(k)&&pt>0?m:a+(m-a)*Math.min(1,dt*9);if(Math.abs(v-a)>.004)cambia=true;if(Math.abs(v)<.004&&!m)delete act[k];else act[k]=v}if(cambia)f.expresion(act)};
  return f}
