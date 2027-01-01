@@ -799,25 +799,29 @@ function iniciarPruebaRendimiento(estado){
  // Reinicia desde el punto elegido incluso si el usuario ya estaba paseando.
  if(walking){path=[];setWalking(false)}
  setWalking(true,[inicio.x,inicio.z]);
- if(!walking||!muñeco.yo||Math.hypot(muñeco.yo.x-inicio.x,muñeco.yo.z-inicio.z)>8)
-  return estado('No se ha podido colocar el paseo en el punto inicial; no se inicia la medición');
- pruebaRendimiento={zonas,indice:0,estado,duracionZona:20000,finZona:0};
+ if(!walking||!muñeco.yo||Math.hypot(muñeco.yo.x-inicio.x,muñeco.yo.z-inicio.z)>8){
+  if(walking)setWalking(false);
+  return estado('No se ha podido colocar el paseo en el punto inicial; se ha cancelado la prueba sin dejar el juego en modo paseo');
+ }
+ pruebaRendimiento={zonas,indice:0,estado,duracionZona:20000,finZona:0,fallos:[]};
  const siguiente=()=>{
   const p=pruebaRendimiento;if(!p)return;
   if(p.indice>0)tec.finTramo();
   if(p.indice>=p.zonas.length){
    const informe=tec.informeTramos();
+   const omitidas=p.fallos.length?'\\n\\nZonas omitidas (sin datos): '+p.fallos.join(', '):'';
    pruebaRendimiento=null;path=[];setWalking(false);
-   estado('RECORRIDO COMPLETADO · '+p.zonas.length+' zonas · '+(p.zonas.length*20)+' segundos de medición\\n\\n'+informe);
+   estado('RECORRIDO COMPLETADO · '+(p.zonas.length-p.fallos.length)+'/'+p.zonas.length+' zonas medidas · '+((p.zonas.length-p.fallos.length)*20)+' segundos útiles\\n\\n'+informe+omitidas);
    return;
   }
   const q=p.zonas[p.indice++];
   // Cada tramo comienza en su propia calle: no medimos el desplazamiento entre zonas.
   if(p.indice>1){path=[];setWalking(false);setWalking(true,[q.x,q.z]);}
   if(!walking||!muñeco.yo||Math.hypot(muñeco.yo.x-q.x,muñeco.yo.z-q.z)>8){
-   tec.tramo(q.nombre+' · no se pudo posicionar');
-   p.finZona=performance.now()+p.duracionZona;
-   estado('Escenario '+p.indice+'/'+p.zonas.length+' · '+q.nombre+' · fallo de posicionamiento');
+   // No atribuir a esta zona los FPS de otra ubicación: se omite y se continúa.
+   p.fallos.push(q.nombre);
+   p.finZona=performance.now();
+   estado('Escenario '+p.indice+'/'+p.zonas.length+' · '+q.nombre+' · omitido: no se pudo posicionar');
    return;
   }
   const local=ahead(walkYaw,45);
