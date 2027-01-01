@@ -756,7 +756,7 @@ function animate(t=0){requestAnimationFrame(animate);if(document.body.classList.
  if(pod.cine){pod.vuela?pod.vuelo(dt):muñeco.cuadro(dt,walkYaw,walkPitch,libre);pod.camara(dt)}else if(pod.vuela)pod.vuelo(dt);else if(monte&&monte.activo)monte.camara(walkYaw,walkPitch,mira);else if(mira){muñeco.cuadro(dt,walkYaw+mira,walkPitch,libre,walkYaw)}else walkYaw=muñeco.cuadro(dt,walkYaw,walkPitch,libre);if(!(monte&&monte.activo)&&!pod.vuela)caidas(dt);{const h=vPersona();if(h&&!h.alPisar)h.alPisar=()=>{const y=muñeco.yo;if(!marcha&&!path.length||muñeco.enAire||playita.nadando||playita.haciendo||laguna.agua(y.x,y.z)>.03||(monte&&monte.activo))return;audio.paso(marcha>0?marcha:path.length?cita&&cita.d>14?3:cita&&cita.d>5?Math.max(2,andares.v):andares.v:1,!!piso&&piso(y.x,y.z)<.2,luz.hora==='lluvia')};if(h)h.suelo=pod.vuela?pod.pies:muñeco.enAire||playita.nadando||playita.haciendo||(monte&&monte.activo)?null:sueloPies}
  her.cuadro(dt,marcha!==0||path.length>0);abo.cuadro(dt,monte&&monte.activo?monte.vehiculo:null);averia.ver();if(monte)monte.cuadro();if(mimo)mimo.cuadro(dt);if(marcasV&&(marcasT=(marcasT||0)-dt)<0){marcasT=.7;marcasV.mira(muñeco.yo.x,muñeco.yo.z)}if(gente){ani.cuadro(dt,gente.animales(),muñeco.yo);rela.cuadro(dt,camera);rela.camara(camera,dt);if(camA.animal){camA.cuadro(camera,dt,mira,marcha!==0||path.length>0||rela.activa||pod.cine||casa.dentro);if(!camA.animal)mira=0}}sonar(dt);puertas(dt);toca.cuadro(dt);memo.cuadro(dt);if(farol)farol.cuadro(dt,!(monte&&monte.activo)&&!verme.activo&&!pod.vuela&&!pod.cine&&!camA.activa);tiempo.cuadro(dt,marcha!==0||path.length>0);marcaPaseo();
  }else{marcaPaseo();controls.update();const gh=heightAt(camera.position.x,camera.position.z)+4;if(camera.position.y<gh)camera.position.y=gh;const tj=muñeco.techo(camera.position.x,camera.position.z);if(tj!==null&&camera.position.y<tj+2)camera.position.y=tj+2;const th=heightAt(controls.target.x,controls.target.z);if(controls.target.y<th)controls.target.y=th;}
- luz.pies(yo&&!(monte&&monte.activo)&&!pod.vuela?yo:null,pisa);if(walking)espejos.cuadro(t,dt,ojoEspejo.set(yo.x,pisa(yo.x,yo.z)+.42+1.7,yo.z));else if(espejos.listo)espejos.apagar();noches.cuadro(t,yo,yo&&moverCoches&&(luz.noche||luz.hora==='lluvia')?moverCoches.faros():[],monte&&monte.activo?monte.faro(pisa):null);marca=tec.medir('Visibilidad y LOD');mirador.cuadro(t,camera.position,walking,ajuste.nivel===0,renderer);marca();marca=tec.medir('Agua, vegetación y vida');{const q=walking?yo:controls.target;laguna.cuadro(dt,q.x,q.z,ajuste.nivel);for(const s of sitiosV)s.cuadro(dt);playita.cuadro(dt,walking)}crece.cuadro(dt,walking?yo:null,luz.llueve);agua.cuadro(dt,camera,!walking?0:monte&&monte.activo&&monte.dentro&&monte.clase==='coche'?2:1,ajuste.nivel);arbolado.cuadro(dt,camera);if(walking)toca.juego.camara(camera,t/1000);tes.cuadro(dt,walking&&!casa.dentro?yo:null,toca.trepa&&toca.trepa.alto!==null?toca.trepa.alto:pod.vuela?muñeco.actor().position.y:null,luz.noche);pisc.cuadro(dt,walking?yo:null,LUZP(),!muñeco.enAire&&!pod.vuela&&!pod.cine&&!(monte&&(monte.activo||monte.animando))&&!playita.haciendo);estacion.cuadro(dt,camera,walking&&!(monte&&monte.activo&&monte.dentro&&monte.clase==='coche'),luz.noche?.3:luz.hora==='lluvia'?.6:1);marca();marca=tec.medir('Render WebGL');renderer.render(scene,camera);marca();if(fotoPide)revela();if(pruebaRendimiento&&walking&&!path.length)pruebaRendimiento.siguiente();if(walking){rincones.pintar(t);if(rincones.activa)estela.pintar(dt,monte&&monte.activo?monte.velocidad:0)}tec.cuadro(ms,performance.now()-t00)}
+ luz.pies(yo&&!(monte&&monte.activo)&&!pod.vuela?yo:null,pisa);if(walking)espejos.cuadro(t,dt,ojoEspejo.set(yo.x,pisa(yo.x,yo.z)+.42+1.7,yo.z));else if(espejos.listo)espejos.apagar();noches.cuadro(t,yo,yo&&moverCoches&&(luz.noche||luz.hora==='lluvia')?moverCoches.faros():[],monte&&monte.activo?monte.faro(pisa):null);marca=tec.medir('Visibilidad y LOD');mirador.cuadro(t,camera.position,walking,ajuste.nivel===0,renderer);marca();marca=tec.medir('Agua, vegetación y vida');{const q=walking?yo:controls.target;laguna.cuadro(dt,q.x,q.z,ajuste.nivel);for(const s of sitiosV)s.cuadro(dt);playita.cuadro(dt,walking)}crece.cuadro(dt,walking?yo:null,luz.llueve);agua.cuadro(dt,camera,!walking?0:monte&&monte.activo&&monte.dentro&&monte.clase==='coche'?2:1,ajuste.nivel);arbolado.cuadro(dt,camera);if(walking)toca.juego.camara(camera,t/1000);tes.cuadro(dt,walking&&!casa.dentro?yo:null,toca.trepa&&toca.trepa.alto!==null?toca.trepa.alto:pod.vuela?muñeco.actor().position.y:null,luz.noche);pisc.cuadro(dt,walking?yo:null,LUZP(),!muñeco.enAire&&!pod.vuela&&!pod.cine&&!(monte&&(monte.activo||monte.animando))&&!playita.haciendo);estacion.cuadro(dt,camera,walking&&!(monte&&monte.activo&&monte.dentro&&monte.clase==='coche'),luz.noche?.3:luz.hora==='lluvia'?.6:1);marca();marca=tec.medir('Render WebGL');renderer.render(scene,camera);marca();if(fotoPide)revela();if(pruebaRendimiento&&walking&&performance.now()>=pruebaRendimiento.finZona)pruebaRendimiento.siguiente();if(walking){rincones.pintar(t);if(rincones.activa)estela.pintar(dt,monte&&monte.activo?monte.velocidad:0)}tec.cuadro(ms,performance.now()-t00)}
 /* fotos reales y modelo desde la misma cámara: el pueblo quieto, sin gente ni niebla de por medio */
 const cote=cotejo(THREE,{camara:camera,suelo:(x,z)=>pisa(x,z)+.42,toca:r=>tocaCasa(r),avisa:true,sitio:()=>walking&&muñeco.yo?{x:muñeco.yo.x,z:muñeco.yo.z}:{x:controls.target.x,z:controls.target.z},
  dibuja(ojo,dt){const p=ojo.position,t=performance.now(),bajo=p.y-heightAt(p.x,p.z)<30,F=scene.fog,n0=F.near,f0=F.far;if(!bajo){F.near=2600;F.far=9000;ojo.far=6000;ojo.updateProjectionMatrix();if(!laguna.listo&&laguna.cargar)laguna.cargar()}luz.cuadro(t);if(cercanas)cercanas.cuadro(bajo?p.x:null,bajo?p.z:0);mirador.cuadro(t,p,bajo,ajuste.nivel===0,renderer);arbolado.cuadro(dt,ojo);renderer.render(scene,ojo);F.near=n0;F.far=f0}});
@@ -773,6 +773,7 @@ function iniciarPruebaRendimiento(estado){
   candidatos.push({i,x:n.x,z:n.z,casas,vias,puntos:casas*3+vias*.12,nombre:n.name||'zona sin nombre'});
  }
  candidatos.sort((a,b)=>a.puntos-b.puntos);
+ if(!candidatos.length)return estado('No hay nodos de calle transitables para crear escenarios');
  const zonas=[];
  for(const f of[0,.25,.5,.75,1]){
   const objetivo=candidatos[Math.round((candidatos.length-1)*f)];
@@ -787,15 +788,22 @@ function iniciarPruebaRendimiento(estado){
  setWalking(true,[inicio.x,inicio.z]);
  if(!walking||!muñeco.yo||Math.hypot(muñeco.yo.x-inicio.x,muñeco.yo.z-inicio.z)>8)
   return estado('No se ha podido colocar el paseo en el punto inicial; no se inicia la medición');
- pruebaRendimiento={zonas,indice:1,estado,desde:performance.now(),duracion:60000};
+ pruebaRendimiento={zonas,indice:0,estado,duracionZona:15000,finZona:0};
  const siguiente=()=>{
-  if(!pruebaRendimiento)return;
-  if(pruebaRendimiento.indice>=zonas.length||performance.now()-pruebaRendimiento.desde>pruebaRendimiento.duracion){
-   pruebaRendimiento=null;path=[];setWalking(false);estado('Recorrido terminado. Copia el resultado: incluye la media global y los tiempos por tarea.');return;
+  const p=pruebaRendimiento;if(!p)return;
+  if(p.indice>0)tec.finTramo();
+  if(p.indice>=p.zonas.length){
+   const informe=tec.informeTramos();
+   pruebaRendimiento=null;path=[];setWalking(false);
+   estado('RECORRIDO COMPLETADO · 5 escenarios · 75 segundos aprox.\\n\\n'+informe);
+   return;
   }
-  const q=zonas[pruebaRendimiento.indice++],dest=route(cur,q.i,6000);
-  estado('Escenario '+pruebaRendimiento.indice+'/'+zonas.length+' · '+q.nombre+' · '+q.casas+' edificios próximos');
-  if(dest.length)go(dest);else siguiente();
+  const q=p.zonas[p.indice++];let dest=[];
+  if(p.indice>1)dest=route(cur,q.i,6000);
+  tec.tramo(q.nombre+(p.indice>1&&!dest.length?' · sin ruta directa':''));
+  p.finZona=performance.now()+p.duracionZona;
+  estado('Escenario '+p.indice+'/'+p.zonas.length+' · '+q.nombre+' · '+q.casas+' edificios próximos · 15 s de medición');
+  if(dest.length)go(dest);else path=[];
  };
  pruebaRendimiento.siguiente=siguiente;siguiente();
 }
