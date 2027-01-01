@@ -6,8 +6,9 @@
 function elegible(THREE,o){
  if(!o?.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.children.length||!o.visible)return false;
  if(!o.geometry||!o.material||Array.isArray(o.material)||o.morphTargetInfluences)return false;
- if(o.onBeforeRender!==THREE.Mesh.prototype.onBeforeRender)return false;
+ if(o.onBeforeRender!==THREE.Object3D.prototype.onBeforeRender||o.matrixAutoUpdate===false)return false;
  if(Object.keys(o.userData||{}).length)return false;
+ o.updateMatrix();if(o.matrix.determinant()<0)return false;
  const m=o.material;
  if(m.transparent||m.opacity<.999||m.alphaTest>0||m.map||m.normalMap||m.roughnessMap||m.metalnessMap||m.alphaMap)return false;
  const base=THREE.Material.prototype.onBeforeCompile;
