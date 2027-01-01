@@ -16,7 +16,7 @@ export async function perro(THREE,id){const{j,g,mat}=await cuerpo(THREE,id),D=DA
  const{grupo,dentro,H}=armar(THREE,{j,g,mat});let malla=null;dentro.traverse(o=>{if(o.isSkinnedMesh)malla=o});malla.updateMorphTargets();return anima(THREE,{j,grupo,dentro,H,malla,M:malla.morphTargetInfluences,D})}
 /* andares, gestos y cara de cualquier perro con estos huesos; M: cuánto abre la boca y cuánto echa atrás las orejas */
 export function anima(THREE,{j,grupo,dentro,H,malla,M,D,cara}){const n=k=>j.huesos.indexOf(k),h=k=>H[n(k)],base=H.map(b=>b.quaternion.clone()),qp=new THREE.Quaternion(),qr=new THREE.Quaternion(),X=new THREE.Vector3(1,0,0),Y=new THREE.Vector3(0,1,0),Z=new THREE.Vector3(0,0,1);
- let fase=Math.random()*6,t=Math.random()*9,m=0,colaF=0,gt=0,gAnt=null,pulso=9;
+ let fase=Math.random()*6,t=Math.random()*9,m=0,colaF=0,gt=0,gAnt=null,pulso=9,mudo=false;
  /* cabeza: brillo en los ojos y lengua */
  const CAB=h('Head');if(!cara){cara=new THREE.Group();cara.matrixAutoUpdate=false;cara.matrix.copy(malla.skeleton.boneInverses[n('Head')]);CAB.add(cara)}
  const br=new THREE.MeshBasicMaterial({color:'#ffffff',toneMapped:false});if(D.ojo)for(const s of[-1,1]){const o=new THREE.Mesh(new THREE.SphereGeometry(.0019,8,6),br);o.position.set(s*D.ojo[0]-.002,D.ojo[1]+.003,D.ojo[2]+.001);cara.add(o)}
@@ -35,7 +35,7 @@ export function anima(THREE,{j,grupo,dentro,H,malla,M,D,cara}){const n=k=>j.hues
    const sen=Math.max(K.sienta,K.pata),tum=Math.max(K.rueda,K.panza),ole=K.olfatea,mim=K.mimo,com=K.come,lam=K.lame,lad=K.ladra,rev=K.reverencia,sac=K.sacude,ech=K.echada;
    ate+=((this.atento?1:0)-ate)*Math.min(1,dt*5);fel+=((this.feliz||0)-fel)*Math.min(1,dt*2.5);/* jadea más después de correr */can+=((v>2.2?1:0)-can)*Math.min(1,dt*(v>2.2?.8:.18));m+=((v>.1?1:0)-m)*Math.min(1,dt*6);
    const gal=Math.max(0,Math.min(1,(v-2.2)/1.4));fase+=dt*(gal>.5?v*3.6:Math.max(5,v*8))*(v>.1?1:.0);H.forEach((b,i)=>b.quaternion.copy(base[i]));
-   /* ladridos: golpe de cabeza, boca y cuerpo a la vez que el sonido */if(gz==='ladra'){pulso+=dt;const c=[.42,.42,1.05][Math.floor(gt/.63)%3];if(pulso>c){pulso=0;if(this.alLadrar)this.alLadrar()}}const gol=lad*Math.max(0,1-pulso/.24);
+   /* ladridos: golpe de cabeza, boca y cuerpo a la vez que el sonido */if(gz==='ladra'){pulso+=dt;const c=[.42,.42,1.05][Math.floor(gt/.63)%3];if(pulso>c){pulso=0;mudo=this.alLadrar?this.alLadrar()===false:false}}/* si le toca estar callado, se queda atento sin mover la boca */const gol=mudo?0:lad*Math.max(0,1-pulso/.24);
    /* saltos de alegría: primero se alza de manos y luego brinca */const bri=K.salta,sf=gt*5.2,vue=bri*Math.max(0,S(sf)),enc=bri*Math.max(0,-S(sf))*.5;
    alza+=((gz==='lame'?this.sube||0:bri*.32*Math.max(0,S(sf+.6)))-alza)*Math.min(1,dt*(gz==='lame'?5:12));const ago=bl<1?0:com*.45,rot=alza-.36*rev-.3*ago;
    for(const[l,k]of[['L',0],['R',PI]]){const kg=l==='L'?0:PI*(1-.8*gal),a=fase+kg,b=a+PI*(gal>.5?.9:1),amp=1+.55*gal,sa=S(a),sb=S(b),pa=l==='R'?K.pata:0,pat=K.panza*S(t*7+k)*.35;
