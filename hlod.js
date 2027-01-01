@@ -21,7 +21,7 @@ export function crearHLOD(THREE,{grupo,edificios,carreteras,heightAt,camara}){
  const idSector=(x,z)=>Math.floor(x/SECTOR)+','+Math.floor(z/SECTOR);
  for(const b of objetivo){const [x,z]=centro(b),k=idSector(x,z);let s=sectores.get(k);if(!s)sectores.set(k,s={key:k,edificios:[],box:new THREE.Box3(),detalles:new Map(),proxy:null,lejano:false});s.edificios.push(b);for(const p of b.points)s.box.expandByPoint(new THREE.Vector3(p[0],heightAt(p[0],p[1]),p[1]));s.box.expandByPoint(new THREE.Vector3(x,heightAt(x,z)+Math.max(3.2,Math.min(60,b.height||8)),z))}
  // Separar rangos de las mallas actuales sin perder atributos ni materiales.
- const copias=[];
+ const copias=[],representados=new Set();
  for(const m of [...grupo.children]){
   if(!m.isMesh||!Array.isArray(m.userData.ranges)||!m.userData.ranges.length)continue;
   const pos=m.geometry.attributes.position;if(!pos)continue;
@@ -30,10 +30,10 @@ export function crearHLOD(THREE,{grupo,edificios,carreteras,heightAt,camara}){
   if(!grupos.size)continue;
   const crearGeometria=tramos=>{const g=new THREE.BufferGeometry();for(const [nombre,a]of Object.entries(m.geometry.attributes)){const partes=[];for(const [ini,fin]of tramos)partes.push(a.array.slice(ini*a.itemSize,fin*a.itemSize));const n=partes.reduce((v,p)=>v+p.length,0),out=new a.array.constructor(n);let off=0;for(const p of partes){out.set(p,off);off+=p.length}g.setAttribute(nombre,new THREE.BufferAttribute(out,a.itemSize,a.normalized))}g.computeBoundingBox();g.computeBoundingSphere();return g};
   if(resto.length){const g=crearGeometria(resto),n=new THREE.Mesh(g,m.material);n.castShadow=m.castShadow;n.receiveShadow=m.receiveShadow;n.userData={...m.userData,ranges:[]};copias.push(n)}
-  for(const [k,tramos]of grupos){const s=sectores.get(k),g=crearGeometria(tramos),n=new THREE.Mesh(g,m.material);n.castShadow=m.castShadow;n.receiveShadow=m.receiveShadow;n.userData.hlodDetail=true;(s.detalles.get(m.material)||s.detalles.set(m.material,[]).get(m.material)).push(n)}
+  for(const [k,tramos]of grupos){representados.add(rangos.find(r=>ids.has(r[1].id)&&idSector(...centro(r[1]))===k)?.[1]?.id);const s=sectores.get(k),g=crearGeometria(tramos),n=new THREE.Mesh(g,m.material);n.castShadow=m.castShadow;n.receiveShadow=m.receiveShadow;n.userData.hlodDetail=true;(s.detalles.get(m.material)||s.detalles.set(m.material,[]).get(m.material)).push(n)}
   m.geometry.dispose();m.removeFromParent();
  }
- for(const s of sectores.values()){
+ for(const [k,s] of [...sectores]){s.edificios=s.edificios.filter(b=>representados.has(b.id));if(!s.edificios.length){sectores.delete(k);continue}s.box.makeEmpty();for(const b of s.edificios){const [x,z]=centro(b);for(const p of b.points)s.box.expandByPoint(new THREE.Vector3(p[0],heightAt(p[0],p[1]),p[1]));s.box.expandByPoint(new THREE.Vector3(x,heightAt(x,z)+Math.max(3.2,Math.min(60,b.height||8)),z))}
   const caja=new THREE.Group();caja.userData.hlod=true;
   for(const lista of s.detalles.values()){if(lista.length===1)caja.add(lista[0]);else{const geos=lista.map(m=>m.geometry);let merged=null;try{merged=THREE.BufferGeometryUtils?.mergeGeometries?.(geos,false)}catch(e){}if(merged){const n=new THREE.Mesh(merged,lista[0].material);n.castShadow=n.receiveShadow=true;caja.add(n);for(const m of lista)m.geometry.dispose()}else for(const m of lista)caja.add(m)}}
   // Proxy 3D de baja densidad: un perímetro de muros y una cubierta triangulada por edificio.
@@ -55,5 +55,5 @@ export function crearHLOD(THREE,{grupo,edificios,carreteras,heightAt,camara}){
    s.proxy.visible=s.lejano;if(s.lejano)proxiesVisibles++;
   }
  }
- return{activo:true,cuadro,diagnostico(){return{activo:true,calles:calles.map(r=>r.name),edificios:objetivo.length,sectores:sectores.size,detallesOcultos,proxiesVisibles,distanciaEntrada:ENTRA,distanciaSalida:SALE,sector:SECTOR}}};
+ return{activo:true,cuadro,diagnostico(){return{activo:true,calles:calles.map(r=>r.name),edificios:representados.size,edificiosCandidatos:objetivo.length,sectores:sectores.size,detallesOcultos,proxiesVisibles,distanciaEntrada:ENTRA,distanciaSalida:SALE,sector:SECTOR}}};
 }
