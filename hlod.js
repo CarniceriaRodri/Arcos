@@ -1,7 +1,6 @@
-/* HLOD piloto para Murete Bajo y Mío Cid.
-   Conserva las mallas originales cerca y cambia a edificios extruidos de baja geometría
-   por sectores cuando todo el sector queda suficientemente lejos. */
-const SECTOR=128,ENTRA=150,SALE=185,AMPLIA=115;
+/* HLOD jerárquico para todo Arcos.
+   Conserva las mallas originales cerca y cambia a proxies 3D de baja geometría por sectores lejanos. */
+const SECTOR=96,ENTRA=135,SALE=170,AMPLIA=115;
 const PAREDES=[0xf7f3ea,0xffffff,0xf1ebdd,0xe9dfca];
 const ROJOS=[0xb5423a,0xa4503a,0xb86a4a,0x9a4a35];
 const claveNombre=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -12,10 +11,11 @@ function dentroDePrueba(b,calles){
  return false;
 }
 function colorHex(v,fallback){try{if(typeof v==='number')return v;if(typeof v==='string'&&/^#?[0-9a-f]{6}$/i.test(v))return parseInt(v.replace('#',''),16)}catch(e){}return fallback}
-export function crearHLOD(THREE,{grupo,edificios,carreteras,heightAt,camara}){
- const calles=(carreteras||[]).filter(r=>/murete\s+bajo|mio\s+cid/i.test(claveNombre(r.name))&&Array.isArray(r.points)&&r.points.length>1);
- if(calles.length<2)return{activo:false,cuadro(){},diagnostico(){return{activo:false,motivo:'No se localizaron ambas calles'}}};
- const objetivo=(edificios||[]).filter(b=>b.points&&b.points.length>=3&&dentroDePrueba(b,calles));
+export function crearHLOD(THREE,{grupo,edificios,carreteras,heightAt,camara,mergeGeometries}){
+ const calles=(carreteras||[]).filter(r=>Array.isArray(r.points)&&r.points.length>1);
+ // HLOD global: ya no se limita al piloto de Murete Bajo y Mío Cid.
+ // Todos los edificios con huella válida pueden tener detalle cercano y proxy lejano.
+ const objetivo=(edificios||[]).filter(b=>b.points&&b.points.length>=3&&b.id!==undefined&&b.id!==null);
  const ids=new Set(objetivo.map(b=>b.id)),sectores=new Map(),residuales=[];
  const centro=b=>{let x=0,z=0;for(const p of b.points){x+=p[0];z+=p[1]}return[x/b.points.length,z/b.points.length]};
  const idSector=(x,z)=>Math.floor(x/SECTOR)+','+Math.floor(z/SECTOR);
@@ -62,7 +62,27 @@ export function crearHLOD(THREE,{grupo,edificios,carreteras,heightAt,camara}){
  }
  for(const [k,s] of [...sectores]){s.edificios=s.edificios.filter(b=>representados.has(b.id));if(!s.edificios.length){sectores.delete(k);continue}s.box.makeEmpty();for(const b of s.edificios){const [x,z]=centro(b);for(const p of b.points)s.box.expandByPoint(new THREE.Vector3(p[0],heightAt(p[0],p[1]),p[1]));s.box.expandByPoint(new THREE.Vector3(x,heightAt(x,z)+Math.max(3.2,Math.min(60,b.height||8)),z))}
   const caja=new THREE.Group();caja.userData.hlod=true;
-  for(const lista of s.detalles.values()){if(lista.length===1)caja.add(lista[0]);else{const geos=lista.map(m=>m.geometry);let merged=null;try{merged=THREE.BufferGeometryUtils?.mergeGeometries?.(geos,false)}catch(e){}if(merged){const n=new THREE.Mesh(merged,lista[0].material);n.castShadow=n.receiveShadow=true;caja.add(n);for(const m of lista)m.geometry.dispose()}else for(const m of lista)caja.add(m)}}
+  let mallasDetalleAntes=0,mallasDetalleDespues=0;
+  for(const lista of s.detalles.values()){
+   const gruposAtributos=new Map();
+   for(const m of lista){const firma=Object.keys(m.geometry.attributes).sort().join(',');(gruposAtributos.get(firma)||gruposAtributos.set(firma,[]).get(firma)).push(m)}
+   for(const lote of gruposAtributos.values()){
+    mallasDetalleAntes+=lote.length;
+    let merged=null;
+    if(lote.length>1&&typeof mergeGeometries==='function'){
+     const geos=lote.map(m=>{const g=m.geometry.clone();g.applyMatrix4(m.matrix);return g});
+     try{merged=mergeGeometries(geos,false)}catch(e){merged=null}
+     for(const g of geos)g.dispose();
+    }
+    if(merged){
+     const n=new THREE.Mesh(merged,lote[0].material);n.castShadow=n.receiveShadow=true;n.matrixAutoUpdate=false;caja.add(n);
+     for(const m of lote)m.geometry.dispose();mallasDetalleDespues++;
+    }else{
+     for(const m of lote){caja.add(m);mallasDetalleDespues++}
+    }
+   }
+  }
+  s.mallasDetalleAntes=mallasDetalleAntes;s.mallasDetalleDespues=mallasDetalleDespues;
   // Proxy 3D de baja densidad: un perímetro de muros y una cubierta triangulada por edificio.
   const vertices=[],colores=[];
   const vert=(p,c)=>{vertices.push(p[0],p[1],p[2]);colores.push(c.r,c.g,c.b)};
@@ -82,5 +102,5 @@ export function crearHLOD(THREE,{grupo,edificios,carreteras,heightAt,camara}){
    s.proxy.visible=s.lejano;if(s.lejano)proxiesVisibles++;
   }
  }
- return{activo:true,cuadro,diagnostico(){return{activo:true,calles:calles.map(r=>r.name),edificios:representados.size,edificiosCandidatos:objetivo.length,cobertura:objetivo.length?Math.round(representados.size/objetivo.length*1000)/10:0,sectores:sectores.size,detallesOcultos,proxiesVisibles,mallasAnalizadas:estadistica.mallasAnalizadas,mallasConTramos:estadistica.mallasConTramos,mallasConRanges:estadistica.mallasConRanges,edificiosPorTramos:estadistica.edificiosPorTramos,edificiosPorRanges:estadistica.edificiosPorRanges,distanciaEntrada:ENTRA,distanciaSalida:SALE,sector:SECTOR}}};
+ return{activo:true,cuadro,diagnostico(){return{activo:true,calles:calles.map(r=>r.name),edificios:representados.size,edificiosCandidatos:objetivo.length,cobertura:objetivo.length?Math.round(representados.size/objetivo.length*1000)/10:0,sectores:sectores.size,detallesOcultos,proxiesVisibles,mallasDetalleAntes:[...sectores.values()].reduce((a,s)=>a+(s.mallasDetalleAntes||0),0),mallasDetalleDespues:[...sectores.values()].reduce((a,s)=>a+(s.mallasDetalleDespues||0),0),mallasAnalizadas:estadistica.mallasAnalizadas,mallasConTramos:estadistica.mallasConTramos,mallasConRanges:estadistica.mallasConRanges,edificiosPorTramos:estadistica.edificiosPorTramos,edificiosPorRanges:estadistica.edificiosPorRanges,distanciaEntrada:ENTRA,distanciaSalida:SALE,sector:SECTOR}}};
 }
