@@ -784,7 +784,7 @@ function iniciarPruebaRendimiento(estado){
    for(const p of edificiosPorCelda.get(k)||[])if(Math.hypot(p[0]-n.x,p[1]-n.z)<celda)casas++;
    for(const j of nodosPorCelda.get(k)||[]){const q=nodes[j];if(Math.hypot(q.x-n.x,q.z-n.z)<celda)vias+=q.n.length}
   }
-  candidatos.push({i,x:n.x,z:n.z,casas,vias,puntos:casas*3+vias*.12,nombre:n.name||'zona sin nombre'});
+  const nombre=n.name&&n.name.trim()?n.name:(casas===0?'Tramo abierto':casas<10?'Tramo residencial disperso':casas<40?'Calle residencial':'Calle urbana densa');candidatos.push({i,x:n.x,z:n.z,casas,vias,puntos:casas*3+vias*.12,nombre});
  }
  candidatos.sort((a,b)=>a.puntos-b.puntos);
  if(!candidatos.length)return estado('No hay nodos de calle transitables para crear escenarios');
