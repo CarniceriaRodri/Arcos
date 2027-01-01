@@ -73,7 +73,7 @@ export function colorProcedural(familia,semilla=0,opciones={}){
   s*(1+ruido('s')*saturacion*variacion),
   l+ruido('l')*luminosidad*variacion
  ]));
- return opciones.meclarCon?mezclarHex(color,opciones.meclarCon,opciones.mezcla??.0):color;
+ return opciones.mezclarCon?mezclarHex(color,opciones.mezclarCon,opciones.mezcla??.0):color;
 }
 export function crearMotorGenerativo(THREE){
  const material=(familia,semilla=0,opciones={})=>{
