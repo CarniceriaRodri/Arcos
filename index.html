@@ -765,11 +765,24 @@ function iniciarPruebaRendimiento(estado){
  if(!roadData.length)return estado('No hay calles cargadas para iniciar la prueba');
  if(!nodes)buildGraph();
  if(!nodes.length)return estado('No se ha podido construir el recorrido');
- const centros=listaEdificios.map(b=>{const p=b.points||[];if(!p.length)return null;return p.reduce((a,q)=>[a[0]+q[0]/p.length,a[1]+q[1]/p.length],[0,0])}).filter(Boolean);
+ // Índices espaciales de 32 m: evita comparar cada calle con todos los edificios y nodos.
+ const celda=32,clave=(x,z)=>Math.floor(x/celda)+','+Math.floor(z/celda);
+ const edificiosPorCelda=new Map(),nodosPorCelda=new Map();
+ for(const b of listaEdificios){const p=b.points||[];if(!p.length)continue;
+  const c=p.reduce((a,q)=>[a[0]+q[0]/p.length,a[1]+q[1]/p.length],[0,0]),k=clave(c[0],c[1]);
+  if(!edificiosPorCelda.has(k))edificiosPorCelda.set(k,[]);edificiosPorCelda.get(k).push(c);
+ }
+ for(let i=0;i<nodes.length;i++){const n=nodes[i];if(!n.n.length)continue;const k=clave(n.x,n.z);
+  if(!nodosPorCelda.has(k))nodosPorCelda.set(k,[]);nodosPorCelda.get(k).push(i);
+ }
  const candidatos=[];
  for(let i=0;i<nodes.length;i+=4){const n=nodes[i];if(!n.n.length)continue;let casas=0,vias=0;
-  for(const p of centros)if(Math.hypot(p[0]-n.x,p[1]-n.z)<32)casas++;
-  for(const q of nodes)if(Math.hypot(q.x-n.x,q.z-n.z)<32)vias+=q.n.length;
+  const cx=Math.floor(n.x/celda),cz=Math.floor(n.z/celda);
+  for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){
+   const k=(cx+dx)+','+(cz+dz);
+   for(const p of edificiosPorCelda.get(k)||[])if(Math.hypot(p[0]-n.x,p[1]-n.z)<celda)casas++;
+   for(const j of nodosPorCelda.get(k)||[]){const q=nodes[j];if(Math.hypot(q.x-n.x,q.z-n.z)<celda)vias+=q.n.length}
+  }
   candidatos.push({i,x:n.x,z:n.z,casas,vias,puntos:casas*3+vias*.12,nombre:n.name||'zona sin nombre'});
  }
  candidatos.sort((a,b)=>a.puntos-b.puntos);
