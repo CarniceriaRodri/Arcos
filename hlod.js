@@ -26,11 +26,11 @@ export function crearHLOD(THREE,{grupo,edificios,carreteras,heightAt,camara}){
   if(!m.isMesh||!Array.isArray(m.userData.ranges)||!m.userData.ranges.length)continue;
   const pos=m.geometry.attributes.position;if(!pos)continue;
   const rangos=m.userData.ranges.slice().sort((a,b)=>a[0]-b[0]),grupos=new Map(),resto=[];
-  for(let i=0;i<rangos.length;i++){const [ini,b]=rangos[i],fin=i+1<rangos.length?rangos[i+1][0]:pos.count;if(!ids.has(b.id)){resto.push([ini,fin]);continue}const [x,z]=centro(b),k=idSector(x,z);(grupos.get(k)||grupos.set(k,[]).get(k)).push([ini,fin])}
+  for(let i=0;i<rangos.length;i++){const [ini,b]=rangos[i],fin=i+1<rangos.length?rangos[i+1][0]:pos.count;if(!ids.has(b.id)){resto.push([ini,fin]);continue}const [x,z]=centro(b),k=idSector(x,z);representados.add(b.id);(grupos.get(k)||grupos.set(k,[]).get(k)).push([ini,fin])}
   if(!grupos.size)continue;
   const crearGeometria=tramos=>{const g=new THREE.BufferGeometry();for(const [nombre,a]of Object.entries(m.geometry.attributes)){const partes=[];for(const [ini,fin]of tramos)partes.push(a.array.slice(ini*a.itemSize,fin*a.itemSize));const n=partes.reduce((v,p)=>v+p.length,0),out=new a.array.constructor(n);let off=0;for(const p of partes){out.set(p,off);off+=p.length}g.setAttribute(nombre,new THREE.BufferAttribute(out,a.itemSize,a.normalized))}g.computeBoundingBox();g.computeBoundingSphere();return g};
   if(resto.length){const g=crearGeometria(resto),n=new THREE.Mesh(g,m.material);n.castShadow=m.castShadow;n.receiveShadow=m.receiveShadow;n.userData={...m.userData,ranges:[]};copias.push(n)}
-  for(const [k,tramos]of grupos){representados.add(rangos.find(r=>ids.has(r[1].id)&&idSector(...centro(r[1]))===k)?.[1]?.id);const s=sectores.get(k),g=crearGeometria(tramos),n=new THREE.Mesh(g,m.material);n.castShadow=m.castShadow;n.receiveShadow=m.receiveShadow;n.userData.hlodDetail=true;(s.detalles.get(m.material)||s.detalles.set(m.material,[]).get(m.material)).push(n)}
+  for(const [k,tramos]of grupos){const s=sectores.get(k),g=crearGeometria(tramos),n=new THREE.Mesh(g,m.material);n.castShadow=m.castShadow;n.receiveShadow=m.receiveShadow;n.userData.hlodDetail=true;(s.detalles.get(m.material)||s.detalles.set(m.material,[]).get(m.material)).push(n)}
   m.geometry.dispose();m.removeFromParent();
  }
  for(const [k,s] of [...sectores]){s.edificios=s.edificios.filter(b=>representados.has(b.id));if(!s.edificios.length){sectores.delete(k);continue}s.box.makeEmpty();for(const b of s.edificios){const [x,z]=centro(b);for(const p of b.points)s.box.expandByPoint(new THREE.Vector3(p[0],heightAt(p[0],p[1]),p[1]));s.box.expandByPoint(new THREE.Vector3(x,heightAt(x,z)+Math.max(3.2,Math.min(60,b.height||8)),z))}
