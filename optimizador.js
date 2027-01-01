@@ -1,19 +1,20 @@
 /* Optimizador conservador de Arcos 3D.
    Convierte grupos de mallas estáticas realmente repetidas en InstancedMesh.
-   No simplifica geometría, no elimina edificios y excluye objetos interactivos,
-   animados, transparentes, con shader propio o con metadatos de aplicación. */
-
-function elegible(o){
+   Conserva geometría, material, transformaciones, sombras y visibilidad.
+   Excluye objetos interactivos, animados, transparentes, texturizados,
+   con shader personalizado o con metadatos de aplicación. */
+function elegible(THREE,o){
  if(!o?.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.children.length||!o.visible)return false;
- if(!o.geometry||!o.material||Array.isArray(o.material)||o.morphTargetInfluences||o.onBeforeRender!==THREE_NOOP)return false;
+ if(!o.geometry||!o.material||Array.isArray(o.material)||o.morphTargetInfluences)return false;
+ if(o.onBeforeRender!==THREE.Mesh.prototype.onBeforeRender)return false;
  if(Object.keys(o.userData||{}).length)return false;
  const m=o.material;
  if(m.transparent||m.opacity<.999||m.alphaTest>0||m.map||m.normalMap||m.roughnessMap||m.metalnessMap||m.alphaMap)return false;
- if(m.onBeforeCompile&&m.onBeforeCompile.toString()!=='function onBeforeCompile( /* shaderobject, renderer */ ) {}')return false;
+ const base=THREE.Material.prototype.onBeforeCompile;
+ if(m.onBeforeCompile!==base)return false;
  if(o.geometry.morphAttributes&&Object.keys(o.geometry.morphAttributes).length)return false;
  return true;
 }
-const THREE_NOOP=()=>{};
 function firma(o){
  return [o.parent?.uuid,o.geometry.uuid,o.material.uuid,o.castShadow?1:0,o.receiveShadow?1:0,o.renderOrder,o.layers.mask,o.frustumCulled?1:0].join('|');
 }
@@ -23,7 +24,7 @@ export function optimizarEscena(THREE,escena,{minimo=3}={}){
  escena.traverse(o=>{
   if(!o.isMesh)return;
   resultado.mallasAnalizadas++;
-  if(!elegible(o)){resultado.exclusiones++;return}
+  if(!elegible(THREE,o)){resultado.exclusiones++;return}
   const k=firma(o),l=grupos.get(k)||[];l.push(o);grupos.set(k,l);
  });
  for(const lista of grupos.values()){
@@ -35,17 +36,13 @@ export function optimizarEscena(THREE,escena,{minimo=3}={}){
   inst.castShadow=primero.castShadow;inst.receiveShadow=primero.receiveShadow;
   inst.renderOrder=primero.renderOrder;inst.layers.mask=primero.layers.mask;
   inst.frustumCulled=primero.frustumCulled;
-  for(let i=0;i<lista.length;i++){
-   const o=lista[i];o.updateMatrix();inst.setMatrixAt(i,o.matrix);
-  }
+  for(let i=0;i<lista.length;i++){lista[i].updateMatrix();inst.setMatrixAt(i,lista[i].matrix)}
   inst.instanceMatrix.needsUpdate=true;
   inst.computeBoundingBox();inst.computeBoundingSphere();
   for(const o of lista)padre.remove(o);
   padre.add(inst);
-  resultado.gruposCandidatos++;
-  resultado.instanciasCreadas++;
-  resultado.mallasSustituidas+=lista.length;
-  resultado.ahorroMallas+=lista.length-1;
+  resultado.gruposCandidatos++;resultado.instanciasCreadas++;
+  resultado.mallasSustituidas+=lista.length;resultado.ahorroMallas+=lista.length-1;
  }
  resultado.mallasFinales=resultado.mallasAnalizadas-resultado.ahorroMallas;
  resultado.activo=true;
