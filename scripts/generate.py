@@ -9,6 +9,28 @@ HEADERS = {"User-Agent": "Arcos3D/2.0 (public geographic data viewer)", "Accept"
 OUT = Path("data")
 OUT.mkdir(exist_ok=True)
 
+# En despliegues de prueba reproducibles, reutilizar la cartografía validada del
+# repositorio. Evita depender de índices externos que pueden caducar (p. ej.
+# Overture/servicios geográficos) y conserva exactamente el mismo conjunto de
+# edificios, calles y cotas ya versionado. Para regenerar datos desde fuentes,
+# definir ARCOS_USE_BASE_DATA=0 en el entorno de build.
+_base_map = OUT / "base" / "map.json"
+if os.environ.get("ARCOS_USE_BASE_DATA", "1") != "0" and _base_map.exists():
+    _payload = json.loads(_base_map.read_text(encoding="utf-8"))
+    _n = len(_payload.get("buildings", []))
+    if _n < 5000 or not _payload.get("roads"):
+        raise SystemExit(f"Cartografía base incompleta: {_n} edificios; no se publica.")
+    (OUT / "map.json").write_text(
+        json.dumps(_payload, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8"
+    )
+    _base_ortho = OUT / "base" / "ortho.jpg"
+    if _base_ortho.exists():
+        (OUT / "ortho.jpg").write_bytes(_base_ortho.read_bytes())
+    print(f"Cartografía base validada reutilizada: {_n} edificios y "
+          f"{len(_payload['roads'])} tramos de calle; sin descargas externas.")
+    raise SystemExit(0)
+
 def xy(lat, lon):
     return [(lon-LON0)*111000*math.cos(math.radians(LAT0)), -(lat-LAT0)*111000]
 

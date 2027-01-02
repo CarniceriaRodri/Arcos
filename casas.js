@@ -4,6 +4,7 @@
 import {celdaDe} from './fachadas.js';
 import {esCasco} from './asfalto.js';
 import {visible,familia} from './locales.js';
+import {colorProcedural} from './generativo.js';
 /* de qué es un tejado, por su color real en la ortofoto. En las fotos de dron del casco, lo rojo oscuro (almagra), lo blanco y lo gris son azoteas; lo pardo y lo ocre, tejas viejas */
 const deQue=h=>{if(!h)return null;const[r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),s=(r-b)/r;if(r-g>=58)return'azotea';if(s<.17||r>205)return'azotea';if(r>170&&s<.26)return null;return'teja'};
 export function casasCabildo(buildings,heightAt,omitir,vias,tiendas=[],plaza_=true){
@@ -59,7 +60,7 @@ export function casasCabildo(buildings,heightAt,omitir,vias,tiendas=[],plaza_=tr
   let h=Math.max(3.4,Math.min(31,b.height||6));if(plaza&&!b.lidar)h=Math.max(h,10);
   const gy=heightAt(cx,cz),top=gy+h,low=Math.min(gy,...P.map(p=>heightAt(p[0],p[1])))-.4;
   /* cal blanca, como en las fotos; alguna casa con recercado albero */
-  const blanco=b.cal||['#f9f8f3','#f5f4ee','#fcfbf7','#f2f0ea'][seed%4],albero=(seed>>>9)%13===0;
+  const blanco=colorProcedural('cal',b.id,{base:b.cal||undefined,variacion:.55}),albero=(seed>>>9)%13===0;
   let area=0;for(let i=0;i<n;i++){const [x0,z0]=P[i],[x1,z1]=P[(i+1)%n];area+=x0*z1-x1*z0}
   const muros=murosDe(P),suyas=tiendasDe.get(b)||[];
   /* tejado a cuatro aguas solo si la planta es casi rectangular */
@@ -126,7 +127,7 @@ export function casasCabildo(buildings,heightAt,omitir,vias,tiendas=[],plaza_=tr
    for(const l of local.values())if(l.b)locales.push(l);
    if(visto)pieles.push({w,vanos:vanosPiel});
   }
-  const teja=b.roof||['#8f7152','#84694f','#94603f','#7d6b57'][seed%4],teja2='#'+[1,3,5].map(i=>Math.round(parseInt(teja.slice(i,i+2),16)*.82).toString(16).padStart(2,'0')).join('');
+  const teja=colorProcedural('teja',b.id,{base:b.roof||undefined,variacion:.35}),teja2='#'+[1,3,5].map(i=>Math.round(parseInt(teja.slice(i,i+2),16)*.82).toString(16).padStart(2,'0')).join('');
   /* paredes con huecos, para el detalle cercano; si dos hacen esquina, la piel dobla */
   for(const q of pieles){const{w,vanos}=q,o={a:w.a,ux:w.ux,uz:w.uz,nx:w.nx,nz:w.nz,low:bajo,alero,techo:top,seed,blanco,albero,plaza,casco,inclinado,teja,teja2,vanos};
    const sigue=(pt,otro,signo)=>pieles.some(e=>e!==q&&Math.hypot(e.w[otro][0]-pt[0],e.w[otro][1]-pt[1])<.05&&(w.ux*e.w.nx+w.uz*e.w.nz)*signo>.3);
@@ -140,7 +141,7 @@ export function casasCabildo(buildings,heightAt,omitir,vias,tiendas=[],plaza_=tr
    if(largo){quad(teja,E[0],E[1],R2,R1);quad(teja,E[2],E[3],R1,R2);tri(teja2,E[1],E[2],R2);tri(teja2,E[3],E[0],R1)}
    else{quad(teja,E[1],E[2],R2,R1);quad(teja,E[3],E[0],R1,R2);tri(teja2,E[0],E[1],R1);tri(teja2,E[2],E[3],R2)}
   }else{
-   const suelo=b.roof||['#a03e34','#a85a44','#93372f','#b9b0a2','#a86a50'][(seed>>>4)%5];
+   const suelo=colorProcedural('teja',String(b.id)+'|cubierta',{base:b.roof||undefined,variacion:.45});
    /* triangulación por recorte de orejas */
    const Q=P.slice();if(area<0)Q.reverse();
    const cr=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
