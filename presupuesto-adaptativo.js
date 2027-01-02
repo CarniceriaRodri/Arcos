@@ -25,6 +25,6 @@ export function instalarPresupuestoAdaptativo(renderer, opciones={}) {
   cuadro,
   activar(){activo=true;inicio=0;lento=holgado=0},
   desactivar(){activo=false;poner(1);inicio=0;lento=holgado=0},
-  diagnostico(){return{activo,fps:Math.round(fps*10)/10,factor:+factor.toFixed(2),dpr:+(base()*factor).toFixed(2),dprBase:+base().toFixed(2),dprMinimo:minimo,objetivo,muestras}}
+  diagnostico(){return{activo,fps:Math.round(fps*10)/10,factor:+factor.toFixed(2),dpr:+(base()*factor).toFixed(2),dprBase:+base().toFixed(2),dprOriginal:+base().toFixed(2),dprMinimo:minimo,objetivo,muestras}}
  };
 }
