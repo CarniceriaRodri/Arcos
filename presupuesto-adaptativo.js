@@ -12,7 +12,7 @@ export function instalarPresupuestoAdaptativo(renderer, opciones={}) {
   const renderOriginal = renderer.render.bind(renderer);
   const estado = () => ({ activo, fps: Math.round(fps * 10) / 10, dpr: Math.round(dpr * 100) / 100,
     dprOriginal: original, dprMinimo: minimo, objetivo, muestras });
-  renderer.render = function(...args) {
+  function renderAdaptativo(...args) {
     if (activo) {
       frames++;
       const ahora = performance.now(), delta = ahora - inicio;
@@ -32,11 +32,12 @@ export function instalarPresupuestoAdaptativo(renderer, opciones={}) {
       }
     }
     return renderOriginal(...args);
-  };
+  }
+  renderer.render = renderAdaptativo;
   return {
     diagnostico: estado,
     restaurar() { dpr = original; renderer.setPixelRatio(original); lento = holgado = 0; ultimoCambio = performance.now(); },
     desactivar() { if (!activo) return; activo = false; renderer.render = renderOriginal; renderer.setPixelRatio(original); },
-    activar() { if (activo) return; activo = true; inicio = performance.now(); frames = 0; renderer.render = function(...args) { return renderOriginal(...args); }; }
+    activar() { if (activo) return; activo = true; inicio = performance.now(); frames = 0; renderer.render = renderAdaptativo; }
   };
 }
