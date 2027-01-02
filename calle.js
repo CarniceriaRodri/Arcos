@@ -1,7 +1,7 @@
 /* Vida en las calles: estilos de vía, coches (aparcados y en marcha) y rótulos de comercios y calles.
    Las vías y comercios son de OpenStreetMap; los coches son decorativos. */
 import {modelo,TIPOS,MEDIDAS,talla,rueda,materiales,LARGOS,sombra,huella,DE_INICIO} from './coche.js';
-import {aligerar} from './ligero.js';import {APARCADOS} from './calle_buleria.js';
+import {clave as casilla,enPoligono} from './motor.js';import {aligerar} from './ligero.js';import {APARCADOS} from './calle_buleria.js';
 export const VIAS={secondary:[7,'#55585d',true],secondary_link:[5,'#55585d'],tertiary:[6,'#64676b',true],tertiary_link:[4.5,'#64676b'],primary:[8,'#4c4f54',true],
  unclassified:[4.5,'#85878a'],residential:[4.5,'#8e8f91'],service:[3.2,'#9d9c99'],living_street:[4,'#cfc3a6'],pedestrian:[4,'#ded3ba'],footway:[1.8,'#d6ccb6'],
  steps:[2,'#b9ab8e'],track:[3,'#b08a5c'],path:[1.4,'#a98557'],busway:[4,'#77797d'],construction:[4,'#c4a56a']};
@@ -11,8 +11,8 @@ const COLORES=['#e9e9e6','#e9e9e6','#b9bcc0','#8b9096','#2e3135','#a8302b','#274
 export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
  const celda=new Map();
  for(const b of edificios){const P=b.points;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const[x,z]of P){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
-  for(let i=Math.floor(x0/40);i<=Math.floor(x1/40);i++)for(let j=Math.floor(z0/40);j<=Math.floor(z1/40);j++){const k=i+','+j;(celda.get(k)||celda.set(k,[]).get(k)).push(P)}}
- const dentro=(x,z)=>(celda.get(Math.floor(x/40)+','+Math.floor(z/40))||[]).some(P=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[c,d]=P[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)r=!r}return r});
+  for(let i=Math.floor(x0/40);i<=Math.floor(x1/40);i++)for(let j=Math.floor(z0/40);j<=Math.floor(z1/40);j++){const k=casilla(i,j);(celda.get(k)||celda.set(k,[]).get(k)).push(P)}}
+ const dentro=(x,z)=>{const l=celda.get(casilla(Math.floor(x/40),Math.floor(z/40)));if(l)for(let i=0;i<l.length;i++)if(enPoligono(l[i],x,z))return true;return false};
  /* la mitad de coches que antes, y ninguno aparcado en las callejas del casco */
  const APARCA={residential:.15,tertiary:.1,service:.12,secondary:.05,unclassified:.1};
  const calleja=v=>/^(residential|living_street|service)$/.test(v.kind)&&Math.hypot(v.points[0][0]-300,v.points[0][1]-500)<700;
@@ -47,7 +47,7 @@ export function coches(THREE,mergeGeometries,escena,vias,edificios,heightAt){
  const tipoDe=i=>[0,1,0,2,1,0,3,2][i%8];
  /* el modelo definitivo de cada uno: los nuevos se van montando después de cargar y el cambio se hace sin que se vea */const NUEVO=[8,7,6,null,9,11,10,6,8,null,7,6,11,9,8,10],nuevoDe=i=>NUEVO[(i*7+3)%16];
  lista.forEach((c,i)=>{c.t=tipoDe(i);c.t2=nuevoDe(i)});
- const malla=new Map();for(const c of lista){const k=Math.floor(c.x/20)+','+Math.floor(c.z/20);(malla.get(k)||malla.set(k,[]).get(k)).push(c)}
+ const malla=new Map();for(const c of lista){const k=casilla(Math.floor(c.x/20),Math.floor(c.z/20));(malla.get(k)||malla.set(k,[]).get(k)).push(c)}
  /* a más de 20 m basta con un tercio de los triángulos (meshoptimizer): no se nota */const ALIGERADOS=MODELOS.map(p=>p.map(([g,n,m])=>{try{return[aligerar(THREE,g,.32,.012),n,m]}catch(e){return[g,n,m]}}));
  const medios=(n,M,B)=>MOLDES.map((_,t)=>Object.assign(crear(ALIGERADOS[t],LARGOS(t)?4:n),{ruedas:M,sombras:B})),conRuedas=(n,M,B)=>MOLDES.map((_,t)=>Object.assign(crear(MODELOS[t],LARGOS(t)?4:n),{ruedas:M,sombras:B}));
  const ruedasQ=juegoRuedas(360),ruedasA=juegoRuedas(320),ruedasQm=juegoRuedas(360,ruedaL),ruedasAm=juegoRuedas(320,ruedaL),sombrasQ=sombras(90),sombrasA=sombras(80),quietos={cerca:conRuedas(40,ruedasQ,sombrasQ),medio:medios(40,ruedasQm,sombrasQ),lejos:crear(BAJO,900)};
@@ -98,9 +98,9 @@ const todos=[...moviles];todos.forEach((m,i)=>{m.t=tipoDe(i);m.t2=nuevoDe(i+5);m
     if(l<9&&q.vel>.5&&-dx*q.pos.ux-dz*q.pos.uz>0&&(-uz*q.pos.ux+ux*q.pos.uz)<-.7)return true}
    if(yo&&yo.grande&&Math.hypot(yo.x-n.x,yo.z-n.z)<4)return true}return false};
  /* ¿el punto cae dentro de un coche (con un margen r)? Devuelve ese coche. */
- const pisa=(c,x,z,r)=>{const dx=x-c.x,dz=z-c.z;const[l,a]=talla(c.t||0);return Math.abs(dx*c.ux+dz*c.uz)<l+r&&Math.abs(dx*c.uz-dz*c.ux)<a+r};
- const ocupa=(x,z,r,salvo)=>{const i=Math.floor(x/20),j=Math.floor(z/20);for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++)for(const c of malla.get(a+','+b)||[])if(!c.quitado&&pisa(c,x,z,r))return true;
-  return todos.some(m=>m!==salvo&&m.pos&&!m.quitado&&m.pos.y!==-500&&pisa(m.pos,x,z,r))};
+ const pisa=(c,x,z,r)=>{const dx=x-c.x,dz=z-c.z;if(dx*dx+dz*dz>100)return false;const[l,a]=talla(c.t||0);return Math.abs(dx*c.ux+dz*c.uz)<l+r&&Math.abs(dx*c.uz-dz*c.ux)<a+r};
+ const ocupa=(x,z,r,salvo)=>{const i=Math.floor(x/20),j=Math.floor(z/20);for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++){const l=malla.get(casilla(a,b));if(l)for(let n=0;n<l.length;n++)if(!l[n].quitado&&pisa(l[n],x,z,r))return true}
+  for(let n=0;n<todos.length;n++){const m=todos[n];if(m!==salvo&&m.pos&&!m.quitado&&m.pos.y!==-500&&pisa(m.pos,x,z,r))return true}return false};
  let foco=null,paseo=false,hecho=null;
  {const G=TIPOS.slice(DE_INICIO),mas=()=>{const k=G.shift();if(!k)return;const t=MOLDES.length,M=modelo(THREE,mergeGeometries,k),P=M.piezas.map(([g,n])=>[g,n==='pintura'?null:n,MAT[n]]);let L=P;setTimeout(()=>{L=P.map(([g,n,m])=>{try{return[aligerar(THREE,g,.32,.012),n,m]}catch(e){return[g,n,m]}});MODELOS.push(P);ALIGERADOS.push(L);const de=(p,n,q)=>Object.assign(crear(p,n),{ruedas:q.cerca[0].ruedas,sombras:q.cerca[0].sombras}),dm=(p,n,q)=>Object.assign(crear(p,n),{ruedas:q.medio[0].ruedas,sombras:q.medio[0].sombras});quietos.cerca[t]=de(P,24,quietos);quietos.medio[t]=dm(L,24,quietos);andando.cerca[t]=de(P,16,andando);andando.medio[t]=dm(L,16,andando);MOLDES[t]=M;hecho=null;setTimeout(mas,90)},60)};setTimeout(mas,1800)}
  /* a pie, los coches que quedan a la espalda de quien mira no se dibujan: c es la cámara y holgura lo que se abre de más a cada lado, en radianes */let dx_=0,dz_=1,ab_=-1,gi_=0;const apunta=()=>{const c=actualizar.camara;if(!c||!paseo){ab_=-1;return}const e=c.matrixWorld.elements,l=Math.hypot(e[8],e[10]);if(l<.35){ab_=-1;return}dx_=-e[8]/l;dz_=-e[10]/l;gi_=Math.atan2(dx_,dz_);ab_=Math.atan(Math.tan(c.fov*Math.PI/360)*Math.max(c.aspect,.6))},seVe=(x,z,holgura)=>{if(ab_<0)return true;const c=actualizar.camara.position,a=x-c.x,b=z-c.z,d=Math.hypot(a,b);return d<9||(a*dx_+b*dz_)/d>Math.cos(Math.min(3.1,ab_+holgura+4/d))};
@@ -109,13 +109,14 @@ const todos=[...moviles];todos.forEach((m,i)=>{m.t=tipoDe(i);m.t2=nuevoDe(i+5);m
   for(const c of lista){if(c.quitado)continue;estrena(c,c.x,c.z);if(paseo&&Math.hypot(c.x-foco.x,c.z-foco.z)<52)c.visto=1;if(!seVe(c.x,c.z,.42))continue;const d=Math.hypot(c.x-foco.x,paseo?0:foco.y*1.2,c.z-foco.z);if(paseo&&d<52&&quietos.cerca[c.t].n<40)poner(quietos[d<20?'cerca':'medio'][c.t],c);else if(d<(paseo?300:800))poner(quietos.lejos,c)}
   quietos.cerca.forEach(cerrar);quietos.medio.forEach(cerrar);cerrar(quietos.lejos);ruedasQ.instanceMatrix.needsUpdate=ruedasQm.instanceMatrix.needsUpdate=sombrasQ.instanceMatrix.needsUpdate=true};
  let reloj=0,calma=8,rumboOido=0;const pita=(m,d,doble)=>{if(!actualizar.pito)return;const dx=m.pos.x-foco.x,dz=m.pos.z-foco.z;actualizar.pito({d,doble,tono:LARGOS(m.t)?.78:m.tono||(m.tono=.92+Math.random()*.18),lado:-(dx*Math.cos(rumboOido)-dz*Math.sin(rumboOido))/Math.max(4,d)})};
- const actualizar=(dt,yo,otros)=>{if(!foco)return;reloj+=dt;
+ const actualizar=(dt0,yo,otros)=>{if(!foco)return;reloj+=dt0;
   apunta();if(!hecho||hecho.paseo!==paseo||(ab_<0)!==(hecho.ab<0)||ab_>hecho.ab+.05||Math.abs(Math.atan2(Math.sin(gi_-hecho.g),Math.cos(gi_-hecho.g)))>.3||Math.hypot(foco.x-hecho.x,foco.z-hecho.z)>(paseo?8:80))repartirQuietos();
   andando.cerca.forEach(vaciar);andando.medio.forEach(vaciar);vaciar(andando.lejos);ruedasA.count=ruedasAm.count=0;sombrasA.count=0;
-  for(const m of todos){if(!m.r||m.quitado)continue;if(!m.pos)situar(m);if(m.t2!=null&&!m.pol){m.visto=1;estrena(m,m.pos.x,m.pos.z)}
+  for(const m of todos){let dt=dt0;if(!m.r||m.quitado)continue;if(!m.pos)situar(m);if(m.t2!=null&&!m.pol){m.visto=1;estrena(m,m.pos.x,m.pos.z)}
    /* aparcado al final de su calle: solo vuelve a circular cuando ni él ni su salida están a la vista */
    if(m.fin&&!m.pol){const lejosDe=p=>Math.hypot(p.x-foco.x,p.z-foco.z)>(paseo?120:800);if(lejosDe(m.pos)){const antes=m.pos,s=m.s;m.s=m.sentido>0?0:m.r.T;situar(m);if(lejosDe(m.pos))m.fin=false;else{m.pos=antes;m.s=s}}if(m.fin){poner(paseo&&Math.hypot(m.pos.x-foco.x,m.pos.z-foco.z)<58?andando.medio[m.t]:andando.lejos,m.pos);continue}}
    const d=Math.hypot(m.pos.x-foco.x,paseo?0:foco.y*1.2,m.pos.z-foco.z);
+   /* a la espalda de quien mira, o lejísimos, se mueven igual de deprisa pero se calculan una de cada tres veces */if(paseo&&!m.pol&&!m.ruta&&(d>300||d>60&&!seVe(m.pos.x,m.pos.z,.3))){m.atras=(m.atras||0)+dt;if((m.ronda=(m.ronda??(m.turno*3|0))+1)%3)continue;dt=m.atras}m.atras=0;
    /* lejos siguen circulando, sin comprobar nada, para que el centro no se quede vacío */
    if(d>(paseo?300:800)){m.vel=m.r.vmax*m.v;m.s+=m.vel*m.sentido*dt;if(m.s>m.r.T||m.s<0){m.s=Math.max(0,Math.min(m.r.T,m.s));seguir(m)}situar(m);continue}
    const{x,z,ux,uz}=m.pos;let libre=true,porMi=false;
@@ -145,7 +146,7 @@ const todos=[...moviles];todos.forEach((m,i)=>{m.t=tipoDe(i);m.t2=nuevoDe(i+5);m
  actualizar.delante=(x,z,ux,uz,l=15)=>todos.filter(m=>{if(!m.pos||m.quitado||m.pos.y===-500)return false;const dx=m.pos.x-x,dz=m.pos.z-z,f=dx*ux+dz*uz;return f>1&&f<l&&Math.abs(dx*uz-dz*ux)<2.6});
  actualizar.apurar=(x,z,ux,uz)=>{for(const m of actualizar.delante(x,z,ux,uz,18)){if(m.vel<1){m.ceda=4;if(m.r.fija)m.paso=3}if(Math.random()<.3)m.replica=.7+Math.random()}};
  /* coches fijos de una plaza */
- actualizar.aparca=L=>{for(const n of L){lista.push(n);const k=Math.floor(n.x/20)+','+Math.floor(n.z/20);(malla.get(k)||malla.set(k,[]).get(k)).push(n)}hecho=null};
+ actualizar.aparca=L=>{for(const n of L){lista.push(n);const k=casilla(Math.floor(n.x/20),Math.floor(n.z/20));(malla.get(k)||malla.set(k,[]).get(k)).push(n)}hecho=null};
  /* un coche aparcado al azar entre dos distancias */
  actualizar.aparcado=(x,z,a,b)=>{const l=lista.filter(c=>{const d=Math.hypot(c.x-x,c.z-z);return!c.quitado&&d>a&&d<b});return l[Math.floor(Math.random()*l.length)]};
  actualizar.ruido=(x,z)=>{let d=30,v=0;for(const m of todos)if(m.pos&&!m.quitado){const e=Math.hypot(m.pos.x-x,m.pos.z-z);if(e<d){d=e;v=m.vel}}return{d,v}};

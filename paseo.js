@@ -2,11 +2,12 @@
 import {persona} from './persona.js';
 import {figura} from './humano.js';
 /* salto normal (como el de una persona) y salto grande, solo para pasar por encima de un coche */
+import {clave,enPoligono} from './motor.js';
 const DUR=.95,ALTO=2.0,LARGO=7.5,DUR_C=.66,ALTO_C=.55;
 export function paseo(THREE,{escena,camara,heightAt,edificios,boton}){
  const yo=new THREE.Vector3();let tipo='hombre';try{tipo=localStorage.getItem('muneco')||tipo}catch(e){}
  /* «mio» es el personaje hecho en el editor; «bmio», el mismo en bañador */
- const ficha=()=>{try{const m=JSON.parse(localStorage.getItem('arcos-personajes'));return m.lista.find(p=>p.id===m.actual)||null}catch(e){return null}},quien=(t=tipo)=>{if(api.heroe&&/^(hombre|mujer|mio)$/.test(t)){const h=api.heroe(t==='mio'?ficha():ficha());if(h)return h}if(t!=='mio'&&t!=='bmio')return t;const p=ficha();return!p?'hombre':t==='mio'?(api.traje?{...p,ropa:api.traje(p)}:p):{...p,ropa:{abajo:{t:'baño'},...(p.ropa&&p.ropa.gafas?{gafas:p.ropa.gafas}:{})}}},base=t=>{const q=quien(t);return typeof q==='object'?(q.base==='f'?'mujer':'hombre'):q};if(tipo==='mio'&&!ficha())tipo='hombre';
+ /* se pregunta en cada cuadro: solo se vuelve a leer si lo guardado ha cambiado */let fTexto,fDato=null;const ficha=()=>{try{const s=localStorage.getItem('arcos-personajes');if(s!==fTexto){fTexto=s;const m=JSON.parse(s);fDato=m&&m.lista.find(p=>p.id===m.actual)||null}return fDato}catch(e){return fDato=null}},quien=(t=tipo)=>{if(api.heroe&&/^(hombre|mujer|mio)$/.test(t)){const h=api.heroe(t==='mio'?ficha():ficha());if(h)return h}if(t!=='mio'&&t!=='bmio')return t;const p=ficha();return!p?'hombre':t==='mio'?(api.traje?{...p,ropa:api.traje(p)}:p):{...p,ropa:{abajo:{t:'baño'},...(p.ropa&&p.ropa.gafas?{gafas:p.ropa.gafas}:{})}}},base=t=>{const q=quien(t);return typeof q==='object'?(q.base==='f'?'mujer':'hombre'):q};if(tipo==='mio'&&!ficha())tipo='hombre';
  const muñecos={},activo=()=>muñecos[tipo]||(muñecos[tipo]=(()=>{const p=figura(THREE,persona(THREE,base(tipo)),quien());escena.add(p);return p})());
  let salto=null,grande=false,agachado=0,rumbo=0,dist=4.4,antes={x:0,z:0},dentro=null,celdas=null;
  const elegir=document.createElement('div');elegir.id='elegir';
@@ -16,8 +17,8 @@ export function paseo(THREE,{escena,camara,heightAt,edificios,boton}){
  const saltar=document.createElement('button');saltar.id='saltar';saltar.textContent='⤴ Saltar';document.body.append(elegir,saltar);
  /* huellas en rejilla, para que la cámara no se meta dentro de las casas */
  const rejilla=()=>{const m=new Map();for(const b of edificios()){const X=b.points.map(p=>p[0]),Z=b.points.map(p=>p[1]);
-   for(let i=Math.floor(Math.min(...X)/30);i<=Math.floor(Math.max(...X)/30);i++)for(let j=Math.floor(Math.min(...Z)/30);j<=Math.floor(Math.max(...Z)/30);j++){const k=i+','+j;(m.get(k)||m.set(k,[]).get(k)).push(b.points);b.points.alto=b.height||8}}return m};
- const huella=(x,z)=>{if(!celdas){if(!edificios().length)return null;celdas=rejilla()}return(celdas.get(Math.floor(x/30)+','+Math.floor(z/30))||[]).find(P=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[c,d]=P[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)r=!r}return r})||null};
+   for(let i=Math.floor(Math.min(...X)/30);i<=Math.floor(Math.max(...X)/30);i++)for(let j=Math.floor(Math.min(...Z)/30);j<=Math.floor(Math.max(...Z)/30);j++){const k=clave(i,j);(m.get(k)||m.set(k,[]).get(k)).push(b.points);b.points.alto=b.height||8}}return m};
+ const huella=(x,z)=>{if(!celdas){if(!edificios().length)return null;celdas=rejilla()}const l=celdas.get(clave(Math.floor(x/30),Math.floor(z/30)));if(l)for(let i=0;i<l.length;i++)if(enPoligono(l[i],x,z))return l[i];return null};
  const ocupado=(x,z)=>!!huella(x,z);
  /* hasta dónde puede alejarse la cámara desde (ox,oz) hacia (tx,tz) sin meterse en un edificio: 0..1 */
  const libreHasta=(ox,oz,tx,tz)=>{const l=Math.hypot(tx-ox,tz-oz);if(!l||ocupado(ox,oz))return 1;let bien=0;

@@ -48,7 +48,7 @@ export function bordeVias(vias,anchos){const C=10,g=new Map(),acera=/^(residenti
  for(const v of vias){if(/motorway|trunk/.test(v.kind))continue;const m=(anchos[v.kind]||[4])[0]/2+(acera.test(v.kind)?1.3:0),r=m+8;
   for(let s=0;s<v.points.length-1;s++){const[a,b]=v.points[s],[c,d]=v.points[s+1],q=[a,b,c-a,d-b,m];
    for(let i=Math.floor((Math.min(a,c)-r)/C);i<=Math.floor((Math.max(a,c)+r)/C);i++)for(let j=Math.floor((Math.min(b,d)-r)/C);j<=Math.floor((Math.max(b,d)+r)/C);j++){const k=i*100000+j;(g.get(k)||g.set(k,[]).get(k)).push(q)}}}
- return(x,z)=>{let e=9;for(const[a,b,u,w,m]of g.get(Math.floor(x/C)*100000+Math.floor(z/C))||[]){let t=((x-a)*u+(z-b)*w)/(u*u+w*w||1);t=t<0?0:t>1?1:t;const p=x-a-u*t,q=z-b-w*t;e=Math.min(e,Math.sqrt(p*p+q*q)-m)}return e}}
+ return(x,z)=>{let e=9;const l=g.get(Math.floor(x/C)*100000+Math.floor(z/C));if(l)for(let i=0;i<l.length;i++){const s=l[i],a=s[0],b=s[1],u=s[2],w=s[3],m=s[4];let t=((x-a)*u+(z-b)*w)/(u*u+w*w||1);t=t<0?0:t>1?1:t;const p=x-a-u*t,q=z-b-w*t;e=Math.min(e,Math.sqrt(p*p+q*q)-m)}return e}}
 /* El terreno llega casi a ras de la acera y baja poco a poco al alejarse: así nadie anda hundido al salirse de la calle. Debajo del firme se aparta un poco. */
 export const relleno=e=>e<-.3?-.25:e<.9?-.25+.45*(e+.3)/1.2:e<1.8?.2:e<7?.2*(7-e)/5.2:0;
 /* Cuánto sube el suelo que se pisa sobre el nivel del terreno: 42 cm en calles y aceras (así están dibujadas) y a ras de tierra fuera. */

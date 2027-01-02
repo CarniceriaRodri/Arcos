@@ -13,9 +13,9 @@ OUT.mkdir(exist_ok=True)
 # repositorio. Evita depender de índices externos que pueden caducar (p. ej.
 # Overture/servicios geográficos) y conserva exactamente el mismo conjunto de
 # edificios, calles y cotas ya versionado. Para regenerar datos desde fuentes,
-# definir ARCOS_USE_BASE_DATA=0 en el entorno de build.
+# se deja sin definir (o 0); las pruebas de Render ponen ARCOS_USE_BASE_DATA=1.
 _base_map = OUT / "base" / "map.json"
-if os.environ.get("ARCOS_USE_BASE_DATA", "1") != "0" and _base_map.exists():
+if os.environ.get("ARCOS_USE_BASE_DATA", "0") != "0" and _base_map.exists():
     _payload = json.loads(_base_map.read_text(encoding="utf-8"))
     _n = len(_payload.get("buildings", []))
     if _n < 5000 or not _payload.get("roads"):
