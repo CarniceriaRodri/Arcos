@@ -26,23 +26,24 @@ export function recortaPorCeldas(THREE){const I=THREE.Mesh.prototype,F=THREE.Fru
 /* 4. Programas listos antes de hacer falta: el primer coche o la primera persona que aparecía paraba el juego mientras la tarjeta preparaba su pintura.
       Se piden todos por adelantado, de uno en uno, y la tarjeta los hace por detrás. Y si algo nuevo asoma antes de que esté el suyo, se espera unos cuadros
       a dibujarlo en vez de pararlo todo (como mucho, segundo y medio). */
-const PUERTA={abierta:true,urgentes:[],estado:new Map()};
+const PUERTA={abierta:true,urgentes:[],estado:new Map(),/* ¿ya se dibujó alguna vez? */tiene:()=>false};
 const claveDe=(o,m)=>m.uuid+(o.isInstancedMesh?'i'+(o.instanceColor?1:0):'')+(o.isSkinnedMesh?'s':'')+(o.receiveShadow?'r':'')+(o.geometry.attributes.color?'c':'');
 /* ¿se puede dibujar ya sin parar? */
 const listo_=o=>{if(o.lista_===o.material)return true;const m=o.material;if(!m||Array.isArray(m)||o.isSprite){o.lista_=m;return true}const k=o.clave_&&o.clave_[0]===m?o.clave_[1]:(o.clave_=[m,claveDe(o,m)])[1],e=PUERTA.estado.get(k);
- if(e===1){o.lista_=m;return true}if(e===undefined){PUERTA.estado.set(k,0);PUERTA.urgentes.push(o)}return false};
+ if(e===1||e===undefined&&PUERTA.tiene(m)){PUERTA.estado.set(k,1);o.lista_=m;return true}if(e===undefined){PUERTA.estado.set(k,0);PUERTA.urgentes.push(o)}return false};
 export function calienta(THREE,render,escena,camara){/* lo que se dibuja para los reflejos lleva otro programa (sin curva de color): se preparan los dos */const lienzo=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType}),E=PUERTA.estado,espera=[];
- /* si la tarjeta no sabe prepararlos por detrás, pedirlos antes no ahorra nada: se queda como siempre */const puede=render.extensions.has('KHR_parallel_shader_compile')||/[?&]adelanta\b/.test(location.search);let cola=[],ronda=0,n=0,modo=null,abierto=false;
+ /* si la tarjeta no sabe prepararlos por detrás, pedirlos antes no ahorra nada: se queda como siempre */const puede=render.extensions.has('KHR_parallel_shader_compile')||/[?&]adelanta\b/.test(location.search);let cola=[],ronda=0,n=0,gracia=0,modo=null;
  const pide=(o,ahora)=>{if(!o.parent)return;const m=o.material,l=Array.isArray(m)?m:[m],h=o.children,R=render.getRenderTarget(),P=new Set();o.children=[];const junta=()=>{for(const q of l){const p=q&&render.properties.get(q).currentProgram;if(p)P.add(p)}};
   try{if(!o.userData.detalle&&!o.isSkinnedMesh){render.setRenderTarget(lienzo);render.compile(o,camara,escena);junta()}render.setRenderTarget(R);render.compile(o,camara,escena);junta()}catch(e){}render.setRenderTarget(R);o.children=h;
   if(!Array.isArray(m)&&m)espera.push({k:claveDe(o,m),P:[...P],t:ahora})};
- return{get faltan(){return cola.length+espera.length},/* al acabar de montar el pueblo */abre(){abierto=true;modo=null},
+ PUERTA.tiene=m=>!!render.properties.get(m).currentProgram;
+ return{get faltan(){return cola.length+espera.length},
   /* antes de dibujar. clase: 'aire' o 'calle' (al cambiar se repasa todo, porque las luces no son las mismas) */
-  cuadro(clase){if(!abierto||!puede)return;const ahora=performance.now();if(modo!==clase){modo=clase;cola=[];const ya=new Set();escena.traverse(o=>{if(!o.isMesh||Array.isArray(o.material)||!o.material)return;const k=claveDe(o,o.material);if(!ya.has(k)){ya.add(k);cola.push(o);/* lo que ya se ha dibujado alguna vez no espera */const p=render.properties.get(o.material).currentProgram;if(p&&!E.has(k))E.set(k,1)}})}
+  cuadro(clase){if(!puede)return;const ahora=performance.now();if(modo!==clase){modo=clase;cola=[];gracia=3;const ya=new Set();escena.traverse(o=>{if(!o.isMesh||Array.isArray(o.material)||!o.material)return;const k=claveDe(o,o.material);if(!ya.has(k)){ya.add(k);cola.push(o);/* lo que ya se ha dibujado alguna vez no espera */const p=render.properties.get(o.material).currentProgram;if(p&&!E.has(k))E.set(k,1)}})}
    for(let i=espera.length;i--;){const e=espera[i];if(ahora-e.t>1500||ahora-e.t>90&&e.P.every(p=>p.isReady())){E.set(e.k,1);espera.splice(i,1)}}
    /* lo que se va sumando después (tiendas, gente, animales) se busca de vez en cuando */if(!cola.length&&++ronda>45){ronda=0;escena.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material)&&o.lista_!==o.material){const k=claveDe(o,o.material);if(!E.has(k)){E.set(k,0);cola.push(o)}}})}
    const U=PUERTA.urgentes;if(U.length)for(let i=0;i<5&&U.length;i++){const o=U.shift();if(o.parent)pide(o,ahora);else E.delete(claveDe(o,o.material))}else if(cola.length&&++n%2)pide(cola.shift(),ahora);
-   PUERTA.abierta=clase!=='calle'},
+   PUERTA.abierta=clase!=='calle'||gracia-->0},
   /* después de dibujar, o donde no se usa: sin esperas */suelta(){PUERTA.abierta=true}}}
 /* 5. Menos basura: estas dos cuentas se hacen miles de veces por segundo y cada una dejaba listas sueltas que luego hay que recoger, con su tirón.
       clave: casilla de una rejilla en un número · enPoligono: ¿cae el punto dentro de la huella? */
